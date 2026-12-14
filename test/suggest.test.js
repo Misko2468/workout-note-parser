@@ -55,3 +55,10 @@ test('a close call between two lifts takes the everyday one and offers the other
     assert.equal(res.check.sure, false, note);
   }
 });
+
+test('a short name word with a new letter on the end is not a close match', () => {
+  // "hamr" is "hammer" with letters left out, not "ham" (as in ham curl, a Leg Curl) plus an r.
+  assert.equal(first('hamr curlz 3x10 35').exercise, 'Hammer Curl');
+  assert.equal(first('legg curl 3x12 90').exercise, 'Leg Curl');
+  assert.equal(first('ham curl 3x12 90').exercise, 'Leg Curl');
+});

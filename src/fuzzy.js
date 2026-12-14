@@ -52,8 +52,11 @@ function wordCost(typed, name) {
   const a = plain(typed), b = plain(name);
   if (a === b) return 0.1;
   if (a[0] !== b[0]) return Infinity;
-  const d = editDistance(a, b);
+  let d = editDistance(a, b);
   const sa = skeleton(a), sb = skeleton(b);
+  // A new consonant on a short word is a weak sign: "hamr" is "hammer" with letters left out, not "ham" plus an r.
+  // ("legg" is still "leg": doubling a letter adds no new consonant.)
+  if (b.length <= 3 && a.length > b.length && sa !== sb) d += 1;
   const sameSkeleton = sa.length >= 3 && sa === sb;
   // Same consonants breaks a tie: "dedlfit" is as many edits from "deficit" as from "deadlift".
   if (d <= allowed(Math.max(a.length, b.length)) && d < Math.max(a.length, b.length)) return sameSkeleton ? d - 0.3 : d;
