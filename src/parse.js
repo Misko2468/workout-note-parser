@@ -758,6 +758,12 @@ export function parseNote(text, options = {}) {
       continue;
     }
 
+    // "too tired for dips", "skipped my curls": a lift named in passing, with no numbers on the line, is a note.
+    if (!hasData(tokenize(line.text)) && /\b(?:for|to|my|skipped|skip|no|didn'?t|instead\s+of|like)\s+$/i.test(line.text.slice(0, real[0].start))) {
+      addNote(line.text, line.lineNo, sameLine);
+      continue;
+    }
+
     // Text before the first name: numbers move onto that exercise, words become a note or a variant name.
     const first = real[0];
     let prefix = line.text.slice(0, first.start);
