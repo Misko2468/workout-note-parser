@@ -34,7 +34,7 @@ dedlfit 1x5 425, grip rolled on the last one. 4/5 stars, used chalk
 
 **Try it in your browser:** [misko2468.github.io/workout-note-parser](https://misko2468.github.io/workout-note-parser/)
 (or download the repo and double-click `docs/index.html`; it works offline).
-It's a test dashboard: type your own notes and see what it reads, load any of the 357 example notes to compare
+It's a test dashboard: type your own notes and see what it reads, load any of the 417 example notes to compare
 against the hand-written answer, run them all for a score, and save a report when it reads something wrong.
 
 ---
@@ -69,8 +69,10 @@ written and scored *before* the parser was changed to handle them, so the first-
 | 20 more unseen notes for misspellings and details, after those were built, first run | 20 | 20 (100%) |
 | Round 2: 40 harder notes (worse typos, more ways to write details), written first, first run | 40 | 32 (80%) |
 | Round 2: 20 more unseen notes after those fixes, first run | 20 | 18 (90%) |
-| Main set today (`bench/notes.json`) | 263 | 263 (100%) |
-| Held-out set today (`bench/holdout.json`) | 94 | 94 (100%) |
+| Round 3: 40 grip, strongman and full-session notes, written first, first run | 40 | 30 (75%) |
+| Round 3: 20 more unseen notes after those fixes, first run | 20 | 18 (90%) |
+| Main set today (`bench/notes.json`) | 303 | 303 (100%) |
+| Held-out set today (`bench/holdout.json`) | 114 | 114 (100%) |
 
 "Fully right" is strict: one wrong field anywhere in a multi-exercise note, or one wrong workout detail, counts the
 whole note as wrong. The first runs are the honest numbers; the 100% rows show the parser after fixing what the
@@ -78,10 +80,10 @@ tests caught, and every fix is its own commit with its before and after score.
 
 ```
 $ node bench/run.js
-Workout note parser benchmark (notes.json): 263 hand-checked notes
+Workout note parser benchmark (notes.json): 303 hand-checked notes
 
-  Notes parsed exactly right: 263/263 (100.0%)
-  Fields right:               3383/3383 (100.0%)
+  Notes parsed exactly right: 303/303 (100.0%)
+  Fields right:               4288/4288 (100.0%)
   Speed:                      1.40 ms per note, no AI, no network
 ```
 
