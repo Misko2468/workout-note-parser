@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workout Note Parser: try it</title>
+<meta name="description" content="Turns typed gym notes like 'deadlift 3x5 @ 405' into sets, reps and weights. No AI, runs in your browser.">
+<style>
+  :root { --bg: #fbfaf7; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a66; --line: #e4e1da; --accent: #b4532a; --soft: #f3efe7; --ok: #2f7d4f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141413; --panel: #1d1c1a; --ink: #ecebe6; --muted: #a09e97; --line: #34322e; --accent: #e07a4b; --soft: #25231f; --ok: #6cc28f; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .badge { background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 14px; }
+  .badge b { color: var(--accent); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  label { font-weight: 600; display: block; margin-bottom: 8px; }
+  textarea { width: 100%; min-height: 220px; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 12px;
+    background: var(--bg); color: var(--ink); font: 15px/1.5 ui-monospace, "SF Mono", Consolas, monospace; }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .examples button { border: 1px solid var(--line); background: var(--soft); color: var(--ink); border-radius: 6px; padding: 4px 10px;
+    font: 13px system-ui, sans-serif; cursor: pointer; }
+  .examples button:hover { border-color: var(--accent); }
+  .entry { border-top: 1px solid var(--line); padding: 10px 0; }
+  .entry:first-child { border-top: 0; padding-top: 0; }
+  .name { font-weight: 600; }
+  .tag { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin-left: 6px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 6px; font-size: 14px; }
+  th, td { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  .note { color: var(--muted); font-style: italic; margin-top: 4px; font-size: 14px; }
+  .empty { color: var(--muted); }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; color: var(--muted); }
+  pre { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow: auto; font-size: 12.5px; max-height: 420px; }
+  .time { color: var(--ok); font-size: 13px; margin-top: 8px; }
+  footer { margin-top: 32px; color: var(--muted); font-size: 14px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Workout Note Parser</h1>
+  <p class="sub">Type a workout the way you'd jot it in your phone. It comes back as exercises, sets, reps and weights. No AI, no internet: it runs right here in your browser.</p>
+  <div class="badges">
+    <span class="badge"><b>154 + 54</b> hand-checked test notes</span>
+    <span class="badge">Grip &amp; strongman lifts built in</span>
+    <span class="badge">About <b>1 ms</b> per note</span>
+    <span class="badge">0 dependencies</span>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <label for="note">Your note</label>
+      <textarea id="note" spellcheck="false">Pull day 12/14
+Deadlift 3x3 455, grip gave out on the last rep
+Pull ups 4x8
+CoC #1 x6 RH, x5 LH
+Dead hang 1:10
+farmers 225/hand 3x100ft</textarea>
+      <div class="examples" id="examples"></div>
+      <label style="margin-top:14px;font-weight:400"><input type="checkbox" id="kg"> Weights with no unit are kg</label>
+    </div>
+    <div class="panel">
+      <label>What it read</label>
+      <div id="out"></div>
+      <div class="time" id="time"></div>
+      <details><summary>Show the raw JSON</summary><pre id="json"></pre></details>
+    </div>
+  </div>
+
+  <footer>
+    Version 0.1.0. Open source under the MIT license. Built to replace AI parsing of quick-log notes in Aurochs, a grip and strongman training app.
+  </footer>
+</main>
+<script>
+(function () {
+// ---- src/exercises.js ----
+/**
+ * The exercise dictionary: every lift the parser knows by name, with the
+ * shorthand people actually type at the gym.
+ *
+ * kind tells the parser how to read the numbers that follow the name:
+ *   reps     "3x5 225"         sets x reps at a weight (the default)
+ *   gripper  "#1 x5"           a gripper close; the "weight" is a level like #1 or Trainer
+ *   hang     "3x30"            a body-weight hold; the numbers are seconds, not reps
+ *   hold     "2x45 30s"        a loaded hold (pinch, static hold); big numbers are weight
+ *   carry    "3x50ft 200"      a walk or a drag; distance matters, big numbers are weight
+ *
+ * bodyweight marks lifts where a bare number is never a weight
+ * ("pull ups 3x12" is 3 sets of 12, not 12 lb).
+ */
+
+const EXERCISES = [
+  // --- Squat, bench, deadlift and friends -------------------------------
+  { name: 'Back Squat', category: 'barbell', aliases: ['squat', 'squats', 'sq', 'back squat', 'bb squat', 'barbell squat', 'low bar squat', 'high bar squat', 'lb squat', 'hb squat'] },
+  { name: 'Front Squat', category: 'barbell', aliases: ['front squat', 'fsq', 'front squats'] },
+  { name: 'Box Squat', category: 'barbell', aliases: ['box squat'] },
+  { name: 'Safety Bar Squat', category: 'barbell', aliases: ['ssb squat', 'ssb', 'safety bar squat', 'safety squat bar'] },
+  { name: 'Zercher Squat', category: 'strongman', aliases: ['zercher squat', 'zerchers'] },
+  { name: 'Bench Press', category: 'barbell', aliases: ['bench', 'bench press', 'bp', 'flat bench', 'barbell bench', 'bb bench'] },
+  { name: 'Incline Bench Press', category: 'barbell', aliases: ['incline bench', 'incline bench press', 'incline press', 'incline bb bench'] },
+  { name: 'Close-Grip Bench Press', category: 'barbell', aliases: ['close grip bench', 'close grip bench press', 'cgbp', 'cg bench'] },
+  { name: 'Dumbbell Bench Press', category: 'dumbbell', aliases: ['db bench', 'dumbbell bench', 'db bench press', 'dumbbell bench press', 'db press flat'] },
+  { name: 'Incline Dumbbell Press', category: 'dumbbell', aliases: ['incline db', 'incline db press', 'incline dumbbell press', 'incline db bench'] },
+  { name: 'Overhead Press', category: 'barbell', aliases: ['ohp', 'overhead press', 'press', 'strict press', 'military press', 'military', 'standing press', 'shoulder press', 'bb press'] },
+  { name: 'Push Press', category: 'barbell', aliases: ['push press'] },
+  { name: 'Dumbbell Shoulder Press', category: 'dumbbell', aliases: ['db shoulder press', 'db ohp', 'dumbbell shoulder press', 'seated db press'] },
+  { name: 'Deadlift', category: 'barbell', aliases: ['deadlift', 'deadlifts', 'dl', 'dls', 'deads', 'conventional', 'conventional deadlift', 'conv dl', 'pull from floor'] },
+  { name: 'Sumo Deadlift', category: 'barbell', aliases: ['sumo', 'sumo deadlift', 'sumo dl', 'sumos'] },
+  { name: 'Romanian Deadlift', category: 'barbell', aliases: ['rdl', 'rdls', 'romanian deadlift', 'romanian dl', 'stiff leg deadlift', 'stiff leg', 'sldl', 'stiff legged deadlift'] },
+  { name: 'Trap Bar Deadlift', category: 'barbell', aliases: ['trap bar', 'trap bar deadlift', 'trap bar dl', 'hex bar', 'hex bar deadlift', 'tbdl'] },
+  { name: 'Deficit Deadlift', category: 'barbell', aliases: ['deficit deadlift', 'deficit dl', 'deficit deads', 'deficits'] },
+  { name: 'Rack Pull', category: 'barbell', aliases: ['rack pull', 'rack pulls', 'block pull', 'block pulls'] },
+  { name: 'Double Overhand Deadlift', category: 'grip', aliases: ['double overhand', 'double overhand deadlift', 'do deadlift', 'double overhand dl', 'dbl overhand'] },
+  { name: 'Good Morning', category: 'barbell', aliases: ['good morning', 'good mornings', 'gm'] },
+  { name: 'Hip Thrust', category: 'barbell', aliases: ['hip thrust', 'hip thrusts', 'barbell hip thrust'] },
+  { name: 'Barbell Row', category: 'barbell', aliases: ['row', 'rows', 'barbell row', 'bb row', 'bent over row', 'bent row', 'pendlay row', 'pendlay'] },
+  { name: 'Dumbbell Row', category: 'dumbbell', aliases: ['db row', 'dumbbell row', 'one arm row', 'single arm row', 'kroc row', 'kroc rows'] },
+  { name: 'Seated Cable Row', category: 'machine', aliases: ['cable row', 'seated row', 'seated cable row'] },
+  { name: 'Lat Pulldown', category: 'machine', aliases: ['lat pulldown', 'pulldown', 'pulldowns', 'lat pull down', 'lpd', 'lat pull'] },
+  { name: 'Pull-Up', category: 'bodyweight', bodyweight: true, aliases: ['pull up', 'pull ups', 'pullup', 'pullups'] },
+  { name: 'Chin-Up', category: 'bodyweight', bodyweight: true, aliases: ['chin up', 'chin ups', 'chinup', 'chinups', 'chins'] },
+  { name: 'Towel Pull-Up', category: 'grip', bodyweight: true, aliases: ['towel pull up', 'towel pull ups', 'towel pullup', 'towel pullups'] },
+  { name: 'Dip', category: 'bodyweight', bodyweight: true, aliases: ['dip', 'dips', 'parallel bar dip', 'ring dip'] },
+  { name: 'Push-Up', category: 'bodyweight', bodyweight: true, aliases: ['push up', 'push ups', 'pushup', 'pushups'] },
+  { name: 'Muscle-Up', category: 'bodyweight', bodyweight: true, aliases: ['muscle up', 'muscle ups', 'muscleup', 'muscleups'] },
+  { name: 'Inverted Row', category: 'bodyweight', bodyweight: true, aliases: ['inverted row', 'inverted rows', 'body row', 'ring row', 'ring rows'] },
+  { name: 'Hanging Leg Raise', category: 'bodyweight', bodyweight: true, aliases: ['hanging leg raise', 'hanging leg raises', 'hlr', 'leg raise', 'leg raises', 'toes to bar', 't2b', 'ttb'] },
+  { name: 'Lunge', category: 'dumbbell', aliases: ['lunge', 'lunges', 'walking lunge', 'walking lunges', 'reverse lunge'] },
+  { name: 'Bulgarian Split Squat', category: 'dumbbell', aliases: ['bulgarian split squat', 'bulgarian', 'bulgarians', 'bss', 'split squat', 'split squats', 'rfess'] },
+  { name: 'Leg Press', category: 'machine', aliases: ['leg press'] },
+  { name: 'Leg Curl', category: 'machine', aliases: ['leg curl', 'leg curls', 'hamstring curl', 'ham curl'] },
+  { name: 'Leg Extension', category: 'machine', aliases: ['leg extension', 'leg extensions', 'leg ext', 'quad extension'] },
+  { name: 'Calf Raise', category: 'machine', aliases: ['calf raise', 'calf raises', 'calves', 'calfs'] },
+  { name: 'Barbell Curl', category: 'barbell', aliases: ['curl', 'curls', 'barbell curl', 'bb curl', 'ez curl', 'ez bar curl', 'bicep curl', 'biceps curl'] },
+  { name: 'Dumbbell Curl', category: 'dumbbell', aliases: ['db curl', 'db curls', 'dumbbell curl', 'dumbbell curls'] },
+  { name: 'Hammer Curl', category: 'dumbbell', aliases: ['hammer curl', 'hammer curls', 'hammers'] },
+  { name: 'Reverse Curl', category: 'grip', aliases: ['reverse curl', 'reverse curls', 'reverse grip curl', 'rev curl'] },
+  { name: 'Triceps Pushdown', category: 'machine', aliases: ['pushdown', 'pushdowns', 'tricep pushdown', 'triceps pushdown', 'rope pushdown', 'tri pushdown'] },
+  { name: 'Skull Crusher', category: 'barbell', aliases: ['skull crusher', 'skull crushers', 'skullcrusher', 'skullcrushers', 'lying triceps extension'] },
+  { name: 'Lateral Raise', category: 'dumbbell', aliases: ['lateral raise', 'lateral raises', 'lat raise', 'lat raises', 'side raise', 'side raises', 'laterals'] },
+  { name: 'Face Pull', category: 'machine', aliases: ['face pull', 'face pulls'] },
+  { name: 'Shrug', category: 'barbell', aliases: ['shrug', 'shrugs', 'bb shrug', 'barbell shrug', 'db shrug'] },
+  { name: 'Power Clean', category: 'olympic', aliases: ['power clean', 'power cleans', 'clean', 'cleans'] },
+  { name: 'Hang Clean', category: 'olympic', aliases: ['hang clean', 'hang cleans', 'hang power clean'] },
+  { name: 'Clean and Jerk', category: 'olympic', aliases: ['clean and jerk', 'clean & jerk', 'c&j', 'cj'] },
+  { name: 'Snatch', category: 'olympic', aliases: ['snatch', 'snatches', 'power snatch'] },
+  { name: 'Kettlebell Swing', category: 'kettlebell', aliases: ['kb swing', 'kb swings', 'kettlebell swing', 'kettlebell swings', 'swings', 'swing', 'russian swing'] },
+  { name: 'Turkish Get-Up', category: 'kettlebell', aliases: ['turkish get up', 'turkish getup', 'tgu', 'get up', 'getups', 'get ups'] },
+  { name: 'Goblet Squat', category: 'kettlebell', aliases: ['goblet squat', 'goblet squats', 'goblets'] },
+  { name: 'Plank', category: 'bodyweight', kind: 'hang', bodyweight: true, aliases: ['plank', 'planks', 'front plank', 'side plank'] },
+  { name: 'L-Sit', category: 'bodyweight', kind: 'hang', bodyweight: true, aliases: ['l sit', 'l sits', 'lsit'] },
+  { name: 'Wall Sit', category: 'bodyweight', kind: 'hang', bodyweight: true, aliases: ['wall sit', 'wall sits'] },
+  { name: 'Ab Wheel', category: 'bodyweight', bodyweight: true, aliases: ['ab wheel', 'ab rollout', 'ab rollouts', 'rollouts', 'ab wheel rollout'] },
+
+  // --- Grip ------------------------------------------------------------
+  { name: 'Gripper', category: 'grip', kind: 'gripper', aliases: ['gripper', 'grippers', 'coc', 'cocs', 'captains of crush', 'hand gripper', 'crush gripper', 'gripper close', 'gripper closes'] },
+  { name: 'Dead Hang', category: 'grip', kind: 'hang', bodyweight: true, aliases: ['dead hang', 'dead hangs', 'deadhang', 'deadhangs', 'hang', 'hangs', 'bar hang', 'bar hangs', 'passive hang'] },
+  { name: 'One-Arm Hang', category: 'grip', kind: 'hang', bodyweight: true, aliases: ['one arm hang', 'one arm hangs', '1 arm hang', 'single arm hang', 'oah', 'one arm dead hang'] },
+  { name: 'Towel Hang', category: 'grip', kind: 'hang', bodyweight: true, aliases: ['towel hang', 'towel hangs'] },
+  { name: 'Hangboard', category: 'grip', kind: 'hang', bodyweight: true, aliases: ['hangboard', 'fingerboard', 'max hang', 'max hangs', 'repeaters', 'half crimp hang', 'half crimp hangs'] },
+  { name: 'Fat Grip Curl', category: 'grip', aliases: ['fat grip curl', 'fat grip curls', 'fat gripz curl', 'fat gripz curls', 'thick bar curl', 'thick bar curls', 'axle curl', 'axle curls'] },
+  { name: 'Plate Pinch', category: 'grip', kind: 'hold', pinch: true, aliases: ['plate pinch', 'plate pinches', 'pinch', 'pinches', '2 plate pinch', 'two plate pinch', 'pinch grip', 'plate pinch hold'] },
+  { name: 'Pinch Block', category: 'grip', kind: 'hold', aliases: ['pinch block', 'pinch blocks', 'block pinch'] },
+  { name: 'Hub Lift', category: 'grip', aliases: ['hub', 'hub lift', 'hub lifts', 'ironmind hub', 'loading pin hub'] },
+  { name: 'Blob Lift', category: 'grip', aliases: ['blob', 'blob lift', 'blobs', 'blockweight', 'block weight', 'block lift', 'hex block'] },
+  { name: 'Thick Bar Hold', category: 'grip', kind: 'hold', aliases: ['thick bar hold', 'fat bar hold', 'axle hold', 'fat grip hold', 'fat gripz hold'] },
+  { name: 'Static Hold', category: 'grip', kind: 'hold', aliases: ['static hold', 'static holds', 'barbell hold', 'bar hold', 'deadlift hold', 'top hold', 'overload hold'] },
+  { name: 'Farmer\'s Hold', category: 'grip', kind: 'hold', aliases: ['farmers hold', 'farmer hold', 'farmers handle hold', 'handle hold'] },
+  { name: 'Wrist Roller', category: 'grip', aliases: ['wrist roller', 'wrist rollers', 'wrist roll'] },
+  { name: 'Wrist Curl', category: 'grip', aliases: ['wrist curl', 'wrist curls', 'forearm curl', 'forearm curls'] },
+  { name: 'Reverse Wrist Curl', category: 'grip', aliases: ['reverse wrist curl', 'reverse wrist curls', 'wrist extension', 'wrist extensions'] },
+  { name: 'Rolling Thunder', category: 'grip', aliases: ['rolling thunder', 'thunder'] },
+  { name: 'Axle Deadlift', category: 'strongman', aliases: ['axle deadlift', 'axle dl', 'axle deadlifts', 'axle pull', 'fat bar deadlift', 'thick bar deadlift', 'axle'] },
+  { name: 'Sledgehammer Levering', category: 'grip', aliases: ['levering', 'lever', 'levers', 'sledgehammer levering', 'sledge levering', 'hammer levering', 'sledgehammer lever'] },
+  { name: 'Nail Bending', category: 'grip', aliases: ['bend', 'bends', 'bending', 'nail bend', 'nail bending', 'nail bends', 'short steel', 'long bar bending'] },
+  { name: 'Euro Pinch', category: 'grip', aliases: ['euro pinch', 'euro pinches'] },
+  { name: 'Finger Extension', category: 'grip', aliases: ['finger extension', 'finger extensions', 'band extensions', 'rubber band extensions', 'finger ext'] },
+  { name: 'Rice Bucket', category: 'grip', kind: 'hang', aliases: ['rice bucket'] },
+  { name: 'Dumbbell Hold', category: 'grip', kind: 'hold', aliases: ['db hold', 'dumbbell hold', 'dumbbell holds', 'db holds'] },
+  { name: 'Grip Machine', category: 'grip', aliases: ['grip machine', 'grip crush machine'] },
+
+  // --- Strongman -------------------------------------------------------
+  { name: 'Farmer\'s Walk', category: 'strongman', kind: 'carry', aliases: ['farmers', 'farmer', 'farmers walk', 'farmer walk', 'farmers carry', 'farmer carry', 'farmers walks', 'farmer walks', 'farmers handles', 'farmer handles'] },
+  { name: 'Yoke', category: 'strongman', kind: 'carry', aliases: ['yoke', 'yoke walk', 'yoke carry', 'yoke run', 'yokes'] },
+  { name: 'Frame Carry', category: 'strongman', kind: 'carry', aliases: ['frame', 'frame carry', 'frame walk'] },
+  { name: 'Sandbag Carry', category: 'strongman', kind: 'carry', aliases: ['sandbag carry', 'sandbag walk', 'bag carry', 'bear hug carry', 'sandbag bear hug carry'] },
+  { name: 'Sandbag to Shoulder', category: 'strongman', aliases: ['sandbag to shoulder', 'sandbag shouldering', 'bag to shoulder', 'sandbag shoulder', 'sandbag'] },
+  { name: 'Sandbag Over Bar', category: 'strongman', aliases: ['sandbag over bar', 'bag over bar', 'sandbag toss'] },
+  { name: 'Atlas Stone', category: 'strongman', aliases: ['atlas stone', 'atlas stones', 'stone', 'stones', 'stone load', 'stone loads', 'stones to platform', 'stone to platform', 'stone to shoulder', 'stones to shoulder'] },
+  { name: 'Stone Over Bar', category: 'strongman', aliases: ['stone over bar', 'stones over bar', 'sob'] },
+  { name: 'Log Press', category: 'strongman', aliases: ['log', 'log press', 'log clean and press', 'log c&p', 'log presses'] },
+  { name: 'Axle Press', category: 'strongman', aliases: ['axle press', 'axle clean and press', 'axle c&p', 'axle presses', 'fat bar press'] },
+  { name: 'Circus Dumbbell', category: 'strongman', aliases: ['circus dumbbell', 'circus db', 'circus dumbbells'] },
+  { name: 'Viking Press', category: 'strongman', aliases: ['viking press', 'viking'] },
+  { name: 'Keg Carry', category: 'strongman', kind: 'carry', aliases: ['keg carry', 'keg walk', 'keg run'] },
+  { name: 'Keg Toss', category: 'strongman', aliases: ['keg toss', 'keg throw', 'keg over bar'] },
+  { name: 'Husafell Carry', category: 'strongman', kind: 'carry', aliases: ['husafell', 'husafell carry', 'husafell stone', 'husafell stone carry'] },
+  { name: 'Conan\'s Wheel', category: 'strongman', kind: 'carry', aliases: ['conans wheel', 'conan wheel', 'conans', 'conan'] },
+  { name: 'Zercher Carry', category: 'strongman', kind: 'carry', aliases: ['zercher carry', 'zercher walk'] },
+  { name: 'Suitcase Carry', category: 'strongman', kind: 'carry', aliases: ['suitcase carry', 'suitcase walk', 'one arm farmers', 'single arm farmers'] },
+  { name: 'Sled Drag', category: 'strongman', kind: 'carry', aliases: ['sled drag', 'sled', 'sled pull', 'truck pull', 'harness pull'] },
+  { name: 'Sled Push', category: 'strongman', kind: 'carry', aliases: ['sled push', 'sled pushes', 'prowler', 'prowler push', 'prowler pushes'] },
+  { name: 'Tire Flip', category: 'strongman', aliases: ['tire flip', 'tire flips', 'tyre flip', 'tyre flips', 'tire'] },
+  { name: 'Car Deadlift', category: 'strongman', aliases: ['car deadlift', 'car dl', 'car deadlifts'] },
+  { name: 'Silver Dollar Deadlift', category: 'strongman', aliases: ['silver dollar', 'silver dollar deadlift', '18 inch deadlift', '18in deadlift'] },
+  { name: 'Hand Over Hand Pull', category: 'strongman', kind: 'carry', aliases: ['hand over hand', 'arm over arm', 'rope pull', 'truck pull hand over hand'] },
+];
+
+/** Gripper ratings as people write them, mapped to one spelling. */
+const GRIPPER_LEVELS = ['Guide', 'Sport', 'Trainer', '#0.5', '#1', '#1.5', '#2', '#2.5', '#3', '#3.5', '#4'];
+
+/** Normalise one word for matching: lower case, no apostrophes, simple plural trimmed. */
+function stem(word) {
+  let w = word.toLowerCase().replace(/[’']/g, '');
+  if (w.length >= 3 && w.endsWith('s') && !w.endsWith('ss') && !/\d/.test(w)) w = w.slice(0, -1);
+  return w;
+}
+
+/** Split text into words the way the matcher sees them, keeping where each word sits. */
+function words(text) {
+  const out = [];
+  const re = /[A-Za-z0-9&]+(?:['’][A-Za-z]+)?/g;
+  let m;
+  while ((m = re.exec(text))) {
+    out.push({ raw: m[0], key: stem(m[0]), start: m.index, end: m.index + m[0].length });
+  }
+  return out;
+}
+
+function aliasKeys(alias) {
+  return words(alias).map((w) => w.key);
+}
+
+/**
+ * Builds the lookup the parser uses. Pass extra exercises (same shape as
+ * EXERCISES) to teach it your own lifts.
+ */
+function buildIndex(extra = []) {
+  const byFirst = new Map();
+  const all = [...extra, ...EXERCISES];
+  for (const ex of all) {
+    const entry = { kind: 'reps', bodyweight: false, ...ex };
+    for (const alias of [ex.name, ...ex.aliases]) {
+      const keys = aliasKeys(alias);
+      if (!keys.length) continue;
+      const list = byFirst.get(keys[0]) || [];
+      // An earlier (user-supplied) exercise wins over a built-in one with the same alias.
+      if (!list.some((a) => a.keys.join(' ') === keys.join(' '))) list.push({ keys, alias, exercise: entry });
+      byFirst.set(keys[0], list);
+    }
+  }
+  for (const list of byFirst.values()) list.sort((a, b) => b.keys.length - a.keys.length);
+  return { byFirst, exercises: all };
+}
+
+/**
+ * Finds every exercise named in a run of text, longest name first
+ * ("bench press" beats "press", "dead hang" beats "hang").
+ */
+function findMentions(text, index) {
+  const ws = words(text);
+  const found = [];
+  let i = 0;
+  while (i < ws.length) {
+    const list = index.byFirst.get(ws[i].key);
+    let hit = null;
+    if (list) {
+      for (const cand of list) {
+        if (i + cand.keys.length > ws.length) continue;
+        let ok = true;
+        for (let k = 0; k < cand.keys.length; k++) {
+          if (ws[i + k].key !== cand.keys[k]) { ok = false; break; }
+          // Words in a multi-word name must sit next to each other (spaces, hyphens or & only).
+          if (k > 0 && !/^[\s\-&]*$/.test(text.slice(ws[i + k - 1].end, ws[i + k].start))) { ok = false; break; }
+        }
+        if (ok) { hit = cand; break; }
+      }
+    }
+    if (hit) {
+      const last = ws[i + hit.keys.length - 1];
+      found.push({ exercise: hit.exercise, alias: hit.alias, start: ws[i].start, end: last.end, text: text.slice(ws[i].start, last.end) });
+      i += hit.keys.length;
+    } else {
+      i++;
+    }
+  }
+  return found;
+}
+
+// ---- src/lexer.js ----
+/**
+ * Turns the text after an exercise name into tokens: numbers with their units,
+ * the "x" in 3x5, @, words like "sets" and "reps", hands, effort, and so on.
+ * Everything it doesn't recognise comes back as a plain WORD, which the
+ * parser keeps as the set's note ("grip gave out").
+ */
+
+const NUMBER_WORDS = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  eleven: 11, twelve: 12, fifteen: 15, twenty: 20,
+};
+
+// Units as people type them. "m" is left open: metres on a carry, minutes on a plank.
+const UNIT_TABLE = [
+  [/^(?:lbs?|pounds?|#)$/, 'lb'],
+  [/^(?:kgs?|kilos?|kilograms?|k)$/, 'kg'],
+  [/^poods?$/, 'pood'],
+  [/^(?:s|secs?|seconds?|")$/, 's'],
+  [/^(?:mins?|minutes?)$/, 'min'],
+  [/^(?:ft|feet|foot|')$/, 'ft'],
+  [/^(?:meters?|metres?)$/, 'm'],
+  [/^(?:yds?|yards?)$/, 'yd'],
+  [/^m$/, 'm?'],
+];
+
+// A number, maybe a "+" (as many as possible), then a unit. Single-letter units must touch the number.
+const NUM_WITH_UNIT = /^(\d+(?:\.\d+)?|\.\d+)(\+(?!\s*\d))?(?:\s*(lbs|lb|pounds|pound|kgs|kg|kilograms|kilogram|kilos|kilo|poods|pood|seconds|second|secs|sec|minutes|minute|mins|min|feet|foot|ft|meters|meter|metres|metre|yards|yard|yds|yd)(?![a-z])|(#(?!\d)|k(?![a-z])|s(?![a-z])|m(?![a-z])|'(?![a-z])|"))/;
+const NUM_BARE = /^(\d+(?:\.\d+)?|\.\d+)(\+(?!\s*\d))?/;
+
+// Phrase rules, tried in order at the start of each word.
+const PHRASES = [
+  [/^(?:no|without|w\/o)\s+(?:straps?|belt|chalk|sleeves|wraps)\b/, 'WORD'],
+  [/^rpe\s*(\d+(?:\.\d+)?)/, 'RPE'],
+  [/^rir\s*(\d+)/, 'RIR'],
+  [/^(\d+)\s*(?:reps?\s+)?(?:left\s+)?in\s+the\s+tank\b/, 'RIR'],
+  [/^tempo\s*([0-9x])-?([0-9x])-?([0-9x])-?([0-9x])\b/, 'TEMPO'],
+  [/^(?:to\s+failure|amrap|max\s+reps|as\s+many\s+as\s+possible)\b/, 'AMRAP'],
+  [/^(?:per|each|a|ea)\s+(?:hand|side|arm|leg)s?\b|^(?:each|ea|both\s+sides)\b/, 'HAND', 'each'],
+  [/^\/\s*(?:hand|side|arm|leg)\b/, 'HAND', 'each'],
+  [/^(?:both(?:\s+hands)?|two\s+hand(?:s|ed)?|2h)\b/, 'HAND', 'both'],
+  [/^(?:right(?:\s+hand)?|rh|r)\b/, 'HAND', 'R'],
+  [/^(?:left(?:\s+hand)?|lh|l)\b/, 'HAND', 'L'],
+  [/^(?:bw|bodyweight|body\s+weight)\b/, 'BW'],
+  [/^(?:warm[\s-]?ups?|warmups?|w\/u|wu|ramp(?:ing|ed)?(?:\s+up)?)\b/, 'WARMUP'],
+  [/^(?:fail(?:ed|s)?|miss(?:ed|es)?|no\s+(?:lift|close|rep)|(?:didn'?t|did\s+not|couldn'?t|could\s+not)\s+(?:close|lift|get\s+it))\b/, 'FAIL'],
+  [/^(?:new\s+(?:pr|pb)|(?:pr|pb)s?|personal\s+(?:record|best))\b/, 'PR'],
+  [/^(?:last|final)\s+(?:set|one|round|rep)\b/, 'LASTSET'],
+  [/^(?:singles?)\b/, 'SETSW', 1],
+  [/^(?:doubles?)\b/, 'SETSW', 2],
+  [/^(?:triples?)\b/, 'SETSW', 3],
+  [/^(?:sets?|rounds?|runs?|trips?|attempts?|lengths?|laps?|courses?|goes|series)\b/, 'SETSW'],
+  [/^(?:reps?|repetitions?|closes?|pulls?|tosses?|loads?|flips?|presses?|picks?)\b/, 'REPSW'],
+  [/^rest(?:ed|ing)?\b/, 'REST'],
+  [/^(\d|a|one|two|three|four|five|six)\s*plates?\b(?!\s*pinch)/, 'PLATES'],
+  [/^(?:knee\s+wraps|wrist\s+wraps|straps?|strapped|belt(?:ed)?|chalk(?:ed)?|sleeves?|wraps?|hook(?:\s*grip)?|hooked|mixed\s+grip|tacky|tack)\b/, 'GEAR'],
+  [/^(?:trainer|sport|guide)\b/, 'LEVELWORD'],
+  [/^for\b/, 'FOR'],
+  [/^at\b/, 'AT'],
+  [/^of\b/, 'OF'],
+];
+
+const GEAR_NAMES = [
+  [/knee/, 'knee wraps'], [/wrist/, 'wrist wraps'], [/strap/, 'straps'], [/belt/, 'belt'],
+  [/chalk/, 'chalk'], [/sleeve/, 'sleeves'], [/wrap/, 'wraps'], [/hook/, 'hook grip'],
+  [/mixed/, 'mixed grip'], [/tack/, 'tack'],
+];
+
+const LEVELS = new Set(['0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4']);
+
+function unitOf(u) {
+  if (!u) return null;
+  const s = u.toLowerCase();
+  for (const [re, unit] of UNIT_TABLE) if (re.test(s)) return unit;
+  return null;
+}
+
+function plateCount(word) {
+  const w = word.toLowerCase();
+  if (/^\d$/.test(w)) return Number(w);
+  return { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }[w] ?? 1;
+}
+
+function tokenize(text) {
+  const tokens = [];
+  const src = text;
+  const low = text.toLowerCase().replace(/[×✕]/g, 'x').replace(/[’]/g, "'");
+  let i = 0;
+  const push = (tok, len) => {
+    tok.raw = src.slice(i, i + len);
+    tok.start = i;
+    tok.end = i + len;
+    tok.spaceBefore = i > 0 && /\s/.test(src[i - 1]);
+    tokens.push(tok);
+    i += len;
+  };
+
+  while (i < low.length) {
+    const rest = low.slice(i);
+    const ch = low[i];
+    const prev = i > 0 ? low[i - 1] : '';
+
+    if (/\s/.test(ch)) { i++; continue; }
+
+    // Separators: commas, semicolons, colons (not inside 1:30), brackets, pipes, dashes with spaces round them.
+    if (/[,;()[\]|]/.test(ch) || ch === '—' || ch === '–' || (ch === ':' && !/^:\d{2}/.test(rest))) { push({ type: 'SEP' }, 1); continue; }
+    if (ch === '-') {
+      const next = low[i + 1] || '';
+      if (/\d/.test(prev) && /\d/.test(next)) { push({ type: 'SLASH' }, 1); continue; }
+      push({ type: 'SEP' }, 1);
+      continue;
+    }
+    if (/[.!?]/.test(ch) && !/\d/.test(low[i + 1] || '')) { push({ type: 'SEP' }, 1); continue; }
+
+    let m;
+    // 1:30 means a minute and a half.
+    // "20mm edge", "3cm" are sizes of a hold or edge, not weights or times.
+    if ((m = rest.match(/^\d+(?:\.\d+)?\s?(?:mm|cm)\b/))) { push({ type: 'WORD' }, m[0].length); continue; }
+    // "the 4th", "2nd set": an ordinal is a word, not a rep count.
+    if ((m = rest.match(/^\d+(?:st|nd|rd|th)\b/))) { push({ type: 'WORD' }, m[0].length); continue; }
+    if ((m = rest.match(/^(\d{1,2}):([0-5]\d)(?!\d)/))) { push({ type: 'NUM', value: Number(m[1]) * 60 + Number(m[2]), unit: 's' }, m[0].length); continue; }
+
+    // Tempo written as 3-1-x-1 (it needs an x, or the word tempo, to not be read as a list of reps).
+    if ((m = rest.match(/^([0-9x])-([0-9x])-([0-9x])-([0-9x])(?![0-9a-z-])/)) && m[0].includes('x')) {
+      push({ type: 'TEMPO', value: m.slice(1, 5).join('-').toUpperCase() }, m[0].length); continue;
+    }
+
+    // "8 rpe", "2 rir" have to be caught before the bare number.
+    // "8 rpe" (a number before the word only counts when it could be an effort score, so "@ 135 rpe 8" stays a weight)
+    if ((m = rest.match(/^(\d+(?:\.\d+)?)\s*rpe\b/)) && Number(m[1]) <= 10) { push({ type: 'RPE', value: Number(m[1]) }, m[0].length); continue; }
+    if ((m = rest.match(/^(\d+)\s*rir\b/))) { push({ type: 'RIR', value: Number(m[1]) }, m[0].length); continue; }
+    if ((m = rest.match(/^(\d+)\s*(?:reps?\s+)?(?:left\s+)?in\s+the\s+tank\b/))) { push({ type: 'RIR', value: Number(m[1]) }, m[0].length); continue; }
+    if ((m = rest.match(/^(\d)\s*plates?\b(?!\s*pinch)/))) { push({ type: 'PLATES', value: Number(m[1]) }, m[0].length); continue; }
+
+    // Gripper levels: #1, #1.5, #2 ...
+    if ((m = rest.match(/^#\s?(\d(?:\.5)?)(?![\d.])/)) && LEVELS.has(m[1])) { push({ type: 'LEVEL', value: `#${m[1]}` }, m[0].length); continue; }
+
+    if (/[\d.]/.test(ch) && (m = rest.match(NUM_WITH_UNIT))) {
+      const unit = unitOf(m[3] || m[4]);
+      const value = Number(m[1]);
+      if (unit === 'pood') push({ type: 'NUM', value: value * 16, unit: 'kg', amrap: !!m[2] }, m[0].length);
+      else if (unit === 'min') push({ type: 'NUM', value: value * 60, unit: 's', amrap: !!m[2] }, m[0].length);
+      else push({ type: 'NUM', value, unit, amrap: !!m[2] }, m[0].length);
+      continue;
+    }
+    if (/[\d.]/.test(ch) && (m = rest.match(NUM_BARE))) { push({ type: 'NUM', value: Number(m[1]), unit: null, amrap: !!m[2] }, m[0].length); continue; }
+
+    if (/[x*]/.test(ch) && (/^[x*]\s*\d/.test(rest) || !/[a-z]/.test(low[i + 1] || '')) && !/[a-z]/.test(prev)) { push({ type: 'X' }, 1); continue; }
+    if (ch === '@') { push({ type: 'AT' }, 1); continue; }
+    if (ch === '+' && /^\+\s*\d/.test(rest)) { push({ type: 'PLUS' }, 1); continue; }
+
+    // Words and phrases. Only start one at a word boundary.
+    if (/[a-z/]/.test(ch)) {
+      let hit = false;
+      for (const [re, type, extra] of PHRASES) {
+        const pm = rest.match(re);
+        if (!pm) continue;
+        const tok = { type };
+        if (type === 'RPE' || type === 'RIR') tok.value = Number(pm[1]);
+        else if (type === 'TEMPO') tok.value = pm.slice(1, 5).join('-').toUpperCase();
+        else if (type === 'HAND') tok.value = extra;
+        else if (type === 'SETSW') tok.reps = extra ?? null;
+        else if (type === 'PLATES') tok.value = plateCount(pm[1]);
+        else if (type === 'LEVELWORD') tok.value = pm[0][0].toUpperCase() + pm[0].slice(1);
+        else if (type === 'GEAR') tok.value = (GEAR_NAMES.find(([g]) => g.test(pm[0])) || [null, pm[0]])[1];
+        push(tok, pm[0].length);
+        hit = true;
+        break;
+      }
+      if (hit) continue;
+      if (ch === '/') { push({ type: 'SLASH' }, 1); continue; }
+      m = rest.match(/^[a-z][a-z'&]*/);
+      const w = m[0].replace(/'$/, '');
+      if (NUMBER_WORDS[w] !== undefined) push({ type: 'NUM', value: NUMBER_WORDS[w], unit: null, amrap: false }, w.length);
+      else push({ type: 'WORD' }, m[0].length);
+      continue;
+    }
+
+    // Anything else (emoji, stray symbols) is just part of a note.
+    push({ type: 'WORD' }, 1);
+  }
+  return tokens;
+}
+
+const GRIPPER_NUMBERS = LEVELS;
+
+// ---- src/fuzzy.js ----
+/*
+ * Typo-tolerant name matching: "deadlfit" -> Deadlift, "sqaut" -> Back Squat.
+ * Used only when a line has numbers but no exercise name the parser knows.
+ * A guess is made only when exactly one exercise is closest, and the result is
+ * marked `guessed: true` so an app can ask "did you mean...?".
+ */
+
+/** Edit distance that counts a swap of two neighbouring letters as one edit. */
+function editDistance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+
+const allowed = (len) => (len >= 8 ? 2 : len >= 4 ? 1 : 0);
+
+/**
+ * @param {string} text  The words in front of the numbers, e.g. "Deadlfit".
+ * @param {object} index From buildIndex().
+ * @returns {{exercise: object, alias: string, distance: number} | null}
+ */
+function guessExercise(text, index) {
+  const phrase = words(text).map((w) => w.key).join(' ');
+  const max = allowed(phrase.length);
+  if (!max) return null;
+  let best = null;
+  let tie = false;
+  for (const list of index.byFirst.values()) {
+    for (const cand of list) {
+      const key = cand.keys.join(' ');
+      if (key.length < 4 || Math.abs(key.length - phrase.length) > max) continue;
+      const dist = editDistance(phrase, key);
+      if (dist > max) continue;
+      if (!best || dist < best.distance) { best = { exercise: cand.exercise, alias: cand.alias, distance: dist }; tie = false; }
+      else if (dist === best.distance && cand.exercise.name !== best.exercise.name) tie = true;
+    }
+  }
+  return best && !tie ? best : null;
+}
+
+// ---- src/parse.js ----
+
+/*
+ * How a note is read, in four steps:
+ *
+ * 1. Split it into lines (new lines, semicolons, "then", ends of sentences).
+ * 2. Find the exercise names in each line ("deadlift", "coc", "farmers").
+ *    Everything after a name, up to the next name, belongs to that exercise.
+ * 3. Read the numbers in that stretch: "3x5" is sets x reps, "315x5" is weight
+ *    x reps, "@ 405" is a weight, "@8" is effort, "60s" is a hold, "50ft" is a
+ *    carry distance. Which reading wins depends on the kind of exercise.
+ * 4. Whatever words are left over become the note ("grip gave out").
+ *
+ * No AI, no network, no randomness: the same note always gives the same answer.
+ */
+
+// Words that don't make a note worth keeping, and that never name an exercise.
+const FILLER = new Set(['and', 'then', 'also', 'plus', 'with', 'w', 'for', 'at', 'of', 'the', 'a', 'an', 'on', 'did',
+  'top', 'set', 'sets', 'backoff', 'backoffs', 'back', 'off', 'x', 'reps', 'rep', 'to', 'my', 'some', 'today', 'work',
+  'working', 'heavy', 'light', 'easy', 'more', 'few', 'next', 'after', 'before', 'first', 'second', 'third', 'drop',
+  'dropset', 'drop', 'added', 'used', 'extra', 'got', 'hit', 'went', 'in', 'up', 'down', 'all', 'each', 'used', 'using',
+  'did', 'done', 'just', 'then', 'still', 'is', 'was', 'were', 'it', 'i', 'im', "i'm", 'again', 'same', 'weight', 'hand', 'hands', 'per']);
+
+const NOT_A_NAME = new Set([...FILLER, 'felt', 'feel', 'good', 'great', 'bad', 'ok', 'okay', 'hard', 'tough', 'slow', 'fast',
+  'grip', 'pump', 'tired', 'sore', 'pain', 'day', 'session', 'workout', 'week', 'pr', 'pb', 'rest', 'note', 'notes',
+  'total', 'warmup', 'warmups', 'warm', 'left', 'right', 'both', 'bodyweight', 'bw', 'max', 'tried', 'try', 'attempt']);
+
+const WEIGHT_UNITS = new Set(['lb', 'kg']);
+const PLATE_SIZES = new Set([2.5, 5, 10, 15, 20, 25, 35, 45]);
+const DIST_UNITS = new Set(['ft', 'm', 'yd']);
+const ELEM_TYPES = new Set(['NUM', 'LEVEL', 'PLATES', 'BW', 'LEVELWORD']);
+
+const isElem = (t) => !!t && ELEM_TYPES.has(t.type);
+
+function round(n) { return Math.round(n * 100) / 100; }
+
+/** "pull ups" and "Pull-Up" are the same words; "bench" and "Bench Press" are not. */
+function sameWords(a, b) {
+  return words(a).map((w) => w.key).join(' ') === words(b).map((w) => w.key).join(' ');
+}
+
+/** "curls" -> "curl", so an unlisted variant reads like an exercise name. */
+function singular(s) {
+  return s.replace(/([a-z]{3,}[^s])s$/i, '$1');
+}
+
+function titleCase(s) {
+  return s.replace(/\s+/g, ' ').trim().replace(/\b([a-z])/g, (c) => c.toUpperCase());
+}
+
+/** "2 plates" means two 45s a side on a 45 lb bar (225 lb), or two 20s on a 20 kg bar (100 kg). */
+function plateWeight(count, unit) {
+  return unit === 'kg' ? 20 + 40 * count : 45 + 90 * count;
+}
+
+/** Resolves "m" (metres on a carry, minutes on a hold) into seconds or a distance. */
+function settleUnit(tok, kind) {
+  if (!tok || tok.type !== 'NUM' || tok.unit !== 'm?') return tok;
+  if (kind === 'hang' || kind === 'hold') return { ...tok, value: tok.value * 60, unit: 's' };
+  return { ...tok, unit: 'm' };
+}
+
+/** Turns one exercise's stretch of tokens into sets, a note and gear. */
+function interpret(tokens, ex, ctx) {
+  const kind = ex?.kind || 'reps';
+  const bodyweightEx = !!ex?.bodyweight;
+  tokens = tokens.map((t) => settleUnit(t, kind));
+
+  // On a gripper, a lone "1" or "1.5" right after the name is the gripper's number ("coc 1 x5"),
+  // unless it is packed against an x like "3x5", which is sets and reps.
+  // "T x15" on a gripper is the Trainer.
+  if (kind === 'gripper') tokens = tokens.map((t) => (t.type === 'WORD' && /^t$/i.test(t.raw) ? { ...t, type: 'LEVELWORD', value: 'Trainer' } : t));
+  if (kind === 'gripper' && !tokens.some((t) => t.type === 'LEVEL' || t.type === 'LEVELWORD')) {
+    const k = tokens.findIndex((t) => t.type === 'NUM');
+    const t = tokens[k];
+    const next = tokens[k + 1];
+    if (t && !t.unit && GRIPPER_NUMBERS.has(String(t.value)) && !(next && (next.type === 'REPSW' || next.type === 'SETSW'))
+        && !(next && next.type === 'X' && !next.spaceBefore) && !(k > 0 && tokens[k - 1].type === 'X')) {
+      tokens[k] = { ...t, type: 'LEVEL', value: `#${t.value}` };
+    }
+  }
+
+  const items = [];
+  const notes = []; // { tok, chunk }
+  const gear = new Set();
+  let chunk = 0;
+  let i = 0;
+  const T = (k = 0) => tokens[i + k];
+
+  const elemOf = (t) => {
+    if (t.type === 'LEVEL') return { level: t.value };
+    if (t.type === 'LEVELWORD') return kind === 'gripper' ? { level: t.value } : null;
+    if (t.type === 'PLATES') return { weight: plateWeight(t.value, ctx.unit), unit: ctx.unit };
+    if (t.type === 'BW') return { bw: true };
+    if (t.type === 'NUM') {
+      if (WEIGHT_UNITS.has(t.unit)) return { weight: t.value, unit: t.unit, amrap: t.amrap };
+      if (t.unit === 's') return { seconds: t.value, amrap: t.amrap };
+      if (DIST_UNITS.has(t.unit)) return { distance: t.value, dUnit: t.unit };
+      return { bare: t.value, amrap: t.amrap };
+    }
+    return null;
+  };
+
+  const scheme = (fields) => items.push({ type: 'scheme', chunk, ...fields });
+  const mod = (key, value) => items.push({ type: 'mod', chunk, key, value });
+  const word = (tok) => notes.push({ tok, chunk });
+
+  /** Reads "3x5", "315x5", "315x5x3", "x5", "3x", "3 x 50ft", "bw x 10". */
+  function readChain() {
+    const start = i;
+    const elems = [];
+    let leadingX = false;
+    let trailingX = false;
+    if (T().type === 'X') { leadingX = true; i++; }
+    while (i < tokens.length && isElem(T())) {
+      const e = elemOf(T());
+      if (!e) break;
+      // "bw+25" inside a chain
+      if (e.bw && T(1)?.type === 'PLUS' && T(2)?.type === 'NUM') {
+        e.added = T(2).value; e.unit = WEIGHT_UNITS.has(T(2).unit) ? T(2).unit : null; i += 2;
+      }
+      elems.push(e);
+      i++;
+      if (T()?.type === 'X') {
+        // "95x8 x8 x7": after a packed weight x reps pair, a spaced " x8" starts the next set.
+        const packed = tokens.slice(start + 1, i).every((tk) => !tk.spaceBefore);
+        if ((elems.length >= 2 || leadingX) && packed && T().spaceBefore && T(1) && !T(1).spaceBefore) break;
+        if (isElem(T(1))) { i++; continue; }
+        trailingX = true; i++;
+      }
+      break;
+    }
+    if (!elems.length || (elems.length === 1 && !leadingX && !trailingX)) { i = start; return false; }
+    // "3x5 reps", "x3 sets"
+    if (T()?.type === 'REPSW' || T()?.type === 'SETSW') { elems[elems.length - 1].tag = T().type === 'REPSW' ? 'reps' : 'sets'; i++; }
+    scheme(resolveChain(elems, leadingX, trailingX));
+    return true;
+  }
+
+  function resolveChain(elems, leadingX, trailingX) {
+    const s = {};
+    let weightAt = -1;
+    elems.forEach((e, idx) => {
+      if (e.level) { s.level = e.level; weightAt = idx; }
+      else if (e.bw) { s.bw = true; if (e.added != null) { s.weight = e.added; if (e.unit) s.unit = e.unit; } weightAt = idx; }
+      else if (e.weight != null) { s.weight = e.weight; s.unit = e.unit; weightAt = idx; if (e.amrap) s.amrap = true; }
+      else if (e.seconds != null) { s.seconds = e.seconds; if (e.amrap) s.amrap = true; }
+      else if (e.distance != null) { s.distance = e.distance; s.dUnit = e.dUnit; }
+    });
+    let bare = elems.map((e, idx) => ({ ...e, idx })).filter((e) => e.bare != null);
+    for (const b of bare) {
+      if (b.tag === 'sets') s.sets = b.bare;
+      if (b.tag === 'reps') { s.reps = b.bare; if (b.amrap) s.amrap = true; }
+    }
+    bare = bare.filter((b) => !b.tag);
+
+    // "plate pinch 2x25": two 25 lb plates pinched together, 50 lb.
+    if (ex?.pinch && weightAt === -1 && bare.length === 2 && bare[0].bare <= 4 && PLATE_SIZES.has(bare[1].bare)) {
+      s.weight = bare[0].bare * bare[1].bare; s.unit = ctx.unit; weightAt = bare[1].idx;
+      bare = [];
+    }
+    // No unit anywhere: guess which bare number is the weight.
+    const canWeigh = !bodyweightEx && kind !== 'hang' && kind !== 'gripper';
+    if (weightAt === -1 && canWeigh && bare.length) {
+      let w = null;
+      if (bare.length >= 2) {
+        const first = bare[0];
+        const last = bare[bare.length - 1];
+        if (first.bare >= 20 && first.bare > bare[1].bare) w = first;                                    // 315x5
+        else if (bare.length >= 3 && last.bare >= 20 && last.bare > bare[bare.length - 2].bare) w = last; // 3x5x315
+        else if ((kind === 'carry' || kind === 'hold') && last.bare >= 20 && last.bare > first.bare) w = last; // farmers 3x150
+      } else if (elems.length >= 2 && bare[0].bare >= 20 && (s.seconds != null || s.distance != null)) {
+        w = bare[0];                                                                                      // 600 x 50ft
+      }
+      if (w) {
+        s.weight = w.bare; s.unit = ctx.unit; weightAt = w.idx;
+        if (w.amrap) s.amrap = true;
+        bare = bare.filter((b) => b !== w);
+      }
+    }
+
+    if (bare.length >= 2) {
+      const [a, b] = bare;
+      if (weightAt === 0) { if (s.reps == null) s.reps = a.bare; if (s.sets == null) s.sets = b.bare; if (a.amrap) s.amrap = true; }
+      else { if (s.sets == null) s.sets = a.bare; if (s.reps == null) s.reps = b.bare; if (b.amrap) s.amrap = true; }
+    } else if (bare.length === 1) {
+      const v = bare[0];
+      const workFilled = s.seconds != null || s.distance != null || s.reps != null;
+      if (leadingX && elems.length === 1) { if (s.reps == null) s.reps = v.bare; }
+      else if (trailingX && v.idx === elems.length - 1 && elems.length === 1) { if (s.sets == null) s.sets = v.bare; }
+      else if (workFilled) { if (s.sets == null) s.sets = v.bare; else s.reps = v.bare; }
+      else if (weightAt !== -1 && weightAt > v.idx && (kind === 'carry' || kind === 'hold')) { if (s.sets == null) s.sets = v.bare; }
+      else if (s.reps == null) s.reps = v.bare;
+      else if (s.sets == null) s.sets = v.bare;
+      if (v.amrap) s.amrap = true;
+    }
+    if (trailingX && s.sets == null && elems.length > 1) {
+      // "225x5 3x" rarely happens; leave it.
+    }
+    // Holds without a load are timed: "hang 3x30" is three 30-second hangs.
+    if (kind === 'hang' && s.reps != null && s.seconds == null) { s.seconds = s.reps; delete s.reps; }
+    return s;
+  }
+
+  /** "5/5/4", "5-5-4", "135/185/225 x5" */
+  function readList() {
+    if (T()?.type !== 'NUM' || T(1)?.type !== 'SLASH' || T(2)?.type !== 'NUM') return false;
+    const vals = [T()];
+    let k = 1;
+    while (T(k)?.type === 'SLASH' && T(k + 1)?.type === 'NUM') { vals.push(T(k + 1)); k += 2; }
+    const lastUnit = vals[vals.length - 1].unit;
+    const unitAll = vals.find((v) => v.unit)?.unit || null;
+    const asWeights = WEIGHT_UNITS.has(lastUnit) || (!unitAll && !bodyweightEx && kind !== 'hang' && vals.every((v) => v.value >= 20));
+    i += k;
+    if (asWeights) {
+      const u = WEIGHT_UNITS.has(unitAll) ? unitAll : ctx.unit;
+      const s = { weightList: vals.map((v) => v.value), unit: u };
+      if (T()?.type === 'X' && T(1)?.type === 'NUM' && !T(1).unit) { s.reps = T(1).value; if (T(1).amrap) s.amrap = true; i += 2; }
+      scheme(s);
+    } else if (kind === 'hang' || unitAll === 's') {
+      scheme({ secondsList: vals.map((v) => v.value) });
+    } else {
+      scheme({ repsList: vals.map((v) => v.value), amrapLast: vals[vals.length - 1].amrap });
+      if (T()?.type === 'REPSW') i++;
+    }
+    return true;
+  }
+
+  while (i < tokens.length) {
+    const t = T();
+
+    if (t.type === 'SEP') { chunk++; i++; continue; }
+
+    // "3 sets of 5", "3 sets x 5 reps", "5 singles", "3 sets of 30s"
+    if (t.type === 'NUM' && !t.unit && T(1)?.type === 'SETSW') {
+      const s = { sets: t.value };
+      if (T(1).reps != null) s.reps = T(1).reps;
+      i += 2;
+      if ((T()?.type === 'OF' || T()?.type === 'X' || T()?.type === 'FOR') && isElem(T(1))) i++;
+      if (T()?.type === 'NUM') {
+        const e = elemOf(T());
+        if (e.bare != null) { if (kind === 'hang') s.seconds = e.bare; else s.reps = e.bare; if (e.amrap) s.amrap = true; i++; }
+        else if (e.seconds != null) { s.seconds = e.seconds; i++; }
+        else if (e.distance != null) { s.distance = e.distance; s.dUnit = e.dUnit; i++; }
+        if (T()?.type === 'REPSW') i++;
+      } else if (T()?.type === 'REPSW' && false) i++;
+      scheme(s);
+      continue;
+    }
+    // "5 reps", "5 reps x 3 sets", "8 reps each"
+    if (t.type === 'NUM' && !t.unit && T(1)?.type === 'REPSW') {
+      const s = { reps: t.value };
+      if (t.amrap) s.amrap = true;
+      i += 2;
+      if ((T()?.type === 'X' || T()?.type === 'FOR') && T(1)?.type === 'NUM' && T(2)?.type === 'SETSW') { s.sets = T(1).value; i += 3; }
+      else if (T()?.type === 'NUM' && T(1)?.type === 'SETSW') { s.sets = T().value; i += 2; }
+      if (kind === 'hang') { s.seconds = s.reps; delete s.reps; }
+      scheme(s);
+      continue;
+    }
+
+    // "230kg single", "a double at 405": one set of 1, 2 or 3 reps.
+    if (t.type === 'SETSW' && t.reps != null) { scheme({ reps: t.reps }); i++; continue; }
+
+    if (readList()) continue;
+    if ((isElem(t) || t.type === 'X') && readChain()) continue;
+
+    if (t.type === 'AT') {
+      const n = T(1);
+      if (n && (n.type === 'PLATES' || n.type === 'BW' || n.type === 'LEVEL' || (n.type === 'LEVELWORD' && kind === 'gripper'))) {
+        i++; continue; // read on the next pass as a weight
+      }
+      if (n && n.type === 'NUM') {
+        if (WEIGHT_UNITS.has(n.unit)) { items.push({ type: 'weight', chunk, weight: n.value, unit: n.unit }); i += 2; continue; }
+        if (!n.unit && n.value <= 10 && T(2)?.type !== 'X') { mod('rpe', n.value); i += 2; continue; }
+        if (!n.unit && T(2)?.type !== 'X') { items.push({ type: 'weight', chunk, weight: n.value, unit: ctx.unit }); i += 2; continue; }
+        i++; continue;
+      }
+      word(t); i++; continue;
+    }
+
+    if (t.type === 'FOR') {
+      const n = T(1);
+      if (n && n.type === 'NUM' && !n.unit && !['X', 'SETSW', 'SLASH'].includes(T(2)?.type)) {
+        const s = { reps: n.value };
+        if (n.amrap) s.amrap = true;
+        i += 2;
+        if (T()?.type === 'REPSW') i++;
+        if (kind === 'hang') { s.seconds = s.reps; delete s.reps; }
+        scheme(s);
+        continue;
+      }
+      if (n && (isElem(n) || n.type === 'X')) { i++; continue; }
+      word(t); i++; continue;
+    }
+
+    // "pinch 2 plates 25s each": two 25 lb plates, 50 lb in the hand, not two plates a side on a bar.
+    if (t.type === 'PLATES' && T(1)?.type === 'NUM' && /^\d+(\.5)?s$/i.test(T(1).raw) && PLATE_SIZES.has(T(1).value)) {
+      items.push({ type: 'weight', chunk, weight: t.value * T(1).value, unit: ctx.unit });
+      i += 2;
+      if (T()?.type === 'HAND' && T().value === 'each') i++;
+      continue;
+    }
+    if (t.type === 'PLATES') { items.push({ type: 'weight', chunk, weight: plateWeight(t.value, ctx.unit), unit: ctx.unit, plates: true }); i++; continue; }
+
+    if (t.type === 'BW') {
+      const w = { type: 'weight', chunk, bw: true };
+      i++;
+      if (T()?.type === 'PLUS' && T(1)?.type === 'NUM') { w.weight = T(1).value; w.unit = WEIGHT_UNITS.has(T(1).unit) ? T(1).unit : ctx.unit; i += 2; }
+      // "bw 185" on its own is a body-weight reading, not a lift; leave it in the note.
+      items.push(w);
+      continue;
+    }
+    if (t.type === 'PLUS' && T(1)?.type === 'NUM') {
+      items.push({ type: 'weight', chunk, weight: T(1).value, unit: WEIGHT_UNITS.has(T(1).unit) ? T(1).unit : ctx.unit, bw: bodyweightEx || undefined });
+      i += 2; continue;
+    }
+    if (t.type === 'LEVEL' || (t.type === 'LEVELWORD' && kind === 'gripper')) { items.push({ type: 'weight', chunk, level: t.value }); i++; continue; }
+
+    if (t.type === 'REST') {
+      const n = T(1);
+      const prevTok = tokens[i - 1];
+      const last = items[items.length - 1];
+      if (prevTok && prevTok.type === 'NUM' && prevTok.unit === 's' && last?.type === 'mod' && last.key === 'seconds') {
+        last.key = 'rest'; i++; continue;
+      }
+      if (n && n.type === 'NUM' && (n.unit === 's' || !n.unit)) {
+        const secs = n.unit === 's' ? n.value : (n.value <= 5 ? n.value * 60 : n.value);
+        mod('rest', secs); i += 2; continue;
+      }
+      word(t); i++; continue;
+    }
+
+    if (t.type === 'NUM') {
+      // A number standing on its own.
+      if (T(1)?.type === 'REST' && !(T(2)?.type === 'NUM')) { mod('rest', t.unit === 's' ? t.value : t.value <= 5 ? t.value * 60 : t.value); i += 2; continue; }
+      if (WEIGHT_UNITS.has(t.unit)) { items.push({ type: 'weight', chunk, weight: t.value, unit: t.unit }); i++; continue; }
+      // "db bench 3x10 80s": on a lift done for reps, "80s" means the 80 lb dumbbells, not 80 seconds.
+      if (t.unit === 's' && kind === 'reps' && !bodyweightEx && /^\d+(\.5)?s$/i.test(t.raw) && t.value >= 5) {
+        items.push({ type: 'weight', chunk, weight: t.value, unit: ctx.unit }); i++; continue;
+      }
+      if (t.unit === 's' && kind === 'hang') { scheme({ seconds: t.value }); i++; continue; } // "hang 30s, 30s, 25s"
+      if (t.unit === 's') { mod('seconds', t.value); if (t.amrap) mod('amrap', true); i++; continue; }
+      if (DIST_UNITS.has(t.unit)) { mod('distance', { value: t.value, unit: t.unit }); i++; continue; }
+      if (kind === 'hang') { scheme({ seconds: t.value }); i++; continue; }
+      if (!bodyweightEx && kind !== 'gripper' && (t.value >= 20 || (t.value % 1 !== 0 && t.value > 10))) {
+        items.push({ type: 'weight', chunk, weight: t.value, unit: ctx.unit }); i++; continue;
+      }
+      const s = { reps: t.value };
+      if (t.amrap) s.amrap = true;
+      scheme(s); i++; continue;
+    }
+
+    if (t.type === 'HAND') { mod('hand', t.value); i++; continue; }
+    if (t.type === 'RPE') { mod('rpe', t.value); i++; continue; }
+    if (t.type === 'RIR') { mod('rir', t.value); i++; continue; }
+    if (t.type === 'TEMPO') { mod('tempo', t.value); i++; continue; }
+    if (t.type === 'WARMUP') { mod('warmup', true); i++; continue; }
+    if (t.type === 'FAIL') {
+      // "30 x 1 left, failed right": a missed attempt on the other hand is a set of its own.
+      const chunkHasSet = items.some((x) => x.chunk === chunk && (x.type === 'scheme' || x.type === 'weight'));
+      if (!chunkHasSet && items.some((x) => x.type === 'scheme') && (T(1)?.type === 'HAND' || tokens[i - 1]?.type === 'HAND')) scheme({});
+      mod('failed', true); i++; continue;
+    }
+    if (t.type === 'AMRAP') { mod('amrap', true); i++; continue; }
+    if (t.type === 'PR') { mod('pr', true); i++; continue; }
+    if (t.type === 'GEAR') { gear.add(t.value); i++; continue; }
+    if (t.type === 'LASTSET') {
+      // "last set 4 reps", "last one only 3"
+      let k = 1;
+      let amrapLast = false;
+      while (T(k) && (T(k).type === 'WORD' || T(k).type === 'AMRAP') && k < 4) { if (T(k).type === 'AMRAP') amrapLast = true; k++; }
+      if (T(k)?.type === 'NUM' && !T(k).unit) {
+        mod('lastReps', T(k).value);
+        if (amrapLast || T(k).amrap) mod('amrap', true);
+        for (let j = 1; j < k; j++) if (T(j).type === 'WORD') word(T(j));
+        i += k + 1;
+        if (T()?.type === 'REPSW') i++;
+        continue;
+      }
+      mod('lastSet', true);
+      i++; continue;
+    }
+
+    word(t); i++;
+  }
+
+  return finish(items, notes, gear, ex, ctx);
+}
+
+function hasLoad(s) { return s.weight != null || s.level != null || s.bw || s.weightList; }
+
+function finish(items, notes, gear, ex, ctx) {
+  const kind = ex?.kind || 'reps';
+
+  // 1. Put each weight on the sets it belongs to: "3x5 @ 405" (before) or "405 3x5" (after).
+  for (let p = 0; p < items.length; p++) {
+    const w = items[p];
+    if (w.type !== 'weight') continue;
+    const before = items.slice(0, p).reverse().find((x) => x.type === 'scheme');
+    const after = items.slice(p + 1).find((x) => x.type === 'scheme');
+    let target = null;
+    if (before && before.chunk === w.chunk && !hasLoad(before)) target = before;
+    else if (after && after.chunk === w.chunk && !hasLoad(after)) target = after;
+    else if (before && !hasLoad(before)) target = before;
+    else if (after && !hasLoad(after) && (!before || hasLoad(before))) target = after;
+    if (!target) {
+      target = { type: 'scheme', chunk: w.chunk };
+      items.splice(p, 1, target);
+    } else {
+      items.splice(p, 1);
+      p--;
+    }
+    if (w.level) target.level = w.level;
+    if (w.bw) target.bw = true;
+    if (w.weight != null) { target.weight = w.weight; target.unit = w.unit; }
+  }
+
+  const schemes = items.filter((x) => x.type === 'scheme');
+
+  // 2. Hands, effort, rest, holds and flags go on the nearest sets in the same chunk.
+  const leftovers = [];
+  for (let p = 0; p < items.length; p++) {
+    const m = items[p];
+    if (m.type !== 'mod') continue;
+    const before = items.slice(0, p).reverse().find((x) => x.type === 'scheme');
+    const after = items.slice(p + 1).find((x) => x.type === 'scheme');
+    let target = null;
+    if (before && before.chunk === m.chunk) target = before;
+    else if (after && after.chunk === m.chunk) target = after;
+    else if (m.key === 'hand') target = null;
+    else if (m.key === 'warmup' && after) target = after;
+    else if (before) target = before;
+    else if (after) target = after;
+    if (!target && (m.key === 'seconds' || m.key === 'distance')) {
+      target = { type: 'scheme', chunk: m.chunk };
+      items.splice(p, 0, target);
+      schemes.push(target);
+      p++;
+    }
+    if (!target) { leftovers.push(m); continue; }
+    switch (m.key) {
+      case 'seconds': target.seconds = m.value; break;
+      case 'distance': target.distance = m.value.value; target.dUnit = m.value.unit; break;
+      case 'warmup':
+        for (const s of schemes) if (s.chunk === target.chunk) s.warmup = true;
+        break;
+      default: (target.mods ||= []).push(m);
+    }
+  }
+
+  // 3. Sets with no weight carry the last weight forward ("225x5, x5, x4").
+  let lastLoad = ctx.lastLoad || null;
+  const ordered = items.filter((x) => x.type === 'scheme');
+  for (const s of ordered) {
+    if (hasLoad(s)) {
+      lastLoad = s.weightList ? { weight: s.weightList[s.weightList.length - 1], unit: s.unit } : { weight: s.weight, unit: s.unit, level: s.level, bw: s.bw };
+      continue;
+    }
+    if (lastLoad && kind !== 'hang') {
+      if (lastLoad.level) s.level = lastLoad.level;
+      if (lastLoad.weight != null) { s.weight = lastLoad.weight; s.unit = lastLoad.unit; }
+      if (lastLoad.bw) s.bw = true;
+    }
+  }
+  ctx.lastLoad = lastLoad;
+
+  // 4. Spell each scheme out as individual sets.
+  const sets = [];
+  for (const s of ordered) {
+    const out = expand(s, kind);
+    // Pull-ups, dips, hangs and planks are body-weight work even when nobody writes "bw".
+    if (ex?.bodyweight) for (const o of out) o.bodyweight = true;
+    sets.push(...out);
+  }
+
+  // Mods that found no sets: a "last set 4 reps" refers to the sets before it on the line.
+  for (const m of leftovers) {
+    if (m.key === 'hand') {/* kept in the note */}
+  }
+
+  const noteText = buildNote(notes, leftovers);
+  return { sets, note: noteText, gear: [...gear] };
+}
+
+function expand(s, kind) {
+  const n = s.repsList ? s.repsList.length : s.weightList ? s.weightList.length : s.secondsList ? s.secondsList.length : Math.max(1, Math.min(s.sets || 1, 50));
+  const out = [];
+  for (let k = 0; k < n; k++) {
+    const set = {};
+    const reps = s.repsList ? s.repsList[k] : s.reps;
+    if (reps != null) set.reps = reps;
+    const weight = s.weightList ? s.weightList[k] : s.weight;
+    if (s.bw) set.bodyweight = true;
+    if (weight != null) { set.weight = round(weight); set.unit = s.unit || 'lb'; }
+    if (s.level) set.level = normaliseLevel(s.level);
+    const secs = s.secondsList ? s.secondsList[k] : s.seconds;
+    if (secs != null) set.seconds = round(secs);
+    if (s.distance != null) { set.distance = s.distance; set.distanceUnit = s.dUnit; }
+    if (s.warmup) set.warmup = true;
+    out.push(set);
+  }
+  if (s.amrap && out.length) out[out.length - 1].amrap = true;
+  if (s.amrapLast && out.length) out[out.length - 1].amrap = true;
+  for (const m of s.mods || []) {
+    const last = out[out.length - 1];
+    switch (m.key) {
+      case 'hand': for (const o of out) o.side = m.value; break;
+      case 'rpe': for (const o of out) o.rpe = m.value; break;
+      case 'rir': for (const o of out) o.rir = m.value; break;
+      case 'rest': for (const o of out) o.rest = m.value; break;
+      case 'tempo': for (const o of out) o.tempo = m.value; break;
+      case 'failed': if (last) last.failed = true; break;
+      case 'amrap': if (last) last.amrap = true; break;
+      case 'pr': if (last) last.pr = true; break;
+      case 'lastReps': if (last) last.reps = m.value; break;
+      default: break;
+    }
+  }
+  return out;
+}
+
+function normaliseLevel(level) {
+  if (GRIPPER_LEVELS.includes(level)) return level;
+  const n = String(level).replace(/^#/, '');
+  return `#${n}`;
+}
+
+function buildNote(notes, leftovers) {
+  if (!notes.length) return '';
+  // Group the leftover words by chunk and keep each run as it was written.
+  const byChunk = new Map();
+  for (const n of notes) {
+    if (!byChunk.has(n.chunk)) byChunk.set(n.chunk, []);
+    byChunk.get(n.chunk).push(n.tok);
+  }
+  const parts = [];
+  for (const toks of byChunk.values()) {
+    const ws = toks.map((t) => t.raw.toLowerCase().replace(/[^a-z']/g, '')).filter(Boolean);
+    if (!ws.length || ws.every((w) => FILLER.has(w))) continue;
+    // Keep the original wording between the first and last kept word.
+    let a = 0;
+    let b = toks.length - 1;
+    const filler = (t) => FILLER.has(t.raw.toLowerCase().replace(/[^a-z']/g, '')) || !/[a-z0-9]/i.test(t.raw);
+    while (a < b && filler(toks[a])) a++;
+    while (b > a && filler(toks[b])) b--;
+    const text = toks.slice(a, b + 1).map((t) => t.raw).join(' ').replace(/\s+([!?.,])/g, '$1').trim();
+    if (text) parts.push(text);
+  }
+  return parts.join(', ');
+}
+
+/** True when a stretch of text holds anything that reads as a set. */
+function hasData(tokens) {
+  return tokens.some((t) => t.type === 'NUM' || t.type === 'LEVEL' || t.type === 'PLATES');
+}
+
+function splitLines(text) {
+  const out = [];
+  const physical = text.replace(/\r/g, '').split('\n');
+  physical.forEach((line, lineNo) => {
+    let l = line.replace(/^\s*(?:[-*•>]+|\d{1,2}[.)])\s+/, '');
+    const parts = l.split(/;|\s+(?:and\s+)?then\s+|[.!?]+\s+(?=\S)/i);
+    parts.forEach((p, k) => { if (p.trim()) out.push({ text: p.trim(), lineNo, first: k === 0 }); });
+  });
+  return out;
+}
+
+const DATE_RE = /^\s*(?:\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?|(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?:day)?\b|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2})/i;
+
+const GRIPPER = buildIndex().exercises.find((e) => e.name === 'Gripper');
+const DATE_ANYWHERE = /\b(?:0?[1-9]|1[0-2])[/.](?:0?[1-9]|[12]\d|3[01])(?:[/.](?:\d{2}|\d{4}))?\b/g;
+
+/**
+ * Parse a typed workout note.
+ *
+ * @param {string} text   The note, e.g. "deadlift 3x5 @ 405, grip gave out".
+ * @param {object} [options]
+ * @param {'lb'|'kg'} [options.unit='lb']  Unit for weights written without one. Once a note writes
+ *                                          kg (or lb) anywhere, later bare weights follow it.
+ * @param {Array}  [options.exercises]      Extra exercises, same shape as EXERCISES, checked first.
+ * @param {boolean|Function} [options.fuzzy=true] Guess the name when it looks like a typo of a known
+ *                                          exercise. Pass false to turn off, or your own matcher.
+ * @returns {{entries: Array, notes: string[]}}
+ */
+function parseNote(text, options = {}) {
+  const index = options.index || buildIndex(options.exercises || []);
+  const ctx = { unit: options.unit === 'kg' ? 'kg' : 'lb' };
+  const entries = [];
+  const notes = [];
+  if (typeof text !== 'string' || !text.trim()) return { entries, notes };
+
+  // Once a note says kg (or lb), assume the rest of it does too.
+  const firstUnit = text.toLowerCase().match(/\d\s*(kgs?|kilos?|lbs?|pounds?)\b/);
+  if (firstUnit) ctx.unit = firstUnit[1].startsWith('k') ? 'kg' : 'lb';
+
+  let lastEntry = null;
+  let lastLineNo = -1;
+
+  const addEntry = (ex, written, segText, variant) => {
+    const tokens = tokenize(segText);
+    const local = { unit: ctx.unit, lastLoad: null };
+    const res = interpret(tokens, ex, local);
+    const entry = {
+      // "zottman curl" is a curl we don't list: name it as written and point at the closest lift.
+      exercise: variant ? titleCase(`${variant} ${sameWords(written, ex.name) ? ex.name : singular(written)}`) : ex.name,
+      written: written.trim(),
+      category: ex.category || null,
+      known: !variant && !ex.unknown,
+      sets: res.sets,
+    };
+    if (variant) entry.base = ex.name;
+    if (ex.fuzzy) entry.guessed = true;
+    if (res.note) entry.note = res.note;
+    if (res.gear.length) entry.gear = res.gear;
+    Object.defineProperty(entry, '_ex', { value: ex, enumerable: false });
+    Object.defineProperty(entry, '_ctx', { value: local, enumerable: false });
+    entries.push(entry);
+    return entry;
+  };
+
+  const appendTo = (entry, segText) => {
+    const tokens = tokenize(segText);
+    const res = interpret(tokens, entry._ex, entry._ctx);
+    entry.sets.push(...res.sets);
+    if (res.note) entry.note = entry.note ? `${entry.note}, ${res.note}` : res.note;
+    if (res.gear.length) entry.gear = [...new Set([...(entry.gear || []), ...res.gear])];
+  };
+
+  const addNote = (s, lineNo, sameLine) => {
+    const clean = s.replace(/^[\s,:;-]+|[\s,:;-]+$/g, '');
+    if (!clean) return;
+    if (lastEntry && sameLine) lastEntry.note = lastEntry.note ? `${lastEntry.note}, ${clean}` : clean;
+    else notes.push(clean);
+  };
+
+  for (const line of splitLines(text)) {
+    const sameLine = line.lineNo === lastLineNo && !line.first;
+    const mentions = findMentions(line.text, index);
+
+    // Only names followed by numbers start a new exercise mid-line; "felt like my squat" stays a note.
+    const real = mentions.filter((m, k) => {
+      if (k === 0) return true;
+      const nextStart = mentions[k + 1]?.start ?? line.text.length;
+      return hasData(tokenize(line.text.slice(m.end, nextStart)));
+    });
+
+    if (!real.length) {
+      const tokens = tokenize(line.text);
+      // A heading like "Leg day 12/13" or "Mon - push": a date, and nothing else that looks like training.
+      const withoutDates = line.text.replace(DATE_ANYWHERE, ' ');
+      const isDate = (DATE_RE.test(line.text) || withoutDates !== line.text) && !/\d\s*x\s*\d/i.test(line.text) && !hasData(tokenize(withoutDates));
+      const isBodyweightReading = tokens[0]?.type === 'BW' && !tokens.some((t) => t.type === 'X');
+      if (!hasData(tokens) || isDate || isBodyweightReading) { addNote(line.text, line.lineNo, sameLine); continue; }
+
+      // Leading words before the first number might be an exercise we don't know ("zottman curl 3x10").
+      const firstData = tokens.findIndex((t) => t.type !== 'WORD' && t.type !== 'SEP');
+      const lead = tokens.slice(0, firstData).filter((t) => t.type === 'WORD').map((t) => t.raw);
+      const named = lead.filter((w) => !NOT_A_NAME.has(w.toLowerCase().replace(/[^a-z']/g, '')));
+      if (named.length && /[a-z]{3,}/i.test(named.join(' ')) && (line.first || !lastEntry)) {
+        const leadText = line.text.slice(0, tokens[firstData]?.start ?? line.text.length);
+        const fuzzy = options.fuzzy === false ? null : typeof options.fuzzy === 'function' ? options.fuzzy : guessExercise;
+        const guess = fuzzy ? fuzzy(leadText.trim(), index) : null;
+        const ex = guess ? { ...guess.exercise, fuzzy: true } : { name: titleCase(named.join(' ')), category: null, kind: 'reps', unknown: true };
+        lastEntry = addEntry(ex, leadText, line.text.slice(leadText.length));
+        lastLineNo = line.lineNo;
+        continue;
+      }
+      // Numbers with no name carry on the exercise above ("225x5" under "Squat").
+      if (lastEntry) appendTo(lastEntry, line.text);
+      // "#1 x 6 RH" with no name: a CoC-style number means a gripper.
+      else if (tokens.some((t) => t.type === 'LEVEL')) lastEntry = addEntry({ ...GRIPPER, fuzzy: true }, '', line.text);
+      else lastEntry = addEntry({ name: null, category: null, kind: 'reps', unknown: true }, '', line.text);
+      lastLineNo = line.lineNo;
+      continue;
+    }
+
+    // Text before the first name: numbers move onto that exercise, words become a note or a variant name.
+    const first = real[0];
+    let prefix = line.text.slice(0, first.start);
+    let variant = null;
+    const pw = words(prefix);
+    if (pw.length && /^\s*$/.test(prefix.slice(pw[pw.length - 1].end))) {
+      const take = [];
+      for (let k = pw.length - 1; k >= 0; k--) {
+        const key = pw[k].raw.toLowerCase();
+        if (/\d/.test(key) || NOT_A_NAME.has(key) || /^(?:r|l|rh|lh|kb|db|bb)$/.test(key)) break;
+        if (k < pw.length - 1 && !/^\s+$/.test(prefix.slice(pw[k].end, pw[k + 1].start))) break;
+        take.unshift(pw[k]);
+      }
+      if (take.length) {
+        variant = take.map((w) => w.raw).join(' ');
+        prefix = prefix.slice(0, take[0].start);
+      }
+    }
+    const prefixTokens = tokenize(prefix);
+    const prefixUseful = prefixTokens.some((t) => t.type !== 'WORD' && t.type !== 'SEP');
+    if (!prefixUseful && prefix.trim()) addNote(prefix, line.lineNo, sameLine);
+
+    real.forEach((m, k) => {
+      const end = real[k + 1]?.start ?? line.text.length;
+      let seg = line.text.slice(m.end, end);
+      if (k === 0 && prefixUseful) seg = `${prefix} ${seg}`;
+      const ex = m.exercise;
+      if (!hasData(tokenize(seg)) && lastEntry && lastEntry._ex === ex && !seg.trim()) return; // repeated name, nothing new
+      lastEntry = addEntry(ex, m.text, seg, k === 0 ? variant : null);
+    });
+    lastLineNo = line.lineNo;
+  }
+
+  return { entries, notes };
+}
+
+window.WNP = { parseNote, EXERCISES };
+})();
+</script>
+<script>
+(function () {
+  const examples = [
+    ['Barbell', 'squat 315x5x3\nbench 225 x 5, 5, 4 @8\nOHP 3 sets of 8 at 115, last set amrap 10'],
+    ['Grip', 'coc #1.5 x3 RH, x1 LH\nplate pinch 2x25 for 40s\nhub 35lb x2 each hand\nwrist roller 3 trips 15lb'],
+    ['Strongman', 'log 3x2 @ 250\nyoke 700 2x40ft\nfarmers 100kg per hand 4x20m\natlas stones 300 x 1, missed 330'],
+    ['Messy', 'Leg day 12/13\nsqaut 225 5x5 easy\nrdl 3x10 185 w/ straps\nleg press 6 plates 3x12\ncalves 4x15'],
+  ];
+  const $ = (id) => document.getElementById(id);
+  const box = $('examples');
+  for (const [name, text] of examples) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = name;
+    b.onclick = () => { $('note').value = text; render(); };
+    box.appendChild(b);
+  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fmt = {
+    load: (s) => s.level ? s.level : s.weight != null ? `${s.bodyweight ? 'BW + ' : ''}${s.weight} ${s.unit}` : s.bodyweight ? 'BW' : '',
+    work: (s) => s.reps != null ? `${s.reps} reps` : s.seconds != null ? `${s.seconds} s` : '',
+    dist: (s) => s.distance != null ? `${s.distance} ${s.distanceUnit}` : '',
+    extra: (s) => [s.side && ({ R: 'right', L: 'left', each: 'each side', both: 'both' }[s.side] || s.side), s.rpe != null && `RPE ${s.rpe}`,
+      s.rir != null && `${s.rir} RIR`, s.rest != null && `rest ${s.rest}s`, s.tempo && `tempo ${s.tempo}`, s.warmup && 'warm-up',
+      s.amrap && 'AMRAP', s.failed && 'missed', s.pr && 'PR'].filter(Boolean).join(', '),
+  };
+  function render() {
+    const t0 = performance.now();
+    const res = window.WNP.parseNote($('note').value, { unit: $('kg').checked ? 'kg' : 'lb' });
+    const ms = performance.now() - t0;
+    const parts = res.entries.map((e) => {
+      const tags = [e.category, !e.known && (e.base ? `like ${e.base}` : 'not in the list'), e.guessed && `guessed from "${e.written}"`]
+        .filter(Boolean).map((t) => `<span class="tag">${esc(t)}</span>`).join('');
+      const hasDist = e.sets.some((s) => s.distance != null);
+      const rows = e.sets.map((s, k) => `<tr><td>${k + 1}</td><td>${esc(fmt.load(s))}</td><td>${esc(fmt.work(s))}</td>${hasDist ? `<td>${esc(fmt.dist(s))}</td>` : ''}<td>${esc(fmt.extra(s))}</td></tr>`).join('');
+      return `<div class="entry"><span class="name">${esc(e.exercise ?? '(no name)')}</span>${tags}
+        ${e.sets.length ? `<table><tr><th>Set</th><th>Load</th><th>Work</th>${hasDist ? '<th>Distance</th>' : ''}<th>Details</th></tr>${rows}</table>` : ''}
+        ${e.note ? `<div class="note">Note: ${esc(e.note)}</div>` : ''}${e.gear ? `<div class="note">Gear: ${esc(e.gear.join(', '))}</div>` : ''}</div>`;
+    });
+    if (res.notes.length) parts.push(`<div class="entry"><span class="name">Other notes</span><div class="note">${res.notes.map(esc).join('<br>')}</div></div>`);
+    $('out').innerHTML = parts.join('') || '<p class="empty">Nothing to read yet. Try "deadlift 3x5 @ 405".</p>';
+    $('json').textContent = JSON.stringify(res, null, 2);
+    $('time').textContent = `Read in ${ms.toFixed(1)} ms, on your device.`;
+  }
+  $('note').addEventListener('input', render);
+  $('kg').addEventListener('change', render);
+  render();
+})();
+</script>
+</body>
+</html>
