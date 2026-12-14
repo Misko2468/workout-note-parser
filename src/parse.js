@@ -620,6 +620,26 @@ function withTypos(text, mentions, index, fuzzy) {
     }
   }
 
+  // A known word followed by a misspelled one: "pinch blok" is Pinch Block, not Plate Pinch and a stray word.
+  for (const m of [...out]) {
+    if (m.exercise.fuzzy) continue;
+    const after = tokens.filter((t) => t.start >= m.end);
+    const run = [];
+    for (const t of after) {
+      const prev = run[run.length - 1] || { end: m.end };
+      if (run.length >= 2 || !nameWord(t) || inMention(t.start) || !/^\s+$/.test(text.slice(prev.end, t.start))) break;
+      run.push(t);
+    }
+    for (let n = run.length; n >= 1; n--) {
+      const end = run[n - 1].end;
+      const guess = fuzzy(text.slice(m.start, end), index);
+      if (guess && guess.exercise.name !== m.exercise.name && guess.distance <= 1.5) {
+        out[out.indexOf(m)] = { exercise: { ...guess.exercise, fuzzy: true }, alias: guess.alias, start: m.start, end, text: text.slice(m.start, end) };
+        break;
+      }
+    }
+  }
+
   // Unknown words right before numbers, at the start of the line or after a comma: maybe a misspelled name.
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i];
