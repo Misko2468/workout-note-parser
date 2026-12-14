@@ -142,5 +142,27 @@
   {"id": "h-131", "group": "phone typing", "note": "FARMERS 250 × 3 × 100FT", "expect": [{"exercise": "Farmer's Walk", "sets": [{"n": 3, "weight": 250, "unit": "lb", "distance": 100, "distanceUnit": "ft"}]}]},
   {"id": "h-132", "group": "phone typing", "note": "Pull ups: 12, 10, 8 💪", "expect": [{"exercise": "Pull-Up", "sets": [{"reps": 12, "bodyweight": true}, {"reps": 10, "bodyweight": true}, {"reps": 8, "bodyweight": true}]}]},
   {"id": "h-133", "group": "phone typing", "note": "Bench Pressed 225 x 5,5,5", "expect": [{"exercise": "Bench Press", "sets": [{"n": 3, "weight": 225, "unit": "lb", "reps": 5}]}]},
-  {"id": "h-134", "group": "phone typing", "note": "squat 5x5 275 ⭐⭐⭐", "expect": [{"exercise": "Back Squat", "sets": [{"n": 5, "weight": 275, "unit": "lb", "reps": 5}]}], "session": {"rating": 3}}
+  {"id": "h-134", "group": "phone typing", "note": "squat 5x5 275 ⭐⭐⭐", "expect": [{"exercise": "Back Squat", "sets": [{"n": 5, "weight": 275, "unit": "lb", "reps": 5}]}], "session": {"rating": 3}},
+
+  {"id": "h-135", "group": "training styles", "note": "incline bench 185x8 drop to 135x12", "expect": [{"exercise": "Incline Bench Press", "sets": [{"weight": 185, "unit": "lb", "reps": 8}, {"weight": 135, "unit": "lb", "reps": 12}]}]},
+  {"id": "h-136", "group": "training styles", "note": "B1 rdl 3x8 225\nB2 leg curls 3x12 90", "expect": [{"exercise": "Romanian Deadlift", "sets": [{"n": 3, "weight": 225, "unit": "lb", "reps": 8}]}, {"exercise": "Leg Curl", "sets": [{"n": 3, "weight": 90, "unit": "lb", "reps": 12}]}]},
+  {"id": "h-137", "group": "training styles", "note": "ohp 135x5, same, same, same", "expect": [{"exercise": "Overhead Press", "sets": [{"n": 4, "weight": 135, "unit": "lb", "reps": 5}]}]},
+  {"id": "h-138", "group": "training styles", "note": "5 rounds: 10 kb swings, 10 push ups", "expect": [{"exercise": "Kettlebell Swing", "sets": [{"n": 5, "reps": 10}]}, {"exercise": "Push-Up", "sets": [{"n": 5, "reps": 10, "bodyweight": true}]}]},
+  {"id": "h-139", "group": "training styles", "note": "EMOM 12 min power clean 2 reps 185", "expect": [{"exercise": "Power Clean", "sets": [{"n": 12, "weight": 185, "unit": "lb", "reps": 2}]}]},
+  {"id": "h-140", "group": "training styles", "note": "squat top set 455x2, then 3x5 385", "expect": [{"exercise": "Back Squat", "sets": [{"weight": 455, "unit": "lb", "reps": 2}, {"n": 3, "weight": 385, "unit": "lb", "reps": 5}]}]},
+  {"id": "h-141", "group": "training styles", "note": "superset curls 3x10 75 with skull crushers 3x10 65", "expect": [{"exercise": "Barbell Curl", "sets": [{"n": 3, "weight": 75, "unit": "lb", "reps": 10}]}, {"exercise": "Skull Crusher", "sets": [{"n": 3, "weight": 65, "unit": "lb", "reps": 10}]}]},
+  {"id": "h-142", "group": "training styles", "note": "bench 4 singles at 315", "expect": [{"exercise": "Bench Press", "sets": [{"n": 4, "weight": 315, "unit": "lb", "reps": 1}]}]},
+  {"id": "h-143", "group": "training styles", "note": "lateral raises 25s x15 drop 15s x15", "expect": [{"exercise": "Lateral Raise", "sets": [{"weight": 25, "unit": "lb", "reps": 15}, {"weight": 15, "unit": "lb", "reps": 15}]}]},
+  {"id": "h-144", "group": "training styles", "note": "3 rounds of 8 pull ups and 12 dips", "expect": [{"exercise": "Pull-Up", "sets": [{"n": 3, "reps": 8, "bodyweight": true}]}, {"exercise": "Dip", "sets": [{"n": 3, "reps": 12, "bodyweight": true}]}]},
+
+  {"id": "h-145", "group": "gym slang", "note": "squat 3 plates and a 25 x3", "expect": [{"exercise": "Back Squat", "sets": [{"weight": 365, "unit": "lb", "reps": 3}]}]},
+  {"id": "h-146", "group": "gym slang", "note": "bench plate and a dime 3x10", "expect": [{"exercise": "Bench Press", "sets": [{"n": 3, "weight": 155, "unit": "lb", "reps": 10}]}]},
+  {"id": "h-147", "group": "gym slang", "note": "deadlift 5 wheels for a single", "expect": [{"exercise": "Deadlift", "sets": [{"weight": 495, "unit": "lb", "reps": 1}]}]},
+  {"id": "h-148", "group": "gym slang", "note": "front squat just the bar 2x10", "expect": [{"exercise": "Front Squat", "sets": [{"n": 2, "weight": 45, "unit": "lb", "reps": 10}]}]},
+  {"id": "h-149", "group": "gym slang", "note": "db rows the 90s 3x10", "expect": [{"exercise": "Dumbbell Row", "sets": [{"n": 3, "weight": 90, "unit": "lb", "reps": 10}]}]},
+  {"id": "h-150", "group": "gym slang", "note": "incline db press pair of 70s x8, x8, x7", "expect": [{"exercise": "Incline Dumbbell Press", "sets": [{"n": 2, "weight": 70, "unit": "lb", "reps": 8}, {"weight": 70, "unit": "lb", "reps": 7}]}]},
+  {"id": "h-151", "group": "gym slang", "note": "deadlift 4 plates for a triple", "expect": [{"exercise": "Deadlift", "sets": [{"weight": 405, "unit": "lb", "reps": 3}]}]},
+  {"id": "h-152", "group": "gym slang", "note": "log 2 hundy for 5 doubles", "expect": [{"exercise": "Log Press", "sets": [{"n": 5, "weight": 200, "unit": "lb", "reps": 2}]}]},
+  {"id": "h-153", "group": "gym slang", "note": "bench 2 plates + 5 x3", "expect": [{"exercise": "Bench Press", "sets": [{"weight": 235, "unit": "lb", "reps": 3}]}]},
+  {"id": "h-154", "group": "gym slang", "note": "squat 405 double", "expect": [{"exercise": "Back Squat", "sets": [{"weight": 405, "unit": "lb", "reps": 2}]}]}
 ]
