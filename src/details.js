@@ -32,7 +32,7 @@ function pieces(text, re) {
 const negated = (text, at) => /\b(?:no|not|without|w\/o|skipped|forgot|didn'?t\s+(?:use|take|have|need)|never)\s+(?:\w+\s+)?$/i.test(text.slice(Math.max(0, at - 24), at));
 
 // ---- rating ----
-function findRating(text, blank) {
+function findRating(text, blank, hasExercise = () => false) {
   // Star glyphs: ★★★★☆ or four star emoji.
   let m = text.match(/[★⭐]{1,5}(?:\s*[☆✩]{0,4})/u);
   if (m) {
@@ -72,6 +72,10 @@ function findRating(text, blank) {
     // "3/5 tired today", "4/5 felt good": the same, with how it felt after it.
     m = c.text.match(/^\s*([1-5])\s*\/\s*5(?=\s+(?:tired|today|felt|feeling|good|great|solid|decent|ok(?:ay)?|meh|rough|bad|sluggish|strong|weak|fine)\b)/i);
     if (m && text.slice(0, c.start).trim()) { blank(c.start, c.start + m[0].length); return Number(m[1]); }
+    // "4/5 legs smoked": a rating then words, with no lift or other numbers after it.
+    m = c.text.match(/^\s*([1-5])\s*\/\s*5\s+(?=[a-z])(?!(?:sets?|reps?|rounds?|done|complete|completed|made|hit)\b)/i);
+    const after = m ? c.text.slice(m[0].length) : '';
+    if (m && text.slice(0, c.start).trim() && !/\d/.test(after) && !hasExercise(after)) { blank(c.start, c.start + m[0].length); return Number(m[1]); }
   }
   return null;
 }
@@ -181,7 +185,7 @@ export function readDetails(text, hasExercise = () => false) {
     }
   };
 
-  const rating = findRating(text, blank);
+  const rating = findRating(text, blank, hasExercise);
   if (rating) session.rating = rating;
 
   // Title and date: a first line that names the day rather than a lift.
