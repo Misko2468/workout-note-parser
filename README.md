@@ -34,7 +34,7 @@ dedlfit 1x5 425, grip rolled on the last one. 4/5 stars, used chalk
 
 **Try it in your browser:** [misko2468.github.io/workout-note-parser](https://misko2468.github.io/workout-note-parser/)
 (or download the repo and double-click `docs/index.html`; it works offline).
-It's a test dashboard: type your own notes and see what it reads, load any of the 677 example notes to compare
+It's a test dashboard: type your own notes and see what it reads, load any of the 697 example notes to compare
 against the hand-written answer, run them all for a score, and save a report when it reads something wrong.
 Each reading says whether it's **sure**, and a lift it can't read says **did you mean ...?**
 
@@ -82,7 +82,8 @@ written and scored *before* the parser was changed to handle them, so the first-
 | Round 7: 20 more unseen crazy misspellings after those fixes, first run | 20 | 19 (95%) |
 | Round 8: 20 more crazy misspellings (`SQUATTTTT`, `dlft`, `ohhp`, `shoulderpres dumbels`), written first, first run | 20 | 19 (95%) |
 | Round 8: 20 more unseen crazy misspellings after that fix (`bneh`, `deadlfit romanian`), first run | 20 | 18 (90%) |
-| Main set today (`bench/notes.json`) | 463 | 463 (100%) |
+| Round 9: 20 more crazy misspellings (`inclyne benhc`, `sklul crushres`, `lgpress`), written first, first run | 20 | 19 (95%) |
+| Main set today (`bench/notes.json`) | 483 | 483 (100%) |
 | Held-out set today (`bench/holdout.json`) | 214 | 214 (100%) |
 
 "Fully right" is strict: one wrong field anywhere in a multi-exercise note, or one wrong workout detail, counts the
@@ -91,11 +92,11 @@ tests caught, and every fix is its own commit with its before and after score.
 
 ```
 $ node bench/run.js
-Workout note parser benchmark (notes.json): 463 hand-checked notes
+Workout note parser benchmark (notes.json): 483 hand-checked notes
 
-  Notes parsed exactly right: 463/463 (100.0%)
-  Fields right:               6284/6284 (100.0%)
-  Speed:                      2.18 ms per note, no AI, no network
+  Notes parsed exactly right: 483/483 (100.0%)
+  Fields right:               6540/6540 (100.0%)
+  Speed:                      2.08 ms per note, no AI, no network
 ```
 
 ## Does it know when it might be wrong?
@@ -112,16 +113,16 @@ It's not sure when a lift isn't known, was read as a kind of another lift, or wa
 right next to a number (`rp 8`, `3 snec`), when a leftover word is a letter or two off a gym word (`waremup`,
 `fiev`), when numbers were left over, or when the numbers are ones nobody could lift.
 
-To score it, `bench/check.js` takes all 677 example notes and makes typo versions of them (1 to 3 typos each, the
+To score it, `bench/check.js` takes all 697 example notes and makes typo versions of them (1 to 3 typos each, the
 first letter left alone), then checks every reading against the hand-written answer. On typo versions it had never
 seen (`node bench/check.js --unseen`):
 
 | | |
 |---|---|
-| Wrong readings it flagged as not sure | 89.4% |
-| Wrong exercises or sets it flagged | 93.2% |
-| Right readings it called sure | 85.1% |
-| Clean example notes called sure | 657 of 677 (97%) |
+| Wrong readings it flagged as not sure | 89.2% |
+| Wrong exercises or sets it flagged | 92.7% |
+| Right readings it called sure | 84.0% |
+| Clean example notes called sure | 674 of 697 (97%) |
 
 The typo test is meant to be hard, so about 4 in 10 of those notes get flagged; on the clean notes it's about 3 in
 100, and those are mostly the crazy misspellings, which are flagged on purpose.
@@ -316,7 +317,8 @@ node scripts/build-demo.js     # rebuild the test dashboard after changing src/ 
   like "stars" next to it is left alone because it could be a date, and food is kept as written, not counted.
 - A typo with the wrong first letter (`eadlift`, `vench`, `nench prss`), a key held down (`sqwaaat`), jumbled
   letters (`bneh`) or words in the wrong order (`curl hammer`, `shoulderpres dumbels`) is read only when one lift is
-  clearly closest, and the wild ones are marked not sure. Real kinds of a lift that look like a typo
+  clearly closest, and the wild ones are marked not sure. When two lifts are equally close and only one is an
+  everyday gym lift (`lgpress`: Leg Press or Log Press), it takes that one and offers the other. Real kinds of a lift that look like a typo
   (`hack squat`, `belt squat`, `z press`) are kept as written. A name that's close to two lifts is left for the app
   to ask about.
 
