@@ -69,6 +69,9 @@ function findRating(text, blank) {
   for (const c of pieces(text, CLAUSE_SPLIT)) {
     m = c.text.match(/^\s*([1-5])\s*\/\s*5\s*$/);
     if (m && text.slice(0, c.start).trim()) { blank(c.start, c.end); return Number(m[1]); }
+    // "3/5 tired today", "4/5 felt good": the same, with how it felt after it.
+    m = c.text.match(/^\s*([1-5])\s*\/\s*5(?=\s+(?:tired|today|felt|feeling|good|great|solid|decent|ok(?:ay)?|meh|rough|bad|sluggish|strong|weak|fine)\b)/i);
+    if (m && text.slice(0, c.start).trim()) { blank(c.start, c.start + m[0].length); return Number(m[1]); }
   }
   return null;
 }
