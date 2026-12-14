@@ -64,6 +64,12 @@ function findRating(text, blank) {
     m = t.match(/\b(?:rated?|rating)(?:\s+(?:it|this|today|the\s+session|the\s+workout))?\s*:?\s*(?:a\s+)?([1-5])(?![\d/x.])/i);
     if (m) { blank(piece.start + m.index, piece.start + m.index + m[0].length); return Number(m[1]); }
   }
+  // A bare "4/5" as its own clause after the training ("bench 5x5 225. 5/5"). At the very start of
+  // a note it's more likely a date, so it's left alone there.
+  for (const c of pieces(text, CLAUSE_SPLIT)) {
+    m = c.text.match(/^\s*([1-5])\s*\/\s*5\s*$/);
+    if (m && text.slice(0, c.start).trim()) { blank(c.start, c.end); return Number(m[1]); }
+  }
   return null;
 }
 
@@ -77,10 +83,10 @@ const GEAR = [
 ];
 const FOOD = /\b(?:ate|eat|eating|eaten|drank|breakfast|lunch|dinner|snack|meal|fasted|eggs?|toast|banana|oats|oatmeal|rice|chicken|steak|beef|bagel|pizza|burger|sandwich|protein\s+(?:shake|bar)|shake|coffee|espresso|monster|red\s*bull|energy\s+drink|celsius|water|gatorade|carbs?|fruit|apple|yogurt|cereal|pasta|potatoes?|candy|donut|pancakes?|waffles?|smoothie)\b/i;
 
-const STOP = /\b(?:stopped|quit|bailed|called\s+it|cut\s+(?:it\s+|the\s+session\s+|the\s+workout\s+)?short|left\s+early|ended\s+early|(?:didn'?t|did\s+not|couldn'?t|could\s+not)\s+finish|had\s+to\s+(?:stop|leave|go|bail)|too\s+\w+\s+to\s+(?:finish|continue|keep\s+going|do\s+(?:the\s+)?rest)|ran\s+out\s+of\s+time|skipped\s+the\s+rest)\b/i;
+const STOP = /\b(?:stopped|quit|bailed|called\s+it|cut\s+(?:it\s+|the\s+session\s+|the\s+workout\s+)?short|left\s+early|ended\s+early|(?:didn'?t|did\s+not|couldn'?t|could\s+not)\s+finish|had\s+to\s+(?:stop|leave|go|bail)|too\s+\w+\s+to\s+(?:finish|continue|keep\s+going|do\s+(?:the\s+)?rest)|too\s+(?:tired|gassed|beat|exhausted|sore|cooked|fried|hurt)\s+(?:for|to\s+do)\s+|ran\s+out\s+of\s+time|skipped\s+the\s+rest)\b/i;
 const NOT_STOP = /\bdead\s+stop|\bstopped\s+(?:at\s+the\s+bottom|dead)|\bpin\s+stop/i;
 const REASONS = [
-  ['pain', /\b(?:hurt\w*|pain\w*|tweak\w*|injur\w*|pulled|strain\w*|sprain\w*|ach(?:e|es|ing|y)|flared|twinge)\b/i],
+  ['pain', /\b(?:hurt\w*|pain\w*|tweak\w*|injur\w*|pulled|strain\w*|sprain\w*|ach(?:e|es|ing|y)|flared|twinge|bugging|bothering|acting\s+up|cranky)\b/i],
   ['time', /\b(?:time|late|had\s+to\s+(?:leave|go)|work|class|appointment|pick\s+up)\b/i],
   ['tired', /\b(?:tired|exhausted|gassed|fatigued?|drained|wiped|no\s+energy|sleepy|beat|cooked|fried)\b/i],
   ['equipment', /\b(?:packed|busy|crowded|rack(?:s)?\s+(?:was|were)\s+taken|no\s+(?:free\s+|open\s+)?(?:racks?|bench(?:es)?|bars?|plates|platforms?|equipment|machines?)|taken|occupied|broken|closed|out\s+of\s+order)\b/i],
@@ -98,8 +104,8 @@ const TAGS = [
 
 // ---- what hurt ----
 const PARTS = ['lower back', 'upper back', 'hamstring', 'shoulder', 'forearm', 'fingers', 'finger', 'thumb', 'wrist', 'elbow', 'bicep', 'tricep', 'knee', 'ankle', 'neck', 'back', 'hip', 'hand', 'foot', 'groin', 'glute', 'quad', 'calf', 'chest', 'pec', 'trap', 'lat'];
-const HURT = /^\s*(?:(?:is|was|were|are|kinda|kind\s+of|a\s+bit|a\s+little|got|started|starting\s+to|still|really|feels|felt|been)\s+)*(?:hurt\w*|pain\w*|tweak\w*|injur\w*|pulled|strain\w*|sprain\w*|ach(?:e|es|ing|y)|flared(?:\s+up)?|twinge\w*|banged\s+up|popped|messed\s+up|jacked\s+up)\b/i;
-const HURT_ANY = /\b(?:hurt\w*|pain\w*|tweak\w*|injur\w*|strain\w*|sprain\w*|ach(?:e|es|ing|y)|flared|twinge\w*|banged\s+up|messed\s+up)\b/i;
+const HURT = /^\s*(?:(?:is|was|were|are|kinda|kind\s+of|a\s+bit|a\s+little|got|started|starting\s+to|still|really|feels|felt|been)\s+)*(?:hurt\w*|pain\w*|tweak\w*|injur\w*|pulled|strain\w*|sprain\w*|ach(?:e|es|ing|y)|flared(?:\s+up)?|twinge\w*|banged\s+up|popped|messed\s+up|jacked\s+up|bugging|bothering|acting\s+up|cranky|angry|killing)\b/i;
+const HURT_ANY = /\b(?:hurt\w*|pain\w*|tweak\w*|injur\w*|strain\w*|sprain\w*|ach(?:e|es|ing|y)|flared|twinge\w*|banged\s+up|messed\s+up|bugging|bothering|acting\s+up|cranky|killing)\b/i;
 const NO_HURT = /\b(?:no\s+pain|pain[\s-]free|(?:didn'?t|doesn'?t|don'?t|did\s+not|does\s+not|not|never)\s+(?:\w+\s+)?(?:hurt|bother)|felt\s+fine|feels\s+fine|all\s+good)\b/i;
 const PART_RE = new RegExp(`\\b(?:(my|the|left|right|l|r|lh|rh|lower|upper)\\s+)?(?:(left|right|l|r)\\s+)?(${PARTS.map((p) => p.replace(' ', '\\s+')).join('|')})s?\\b`, 'gi');
 
@@ -245,7 +251,11 @@ export function readDetails(text, hasExercise = () => false) {
     if (reasons.length) session.stopReasons = [...new Set([...(session.stopReasons || []), ...reasons])].slice(0, 3);
   }
 
-  if (DONT_COUNT.test(text)) session.dontCount = true;
+  const dc = text.match(DONT_COUNT);
+  if (dc) {
+    session.dontCount = true;
+    blankClauseIfBare(dc.index); // "ignore this one for PRs" must not become a lift called "Ignore This"
+  }
 
   const tags = TAGS.filter(([, re]) => re.test(text)).map(([k]) => k);
   if (tags.length) session.tags = tags;
