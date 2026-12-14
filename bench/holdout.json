@@ -207,5 +207,26 @@
   {"id": "h-191", "group": "crazy typos", "note": "farmmers wallk 3x50ft 180", "expect": [{"exercise": "Farmer's Walk", "sets": [{"n": 3, "distance": 50, "distanceUnit": "ft", "weight": 180, "unit": "lb"}]}]},
   {"id": "h-192", "group": "crazy typos", "note": "yokee 4x50ft 600", "expect": [{"exercise": "Yoke", "sets": [{"n": 4, "distance": 50, "distanceUnit": "ft", "weight": 600, "unit": "lb"}]}]},
   {"id": "h-193", "group": "crazy typos", "note": "plnak 3x60s", "expect": [{"exercise": "Plank", "sets": [{"n": 3, "seconds": 60, "bodyweight": true}]}]},
-  {"id": "h-194", "group": "crazy typos", "note": "lateral raisess 3x15 20", "expect": [{"exercise": "Lateral Raise", "sets": [{"n": 3, "reps": 15, "weight": 20, "unit": "lb"}]}]}
+  {"id": "h-194", "group": "crazy typos", "note": "lateral raisess 3x15 20", "expect": [{"exercise": "Lateral Raise", "sets": [{"n": 3, "reps": 15, "weight": 20, "unit": "lb"}]}]},
+
+  {"id": "h-195", "group": "crazy typos 2", "note": "bneh 5x5 225", "expect": [{"exercise": "Bench Press", "sets": [{"n": 5, "reps": 5, "weight": 225, "unit": "lb"}]}]},
+  {"id": "h-196", "group": "crazy typos 2", "note": "sqatt froont 3x5 205", "expect": [{"exercise": "Front Squat", "sets": [{"n": 3, "reps": 5, "weight": 205, "unit": "lb"}]}]},
+  {"id": "h-197", "group": "crazy typos 2", "note": "ovrhed pres 3x5 135", "expect": [{"exercise": "Overhead Press", "sets": [{"n": 3, "reps": 5, "weight": 135, "unit": "lb"}]}]},
+  {"id": "h-198", "group": "crazy typos 2", "note": "rowww barbel 4x8 185", "expect": [{"exercise": "Barbell Row", "sets": [{"n": 4, "reps": 8, "weight": 185, "unit": "lb"}]}]},
+  {"id": "h-199", "group": "crazy typos 2", "note": "deadlfit romanian 3x8 225", "expect": [{"exercise": "Romanian Deadlift", "sets": [{"n": 3, "reps": 8, "weight": 225, "unit": "lb"}]}]},
+  {"id": "h-200", "group": "crazy typos 2", "note": "lat pull donw 3x12 130", "expect": [{"exercise": "Lat Pulldown", "sets": [{"n": 3, "reps": 12, "weight": 130, "unit": "lb"}]}]},
+  {"id": "h-201", "group": "crazy typos 2", "note": "incln dumbell pres 3x10 60", "expect": [{"exercise": "Incline Dumbbell Press", "sets": [{"n": 3, "reps": 10, "weight": 60, "unit": "lb"}]}]},
+  {"id": "h-202", "group": "crazy typos 2", "note": "clsoe grip bnech 3x8 185", "expect": [{"exercise": "Close-Grip Bench Press", "sets": [{"n": 3, "reps": 8, "weight": 185, "unit": "lb"}]}]},
+  {"id": "h-203", "group": "crazy typos 2", "note": "tri pushdwns 3x15 50", "expect": [{"exercise": "Triceps Pushdown", "sets": [{"n": 3, "reps": 15, "weight": 50, "unit": "lb"}]}]},
+  {"id": "h-204", "group": "crazy typos 2", "note": "lateal raies 3x15 20", "expect": [{"exercise": "Lateral Raise", "sets": [{"n": 3, "reps": 15, "weight": 20, "unit": "lb"}]}]},
+  {"id": "h-205", "group": "crazy typos 2", "note": "hiip thursts 3x10 275", "expect": [{"exercise": "Hip Thrust", "sets": [{"n": 3, "reps": 10, "weight": 275, "unit": "lb"}]}]},
+  {"id": "h-206", "group": "crazy typos 2", "note": "legg crul 3x12 90", "expect": [{"exercise": "Leg Curl", "sets": [{"n": 3, "reps": 12, "weight": 90, "unit": "lb"}]}]},
+  {"id": "h-207", "group": "crazy typos 2", "note": "dumbel roww 3x10 80", "expect": [{"exercise": "Dumbbell Row", "sets": [{"n": 3, "reps": 10, "weight": 80, "unit": "lb"}]}]},
+  {"id": "h-208", "group": "crazy typos 2", "note": "musle ups 3x5", "expect": [{"exercise": "Muscle-Up", "sets": [{"n": 3, "reps": 5, "bodyweight": true}]}]},
+  {"id": "h-209", "group": "crazy typos 2", "note": "hangin leg raize 3x12", "expect": [{"exercise": "Hanging Leg Raise", "sets": [{"n": 3, "reps": 12, "bodyweight": true}]}]},
+  {"id": "h-210", "group": "crazy typos 2", "note": "turkissh getup 3x3 35", "expect": [{"exercise": "Turkish Get-Up", "sets": [{"n": 3, "reps": 3, "weight": 35, "unit": "lb"}]}]},
+  {"id": "h-211", "group": "crazy typos 2", "note": "push pres 5x3 185", "expect": [{"exercise": "Push Press", "sets": [{"n": 5, "reps": 3, "weight": 185, "unit": "lb"}]}]},
+  {"id": "h-212", "group": "crazy typos 2", "note": "fronnt squatt 5x3 225", "expect": [{"exercise": "Front Squat", "sets": [{"n": 5, "reps": 3, "weight": 225, "unit": "lb"}]}]},
+  {"id": "h-213", "group": "crazy typos 2", "note": "skwatt 5x5 275", "expect": [{"exercise": "Back Squat", "sets": [{"n": 5, "reps": 5, "weight": 275, "unit": "lb"}]}]},
+  {"id": "h-214", "group": "crazy typos 2", "note": "shurgs 3x15 225", "expect": [{"exercise": "Shrug", "sets": [{"n": 3, "reps": 15, "weight": 225, "unit": "lb"}]}]}
 ]
