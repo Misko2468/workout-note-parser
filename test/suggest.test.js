@@ -13,7 +13,7 @@ test('did you mean: a real kind of a lift is kept, with the close lift offered',
 });
 
 test('crazy typos: when only one lift is close, it is read as that lift and marked not sure', () => {
-  for (const [note, lift] of [['vench 5x5 225', 'Bench Press'], ['eadlift 1x3 455', 'Deadlift'], ['hamer kurls 3x10 35', 'Hammer Curl'], ['oull ups 3x10', 'Pull-Up'], ['nench prss 4x6 205', 'Bench Press'], ['eench press 3x8 185', 'Bench Press'], ['kat pulldown 3x12 140', 'Lat Pulldown']]) {
+  for (const [note, lift] of [['vench 5x5 225', 'Bench Press'], ['eadlift 1x3 455', 'Deadlift'], ['hamer kurls 3x10 35', 'Hammer Curl'], ['oull ups 3x10', 'Pull-Up'], ['nench prss 4x6 205', 'Bench Press'], ['eench press 3x8 185', 'Bench Press'], ['kat pulldown 3x12 140', 'Lat Pulldown'], ['bneh 5x5 225', 'Bench Press'], ['hsrug 3x10 225', 'Shrug']]) {
     const res = parseNote(note);
     assert.equal(res.entries[0].exercise, lift, note);
     assert.equal(res.entries[0].guessed, true, note);

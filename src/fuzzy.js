@@ -221,3 +221,33 @@ export function onlyCloseLift(text, index) {
   const { exercise, cost } = sugg[0];
   return { exercise: { kind: 'reps', bodyweight: false, ...exercise }, alias: exercise.name, distance: cost + 1, loose: true };
 }
+
+/**
+ * Letters jumbled by fast thumbs: "bneh" has the letters of "bench" in the wrong order with one left out. Only for
+ * one typed word of 4 or more letters, the first letter must match, at most one letter may be missing or extra,
+ * and only one lift may fit. Used as a last try, and the reading is marked not sure.
+ */
+export function jumbledLift(text, index) {
+  const typed = flat(text);
+  if (typed.length !== 1 || typed[0].length < 4) return null;
+  const t = typed[0];
+  const count = (w) => { const m = new Map(); for (const c of w) m.set(c, (m.get(c) || 0) + 1); return m; };
+  const tc = count(t);
+  const hits = new Map();
+  for (const ex of index.exercises) {
+    for (const alias of [ex.name, ...ex.aliases]) {
+      const name = flat(alias).join('');
+      if (name[0] !== t[0] || Math.abs(name.length - t.length) > 1 || name.length < 4) continue;
+      const nc = count(name);
+      let extra = 0, missing = 0;
+      for (const c of new Set([...t, ...name])) {
+        const d = (tc.get(c) || 0) - (nc.get(c) || 0);
+        if (d > 0) extra += d; else missing -= d;
+      }
+      if (extra + missing <= 1) hits.set(ex.name, ex);
+    }
+  }
+  if (hits.size !== 1) return null;
+  const exercise = [...hits.values()][0];
+  return { exercise: { kind: 'reps', bodyweight: false, ...exercise }, alias: exercise.name, distance: 2, loose: true };
+}

@@ -3,7 +3,7 @@ import { spanishWords } from './spanish.js';
 import { plateSlang, repeatSlang, roundsSlang, trailingUnit } from './slang.js';
 import { buildIndex, findMentions, words, GRIPPER_LEVELS } from './exercises.js';
 import { tokenize, GRIPPER_NUMBERS } from './lexer.js';
-import { guessExercise, suggestExercises, onlyCloseLift } from './fuzzy.js';
+import { guessExercise, suggestExercises, onlyCloseLift, jumbledLift } from './fuzzy.js';
 import { readDetails } from './details.js';
 import { checkReading } from './check.js';
 
@@ -857,6 +857,8 @@ export function parseNote(text, options = {}) {
         }
         // Nothing fits as a typo: take the closest lift if it's the only one that fits ("vench", "eadlift").
         if (!guess && suggest) guess = onlyCloseLift(leadText.trim(), index);
+        // "bneh": the right letters, jumbled, with one left out.
+        if (!guess && suggest) guess = jumbledLift(leadText.trim(), index);
         // "shoulderpres dumbels": the words are in the wrong order. Try the last word first, then the first word
         // last, and keep it only if that reads as a lift.
         if (!guess && fuzzy) {
