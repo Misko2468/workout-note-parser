@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Builds docs/index.html: one self-contained page (no server, no internet needed)
-// with the parser inlined, so it opens with a double-click or on GitHub Pages.
+// Builds docs/index.html, the test dashboard: one self-contained page (no server,
+// no internet needed) with the parser and every example note inlined, so it opens
+// with a double-click or on GitHub Pages.
 //
 //   node scripts/build-demo.js
 
@@ -18,15 +19,20 @@ const code = order.map((f) => {
   return `// ---- src/${f} ----\n${src}`;
 }).join('\n');
 
-const count = (f) => JSON.parse(readFileSync(join(root, 'bench', f), 'utf8')).length;
+const load = (f, set) => JSON.parse(readFileSync(join(root, 'bench', f), 'utf8')).map((t) => ({ ...t, set }));
+const main = load('notes.json', 'main');
+const holdout = load('holdout.json', 'holdout');
+const tests = [...main, ...holdout];
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
-const template = readFileSync(join(root, 'scripts', 'demo.html'), 'utf8');
+const template = readFileSync(join(root, 'scripts', 'dashboard.html'), 'utf8');
 const page = template
   .replace('/*PARSER*/', () => `(function () {\n${code}\nwindow.WNP = { parseNote, EXERCISES };\n})();`)
-  .replaceAll('{{MAIN}}', String(count('notes.json')))
-  .replaceAll('{{HOLDOUT}}', String(count('holdout.json')))
+  .replace('/*TESTS*/', () => JSON.stringify(tests).replace(/</g, '\\u003c'))
+  .replaceAll('{{MAIN}}', String(main.length))
+  .replaceAll('{{HOLDOUT}}', String(holdout.length))
+  .replaceAll('{{TOTAL}}', String(tests.length))
   .replaceAll('{{VERSION}}', version);
 
 writeFileSync(join(root, 'docs', 'index.html'), page);
-console.log(`Wrote docs/index.html (${(page.length / 1024).toFixed(0)} KB)`);
+console.log(`Wrote docs/index.html (${(page.length / 1024).toFixed(0)} KB, ${tests.length} example notes)`);

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workout note parser: test dashboard</title>
+<meta name="description" content="Type gym notes like 'deadlift 3x5 @ 405' and see the sets, reps and weights it reads. Check it against {{TOTAL}} example notes. No AI, runs in your browser.">
+<style>
+  :root { --bg:#101215; --panel:#191c21; --panel2:#20242b; --line:#2c313a; --text:#e8eaed; --muted:#9aa0a8;
+          --ok:#3fb950; --bad:#f85149; --warn:#e3b341; --blue:#79a6ff; --gold:#d4a84b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { padding:14px 20px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; color:var(--gold); letter-spacing:.3px; }
+  header .note { color:var(--muted); font-size:13px; }
+  .tag-noai { background:#17331f; color:var(--ok); border:1px solid #2c5e38; border-radius:999px; padding:2px 10px; font-size:12px; }
+  main { display:grid; grid-template-columns:minmax(380px,1.15fr) minmax(380px,1fr); gap:16px; padding:16px 20px; }
+  @media (max-width:900px){ main { grid-template-columns:1fr; } }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; min-width:0; }
+  section + section.span { grid-column:1 / -1; }
+  h2 { font-size:15px; margin:0 0 10px; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .spread { justify-content:space-between; }
+  select, input, textarea, button { font:inherit; color:var(--text); background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:6px 9px; }
+  input[type=checkbox] { padding:0; }
+  button { cursor:pointer; }
+  button:hover { border-color:var(--muted); }
+  button.primary { background:#3a2f14; border-color:var(--gold); color:#ffe7ae; }
+  button.small { padding:2px 9px; font-size:12px; }
+  textarea#note { width:100%; min-height:170px; resize:vertical; background:#14171b; font:14px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace; }
+  textarea:focus, input:focus, select:focus { outline:2px solid var(--gold); outline-offset:0; }
+  .muted { color:var(--muted); }
+  .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--warn); }
+  .entry { background:var(--panel2); border-radius:10px; padding:10px 12px; margin-top:10px; border-left:5px solid var(--gold); }
+  .entry.unknown { border-left-color:var(--warn); }
+  .entry .name { font-weight:600; font-size:15px; }
+  .chip { display:inline-block; font-size:11px; padding:1px 8px; border-radius:999px; background:#2c313a; color:#d0d4da; margin-left:6px; vertical-align:2px; }
+  .chip.amber { background:#3d3215; color:#ffd98a; }
+  .chip.blue { background:#1d2c4a; color:#a9c4ff; }
+  table { border-collapse:collapse; width:100%; margin-top:6px; font-size:13px; }
+  th, td { text-align:left; padding:3px 10px 3px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:500; }
+  .entry .note { color:var(--muted); font-style:italic; margin-top:6px; font-size:13px; }
+  .check { margin-top:12px; border-radius:10px; padding:10px 12px; font-size:13px; }
+  .check.pass { background:#132a1b; border:1px solid #2c5e38; }
+  .check.fail { background:#2a1717; border:1px solid #6b2a26; }
+  .check ul { margin:6px 0 0 18px; padding:0; }
+  .fb { margin-top:12px; display:grid; gap:6px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px; }
+  .fb textarea { width:100%; min-height:54px; resize:vertical; font-size:13px; }
+  .saved { font-size:12px; color:var(--ok); }
+  .summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-bottom:10px; }
+  .stat { background:var(--panel2); border-radius:10px; padding:8px 10px; }
+  .stat b { display:block; font-size:20px; }
+  .stat span { color:var(--muted); font-size:12px; }
+  #list { max-height:62vh; overflow:auto; padding-right:4px; }
+  .test { background:var(--panel2); border-radius:10px; padding:8px 12px; margin:8px 0; border-left:5px solid var(--line); cursor:pointer; }
+  .test:hover { border-left-color:var(--gold); }
+  .test.pass { border-left-color:var(--ok); } .test.fail { border-left-color:var(--bad); }
+  .test.active { outline:1px solid var(--gold); }
+  .test pre { margin:0; white-space:pre-wrap; font:13px/1.45 ui-monospace,"Cascadia Mono",Consolas,monospace; }
+  .test .meta { font-size:11px; color:var(--muted); margin-top:4px; display:flex; gap:8px; }
+  .report { background:var(--panel2); border-radius:10px; padding:8px 12px; margin:6px 0; font-size:13px; }
+  .report pre { margin:0 0 4px; white-space:pre-wrap; font:12.5px/1.45 ui-monospace,Consolas,monospace; }
+  details.how { color:var(--muted); font-size:13px; margin-top:12px; }
+  details.how summary { cursor:pointer; color:var(--text); }
+  pre.json { background:#14171b; border:1px solid var(--line); border-radius:8px; padding:10px; overflow:auto; max-height:360px; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Workout note parser</h1>
+  <span class="tag-noai">No AI</span>
+  <span class="note">Runs on this page only. Nothing you type is sent anywhere. Version {{VERSION}}.</span>
+</header>
+<main>
+  <section>
+    <div class="row spread"><h2 style="margin:0">Your note</h2>
+      <div class="row">
+        <label class="muted"><input type="checkbox" id="kg"> No unit means kg</label>
+        <button class="small" id="random">Random example</button>
+        <button class="small" id="clear">Clear</button>
+      </div>
+    </div>
+    <p class="muted" style="margin:6px 0 8px">Type a workout the way you'd jot it on your phone. One exercise per line, or several on one line.</p>
+    <textarea id="note" spellcheck="false"></textarea>
+    <div id="check"></div>
+    <div id="out"></div>
+    <div class="row" style="margin-top:12px">
+      <span class="muted">Did it read this right?</span>
+      <button class="small" id="right">Looks right</button>
+      <button class="small" id="wrong">Something's wrong</button>
+      <span id="thanks" class="saved"></span>
+    </div>
+    <div id="fbform" class="fb" hidden>
+      <label class="muted" for="fbtext">What should it have read? Write it in plain words, like "set 2 should be 225 lb" or "this is a hub lift, not a hang".</label>
+      <textarea id="fbtext"></textarea>
+      <div class="row"><button class="small primary" id="fbsave">Save report</button><button class="small" id="fbcancel">Cancel</button></div>
+    </div>
+    <details class="how"><summary>Show the raw data it returns</summary><pre class="json" id="json"></pre></details>
+  </section>
+
+  <section>
+    <div class="row spread"><h2 style="margin:0">Example notes ({{TOTAL}})</h2>
+      <button class="primary" id="runall">Run all example notes</button>
+    </div>
+    <p class="muted" style="margin:6px 0 10px">Each example has an answer written by hand. Click one to load it and see if the parser matches.</p>
+    <div class="summary" id="summary">
+      <div class="stat"><b id="s-notes">–</b><span>notes fully right</span></div>
+      <div class="stat"><b id="s-fields">–</b><span>details right</span></div>
+      <div class="stat"><b id="s-miss">–</b><span>notes wrong</span></div>
+      <div class="stat"><b id="s-time">–</b><span>to read them all</span></div>
+    </div>
+    <div class="row">
+      <select id="filter">
+        <option value="all">All examples</option>
+        <option value="main">Main set ({{MAIN}})</option>
+        <option value="holdout">Held-out set ({{HOLDOUT}})</option>
+        <option value="fail">Only the ones it gets wrong</option>
+      </select>
+      <select id="group"><option value="">Any kind</option></select>
+      <input id="search" placeholder="Search notes" style="flex:1;min-width:120px">
+    </div>
+    <div id="list"></div>
+    <details class="how"><summary>What the two sets are</summary>
+      <p>The <b>main set</b> ({{MAIN}} notes) was written while the parser was being built, so it was used to find and fix mistakes.
+      The <b>held-out set</b> ({{HOLDOUT}} notes) was written after, to get an honest score: on its first run the parser got 85% of
+      those notes fully right and 97% of the details right. "Fully right" means every exercise, set, rep, weight, time,
+      distance and side matches. Leftover words like "felt heavy" are kept as a note and not scored.</p>
+    </details>
+  </section>
+
+  <section class="span">
+    <div class="row spread"><h2 style="margin:0">Saved reports <span class="muted" id="rcount"></span></h2>
+      <div class="row"><button class="small" id="download">Download all</button><button class="small" id="clearreports">Delete all</button></div>
+    </div>
+    <p class="muted" style="margin:6px 0 4px">Notes you marked wrong are kept in this browser. Download them as one file to turn into new example notes and fixes.</p>
+    <div id="reports"></div>
+  </section>
+</main>
+
+<script>
+/*PARSER*/
+</script>
+<script>
+const TESTS = /*TESTS*/;
+</script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const FIELDS = ['reps', 'weight', 'unit', 'bodyweight', 'level', 'seconds', 'distance', 'distanceUnit',
+    'side', 'rpe', 'rir', 'rest', 'tempo', 'warmup', 'failed', 'amrap', 'pr'];
+  const LABEL = { reps: 'reps', weight: 'weight', unit: 'unit', bodyweight: 'body weight', level: 'gripper level', seconds: 'time',
+    distance: 'distance', distanceUnit: 'distance unit', side: 'side', rpe: 'RPE', rir: 'RIR', rest: 'rest', tempo: 'tempo',
+    warmup: 'warm-up', failed: 'missed', amrap: 'AMRAP', pr: 'PR' };
+
+  // ---------- reading a note ----------
+  const parse = (text, unit) => window.WNP.parseNote(text, { unit });
+  const fmt = {
+    load: (s) => s.level ? s.level : s.weight != null ? `${s.bodyweight ? 'BW + ' : ''}${s.weight} ${s.unit}` : s.bodyweight ? 'body weight' : '',
+    work: (s) => s.reps != null ? `${s.reps} reps` : s.seconds != null ? `${s.seconds} s` : '',
+    dist: (s) => s.distance != null ? `${s.distance} ${s.distanceUnit}` : '',
+    extra: (s) => [s.side && ({ R: 'right', L: 'left', each: 'each side', both: 'both hands' }[s.side] || s.side), s.rpe != null && `RPE ${s.rpe}`,
+      s.rir != null && `${s.rir} RIR`, s.rest != null && `rest ${s.rest}s`, s.tempo && `tempo ${s.tempo}`, s.warmup && 'warm-up',
+      s.amrap && 'AMRAP', s.failed && 'missed', s.pr && 'PR'].filter(Boolean).join(', '),
+  };
+  const show = (v) => v === true ? 'yes' : v == null ? '(none)' : String(v);
+
+  function renderResult(res) {
+    const parts = res.entries.map((e) => {
+      const tags = [
+        e.category && `<span class="chip">${esc(e.category)}</span>`,
+        !e.known && `<span class="chip amber">${esc(e.base ? `not in the list, like ${e.base}` : 'not in the list')}</span>`,
+        e.guessed && `<span class="chip blue">${esc(`guessed from "${e.written}"`)}</span>`,
+      ].filter(Boolean).join('');
+      const hasDist = e.sets.some((s) => s.distance != null);
+      const rows = e.sets.map((s, k) => `<tr><td>${k + 1}</td><td>${esc(fmt.load(s))}</td><td>${esc(fmt.work(s))}</td>${hasDist ? `<td>${esc(fmt.dist(s))}</td>` : ''}<td>${esc(fmt.extra(s))}</td></tr>`).join('');
+      return `<div class="entry${e.known ? '' : ' unknown'}"><span class="name">${esc(e.exercise ?? '(no exercise name)')}</span>${tags}
+        ${e.sets.length ? `<table><tr><th>Set</th><th>Load</th><th>Work</th>${hasDist ? '<th>Distance</th>' : ''}<th>Details</th></tr>${rows}</table>` : '<div class="note">No sets found.</div>'}
+        ${e.note ? `<div class="note">Note: ${esc(e.note)}</div>` : ''}${e.gear ? `<div class="note">Gear: ${esc(e.gear.join(', '))}</div>` : ''}</div>`;
+    });
+    if (res.notes.length) parts.push(`<div class="entry" style="border-left-color:var(--line)"><span class="name">Other notes</span><div class="note">${res.notes.map(esc).join('<br>')}</div></div>`);
+    return parts.join('') || '<p class="muted" style="margin-top:12px">Nothing to read yet. Try "deadlift 3x5 @ 405".</p>';
+  }
+
+  // ---------- checking against a hand-written answer ----------
+  function expand(sets) { const out = []; for (const s of sets) { const { n = 1, ...r } = s; for (let i = 0; i < n; i++) out.push(r); } return out; }
+  function pick(set) { const o = {}; for (const f of FIELDS) if (set[f] !== undefined && set[f] !== null && set[f] !== false) o[f] = set[f]; if (o.weight === undefined) delete o.unit; return o; }
+
+  function compare(test, res) {
+    const exp = test.expect.map((e) => ({ exercise: e.exercise, sets: expand(e.sets).map(pick) }));
+    const got = res.entries.map((e) => ({ exercise: e.exercise, sets: e.sets.map(pick) }));
+    let checks = 0, right = 0;
+    const diffs = [];
+    const n = Math.max(exp.length, got.length);
+    for (let i = 0; i < n; i++) {
+      const a = exp[i], b = got[i];
+      const label = a ? a.exercise : b.exercise;
+      checks++;
+      if (a && b && a.exercise === b.exercise) right++;
+      else if (!a) diffs.push(`Found an extra exercise it shouldn't have: ${b.exercise ?? '(no name)'}`);
+      else if (!b) diffs.push(`Missed the exercise ${a.exercise}`);
+      else diffs.push(`Exercise ${i + 1} should be ${a.exercise}, it read ${b.exercise ?? '(no name)'}`);
+      const sa = a ? a.sets : [], sb = b ? b.sets : [];
+      checks++;
+      if (sa.length === sb.length) right++;
+      else if (a && b) diffs.push(`${label}: should be ${sa.length} sets, it read ${sb.length}`);
+      for (let j = 0; j < Math.max(sa.length, sb.length); j++) {
+        const x = sa[j] || {}, y = sb[j] || {};
+        for (const f of new Set([...Object.keys(x), ...Object.keys(y)])) {
+          checks++;
+          if (x[f] === y[f]) right++;
+          else if (sa[j] && sb[j]) diffs.push(`${label}, set ${j + 1}: ${LABEL[f]} should be ${show(x[f])}, it read ${show(y[f])}`);
+        }
+      }
+    }
+    return { checks, right, exact: checks === right, diffs };
+  }
+
+  function unitFor(test) { return test.unit || 'lb'; }
+
+  // ---------- the note box ----------
+  let current = null; // the example loaded into the box, if the text still matches it
+  let lastRes = null;
+
+  function render() {
+    const text = $('note').value;
+    if (current && text !== current.note) { current = null; markActive(); }
+    const unit = current ? unitFor(current) : ($('kg').checked ? 'kg' : 'lb');
+    lastRes = parse(text, unit);
+    $('out').innerHTML = renderResult(lastRes);
+    $('json').textContent = JSON.stringify(lastRes, null, 2);
+    if (current) {
+      const c = compare(current, lastRes);
+      $('check').innerHTML = c.exact
+        ? `<div class="check pass"><b class="ok">✓ Matches the hand-written answer</b> <span class="muted">for example ${esc(current.id)}</span></div>`
+        : `<div class="check fail"><b class="bad">✗ Doesn't match the hand-written answer</b> <span class="muted">for example ${esc(current.id)}</span><ul>${c.diffs.slice(0, 12).map((d) => `<li>${esc(d)}</li>`).join('')}</ul></div>`;
+    } else $('check').innerHTML = '';
+    $('thanks').textContent = '';
+  }
+
+  function load(test) {
+    current = test;
+    $('note').value = test.note;
+    $('kg').checked = unitFor(test) === 'kg';
+    $('fbform').hidden = true;
+    markActive();
+    render();
+    if (window.innerWidth < 900) $('note').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  $('note').addEventListener('input', render);
+  $('kg').addEventListener('change', () => { current = null; markActive(); render(); });
+  $('clear').onclick = () => { current = null; $('note').value = ''; markActive(); render(); $('note').focus(); };
+  $('random').onclick = () => load(TESTS[Math.floor(Math.random() * TESTS.length)]);
+
+  // ---------- reports ----------
+  const KEY = 'wnp-reports-v1';
+  const getReports = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+  const setReports = (r) => { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch {} renderReports(); };
+
+  $('right').onclick = () => { $('fbform').hidden = true; $('thanks').textContent = 'Thanks, noted.'; };
+  $('wrong').onclick = () => { $('fbform').hidden = false; $('fbtext').value = ''; $('fbtext').focus(); };
+  $('fbcancel').onclick = () => { $('fbform').hidden = true; };
+  $('fbsave').onclick = () => {
+    const text = $('note').value.trim();
+    if (!text) return;
+    const r = getReports();
+    r.unshift({ saved: new Date().toISOString(), note: text, unit: $('kg').checked ? 'kg' : 'lb', shouldBe: $('fbtext').value.trim(),
+      example: current ? current.id : null, parserRead: lastRes ? lastRes.entries.map((e) => ({ exercise: e.exercise, sets: e.sets, note: e.note })) : [] });
+    setReports(r);
+    $('fbform').hidden = true;
+    $('thanks').textContent = 'Saved. It is in Saved reports below.';
+  };
+
+  function renderReports() {
+    const r = getReports();
+    $('rcount').textContent = r.length ? `(${r.length})` : '';
+    $('reports').innerHTML = r.length ? r.map((x, k) => `<div class="report"><pre>${esc(x.note)}</pre>
+      <div>${x.shouldBe ? `Should be: ${esc(x.shouldBe)}` : '<span class="muted">No details written</span>'}</div>
+      <div class="row" style="margin-top:4px"><span class="muted">${esc(new Date(x.saved).toLocaleString())}</span>
+      <button class="small" data-load="${k}">Load</button><button class="small" data-del="${k}">Delete</button></div></div>`).join('')
+      : '<p class="muted">None yet. Press "Something\'s wrong" under a note to save one.</p>';
+  }
+  $('reports').addEventListener('click', (ev) => {
+    const r = getReports();
+    const l = ev.target.dataset.load, d = ev.target.dataset.del;
+    if (l != null) { current = null; $('note').value = r[l].note; $('kg').checked = r[l].unit === 'kg'; markActive(); render(); $('note').scrollIntoView({ behavior: 'smooth' }); }
+    if (d != null) { r.splice(Number(d), 1); setReports(r); }
+  });
+  $('download').onclick = () => {
+    const r = getReports();
+    if (!r.length) return;
+    const blob = new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `note-parser-reports-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('clearreports').onclick = () => { if (getReports().length && confirm('Delete all saved reports?')) setReports([]); };
+
+  // ---------- example list ----------
+  const results = new Map(); // id -> compare result
+  const groups = [...new Set(TESTS.map((t) => t.group))];
+  for (const g of groups) { const o = document.createElement('option'); o.value = g; o.textContent = g[0].toUpperCase() + g.slice(1); $('group').appendChild(o); }
+
+  function renderList() {
+    const f = $('filter').value, g = $('group').value, q = $('search').value.trim().toLowerCase();
+    const shown = TESTS.filter((t) => (f === 'all' || (f === 'fail' ? results.get(t.id) && !results.get(t.id).exact : t.set === f))
+      && (!g || t.group === g) && (!q || t.note.toLowerCase().includes(q)));
+    $('list').innerHTML = shown.length ? shown.map((t) => {
+      const r = results.get(t.id);
+      const status = r ? (r.exact ? '<span class="ok">✓ right</span>' : '<span class="bad">✗ wrong</span>') : '';
+      return `<div class="test ${r ? (r.exact ? 'pass' : 'fail') : ''}" data-id="${esc(t.id)}"><pre>${esc(t.note)}</pre>
+        <div class="meta"><span>${esc(t.id)}</span><span>${esc(t.group)}</span><span>${t.set === 'holdout' ? 'held-out' : 'main'}</span>${t.unit === 'kg' ? '<span>kg</span>' : ''}${status}</div></div>`;
+    }).join('') : `<p class="muted">${f === 'fail' && !results.size ? 'Press "Run all example notes" first.' : 'No examples match.'}</p>`;
+    markActive();
+  }
+  function markActive() {
+    for (const el of document.querySelectorAll('.test')) el.classList.toggle('active', !!current && el.dataset.id === current.id);
+  }
+  $('list').addEventListener('click', (ev) => {
+    const el = ev.target.closest('.test');
+    if (el) load(TESTS.find((t) => t.id === el.dataset.id));
+  });
+  for (const id of ['filter', 'group']) $(id).addEventListener('change', renderList);
+  $('search').addEventListener('input', renderList);
+
+  $('runall').onclick = () => {
+    const t0 = performance.now();
+    let exact = 0, checks = 0, right = 0;
+    for (const t of TESTS) {
+      const c = compare(t, parse(t.note, unitFor(t)));
+      results.set(t.id, c);
+      if (c.exact) exact++;
+      checks += c.checks; right += c.right;
+    }
+    const ms = performance.now() - t0;
+    $('s-notes').innerHTML = `${exact}/${TESTS.length}`;
+    $('s-fields').textContent = `${(100 * right / checks).toFixed(1)}%`;
+    $('s-miss').innerHTML = `<span class="${exact === TESTS.length ? 'ok' : 'bad'}">${TESTS.length - exact}</span>`;
+    $('s-time').textContent = `${Math.round(ms)} ms`;
+    renderList();
+  };
+
+  // ---------- start ----------
+  renderList();
+  renderReports();
+  load(TESTS.find((t) => t.id === 'multi-03') || TESTS[0]);
+})();
+</script>
+</body>
+</html>
