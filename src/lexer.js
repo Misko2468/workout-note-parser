@@ -42,7 +42,7 @@ const PHRASES = [
   [/^(?:left(?:\s+hand)?|lh|l)\b/, 'HAND', 'L'],
   [/^(?:bw|bodyweight|body\s+weight)\b/, 'BW'],
   [/^(?:warm[\s-]?ups?|warmups?|w\/u|wu|ramp(?:ing|ed)?(?:\s+up)?)\b/, 'WARMUP'],
-  [/^(?:fail(?:ed|s)?|miss(?:ed|es)?|no\s+lift)\b/, 'FAIL'],
+  [/^(?:fail(?:ed|s)?|miss(?:ed|es)?|no\s+(?:lift|close|rep)|(?:didn'?t|did\s+not|couldn'?t|could\s+not)\s+(?:close|lift|get\s+it))\b/, 'FAIL'],
   [/^(?:new\s+(?:pr|pb)|(?:pr|pb)s?|personal\s+(?:record|best))\b/, 'PR'],
   [/^(?:last|final)\s+(?:set|one|round|rep)\b/, 'LASTSET'],
   [/^(?:singles?)\b/, 'SETSW', 1],
@@ -113,6 +113,8 @@ export function tokenize(text) {
 
     let m;
     // 1:30 means a minute and a half.
+    // "20mm edge", "3cm" are sizes of a hold or edge, not weights or times.
+    if ((m = rest.match(/^\d+(?:\.\d+)?\s?(?:mm|cm)\b/))) { push({ type: 'WORD' }, m[0].length); continue; }
     // "the 4th", "2nd set": an ordinal is a word, not a rep count.
     if ((m = rest.match(/^\d+(?:st|nd|rd|th)\b/))) { push({ type: 'WORD' }, m[0].length); continue; }
     if ((m = rest.match(/^(\d{1,2}):([0-5]\d)(?!\d)/))) { push({ type: 'NUM', value: Number(m[1]) * 60 + Number(m[2]), unit: 's' }, m[0].length); continue; }
