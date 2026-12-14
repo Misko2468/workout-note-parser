@@ -932,7 +932,8 @@ export function parseNote(text, options = {}) {
       // first word. Read it as that lift when it's the only one close, but keep real kinds ("hack squat").
       if (k === 0 && variant && suggest && /^[a-z]{3,}$/i.test(variant) && !REAL_KINDS.has(variant.toLowerCase())) {
         const whole = `${variant} ${m.text}`;
-        const g = onlyCloseLift(whole, index);
+        // "deadlfit romanian": the same word typed after the lift word instead of before.
+        const g = onlyCloseLift(whole, index) || (fuzzy ? fuzzy(`${m.text} ${variant}`, index) : null);
         if (g) {
           lastEntry = addEntry({ ...g.exercise, fuzzy: g.distance, loose: true }, whole, seg, null);
           return;
