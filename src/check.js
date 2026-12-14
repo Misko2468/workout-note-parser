@@ -98,7 +98,7 @@ export function checkReading(result, index, text = '') {
     const name = e.written || e.exercise || 'a lift';
     if (!e.exercise) add('numbers with no lift named');
     else if (e.base) add(`read "${e.written}" as a kind of ${e.base}`);
-    else if (!e.known) add(`didn't know the lift "${name}"`);
+    else if (!e.known) add(`didn't know the lift "${name}"${e.suggestions ? `, did you mean ${e.suggestions[0]}?` : ''}`);
     if (!e.sets.length) add(`no sets for ${e.exercise || name}`);
     if (e.note?.includes('more than 100 sets')) add(`too many sets for ${e.exercise}`);
     for (const s of e.sets) {

@@ -109,3 +109,88 @@ export function guessExercise(text, index) {
   }
   return best && !tie && best.distance > 0 ? best : null;
 }
+
+// ---------- "Did you mean ...?" ----------
+// When a name is too far off to guess safely ("vench", "oull ups"), list the closest lifts so an
+// app can ask. Looser than guessExercise: the first letter may be wrong, a key next to the right
+// one costs half a typo, and spelling by sound ("skwat", "kurls") counts.
+
+const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+const NEIGHBOURS = new Map();
+ROWS.forEach((row, r) => [...row].forEach((ch, i) => {
+  const near = [row[i - 1], row[i + 1], ROWS[r - 1]?.[i], ROWS[r - 1]?.[i + 1], ROWS[r + 1]?.[i - 1], ROWS[r + 1]?.[i]];
+  NEIGHBOURS.set(ch, new Set(near.filter(Boolean)));
+}));
+const nextTo = (a, b) => NEIGHBOURS.get(a)?.has(b) ?? false;
+
+/** Edit distance where hitting the key next to the right one costs half. */
+function keyDistance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const sub = a[i - 1] === b[j - 1] ? 0 : nextTo(a[i - 1], b[j - 1]) ? 0.5 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + sub);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+
+/** Spelling by sound: "squat" and "skwat" both become "skwat", "curls" and "kurls" both "kurls". */
+const bySound = (w) => w.replace(/qu/g, 'kw').replace(/ck/g, 'k').replace(/c(?=[aoulrkt]|$)/g, 'k').replace(/ph/g, 'f').replace(/z/g, 's').replace(/(.)\1+/g, '$1');
+
+const flat = (s) => words(s).map((w) => w.raw.toLowerCase().replace(/[^a-z]/g, '')).filter(Boolean);
+
+const limitFor = (w) => Math.max(1, Math.floor(w.length * 0.35));
+
+/** How far two words or run-together names are, trying them with and without a plural ending, and by sound. */
+function wordLoose(a, b) {
+  let best = Infinity;
+  for (const [x, y] of [[a, b], [plain(a), plain(b)]]) best = Math.min(best, keyDistance(x, y), keyDistance(bySound(x), bySound(y)) + 0.3);
+  return best;
+}
+
+function looseCost(typed, name) {
+  const joined = name.join('');
+  // About one typo for every three letters of the name, and always at least one.
+  // Same number of words: each word has to be close on its own ("reverse hyper" is not "reverse lunge").
+  // Otherwise compare the whole name with the spaces taken out ("ded lif", "tbarrow").
+  let cost = Infinity;
+  if (typed.length !== name.length || typed.length === 1) {
+    cost = wordLoose(typed.join(''), joined);
+    if (cost > (typed.length === name.length ? limitFor(joined) : Math.min(2, limitFor(joined)))) cost = Infinity;
+  } else {
+    let sum = 0;
+    for (let i = 0; i < typed.length && sum !== Infinity; i++) {
+      const c = wordLoose(typed[i], name[i]);
+      sum = c <= limitFor(name[i]) ? sum + c : Infinity;
+    }
+    cost = Math.min(cost, sum);
+  }
+  return cost;
+}
+
+/**
+ * The closest lifts to a name, best first: suggestExercises("vench", index) -> ["Bench Press", ...].
+ * @param {string} text  The name as written.
+ * @param {object} index From buildIndex().
+ * @param {number} [max=3]
+ * @returns {{name: string, cost: number}[]}
+ */
+export function suggestExercises(text, index, max = 3) {
+  const typed = flat(text);
+  if (!typed.length || typed.join('').length < 3) return [];
+  const best = new Map();
+  index.exercises.forEach((ex, order) => {
+    for (const alias of [ex.name, ...ex.aliases]) {
+      const name = flat(alias);
+      if (name.join('').length < 3) continue;
+      const cost = looseCost(typed, name);
+      if (cost < (best.get(ex.name)?.cost ?? Infinity)) best.set(ex.name, { name: ex.name, cost, order });
+    }
+  });
+  const ranked = [...best.values()].filter((x) => x.cost !== Infinity).sort((x, y) => x.cost - y.cost || x.order - y.order);
+  // Only names about as close as the best one, so a far-off fourth choice doesn't crowd the list.
+  return ranked.filter((x) => x.cost <= ranked[0].cost + 1).slice(0, max).map(({ name, cost }) => ({ name, cost }));
+}

@@ -2,7 +2,7 @@ import { spokenNumbers } from './spoken.js';
 import { plateSlang, repeatSlang, roundsSlang } from './slang.js';
 import { buildIndex, findMentions, words, GRIPPER_LEVELS } from './exercises.js';
 import { tokenize, GRIPPER_NUMBERS } from './lexer.js';
-import { guessExercise } from './fuzzy.js';
+import { guessExercise, suggestExercises } from './fuzzy.js';
 import { readDetails } from './details.js';
 import { checkReading } from './check.js';
 
@@ -760,6 +760,13 @@ export function parseNote(text, options = {}) {
     };
     if (variant) entry.base = ex.name;
     if (ex.fuzzy) entry.guessed = true;
+    // "Did you mean ...?": a name it couldn't read gets the closest lifts, best first.
+    // A name read as a kind of a known lift ("kat pulldown" as a kind of Lat Pulldown) gets them too,
+    // checked on the whole name as written.
+    if ((ex.unknown || variant) && ex.name && written.trim() && suggest) {
+      const sugg = suggest(variant ? entry.exercise : written, index);
+      if (sugg.length) entry.suggestions = sugg.map((x) => x.name);
+    }
     Object.defineProperty(entry, '_guessCost', { value: typeof ex.fuzzy === 'number' ? ex.fuzzy : 0, enumerable: false });
     if (res.note) entry.note = res.note;
     if (res.gear.length) entry.gear = res.gear;
@@ -787,6 +794,7 @@ export function parseNote(text, options = {}) {
   };
 
   const fuzzy = options.fuzzy === false ? null : typeof options.fuzzy === 'function' ? options.fuzzy : guessExercise;
+  const suggest = options.fuzzy === false ? null : suggestExercises;
 
   for (const line of splitLines(text)) {
     const sameLine = line.lineNo === lastLineNo && !line.first;
