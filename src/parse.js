@@ -43,7 +43,10 @@ function round(n) { return Math.round(n * 100) / 100; }
 
 /** "pull ups" and "Pull-Up" are the same words; "bench" and "Bench Press" are not. */
 function sameWords(a, b) {
-  return words(a).map((w) => w.key).join(' ') === words(b).map((w) => w.key).join(' ');
+  if (words(a).map((w) => w.key).join(' ') === words(b).map((w) => w.key).join(' ')) return true;
+  // "pullups" and "Pull-Up" are the same name, written with or without the space, dash or plural.
+  const flat = (s) => words(s).map((w) => w.key).join('').replace(/[^a-z]/g, '').replace(/s$/, '');
+  return flat(a).length >= 4 && flat(a) === flat(b);
 }
 
 /**

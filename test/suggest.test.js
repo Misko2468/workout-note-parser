@@ -83,3 +83,8 @@ test('a word spelled by sound with a silent e is read ("nale" is "nail")', () =>
   assert.equal(first('nale bending 5x1').exercise, 'Nail Bending');
   assert.equal(first('plat pinch 3x30s 45').exercise, 'Plate Pinch');
 });
+
+test('a kind of a lift is named with the lift\'s own name when only spacing or plural differs', () => {
+  assert.equal(first('weighted pullups +45 3x5').exercise, 'Weighted Pull-Up');
+  assert.equal(first('zottman curls 3x10 30').exercise, 'Zottman Curl');
+});
