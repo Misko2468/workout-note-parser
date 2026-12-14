@@ -111,6 +111,9 @@ function interpret(tokens, ex, ctx) {
       elems.push(e);
       i++;
       if (T()?.type === 'X') {
+        // "95x8 x8 x7": after a packed weight x reps pair, a spaced " x8" starts the next set.
+        const packed = tokens.slice(start + 1, i).every((tk) => !tk.spaceBefore);
+        if ((elems.length >= 2 || leadingX) && packed && T().spaceBefore && T(1) && !T(1).spaceBefore) break;
         if (isElem(T(1))) { i++; continue; }
         trailingX = true; i++;
       }
