@@ -34,7 +34,7 @@ dedlfit 1x5 425, grip rolled on the last one. 4/5 stars, used chalk
 
 **Try it in your browser:** [misko2468.github.io/workout-note-parser](https://misko2468.github.io/workout-note-parser/)
 (or download the repo and double-click `docs/index.html`; it works offline).
-It's a test dashboard: type your own notes and see what it reads, load any of the 747 example notes to compare
+It's a test dashboard: type your own notes and see what it reads, load any of the 797 example notes to compare
 against the hand-written answer, run them all for a score, and save a report when it reads something wrong.
 Each reading says whether it's **sure**, and a lift it can't read says **did you mean ...?**
 
@@ -85,7 +85,9 @@ written and scored *before* the parser was changed to handle them, so the first-
 | Round 9: 20 more crazy misspellings (`inclyne benhc`, `sklul crushres`, `lgpress`), written first, first run | 20 | 19 (95%) |
 | Round 10: 20 crazy grip and strongman misspellings (`cok #2`, `plaet pinsh`, `vikng pres`, `husafel`), written first, first run | 20 | 20 (100%) |
 | Round 10: 30 more crazy misspellings after those all passed (`benhc 225x5, 245x3`, `hamr curlz`), first run | 30 | 29 (97%) |
-| Main set today (`bench/notes.json`) | 533 | 533 (100%) |
+| Round 11: 20 crazy misspellings in kilos, spoken numbers and multi-lift notes (`sqauttt 140 kilos`, `dedlfitt four oh five`), written first, first run | 20 | 20 (100%) |
+| Round 11: 30 more crazy misspellings on less common lifts (`trapbr dedlift`, `god mornigns`, `wrist rolr 3 trips 15`), first run | 30 | 29 (97%) |
+| Main set today (`bench/notes.json`) | 583 | 583 (100%) |
 | Held-out set today (`bench/holdout.json`) | 214 | 214 (100%) |
 
 "Fully right" is strict: one wrong field anywhere in a multi-exercise note, or one wrong workout detail, counts the
@@ -94,11 +96,11 @@ tests caught, and every fix is its own commit with its before and after score.
 
 ```
 $ node bench/run.js
-Workout note parser benchmark (notes.json): 533 hand-checked notes
+Workout note parser benchmark (notes.json): 583 hand-checked notes
 
-  Notes parsed exactly right: 533/533 (100.0%)
-  Fields right:               7111/7111 (100.0%)
-  Speed:                      2.07 ms per note, no AI, no network
+  Notes parsed exactly right: 583/583 (100.0%)
+  Fields right:               7731/7731 (100.0%)
+  Speed:                      1.92 ms per note, no AI, no network
 ```
 
 ## Does it know when it might be wrong?
@@ -115,16 +117,16 @@ It's not sure when a lift isn't known, was read as a kind of another lift, or wa
 right next to a number (`rp 8`, `3 snec`), when a leftover word is a letter or two off a gym word (`waremup`,
 `fiev`), when numbers were left over, or when the numbers are ones nobody could lift.
 
-To score it, `bench/check.js` takes all 747 example notes and makes typo versions of them (1 to 3 typos each, the
+To score it, `bench/check.js` takes all 797 example notes and makes typo versions of them (1 to 3 typos each, the
 first letter left alone), then checks every reading against the hand-written answer. On typo versions it had never
 seen (`node bench/check.js --unseen`):
 
 | | |
 |---|---|
-| Wrong readings it flagged as not sure | 89.5% |
-| Wrong exercises or sets it flagged | 93.1% |
-| Right readings it called sure | 83.4% |
-| Clean example notes called sure | 724 of 747 (97%) |
+| Wrong readings it flagged as not sure | 89.4% |
+| Wrong exercises or sets it flagged | 93.0% |
+| Right readings it called sure | 84.5% |
+| Clean example notes called sure | 773 of 797 (97%) |
 
 The typo test is meant to be hard, so about 4 in 10 of those notes get flagged; on the clean notes it's about 3 in
 100, and those are mostly the crazy misspellings, which are flagged on purpose.
