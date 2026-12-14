@@ -3,7 +3,7 @@ import { spanishWords } from './spanish.js';
 import { plateSlang, repeatSlang, roundsSlang, trailingUnit } from './slang.js';
 import { buildIndex, findMentions, words, GRIPPER_LEVELS } from './exercises.js';
 import { tokenize, GRIPPER_NUMBERS } from './lexer.js';
-import { guessExercise, suggestExercises } from './fuzzy.js';
+import { guessExercise, suggestExercises, onlyCloseLift } from './fuzzy.js';
 import { readDetails } from './details.js';
 import { checkReading } from './check.js';
 
@@ -765,6 +765,7 @@ export function parseNote(text, options = {}) {
     };
     if (variant) entry.base = ex.name;
     if (ex.fuzzy) entry.guessed = true;
+    Object.defineProperty(entry, '_loose', { value: !!ex.loose, enumerable: false });
     // "Did you mean ...?": a name it couldn't read gets the closest lifts, best first.
     // A name read as a kind of a known lift ("kat pulldown" as a kind of Lat Pulldown) gets them too,
     // checked on the whole name as written.
@@ -834,6 +835,8 @@ export function parseNote(text, options = {}) {
           const g = fuzzy(line.text.slice(0, leadWords[n - 1].end), index);
           if (g) { guess = g; leadText = line.text.slice(0, leadWords[n - 1].end); }
         }
+        // Nothing fits as a typo: take the closest lift if it's the only one that fits ("vench", "eadlift").
+        if (!guess && suggest) guess = onlyCloseLift(leadText.trim(), index);
         // "bnch prs 3x8": "prs" looks like a PR, but here it's the rest of the name. Take the next word into the
         // name when the name with it is still the same lift.
         const nextTok = tokens[firstData];
@@ -842,7 +845,7 @@ export function parseNote(text, options = {}) {
           const g2 = fuzzy(longer.trim(), index);
           if (g2 && g2.exercise.name === guess.exercise.name) { guess = g2; leadText = longer; }
         }
-        const ex = guess ? { ...guess.exercise, fuzzy: guess.distance || true } : { name: titleCase(named.join(' ')), category: null, kind: 'reps', unknown: true };
+        const ex = guess ? { ...guess.exercise, fuzzy: guess.distance || true, loose: guess.loose } : { name: titleCase(named.join(' ')), category: null, kind: 'reps', unknown: true };
         lastEntry = addEntry(ex, leadText, line.text.slice(leadText.length));
         lastLineNo = line.lineNo;
         continue;

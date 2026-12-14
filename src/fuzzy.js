@@ -200,10 +200,24 @@ export function suggestExercises(text, index, max = 3) {
       const name = flat(alias);
       if (name.join('').length < 3) continue;
       const cost = looseCost(typed, name);
-      if (cost < (best.get(ex.name)?.cost ?? Infinity)) best.set(ex.name, { name: ex.name, cost, order });
+      if (cost < (best.get(ex.name)?.cost ?? Infinity)) best.set(ex.name, { name: ex.name, cost, order, exercise: ex });
     }
   });
   const ranked = [...best.values()].filter((x) => x.cost !== Infinity).sort((x, y) => x.cost - y.cost || x.order - y.order);
   // Only names about as close as the best one, so a far-off fourth choice doesn't crowd the list.
-  return ranked.filter((x) => x.cost <= ranked[0].cost + 1).slice(0, max).map(({ name, cost }) => ({ name, cost }));
+  return ranked.filter((x) => x.cost <= ranked[0].cost + 1).slice(0, max).map(({ name, cost, exercise }) => ({ name, cost, exercise }));
+}
+
+/**
+ * A last try for a name nothing else could read: take the closest lift when it's the only one that fits
+ * ("vench" is only Bench Press, "eadlift" only Deadlift, "hamer kurls" only Hammer Curl). Used only for a
+ * name in front of the numbers, never to swap out a lift the note named, and the reading is marked not sure.
+ */
+export function onlyCloseLift(text, index) {
+  const letters = text.toLowerCase().replace(/[^a-z]/g, '');
+  if (letters.length < 4) return null;
+  const sugg = suggestExercises(text, index, 2);
+  if (sugg.length !== 1) return null;
+  const { exercise, cost } = sugg[0];
+  return { exercise: { kind: 'reps', bodyweight: false, ...exercise }, alias: exercise.name, distance: cost + 1, loose: true };
 }
