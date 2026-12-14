@@ -36,6 +36,16 @@ const isElem = (t) => !!t && ELEM_TYPES.has(t.type);
 
 function round(n) { return Math.round(n * 100) / 100; }
 
+/** "pull ups" and "Pull-Up" are the same words; "bench" and "Bench Press" are not. */
+function sameWords(a, b) {
+  return words(a).map((w) => w.key).join(' ') === words(b).map((w) => w.key).join(' ');
+}
+
+/** "curls" -> "curl", so an unlisted variant reads like an exercise name. */
+function singular(s) {
+  return s.replace(/([a-z]{3,}[^s])s$/i, '$1');
+}
+
 function titleCase(s) {
   return s.replace(/\s+/g, ' ').trim().replace(/\b([a-z])/g, (c) => c.toUpperCase());
 }
@@ -594,7 +604,8 @@ export function parseNote(text, options = {}) {
     const local = { unit: ctx.unit, lastLoad: null };
     const res = interpret(tokens, ex, local);
     const entry = {
-      exercise: variant ? titleCase(`${variant} ${ex.name}`) : ex.name,
+      // "zottman curl" is a curl we don't list: name it as written and point at the closest lift.
+      exercise: variant ? titleCase(`${variant} ${sameWords(written, ex.name) ? ex.name : singular(written)}`) : ex.name,
       written: written.trim(),
       category: ex.category || null,
       known: !variant && !ex.unknown,

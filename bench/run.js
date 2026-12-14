@@ -13,9 +13,6 @@ import { dirname, join } from 'node:path';
 import { parseNote } from '../src/index.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const args = new Set(process.argv.slice(2));
-const file = args.has('--holdout') ? 'holdout.json' : 'notes.json';
-const cases = JSON.parse(readFileSync(join(here, file), 'utf8'));
 
 // The set fields that are scored. Free-text notes and gear are not scored.
 export const FIELDS = ['reps', 'weight', 'unit', 'bodyweight', 'level', 'seconds', 'distance', 'distanceUnit',
@@ -60,6 +57,10 @@ export function score(expected, got) {
   return { checks, right, exact: checks === right, exp, out };
 }
 
+function main() {
+const args = new Set(process.argv.slice(2));
+const file = args.has('--holdout') ? 'holdout.json' : 'notes.json';
+const cases = JSON.parse(readFileSync(join(here, file), 'utf8'));
 const groups = {};
 let checks = 0, right = 0, exact = 0;
 const misses = [];
@@ -100,3 +101,6 @@ if (args.has('--json')) {
     }
   } else if (misses.length) console.log(`\n  Run with --misses to see the ${misses.length} it got wrong.`);
 }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) main();
