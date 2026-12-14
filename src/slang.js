@@ -17,7 +17,7 @@ export function plateSlang(text, unit = 'lb') {
   text = text.replace(/\b(\d|a|one|two|three|four|five|six|seven|eight)\s+wheels?\b/gi, '$1 plates');
   // "2 plates and a 25", "plate and a quarter", "4 plates + 10", "2 plates a side and a dime".
   text = text.replace(
-    /\b(?:(\d|a|one|two|three|four|five|six|seven|eight)\s+)?plates?(?:\s+(?:a|each|per)\s+side)?\s*(and|\+|&|n|plus)\s*(an?\s+)?(quarters?|dimes?|nickels?|45|35|25|10|5|2\.5)(?:s|'s)?(?:\s+(?:a|each|per)\s+side)?\b(?!\s*(?:lbs?|kgs?|pounds?|kilos?|reps?|sets?)\b)/gi,
+    /\b(?:(\d|a|one|two|three|four|five|six|seven|eight)\s+)?plates?(?:\s+(?:a|each|per)\s+side)?\s*(and|\+|&|n|plus)\s*(an?\s+)?(quarters?|dimes?|nickels?|45|35|25|20|15|10|5|2\.5|1\.25)(?:s|'s)?(?:\s+(?:a|each|per)\s+side)?\b(?!\s*(?:lbs?|kgs?|pounds?|kilos?|reps?|sets?)\b)/gi,
     (all, c, join, a, e) => {
       // "2 plates and 5x5" is the sets, not a nickel: a bare number needs "a" or "+" in front of it.
       if (!a && !/[a-z]/i.test(e) && !/^(?:\+|plus)$/i.test(join)) return all;
