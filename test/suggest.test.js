@@ -72,3 +72,9 @@ test('a lone number with trips, laps or lengths is the load, not reps', () => {
   // Said as reps, it stays reps.
   assert.equal(parseNote('sled drag 3 trips 10 reps').entries[0].sets[0].reps, 10);
 });
+
+test('a lone l in front of a name can be the L of L-Sit, not the left hand', () => {
+  for (const note of ['l sitt 5x15s', 'l-sitt 5x15s', 'L sit 3x20s']) assert.equal(first(note).exercise, 'L-Sit', note);
+  // When the word after it is a lift on its own, the l is still the left hand.
+  assert.equal(first('l curl 3x10 30').sets[0].side, 'L');
+});

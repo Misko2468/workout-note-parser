@@ -62,6 +62,18 @@ function swappedNames(text, index) {
   return text;
 }
 
+/**
+ * "l sitt 5x15s": a lone l or r at the start is usually the left or right hand, but here it's the L of L-Sit.
+ * Join it to the next word when that reads as a lift and the word alone doesn't ("l curl" stays a left-hand curl).
+ */
+function joinedLetterName(text, index, fuzzy) {
+  const m = /^(\s*)([lr])[\s-]+([a-z]{2,})(?=\s*\d)/i.exec(text);
+  if (!m || !fuzzy || fuzzy(m[3], index)) return text;
+  const g = fuzzy(m[2] + m[3], index);
+  if (!g || !g.exercise.name.toLowerCase().startsWith(`${m[2].toLowerCase()}-`)) return text;
+  return `${m[1]}${m[2]}${m[3]}${text.slice(m[0].length)}`;
+}
+
 /** Real kinds of a lift that look like a typo of another lift's first word ("hack squat" is not "back squat"). */
 const REAL_KINDS = new Set(['hack', 'belt', 'box', 'pin', 'jm', 'tate', 'seal', 'kroc', 'sumo', 'pause', 'paused', 'deck', 'rack', 'safety', 'spoto', 'smith', 'sissy', 'split', 'floor', 'board', 'push', 'pull', 'high', 'low', 'wide', 'close', 'front', 'back', 'side', 'rear', 'neck', 'hip', 'leg', 'arm', 'one', 'two', 'top', 'half', 'full', 'band', 'chain', 'cable', 'bent', 'hang', 'drag', 'reverse', 'incline', 'decline', 'flat', 'seated', 'standing', 'single']);
 
@@ -827,7 +839,7 @@ export function parseNote(text, options = {}) {
   const suggest = options.fuzzy === false ? null : suggestExercises;
 
   for (const line of splitLines(text)) {
-    line.text = swappedNames(line.text, index);
+    line.text = joinedLetterName(swappedNames(line.text, index), index, fuzzy);
     const sameLine = line.lineNo === lastLineNo && !line.first;
     const mentions = fuzzy ? withTypos(line.text, findMentions(line.text, index), index, fuzzy) : findMentions(line.text, index);
 
