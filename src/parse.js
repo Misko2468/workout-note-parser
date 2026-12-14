@@ -762,8 +762,15 @@ export function parseNote(text, options = {}) {
       const lead = tokens.slice(0, firstData).filter((t) => t.type === 'WORD').map((t) => t.raw);
       const named = lead.filter((w) => !NOT_A_NAME.has(w.toLowerCase().replace(/[^a-z']/g, '')));
       if (named.length && /[a-z]{3,}/i.test(named.join(' ')) && (line.first || !lastEntry)) {
-        const leadText = line.text.slice(0, tokens[firstData]?.start ?? line.text.length);
-        const guess = fuzzy ? fuzzy(leadText.trim(), index) : null;
+        let leadText = line.text.slice(0, tokens[firstData]?.start ?? line.text.length);
+        let guess = fuzzy ? fuzzy(leadText.trim(), index) : null;
+        // "gripers T x20": the T is the gripper's level, so try the name without short trailing words.
+        const leadWords = tokens.slice(0, firstData).filter((t) => t.type === 'WORD');
+        for (let n = leadWords.length - 1; !guess && fuzzy && n >= 1; n--) {
+          if (leadWords.slice(n).some((t) => t.raw.length > 2)) break;
+          const g = fuzzy(line.text.slice(0, leadWords[n - 1].end), index);
+          if (g) { guess = g; leadText = line.text.slice(0, leadWords[n - 1].end); }
+        }
         const ex = guess ? { ...guess.exercise, fuzzy: true } : { name: titleCase(named.join(' ')), category: null, kind: 'reps', unknown: true };
         lastEntry = addEntry(ex, leadText, line.text.slice(leadText.length));
         lastLineNo = line.lineNo;

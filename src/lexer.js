@@ -176,7 +176,9 @@ export function tokenize(text) {
       if (ch === '/') { push({ type: 'SLASH' }, 1); continue; }
       m = rest.match(/^[a-z][a-z'&]*/);
       const w = m[0].replace(/'$/, '');
-      if (NUMBER_WORDS[w] !== undefined) push({ type: 'NUM', value: NUMBER_WORDS[w], unit: null, amrap: false }, w.length);
+      // "one arm hang", "one hand deadlift": part of a name, not a count.
+      if (w === 'one' && /^one\s+(?:arm|hand|leg)(?:ed|s)?\b/.test(rest)) push({ type: 'WORD' }, m[0].length);
+      else if (NUMBER_WORDS[w] !== undefined) push({ type: 'NUM', value: NUMBER_WORDS[w], unit: null, amrap: false }, w.length);
       else push({ type: 'WORD' }, m[0].length);
       continue;
     }
