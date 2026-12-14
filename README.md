@@ -20,6 +20,8 @@ deadlift 3x5 @ 405, grip gave out
 
 **Try it in your browser:** [misko2468.github.io/workout-note-parser](https://misko2468.github.io/workout-note-parser/)
 (or download the repo and double-click `docs/index.html`; it works offline).
+It's a test dashboard: type your own notes and see what it reads, load any of the 208 example notes to compare
+against the hand-written answer, run them all for a score, and save a report when it reads something wrong.
 
 ---
 
@@ -153,7 +155,7 @@ history shows how the rules were found.
 npm test                       # unit tests + every note in both test sets
 node bench/run.js --misses     # score the main set and show any misses
 node bench/run.js --holdout    # score the held-out set
-node scripts/build-demo.js     # rebuild the try-it page after changing src/
+node scripts/build-demo.js     # rebuild the test dashboard after changing src/ or bench/
 ```
 
 ## Limits
