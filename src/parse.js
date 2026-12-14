@@ -531,6 +531,9 @@ function splitLines(text) {
 
 const DATE_RE = /^\s*(?:\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?|(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?:day)?\b|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2})/i;
 
+const GRIPPER = buildIndex().exercises.find((e) => e.name === 'Gripper');
+const DATE_ANYWHERE = /\b(?:0?[1-9]|1[0-2])[/.](?:0?[1-9]|[12]\d|3[01])(?:[/.](?:\d{2}|\d{4}))?\b/g;
+
 /**
  * Parse a typed workout note.
  *
@@ -606,7 +609,9 @@ export function parseNote(text, options = {}) {
 
     if (!real.length) {
       const tokens = tokenize(line.text);
-      const isDate = DATE_RE.test(line.text) && !/\d\s*x\s*\d/i.test(line.text);
+      // A heading like "Leg day 12/13" or "Mon - push": a date, and nothing else that looks like training.
+      const withoutDates = line.text.replace(DATE_ANYWHERE, ' ');
+      const isDate = (DATE_RE.test(line.text) || withoutDates !== line.text) && !/\d\s*x\s*\d/i.test(line.text) && !hasData(tokenize(withoutDates));
       const isBodyweightReading = tokens[0]?.type === 'BW' && !tokens.some((t) => t.type === 'X');
       if (!hasData(tokens) || isDate || isBodyweightReading) { addNote(line.text, line.lineNo, sameLine); continue; }
 
@@ -625,6 +630,8 @@ export function parseNote(text, options = {}) {
       }
       // Numbers with no name carry on the exercise above ("225x5" under "Squat").
       if (lastEntry) appendTo(lastEntry, line.text);
+      // "#1 x 6 RH" with no name: a CoC-style number means a gripper.
+      else if (tokens.some((t) => t.type === 'LEVEL')) lastEntry = addEntry({ ...GRIPPER, fuzzy: true }, '', line.text);
       else lastEntry = addEntry({ name: null, category: null, kind: 'reps', unknown: true }, '', line.text);
       lastLineNo = line.lineNo;
       continue;
