@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Parse a workout note from the command line.
 //
-//   npx workout-note-parser "deadlift 3x5 @ 405, grip gave out"
-//   echo "coc #1 x5 RH" | npx workout-note-parser
-//   npx workout-note-parser --kg --pretty "squat 5x5 100"
+//   node bin/cli.js "deadlift 3x5 @ 405, grip gave out"
+//   echo "coc #1 x5 RH" | node bin/cli.js
+//   node bin/cli.js --kg --summary "squat 5x5 100"
 
 import { parseNote } from '../src/index.js';
 
