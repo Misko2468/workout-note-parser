@@ -44,7 +44,7 @@ const PHRASES = [
   [/^(?:warm[\s-]?ups?|warmups?|w\/u|wu|ramp(?:ing|ed)?(?:\s+up)?)\b/, 'WARMUP'],
   [/^(?:fail(?:ed|s)?|miss(?:ed|es)?|no\s+(?:lift|close|rep)|(?:didn'?t|did\s+not|couldn'?t|could\s+not)\s+(?:close|lift|get\s+it))\b/, 'FAIL'],
   [/^(?:new\s+(?:pr|pb)|(?:pr|pb)s?|personal\s+(?:record|best))\b/, 'PR'],
-  [/^(?:grip\s+(?:rolled|opened(?:\s+up)?)|(?:form|technique)\s+(?:broke(?:\s+down)?|went|fell\s+apart|got\s+(?:sloppy|ugly|bad)|was\s+(?:off|bad|ugly|sloppy))|back\s+rounded|rounded\s+(?:my\s+)?back|hips?\s+shot\s+up|knees?\s+caved(?:\s+in)?|lost\s+(?:my\s+)?(?:form|position|tightness))\b/, 'FORM'],
+  [/^(?:grip\s+(?:rolled|opened(?:\s+up)?)|(?:form|technique)\s+(?:broke(?:\s+down)?|went|fell\s+apart|got\s+(?:sloppy|ugly|bad)|was\s+(?:off|bad|ugly|sloppy))|back\s+rounded|rounded\s+(?:my\s+)?back|hips?\s+shot\s+up|knees?\s+caved(?:\s+in)?|lost\s+(?:my\s+)?(?:form|position|tightness|back|arch|brace))\b/, 'FORM'],
   [/^(?:slow\s+(?:negatives?|eccentrics?|lowers?|lowering)|negatives?|eccentrics?)\b/, 'TEMPOWORD', 'eccentric'],
   [/^(?:paused|pause|w\/\s*pause|with\s+(?:a\s+)?pause)\b/, 'TEMPOWORD', 'paused'],
   [/^(?:speed|explosive|dynamic)\b/, 'TEMPOWORD', 'explosive'],
