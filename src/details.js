@@ -107,7 +107,7 @@ const PARTS = ['lower back', 'upper back', 'hamstring', 'shoulder', 'forearm', '
 const HURT = /^\s*(?:(?:is|was|were|are|kinda|kind\s+of|a\s+bit|a\s+little|got|started|starting\s+to|still|really|feels|felt|been)\s+)*(?:hurt\w*|pain\w*|tweak\w*|injur\w*|pulled|strain\w*|sprain\w*|ach(?:e|es|ing|y)|flared(?:\s+up)?|twinge\w*|banged\s+up|popped|messed\s+up|jacked\s+up|bugging|bothering|acting\s+up|cranky|angry|killing)\b/i;
 const HURT_ANY = /\b(?:hurt\w*|pain\w*|tweak\w*|injur\w*|strain\w*|sprain\w*|ach(?:e|es|ing|y)|flared|twinge\w*|banged\s+up|messed\s+up|bugging|bothering|acting\s+up|cranky|killing)\b/i;
 const NO_HURT = /\b(?:no\s+pain|pain[\s-]free|(?:didn'?t|doesn'?t|don'?t|did\s+not|does\s+not|not|never)\s+(?:\w+\s+)?(?:hurt|bother)|felt\s+fine|feels\s+fine|all\s+good)\b/i;
-const PART_RE = new RegExp(`\\b(?:(my|the|left|right|l|r|lh|rh|lower|upper)\\s+)?(?:(left|right|l|r)\\s+)?(${PARTS.map((p) => p.replace(' ', '\\s+')).join('|')})s?\\b`, 'gi');
+const PART_RE = new RegExp(`\\b(?:(my|the|left|right|l|r|lh|rh)\\s+)?(?:(left|right|l|r)\\s+)?(${PARTS.map((p) => p.replace(' ', '\\s+')).join('|')})s?\\b`, 'gi');
 
 function findHurt(text) {
   const out = [];
