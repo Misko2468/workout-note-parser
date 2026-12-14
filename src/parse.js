@@ -1,5 +1,5 @@
 import { spokenNumbers } from './spoken.js';
-import { plateSlang } from './slang.js';
+import { plateSlang, repeatSlang } from './slang.js';
 import { buildIndex, findMentions, words, GRIPPER_LEVELS } from './exercises.js';
 import { tokenize, GRIPPER_NUMBERS } from './lexer.js';
 import { guessExercise } from './fuzzy.js';
@@ -717,6 +717,8 @@ export function parseNote(text, options = {}) {
   text = spokenNumbers(text);
   // Plates and the bar in gym talk: "2 plates and a 25" is 275, "the bar" is 45.
   text = plateSlang(text, /\d\s*(?:kgs?|kilos?)\b/i.test(text) ? 'kg' : options.unit === 'kg' ? 'kg' : 'lb');
+  // "225x5, same, same": the same set again.
+  text = repeatSlang(text);
   // Workout details first (stars, title, pre-workout, food...), so "4/5 stars" or "C4" can't become a set.
   const details = readDetails(text, (s) => findMentions(s, index).length > 0);
   const session = details.session;

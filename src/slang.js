@@ -34,3 +34,20 @@ export function plateSlang(text, unit = 'lb') {
   text = text.replace(/(^|[\s,:-])(?:the\s+)?bar\b(?=\s*(?:[x×*]\s*\d|for\b|,|$))/gim, (all, lead) => `${lead}${bar}`);
   return text;
 }
+
+const SET = String.raw`(\d+(?:\.\d+)?\s*(?:lbs?|kgs?)?\s*[x×*]\s*\d+)`;
+
+/**
+ * "225x5, same, same", "405x3 ditto", "315x5 then same again x2": the set before it, again.
+ * Written out as the set itself, so "225x5, same, same" reads as "225x5, 225x5, 225x5".
+ * "same weight" and "same as last week" are left alone.
+ */
+export function repeatSlang(text) {
+  // "same again x2", "ditto x3": that many more.
+  text = text.replace(new RegExp(String.raw`${SET}\s*,?\s*(?:(?:and|then)\s+)*(?:same|ditto)(?:\s+again)?\s*[x×*]\s*(\d)\b`, 'gi'),
+    (all, set, n) => [set, ...Array(Number(n)).fill(set)].join(', '));
+  // "same", "same, same", "ditto": one more each time.
+  text = text.replace(new RegExp(String.raw`${SET}((?:\s*,?\s*(?:(?:and|then)\s+)?(?:same|ditto)\b(?:\s+again)?(?=\s*(?:$|[,;.!]|and\b|then\b|same\b|ditto\b)))+)`, 'gim'),
+    (all, set, more) => [set, ...(more.match(/same|ditto/gi) || []).map(() => set)].join(', '));
+  return text;
+}
