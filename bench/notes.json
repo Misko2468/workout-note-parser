@@ -547,5 +547,26 @@
   {"id": "crazy4-47", "group": "crazy typos 4", "note": "lat pull downz 3x12 150", "expect": [{"exercise": "Lat Pulldown", "sets": [{"n": 3, "reps": 12, "weight": 150, "unit": "lb"}]}]},
   {"id": "crazy4-48", "group": "crazy typos 4", "note": "seated row cabl 3x12 160", "expect": [{"exercise": "Seated Cable Row", "sets": [{"n": 3, "reps": 12, "weight": 160, "unit": "lb"}]}]},
   {"id": "crazy4-49", "group": "crazy typos 4", "note": "tricepz pushdowns 3x15 70", "expect": [{"exercise": "Triceps Pushdown", "sets": [{"n": 3, "reps": 15, "weight": 70, "unit": "lb"}]}]},
-  {"id": "crazy4-50", "group": "crazy typos 4", "note": "shrugz 3x12 @ 275", "expect": [{"exercise": "Shrug", "sets": [{"n": 3, "reps": 12, "weight": 275, "unit": "lb"}]}]}
+  {"id": "crazy4-50", "group": "crazy typos 4", "note": "shrugz 3x12 @ 275", "expect": [{"exercise": "Shrug", "sets": [{"n": 3, "reps": 12, "weight": 275, "unit": "lb"}]}]},
+
+  {"id": "crazy5-01", "group": "crazy typos 5", "note": "dedlfit 180kg 3x3", "expect": [{"exercise": "Deadlift", "sets": [{"n": 3, "reps": 3, "weight": 180, "unit": "kg"}]}]},
+  {"id": "crazy5-02", "group": "crazy typos 5", "note": "sqauttt 140 kilos 5x5", "expect": [{"exercise": "Back Squat", "sets": [{"n": 5, "reps": 5, "weight": 140, "unit": "kg"}]}]},
+  {"id": "crazy5-03", "group": "crazy typos 5", "note": "benhc pres 100k 3x8", "expect": [{"exercise": "Bench Press", "sets": [{"n": 3, "reps": 8, "weight": 100, "unit": "kg"}]}]},
+  {"id": "crazy5-04", "group": "crazy typos 5", "note": "sqaut 3x5 225\nbnech 3x5 185", "expect": [{"exercise": "Back Squat", "sets": [{"n": 3, "reps": 5, "weight": 225, "unit": "lb"}]}, {"exercise": "Bench Press", "sets": [{"n": 3, "reps": 5, "weight": 185, "unit": "lb"}]}]},
+  {"id": "crazy5-05", "group": "crazy typos 5", "note": "dedlift 1x5 405\npul upz 3x8", "expect": [{"exercise": "Deadlift", "sets": [{"reps": 5, "weight": 405, "unit": "lb"}]}, {"exercise": "Pull-Up", "sets": [{"n": 3, "reps": 8, "bodyweight": true}]}]},
+  {"id": "crazy5-06", "group": "crazy typos 5", "note": "ohp 3x5 115, latpuldwn 3x10 120", "expect": [{"exercise": "Overhead Press", "sets": [{"n": 3, "reps": 5, "weight": 115, "unit": "lb"}]}, {"exercise": "Lat Pulldown", "sets": [{"n": 3, "reps": 10, "weight": 120, "unit": "lb"}]}]},
+  {"id": "crazy5-07", "group": "crazy typos 5", "note": "sqautt two twenty five for five", "expect": [{"exercise": "Back Squat", "sets": [{"reps": 5, "weight": 225, "unit": "lb"}]}]},
+  {"id": "crazy5-08", "group": "crazy typos 5", "note": "dedlfitt four oh five for 3", "expect": [{"exercise": "Deadlift", "sets": [{"reps": 3, "weight": 405, "unit": "lb"}]}]},
+  {"id": "crazy5-09", "group": "crazy typos 5", "note": "barbel kurl 3x10 sixty five", "expect": [{"exercise": "Barbell Curl", "sets": [{"n": 3, "reps": 10, "weight": 65, "unit": "lb"}]}]},
+  {"id": "crazy5-10", "group": "crazy typos 5", "note": "farmrs walk 3x40m 90kg", "expect": [{"exercise": "Farmer's Walk", "sets": [{"n": 3, "distance": 40, "distanceUnit": "m", "weight": 90, "unit": "kg"}]}]},
+  {"id": "crazy5-11", "group": "crazy typos 5", "note": "kettelbell swing 4x15 24kg", "expect": [{"exercise": "Kettlebell Swing", "sets": [{"n": 4, "reps": 15, "weight": 24, "unit": "kg"}]}]},
+  {"id": "crazy5-12", "group": "crazy typos 5", "note": "hip thrst 3x10 140kg", "expect": [{"exercise": "Hip Thrust", "sets": [{"n": 3, "reps": 10, "weight": 140, "unit": "kg"}]}]},
+  {"id": "crazy5-13", "group": "crazy typos 5", "note": "leg pres 4x10 200kg", "expect": [{"exercise": "Leg Press", "sets": [{"n": 4, "reps": 10, "weight": 200, "unit": "kg"}]}]},
+  {"id": "crazy5-14", "group": "crazy typos 5", "note": "plnk 3x45s", "expect": [{"exercise": "Plank", "sets": [{"n": 3, "seconds": 45, "bodyweight": true}]}]},
+  {"id": "crazy5-15", "group": "crazy typos 5", "note": "lat raize 3x15 10kg", "expect": [{"exercise": "Lateral Raise", "sets": [{"n": 3, "reps": 15, "weight": 10, "unit": "kg"}]}]},
+  {"id": "crazy5-16", "group": "crazy typos 5", "note": "rdl 3x8 100kg\nleg curll 3x12 50kg", "expect": [{"exercise": "Romanian Deadlift", "sets": [{"n": 3, "reps": 8, "weight": 100, "unit": "kg"}]}, {"exercise": "Leg Curl", "sets": [{"n": 3, "reps": 12, "weight": 50, "unit": "kg"}]}]},
+  {"id": "crazy5-17", "group": "crazy typos 5", "note": "inclne bench 4x8 80kg", "expect": [{"exercise": "Incline Bench Press", "sets": [{"n": 4, "reps": 8, "weight": 80, "unit": "kg"}]}]},
+  {"id": "crazy5-18", "group": "crazy typos 5", "note": "ovrhead pres 5x5 60kg", "expect": [{"exercise": "Overhead Press", "sets": [{"n": 5, "reps": 5, "weight": 60, "unit": "kg"}]}]},
+  {"id": "crazy5-19", "group": "crazy typos 5", "note": "chinupz 4x6", "expect": [{"exercise": "Chin-Up", "sets": [{"n": 4, "reps": 6, "bodyweight": true}]}]},
+  {"id": "crazy5-20", "group": "crazy typos 5", "note": "atlas stonee 4x1 140kg", "expect": [{"exercise": "Atlas Stone", "sets": [{"n": 4, "reps": 1, "weight": 140, "unit": "kg"}]}]}
 ]
