@@ -248,6 +248,10 @@ function interpret(tokens, ex, ctx) {
         else if (e.distance != null) { s.distance = e.distance; s.dUnit = e.dUnit; i++; }
         if (T()?.type === 'REPSW') i++;
       } else if (T()?.type === 'REPSW' && false) i++;
+      // "135 for 8 reps, 3 sets", "135x8 3 sets": the count belongs to the set just read.
+      const prev = items[items.length - 1];
+      if (Object.keys(s).length === 1 && prev?.type === 'scheme' && prev.chunk === chunk && prev.sets == null
+          && (prev.reps != null || prev.seconds != null || prev.distance != null)) { prev.sets = s.sets; continue; }
       scheme(s);
       continue;
     }
