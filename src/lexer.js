@@ -44,6 +44,10 @@ const PHRASES = [
   [/^(?:warm[\s-]?ups?|warmups?|w\/u|wu|ramp(?:ing|ed)?(?:\s+up)?)\b/, 'WARMUP'],
   [/^(?:fail(?:ed|s)?|miss(?:ed|es)?|no\s+(?:lift|close|rep)|(?:didn'?t|did\s+not|couldn'?t|could\s+not)\s+(?:close|lift|get\s+it))\b/, 'FAIL'],
   [/^(?:new\s+(?:pr|pb)|(?:pr|pb)s?|personal\s+(?:record|best))\b/, 'PR'],
+  [/^(?:grip\s+(?:rolled|opened(?:\s+up)?)|(?:form|technique)\s+(?:broke(?:\s+down)?|went|fell\s+apart|got\s+(?:sloppy|ugly|bad)|was\s+(?:off|bad|ugly|sloppy))|back\s+rounded|rounded\s+(?:my\s+)?back|hips?\s+shot\s+up|knees?\s+caved(?:\s+in)?|lost\s+(?:my\s+)?(?:form|position|tightness))\b/, 'FORM'],
+  [/^(?:slow\s+(?:negatives?|eccentrics?|lowers?|lowering)|negatives?|eccentrics?)\b/, 'TEMPOWORD', 'eccentric'],
+  [/^(?:paused|pause|w\/\s*pause|with\s+(?:a\s+)?pause)\b/, 'TEMPOWORD', 'paused'],
+  [/^(?:speed|explosive|dynamic)\b/, 'TEMPOWORD', 'explosive'],
   [/^(?:last|final)\s+(?:set|one|round|rep)\b/, 'LASTSET'],
   [/^(?:singles?)\b/, 'SETSW', 1],
   [/^(?:doubles?)\b/, 'SETSW', 2],
@@ -157,7 +161,7 @@ export function tokenize(text) {
         const tok = { type };
         if (type === 'RPE' || type === 'RIR') tok.value = Number(pm[1]);
         else if (type === 'TEMPO') tok.value = pm.slice(1, 5).join('-').toUpperCase();
-        else if (type === 'HAND') tok.value = extra;
+        else if (type === 'HAND' || type === 'TEMPOWORD') tok.value = extra;
         else if (type === 'SETSW') tok.reps = extra ?? null;
         else if (type === 'PLATES') tok.value = plateCount(pm[1]);
         else if (type === 'LEVELWORD') tok.value = pm[0][0].toUpperCase() + pm[0].slice(1);

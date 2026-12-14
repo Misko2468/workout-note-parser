@@ -356,7 +356,9 @@ function interpret(tokens, ex, ctx) {
     if (t.type === 'HAND') { mod('hand', t.value); i++; continue; }
     if (t.type === 'RPE') { mod('rpe', t.value); i++; continue; }
     if (t.type === 'RIR') { mod('rir', t.value); i++; continue; }
-    if (t.type === 'TEMPO') { mod('tempo', t.value); i++; continue; }
+    if (t.type === 'TEMPO' || t.type === 'TEMPOWORD') { mod('tempo', t.value); i++; continue; }
+    // "grip rolled", "form broke down": the form went on the last set unless the note says otherwise.
+    if (t.type === 'FORM') { mod('formBreak', true); i++; continue; }
     if (t.type === 'WARMUP') { mod('warmup', true); i++; continue; }
     if (t.type === 'FAIL') {
       // "30 x 1 left, failed right": a missed attempt on the other hand is a set of its own.
@@ -522,6 +524,7 @@ function expand(s, kind) {
       case 'rest': for (const o of out) o.rest = m.value; break;
       case 'tempo': for (const o of out) o.tempo = m.value; break;
       case 'failed': if (last) last.failed = true; break;
+      case 'formBreak': if (last) last.formBreak = true; break;
       case 'amrap': if (last) last.amrap = true; break;
       case 'pr': if (last) last.pr = true; break;
       case 'lastReps': if (last) last.reps = m.value; break;
@@ -757,6 +760,7 @@ export function parseNote(text, options = {}) {
       for (let k = pw.length - 1; k >= 0; k--) {
         const key = pw[k].raw.toLowerCase();
         if (/\d/.test(key) || NOT_A_NAME.has(key) || /^(?:r|l|rh|lh|kb|db|bb)$/.test(key)) break;
+        if (tokenize(pw[k].raw)[0]?.type === 'TEMPOWORD') break; // "paused bench" is bench, done paused
         if (k < pw.length - 1 && !/^\s+$/.test(prefix.slice(pw[k].end, pw[k + 1].start))) break;
         take.unshift(pw[k]);
       }
