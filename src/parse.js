@@ -46,6 +46,22 @@ function sameWords(a, b) {
   return words(a).map((w) => w.key).join(' ') === words(b).map((w) => w.key).join(' ');
 }
 
+/**
+ * "curl hammer 3x10", "squat front 3x5": a two-word name typed back to front, right before the numbers. Turned
+ * around only when the other order is a lift we know and this order isn't, so "felt good this morning" is left alone.
+ */
+function swappedNames(text, index) {
+  const ws = words(text);
+  for (let i = ws.length - 2; i >= 0; i--) {
+    const [a, b] = [ws[i], ws[i + 1]];
+    if (!/^\s+$/.test(text.slice(a.end, b.start)) || !/^\s*\d/.test(text.slice(b.end))) continue;
+    if (!/^[a-z]+$/i.test(a.raw) || !/^[a-z]+$/i.test(b.raw)) continue;
+    const is = (x, y) => (index.byFirst.get(x) || []).some((c) => c.keys.length === 2 && c.keys[1] === y);
+    if (is(b.key, a.key) && !is(a.key, b.key)) text = `${text.slice(0, a.start)}${b.raw} ${a.raw}${text.slice(b.end)}`;
+  }
+  return text;
+}
+
 /** Real kinds of a lift that look like a typo of another lift's first word ("hack squat" is not "back squat"). */
 const REAL_KINDS = new Set(['hack', 'belt', 'box', 'pin', 'jm', 'tate', 'seal', 'kroc', 'sumo', 'pause', 'paused', 'deck', 'rack', 'safety', 'spoto', 'smith', 'sissy', 'split', 'floor', 'board', 'push', 'pull', 'high', 'low', 'wide', 'close', 'front', 'back', 'side', 'rear', 'neck', 'hip', 'leg', 'arm', 'one', 'two', 'top', 'half', 'full', 'band', 'chain', 'cable', 'bent', 'hang', 'drag', 'reverse', 'incline', 'decline', 'flat', 'seated', 'standing', 'single']);
 
@@ -806,6 +822,7 @@ export function parseNote(text, options = {}) {
   const suggest = options.fuzzy === false ? null : suggestExercises;
 
   for (const line of splitLines(text)) {
+    line.text = swappedNames(line.text, index);
     const sameLine = line.lineNo === lastLineNo && !line.first;
     const mentions = fuzzy ? withTypos(line.text, findMentions(line.text, index), index, fuzzy) : findMentions(line.text, index);
 

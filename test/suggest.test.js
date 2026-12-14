@@ -37,3 +37,12 @@ test('did you mean: the right lift is read or suggested for nearly every badly t
   const ok = typed.filter(({ note, want }) => { const e = first(note); return e.exercise === want || (e.suggestions || []).includes(want); }).length;
   assert.ok(ok / typed.length >= 0.95, `${ok}/${typed.length}`);
 });
+
+test('names typed back to front are turned around', () => {
+  for (const [note, lift] of [['squat front 3x5 225', 'Front Squat'], ['curl hammer 3x10 35', 'Hammer Curl'], ['deadlift sumo 3x3 405', 'Sumo Deadlift'], ['shoulderpres dumbels 3x10 50', 'Dumbbell Shoulder Press']]) {
+    const res = parseNote(note);
+    assert.equal(res.entries.length, 1, note);
+    assert.equal(res.entries[0].exercise, lift, note);
+  }
+  assert.equal(parseNote('bench 3x5 225 felt good').entries[0].exercise, 'Bench Press');
+});
