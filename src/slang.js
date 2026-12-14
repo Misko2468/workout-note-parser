@@ -51,3 +51,39 @@ export function repeatSlang(text) {
     (all, set, more) => [set, ...(more.match(/same|ditto/gi) || []).map(() => set)].join(', '));
   return text;
 }
+
+/**
+ * Rounds and EMOMs: "3 rounds: 10 push ups, 10 dips" is 3 sets of 10 of each;
+ * "EMOM 10 min deadlift 2 reps 315" is 10 sets of 2 at 315 (one set every minute).
+ * Each exercise in the round is written out on its own line with its sets: "push ups 3x10".
+ */
+export function roundsSlang(text) {
+  return text.split('\n').map((line) => {
+    // "EMOM 10 min deadlift 2 reps 315", "every minute for 8 minutes: 3 cleans"
+    let m = line.match(/^\s*(?:emom|e1mom|every\s+minute(?:\s+on\s+the\s+minute)?)\s*(?:for\s+|x\s*)?(\d+)\s*(?:min(?:ute)?s?|m)?\s*[:,-]?\s+(.+)$/i);
+    if (m) {
+      const rounds = Number(m[1]);
+      const rest = m[2];
+      if (/\b\d+\s*reps?\b/i.test(rest)) return rest.replace(/\b(\d+)\s*reps?\b/i, `${rounds}x$1`);
+      const items = roundItems(rest, rounds);
+      return items ?? line;
+    }
+    // "3 rounds: 10 push ups, 10 dips", "4 rounds of 5 pull ups and 10 push ups"
+    m = line.match(/^\s*(?:did\s+)?(\d+)\s*(?:rounds?|circuits?|times\s+through)\s*(?:of\s+)?[:\-–]?\s*(.+)$/i);
+    if (m) return roundItems(m[2], Number(m[1])) ?? line;
+    return line;
+  }).join('\n');
+}
+
+// "10 push ups, 15 dips and 20 sit ups" -> "push ups 3x10\ndips 3x15\nsit ups 3x20", or null if it isn't that shape.
+function roundItems(rest, rounds) {
+  const parts = rest.split(/\s*(?:,|\+|&|\/|\band\b|\bthen\b)\s*/i).filter((p) => p.trim());
+  if (parts.length < 1) return null;
+  const out = [];
+  for (const p of parts) {
+    const m = p.trim().match(/^(\d+)\s*(?:x\s*)?([a-z][a-z' -]*?)(\s+(?:at|@|with)\s+\d+(?:\.\d+)?\s*(?:lbs?|kgs?)?)?$/i);
+    if (!m) return null;
+    out.push(`${m[2]} ${rounds}x${m[1]}${m[3] || ''}`);
+  }
+  return out.join('\n');
+}
