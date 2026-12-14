@@ -34,7 +34,7 @@ dedlfit 1x5 425, grip rolled on the last one. 4/5 stars, used chalk
 
 **Try it in your browser:** [misko2468.github.io/workout-note-parser](https://misko2468.github.io/workout-note-parser/)
 (or download the repo and double-click `docs/index.html`; it works offline).
-It's a test dashboard: type your own notes and see what it reads, load any of the 597 example notes to compare
+It's a test dashboard: type your own notes and see what it reads, load any of the 637 example notes to compare
 against the hand-written answer, run them all for a score, and save a report when it reads something wrong.
 Each reading says whether it's **sure**, and a lift it can't read says **did you mean ...?**
 
@@ -78,8 +78,10 @@ written and scored *before* the parser was changed to handle them, so the first-
 | Round 5: 20 more unseen notes after those fixes, first run | 20 | 20 (100%) |
 | Round 6: 40 kilo and Spanish notes (`100k`, `60x10 80x5 100x3 kg`, `sentadilla 3 series de 5`), written first, first run | 40 | 20 (50%): kilos 18/20, Spanish 2/20 |
 | Round 6: 20 more unseen kilo and Spanish notes after those fixes, first run | 20 | 19 (95%) |
-| Main set today (`bench/notes.json`) | 423 | 423 (100%) |
-| Held-out set today (`bench/holdout.json`) | 174 | 174 (100%) |
+| Round 7: 20 crazy misspellings (`dddeadliffft`, `sqwaaat`, `eadlift`, `bnch prs`, `hamer kurls`), written first, first run | 20 | 15 (75%) |
+| Round 7: 20 more unseen crazy misspellings after those fixes, first run | 20 | 19 (95%) |
+| Main set today (`bench/notes.json`) | 443 | 443 (100%) |
+| Held-out set today (`bench/holdout.json`) | 194 | 194 (100%) |
 
 "Fully right" is strict: one wrong field anywhere in a multi-exercise note, or one wrong workout detail, counts the
 whole note as wrong. The first runs are the honest numbers; the 100% rows show the parser after fixing what the
@@ -87,11 +89,11 @@ tests caught, and every fix is its own commit with its before and after score.
 
 ```
 $ node bench/run.js
-Workout note parser benchmark (notes.json): 423 hand-checked notes
+Workout note parser benchmark (notes.json): 443 hand-checked notes
 
-  Notes parsed exactly right: 423/423 (100.0%)
-  Fields right:               5818/5818 (100.0%)
-  Speed:                      1.87 ms per note, no AI, no network
+  Notes parsed exactly right: 443/443 (100.0%)
+  Fields right:               6049/6049 (100.0%)
+  Speed:                      1.81 ms per note, no AI, no network
 ```
 
 ## Does it know when it might be wrong?
@@ -104,30 +106,38 @@ parseNote('bench 135x10 waremup, 225x5').check
 // { sure: false, reasons: ['"waremup" might be "warmup"', 'didn\'t understand "waremup" next to a number'] }
 ```
 
-It's not sure when a lift isn't known or was read as a kind of another lift, when a word it doesn't understand sits
+It's not sure when a lift isn't known, was read as a kind of another lift, or was a wild typo read because only one lift came close, when a word it doesn't understand sits
 right next to a number (`rp 8`, `3 snec`), when a leftover word is a letter or two off a gym word (`waremup`,
 `fiev`), when numbers were left over, or when the numbers are ones nobody could lift.
 
-To score it, `bench/check.js` takes all 597 example notes and makes typo versions of them (1 to 3 typos each, the
+To score it, `bench/check.js` takes all 637 example notes and makes typo versions of them (1 to 3 typos each, the
 first letter left alone), then checks every reading against the hand-written answer. On typo versions it had never
 seen (`node bench/check.js --unseen`):
 
 | | |
 |---|---|
-| Wrong readings it flagged as not sure | 87.6% |
-| Wrong exercises or sets it flagged | 92.0% |
-| Right readings it called sure | 88.9% |
-| Clean example notes called sure | 591 of 597 (99%) |
+| Wrong readings it flagged as not sure | 89.3% |
+| Wrong exercises or sets it flagged | 93.5% |
+| Right readings it called sure | 86.8% |
+| Clean example notes called sure | 626 of 637 (98%) |
 
-The typo test is meant to be hard, so about 4 in 10 of those notes get flagged; on the clean notes it's 1 in 100.
+The typo test is meant to be hard, so about 4 in 10 of those notes get flagged; on the clean notes it's about 2 in
+100, and those are mostly the crazy misspellings, which are flagged on purpose.
 
 ## Did you mean ...?
 
-When a name is too far off to guess safely, the entry lists the closest lifts so an app can ask:
+When a name might be a real lift that isn't in the list, it's kept as written and the entry lists the closest
+lifts so an app can ask:
 
 ```js
-parseNote('vench 5x5 225').entries[0].suggestions   // ['Bench Press']
-parseNote('oull ups 3x10').entries[0].suggestions   // ['Pull-Up']
+parseNote('hack squat 3x10 180').entries[0].suggestions   // ['Back Squat']
+```
+
+A wild typo that only one lift comes close to is read as that lift and marked not sure, so an app can double-check:
+
+```js
+parseNote('vench 5x5 225').entries[0].exercise   // 'Bench Press'
+parseNote('vench 5x5 225').check.reasons         // ['guessed "vench" as Bench Press']
 ```
 
 It's looser than the typo guess: the first letter can be wrong, hitting the key next to the right one counts as half
@@ -135,8 +145,7 @@ a typo, and spelling by sound counts (`skwat`, `kurls`). Each word still has to 
 in the list, like `reverse hyper` or `pec deck`, isn't pushed onto another one.
 
 `bench/suggest.json` has 70 badly typed names and 10 real lifts that aren't in the list, written before the code.
-Before: 53 of the 70 were read right and the other 17 got nothing. Now 69 of 70 are read right or have the right
-lift as the first suggestion, and all 10 real lifts stay "not in the list" (`node bench/suggest.js`).
+Before: 53 of the 70 were read right and the other 17 got nothing. Now 69 of 70 are read right straight away, and all 10 real lifts stay "not in the list" (`node bench/suggest.js`).
 
 ## It doesn't crash
 
@@ -303,8 +312,10 @@ node scripts/build-demo.js     # rebuild the test dashboard after changing src/ 
 - Free-text feelings ("felt heavy") are kept as a note, not scored.
 - Workout details are read from common phrases. "Sore" on purpose doesn't count as hurt, a lone `4/5` with no word
   like "stars" next to it is left alone because it could be a date, and food is kept as written, not counted.
-- A typo has to start with the right letter to be guessed: `dedlfit` works, `eadlift` doesn't (it's suggested
-  instead, and the reading is marked not sure).
+- A typo with the wrong first letter (`eadlift`, `vench`, `nench prss`) or a key held down (`sqwaaat`) is read only
+  when one lift is clearly closest, and the reading is marked not sure. Real kinds of a lift that look like a typo
+  (`hack squat`, `belt squat`, `z press`) are kept as written. A name that's close to two lifts is left for the app
+  to ask about.
 
 ## License
 
