@@ -840,6 +840,18 @@ export function parseNote(text, options = {}) {
         }
         // Nothing fits as a typo: take the closest lift if it's the only one that fits ("vench", "eadlift").
         if (!guess && suggest) guess = onlyCloseLift(leadText.trim(), index);
+        // "shoulderpres dumbels": the words are in the wrong order. Try the last word first, then the first word
+        // last, and keep it only if that reads as a lift.
+        if (!guess && fuzzy) {
+          const ws = leadText.trim().split(/\s+/);
+          if (ws.length >= 2 && ws.length <= 3) {
+            for (const order of [[ws[ws.length - 1], ...ws.slice(0, -1)], [...ws.slice(1), ws[0]]]) {
+              const t = order.join(' ');
+              guess = fuzzy(t, index);
+              if (guess) { guess = { ...guess, loose: true }; break; }
+            }
+          }
+        }
         // "bnch prs 3x8": "prs" looks like a PR, but here it's the rest of the name. Take the next word into the
         // name when the name with it is still the same lift.
         const nextTok = tokens[firstData];
