@@ -427,6 +427,8 @@ function finish(items, notes, gear, ex, ctx) {
   const sets = [];
   for (const s of ordered) {
     const out = expand(s, kind);
+    // Pull-ups, dips, hangs and planks are body-weight work even when nobody writes "bw".
+    if (ex?.bodyweight) for (const o of out) o.bodyweight = true;
     sets.push(...out);
   }
 
