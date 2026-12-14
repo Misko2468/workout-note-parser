@@ -598,5 +598,26 @@
   {"id": "crazy5-47", "group": "crazy typos 5", "note": "dumbel row 3x10 each 90", "expect": [{"exercise": "Dumbbell Row", "sets": [{"n": 3, "reps": 10, "weight": 90, "side": "each", "unit": "lb"}]}]},
   {"id": "crazy5-48", "group": "crazy typos 5", "note": "lungez 3x10 each 50s", "expect": [{"exercise": "Lunge", "sets": [{"n": 3, "reps": 10, "weight": 50, "side": "each", "unit": "lb"}]}]},
   {"id": "crazy5-49", "group": "crazy typos 5", "note": "wrist rolr 3 trips 15", "expect": [{"exercise": "Wrist Roller", "sets": [{"n": 3, "weight": 15, "unit": "lb"}]}]},
-  {"id": "crazy5-50", "group": "crazy typos 5", "note": "plate pinsh 3x30s 2x25", "expect": [{"exercise": "Plate Pinch", "sets": [{"n": 3, "seconds": 30, "weight": 50, "unit": "lb"}]}]}
+  {"id": "crazy5-50", "group": "crazy typos 5", "note": "plate pinsh 3x30s 2x25", "expect": [{"exercise": "Plate Pinch", "sets": [{"n": 3, "seconds": 30, "weight": 50, "unit": "lb"}]}]},
+
+  {"id": "crazy6-01", "group": "crazy typos 6", "note": "FRNT SQAUT 3X5 185", "expect": [{"exercise": "Front Squat", "sets": [{"n": 3, "reps": 5, "weight": 185, "unit": "lb"}]}]},
+  {"id": "crazy6-02", "group": "crazy typos 6", "note": "clsoe grip bnech 3x8 185", "expect": [{"exercise": "Close-Grip Bench Press", "sets": [{"n": 3, "reps": 8, "weight": 185, "unit": "lb"}]}]},
+  {"id": "crazy6-03", "group": "crazy typos 6", "note": "sumoo dedlit 3x3 405", "expect": [{"exercise": "Sumo Deadlift", "sets": [{"n": 3, "reps": 3, "weight": 405, "unit": "lb"}]}]},
+  {"id": "crazy6-04", "group": "crazy typos 6", "note": "box sqat 5x2 275", "expect": [{"exercise": "Box Squat", "sets": [{"n": 5, "reps": 2, "weight": 275, "unit": "lb"}]}]},
+  {"id": "crazy6-05", "group": "crazy typos 6", "note": "incline db pres 3x10 70s", "expect": [{"exercise": "Incline Dumbbell Press", "sets": [{"n": 3, "reps": 10, "weight": 70, "unit": "lb"}]}]},
+  {"id": "crazy6-06", "group": "crazy typos 6", "note": "barbll roww 4x8 185", "expect": [{"exercise": "Barbell Row", "sets": [{"n": 4, "reps": 8, "weight": 185, "unit": "lb"}]}]},
+  {"id": "crazy6-07", "group": "crazy typos 6", "note": "lat pul down 3x12 140", "expect": [{"exercise": "Lat Pulldown", "sets": [{"n": 3, "reps": 12, "weight": 140, "unit": "lb"}]}]},
+  {"id": "crazy6-08", "group": "crazy typos 6", "note": "pushups 3x25", "expect": [{"exercise": "Push-Up", "sets": [{"n": 3, "reps": 25, "bodyweight": true}]}]},
+  {"id": "crazy6-09", "group": "crazy typos 6", "note": "puuuulups 4x8", "expect": [{"exercise": "Pull-Up", "sets": [{"n": 4, "reps": 8, "bodyweight": true}]}]},
+  {"id": "crazy6-10", "group": "crazy typos 6", "note": "dumbel curll 3x12 30s", "expect": [{"exercise": "Dumbbell Curl", "sets": [{"n": 3, "reps": 12, "weight": 30, "unit": "lb"}]}]},
+  {"id": "crazy6-11", "group": "crazy typos 6", "note": "hip trusts 4x10 315", "expect": [{"exercise": "Hip Thrust", "sets": [{"n": 4, "reps": 10, "weight": 315, "unit": "lb"}]}]},
+  {"id": "crazy6-12", "group": "crazy typos 6", "note": "rak pulls 3x3 495", "expect": [{"exercise": "Rack Pull", "sets": [{"n": 3, "reps": 3, "weight": 495, "unit": "lb"}]}]},
+  {"id": "crazy6-13", "group": "crazy typos 6", "note": "safty bar sqaut 4x6 285", "expect": [{"exercise": "Safety Bar Squat", "sets": [{"n": 4, "reps": 6, "weight": 285, "unit": "lb"}]}]},
+  {"id": "crazy6-14", "group": "crazy typos 6", "note": "zerchr squat 3x5 225", "expect": [{"exercise": "Zercher Squat", "sets": [{"n": 3, "reps": 5, "weight": 225, "unit": "lb"}]}]},
+  {"id": "crazy6-15", "group": "crazy typos 6", "note": "logg pres 5x1 250", "expect": [{"exercise": "Log Press", "sets": [{"n": 5, "reps": 1, "weight": 250, "unit": "lb"}]}]},
+  {"id": "crazy6-16", "group": "crazy typos 6", "note": "axle pres 4x3 225", "expect": [{"exercise": "Axle Press", "sets": [{"n": 4, "reps": 3, "weight": 225, "unit": "lb"}]}]},
+  {"id": "crazy6-17", "group": "crazy typos 6", "note": "frame cary 3x50ft 600", "expect": [{"exercise": "Frame Carry", "sets": [{"n": 3, "distance": 50, "distanceUnit": "ft", "weight": 600, "unit": "lb"}]}]},
+  {"id": "crazy6-18", "group": "crazy typos 6", "note": "deadhang 3x60s", "expect": [{"exercise": "Dead Hang", "sets": [{"n": 3, "seconds": 60, "bodyweight": true}]}]},
+  {"id": "crazy6-19", "group": "crazy typos 6", "note": "piinch blok 3x20s 35", "expect": [{"exercise": "Pinch Block", "sets": [{"n": 3, "seconds": 20, "weight": 35, "unit": "lb"}]}]},
+  {"id": "crazy6-20", "group": "crazy typos 6", "note": "wristcurls 3x20 95", "expect": [{"exercise": "Wrist Curl", "sets": [{"n": 3, "reps": 20, "weight": 95, "unit": "lb"}]}]}
 ]
