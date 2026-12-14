@@ -113,6 +113,8 @@ export function tokenize(text) {
 
     let m;
     // 1:30 means a minute and a half.
+    // "the 4th", "2nd set": an ordinal is a word, not a rep count.
+    if ((m = rest.match(/^\d+(?:st|nd|rd|th)\b/))) { push({ type: 'WORD' }, m[0].length); continue; }
     if ((m = rest.match(/^(\d{1,2}):([0-5]\d)(?!\d)/))) { push({ type: 'NUM', value: Number(m[1]) * 60 + Number(m[2]), unit: 's' }, m[0].length); continue; }
 
     // Tempo written as 3-1-x-1 (it needs an x, or the word tempo, to not be read as a list of reps).

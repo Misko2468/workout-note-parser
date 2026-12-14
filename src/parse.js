@@ -307,7 +307,7 @@ function interpret(tokens, ex, ctx) {
 
     if (t.type === 'NUM') {
       // A number standing on its own.
-      if (T(1)?.type === 'REST') { mod('rest', t.unit === 's' ? t.value : t.value <= 5 ? t.value * 60 : t.value); i += 2; continue; }
+      if (T(1)?.type === 'REST' && !(T(2)?.type === 'NUM')) { mod('rest', t.unit === 's' ? t.value : t.value <= 5 ? t.value * 60 : t.value); i += 2; continue; }
       if (WEIGHT_UNITS.has(t.unit)) { items.push({ type: 'weight', chunk, weight: t.value, unit: t.unit }); i++; continue; }
       // "db bench 3x10 80s": on a lift done for reps, "80s" means the 80 lb dumbbells, not 80 seconds.
       if (t.unit === 's' && kind === 'reps' && !bodyweightEx && /^\d+(\.5)?s$/i.test(t.raw) && t.value >= 5) {
