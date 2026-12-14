@@ -1,3 +1,4 @@
+import { spokenNumbers } from './spoken.js';
 import { buildIndex, findMentions, words, GRIPPER_LEVELS } from './exercises.js';
 import { tokenize, GRIPPER_NUMBERS } from './lexer.js';
 import { guessExercise } from './fuzzy.js';
@@ -685,6 +686,8 @@ export function parseNote(text, options = {}) {
   const notes = [];
   if (typeof text !== 'string' || !text.trim()) return { entries, notes, session: {} };
 
+  // Spoken numbers to digits first: "two twenty five" is 225.
+  text = spokenNumbers(text);
   // Workout details first (stars, title, pre-workout, food...), so "4/5 stars" or "C4" can't become a set.
   const details = readDetails(text, (s) => findMentions(s, index).length > 0);
   const session = details.session;
