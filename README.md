@@ -34,7 +34,7 @@ dedlfit 1x5 425, grip rolled on the last one. 4/5 stars, used chalk
 
 **Try it in your browser:** [misko2468.github.io/workout-note-parser](https://misko2468.github.io/workout-note-parser/)
 (or download the repo and double-click `docs/index.html`; it works offline).
-It's a test dashboard: type your own notes and see what it reads, load any of the 417 example notes to compare
+It's a test dashboard: type your own notes and see what it reads, load any of the 477 example notes to compare
 against the hand-written answer, run them all for a score, and save a report when it reads something wrong.
 
 ---
@@ -71,8 +71,10 @@ written and scored *before* the parser was changed to handle them, so the first-
 | Round 2: 20 more unseen notes after those fixes, first run | 20 | 18 (90%) |
 | Round 3: 40 grip, strongman and full-session notes, written first, first run | 40 | 30 (75%) |
 | Round 3: 20 more unseen notes after those fixes, first run | 20 | 18 (90%) |
-| Main set today (`bench/notes.json`) | 303 | 303 (100%) |
-| Held-out set today (`bench/holdout.json`) | 114 | 114 (100%) |
+| Round 4: 40 spoken and phone-typed notes (`two twenty five`, `225×5 ×3`), written first, first run | 40 | 24 (60%) |
+| Round 4: 20 more unseen notes after those fixes, first run | 20 | 20 (100%) |
+| Main set today (`bench/notes.json`) | 343 | 343 (100%) |
+| Held-out set today (`bench/holdout.json`) | 134 | 134 (100%) |
 
 "Fully right" is strict: one wrong field anywhere in a multi-exercise note, or one wrong workout detail, counts the
 whole note as wrong. The first runs are the honest numbers; the 100% rows show the parser after fixing what the
@@ -80,10 +82,10 @@ tests caught, and every fix is its own commit with its before and after score.
 
 ```
 $ node bench/run.js
-Workout note parser benchmark (notes.json): 303 hand-checked notes
+Workout note parser benchmark (notes.json): 343 hand-checked notes
 
-  Notes parsed exactly right: 303/303 (100.0%)
-  Fields right:               4288/4288 (100.0%)
+  Notes parsed exactly right: 343/343 (100.0%)
+  Fields right:               4785/4785 (100.0%)
   Speed:                      1.40 ms per note, no AI, no network
 ```
 
@@ -108,6 +110,9 @@ Built from how people really write in the gym, including the shorthand:
 - **Typos, even bad ones:** `sqaut`, `dedlfit`, `barbel rows`, `lgo press` and `bnech` are guessed (and marked as a
   guess); when two lifts fit a typo equally well it doesn't guess. `zottman curl` is kept as its own exercise
   instead of being dropped
+- **Voice typing and phone keyboards:** numbers said out loud (`three sets of five at two twenty five`,
+  `four oh five for three`, `gripper number one`), and phone characters like `×`, dashes, bullets, numbered lists,
+  emoji, curly quotes and autocorrect (`Dead lift`, `Bench Pressed`)
 
 110 exercises are built in (27 grip, 26 strongman), and you can add your own.
 
@@ -186,7 +191,8 @@ known lift for a variant like "zottman curl") and `guessed` (name guessed from a
 
 ## How it works
 
-Five plain steps, no model and no randomness, so the same note always gives the same answer:
+Five plain steps, no model and no randomness, so the same note always gives the same answer
+(before them, numbers said out loud are turned into digits by `src/spoken.js`):
 
 1. **Read the workout details** (`src/details.js`): the star rating, heading, pre-workout, food, chalk, stopping
    early, what hurt and so on. The rating, pre-workout, food and heading are lifted out of the text so their numbers
