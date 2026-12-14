@@ -85,6 +85,13 @@ function interpret(tokens, ex, ctx) {
     }
   }
 
+  // "curls 30s x10", "rows 100s x8": on a lift done for reps, "30s" in front of the reps is
+  // a pair of 30 lb dumbbells, not 30 seconds.
+  if (kind === 'reps' && !bodyweightEx) {
+    tokens = tokens.map((t, k) => (t.type === 'NUM' && t.unit === 's' && /^\d{2,3}\s?'?s$/i.test(t.raw) && tokens[k + 1]?.type === 'X'
+      ? { ...t, unit: ctx.unit } : t));
+  }
+
   const items = [];
   const notes = []; // { tok, chunk }
   const gear = new Set();
@@ -245,6 +252,10 @@ function interpret(tokens, ex, ctx) {
 
     if (t.type === 'SEP') { chunk++; i++; continue; }
 
+    // "315 single", "405 double": a number too big to be a count of singles is the weight.
+    if (t.type === 'NUM' && !t.unit && T(1)?.type === 'SETSW' && T(1).reps != null && t.value > 20) {
+      items.push({ type: 'weight', chunk, weight: t.value, unit: ctx.unit }); i++; continue;
+    }
     // "3 sets of 5", "3 sets x 5 reps", "5 singles", "3 sets of 30s"
     if (t.type === 'NUM' && !t.unit && T(1)?.type === 'SETSW') {
       const s = { sets: t.value };

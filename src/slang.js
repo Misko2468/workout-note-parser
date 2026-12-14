@@ -1,6 +1,6 @@
 /**
  * Gym talk that names a weight without a number: "2 plates and a 25", "a plate and a quarter",
- * "4 plates + 10", "3 wheels", "the bar". This writes those as plain weights before the note is read.
+ * "4 plates + 10", "3 wheels", "the bar", "the 100s", "2 hundy". This writes those as plain weights before the note is read.
  *
  * Plates are 45s a side on a 45 lb bar, so each plate is 90 lb on the bar. Anything added
  * after the plates ("and a 25", "+ 10", "and a dime") is one more plate a side, so twice its weight.
@@ -24,6 +24,10 @@ export function plateSlang(text, unit = 'lb') {
       return `${45 + 90 * count(c) + 2 * extra(e)}lb `;
     },
   );
+  // "the 100s", "pair of 80s": dumbbells, by the number on them.
+  text = text.replace(/\b(?:the|a\s+pair\s+of|pair\s+of)\s+(\d{2,3})(?:s|'s)\b/gi, (all, n) => `${n}${unit === 'kg' ? 'kg' : 'lb'}`);
+  // "2 hundy", "a hunnid": 200, 100.
+  text = text.replace(/\b(\d|a|one|two|three|four|five|six)\s*(?:hundy|hunnid|hundo|hunid)s?\b/gi, (all, c) => String(count(c) * 100));
   // "the bar", "empty bar", "just the bar": the bar on its own, 45 lb (20 kg).
   const bar = unit === 'kg' ? '20kg' : '45lb';
   text = text.replace(/\b(?:just\s+the|the\s+empty|an?\s+empty|empty)\s+bar\b/gi, bar);
