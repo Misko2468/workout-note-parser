@@ -56,7 +56,51 @@ test('several exercises in one note, on one line or many', () => {
   assert.deepEqual(sets('squat 5x5 225 then bench 5x5 185').map((e) => e[0]), ['Back Squat', 'Bench Press']);
   const r = parseNote('Leg day 12/13\nSquat\n135x10\n225x5\nRDL 3x10 185');
   assert.deepEqual(r.entries.map((e) => e.exercise), ['Back Squat', 'Romanian Deadlift']);
-  assert.deepEqual(r.notes, ['Leg day 12/13']);
+  assert.deepEqual(r.notes, []);
+  assert.deepEqual(r.session, { title: 'Leg day', date: { month: 12, day: 13 } });
+});
+
+test('workout details: stars, chalk, pre-workout, food, stopping early, what hurt', () => {
+  assert.equal(parseNote('deadlift 3x5 405. 4/5 stars').session.rating, 4);
+  assert.equal(parseNote('\u2605\u2605\u2605\u2606\u2606\nbench 3x5 225').session.rating, 3);
+  // "5 stars" on its own line is the rating, not a sixth set.
+  const stars = parseNote('bench 5x5 225\n5 stars');
+  assert.equal(stars.session.rating, 5);
+  assert.equal(stars.entries[0].sets.length, 5);
+  // Dates and 5/3/1 are not ratings.
+  assert.equal(parseNote('squat 3x5 225 on 12/5').session.rating, undefined);
+  assert.equal(parseNote('5/3/1 week 2 squat 3x5 275').session.rating, undefined);
+
+  const pre = parseNote('C4 before, ate 2 eggs. squat 3x5 315 with knee sleeves, used chalk');
+  assert.equal(pre.session.preworkout, true);
+  assert.equal(pre.session.chalk, true);
+  assert.deepEqual(pre.session.gear, ['sleeves']);
+  assert.match(pre.session.food, /eggs/);
+  assert.deepEqual(pre.entries.map((e) => e.exercise), ['Back Squat']);
+  assert.equal(pre.entries[0].sets.length, 3);
+  assert.equal(parseNote('bench 5x5 225, no chalk').session.chalk, undefined);
+
+  const stop = parseNote('bench 5x5 225, stopped early cause my left elbow hurt');
+  assert.equal(stop.session.stoppedEarly, true);
+  assert.deepEqual(stop.session.stopReasons, ['pain']);
+  assert.deepEqual(stop.session.hurt, [{ part: 'elbow', side: 'L' }]);
+  // Sore isn't hurt, and "no pain" isn't either.
+  assert.equal(parseNote('squat 5x5 275 felt sore from yesterday').session.hurt, undefined);
+  assert.equal(parseNote('no pain today, bench 5x5 225').session.hurt, undefined);
+
+  assert.equal(parseNote("hotel gym, don't count this. leg press 3x12 300").session.dontCount, true);
+  assert.deepEqual(parseNote('night shift tonight. bench 3x8 155').session.tags, ['night shift']);
+});
+
+test('form breaks and tempo words go on the sets', () => {
+  const form = parseNote('squat 5x3 365 form broke down on the last set').entries[0].sets;
+  assert.equal(form[4].formBreak, true);
+  assert.equal(form[0].formBreak, undefined);
+  const paused = parseNote('paused bench 3x3 205').entries[0];
+  assert.equal(paused.exercise, 'Bench Press');
+  assert.equal(paused.sets[0].tempo, 'paused');
+  assert.equal(parseNote('bench 4x6 185 slow negatives').entries[0].sets[3].tempo, 'eccentric');
+  assert.equal(parseNote('speed deadlift 8x2 315').entries[0].sets[0].tempo, 'explosive');
 });
 
 test('unknown exercises are kept, not dropped', () => {

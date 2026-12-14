@@ -1,6 +1,7 @@
 import { buildIndex, findMentions, words, GRIPPER_LEVELS } from './exercises.js';
 import { tokenize, GRIPPER_NUMBERS } from './lexer.js';
 import { guessExercise } from './fuzzy.js';
+import { readDetails } from './details.js';
 
 /*
  * How a note is read, in four steps:
@@ -662,7 +663,12 @@ export function parseNote(text, options = {}) {
   const ctx = { unit: options.unit === 'kg' ? 'kg' : 'lb' };
   const entries = [];
   const notes = [];
-  if (typeof text !== 'string' || !text.trim()) return { entries, notes };
+  if (typeof text !== 'string' || !text.trim()) return { entries, notes, session: {} };
+
+  // Workout details first (stars, title, pre-workout, food...), so "4/5 stars" or "C4" can't become a set.
+  const details = readDetails(text, (s) => findMentions(s, index).length > 0);
+  const session = details.session;
+  text = details.text;
 
   // Once a note says kg (or lb), assume the rest of it does too.
   const firstUnit = text.toLowerCase().match(/\d\s*(kgs?|kilos?|lbs?|pounds?)\b/);
@@ -760,7 +766,9 @@ export function parseNote(text, options = {}) {
       for (let k = pw.length - 1; k >= 0; k--) {
         const key = pw[k].raw.toLowerCase();
         if (/\d/.test(key) || NOT_A_NAME.has(key) || /^(?:r|l|rh|lh|kb|db|bb)$/.test(key)) break;
-        if (tokenize(pw[k].raw)[0]?.type === 'TEMPOWORD') break; // "paused bench" is bench, done paused
+        // "paused bench" is bench done paused; "knee sleeves squat" is a squat in knee sleeves.
+        const lead = tokenize(pw[k].raw)[0];
+        if (lead?.type === 'TEMPOWORD' || (lead?.type === 'GEAR' && lead.value !== 'belt')) break; // a belt squat is its own lift
         if (k < pw.length - 1 && !/^\s+$/.test(prefix.slice(pw[k].end, pw[k + 1].start))) break;
         take.unshift(pw[k]);
       }
@@ -784,5 +792,5 @@ export function parseNote(text, options = {}) {
     lastLineNo = line.lineNo;
   }
 
-  return { entries, notes };
+  return { entries, notes, session };
 }
