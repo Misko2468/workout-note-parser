@@ -81,7 +81,9 @@ function phraseCost(typed, name) {
   const d = editDistance(plain(a), plain(b));
   const max = b.length >= 10 ? 2 : 1;
   if (d <= max) return d + 0.5;
-  if (skeleton(a) === skeleton(b)) return 2;
+  // Same consonants only when words were run together ("ktlbelswng"), not split apart:
+  // "ham raise" has the consonants of "hammers" but is two words, so it's not a typo of it.
+  if (typed.length < name.length && skeleton(a) === skeleton(b)) return 2;
   return Infinity;
 }
 
