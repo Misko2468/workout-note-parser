@@ -433,5 +433,26 @@
   {"id": "es-17", "group": "spanish", "note": "sentadilla 100kg 5 reps, 110kg 3 reps, 120kg 1 rep", "expect": [{"exercise": "Back Squat", "sets": [{"reps": 5, "weight": 100, "unit": "kg"}, {"reps": 3, "weight": 110, "unit": "kg"}, {"reps": 1, "weight": 120, "unit": "kg"}]}]},
   {"id": "es-18", "group": "spanish", "note": "press banca 3x5 80kg rpe 8", "expect": [{"exercise": "Bench Press", "sets": [{"n": 3, "reps": 5, "weight": 80, "rpe": 8, "unit": "kg"}]}]},
   {"id": "es-19", "group": "spanish", "note": "sentadilla 5x5 100kg\nprensa 3x12 180kg\nextensiones de cuadriceps 3x15 40kg", "expect": [{"exercise": "Back Squat", "sets": [{"n": 5, "reps": 5, "weight": 100, "unit": "kg"}]}, {"exercise": "Leg Press", "sets": [{"n": 3, "reps": 12, "weight": 180, "unit": "kg"}]}, {"exercise": "Leg Extension", "sets": [{"n": 3, "reps": 15, "weight": 40, "unit": "kg"}]}]},
-  {"id": "es-20", "group": "spanish", "note": "dominadas lastradas 3x5 +10kg", "expect": [{"exercise": "Weighted Pull-Up", "sets": [{"n": 3, "reps": 5, "weight": 10, "bodyweight": true, "unit": "kg"}]}]}
+  {"id": "es-20", "group": "spanish", "note": "dominadas lastradas 3x5 +10kg", "expect": [{"exercise": "Weighted Pull-Up", "sets": [{"n": 3, "reps": 5, "weight": 10, "bodyweight": true, "unit": "kg"}]}]},
+
+  {"id": "crazy-01", "group": "crazy typos", "note": "dddeadliffft 3x5 405", "expect": [{"exercise": "Deadlift", "sets": [{"n": 3, "reps": 5, "weight": 405, "unit": "lb"}]}]},
+  {"id": "crazy-02", "group": "crazy typos", "note": "sqwaaat 5x5 225", "expect": [{"exercise": "Back Squat", "sets": [{"n": 5, "reps": 5, "weight": 225, "unit": "lb"}]}]},
+  {"id": "crazy-03", "group": "crazy typos", "note": "bnch prs 3x8 185", "expect": [{"exercise": "Bench Press", "sets": [{"n": 3, "reps": 8, "weight": 185, "unit": "lb"}]}]},
+  {"id": "crazy-04", "group": "crazy typos", "note": "eadlift 1x3 455", "expect": [{"exercise": "Deadlift", "sets": [{"reps": 3, "weight": 455, "unit": "lb"}]}]},
+  {"id": "crazy-05", "group": "crazy typos", "note": "vench 5x5 225", "expect": [{"exercise": "Bench Press", "sets": [{"n": 5, "reps": 5, "weight": 225, "unit": "lb"}]}]},
+  {"id": "crazy-06", "group": "crazy typos", "note": "oberhed presss 5x5 135", "expect": [{"exercise": "Overhead Press", "sets": [{"n": 5, "reps": 5, "weight": 135, "unit": "lb"}]}]},
+  {"id": "crazy-07", "group": "crazy typos", "note": "latpuldwon 3x12 140", "expect": [{"exercise": "Lat Pulldown", "sets": [{"n": 3, "reps": 12, "weight": 140, "unit": "lb"}]}]},
+  {"id": "crazy-08", "group": "crazy typos", "note": "pul upz 3x10", "expect": [{"exercise": "Pull-Up", "sets": [{"n": 3, "reps": 10, "bodyweight": true}]}]},
+  {"id": "crazy-09", "group": "crazy typos", "note": "romainain dedlift 3x8 225", "expect": [{"exercise": "Romanian Deadlift", "sets": [{"n": 3, "reps": 8, "weight": 225, "unit": "lb"}]}]},
+  {"id": "crazy-10", "group": "crazy typos", "note": "inclien bnech 3x10 155", "expect": [{"exercise": "Incline Bench Press", "sets": [{"n": 3, "reps": 10, "weight": 155, "unit": "lb"}]}]},
+  {"id": "crazy-11", "group": "crazy typos", "note": "bulgarain spilt sqats 3x8 40", "expect": [{"exercise": "Bulgarian Split Squat", "sets": [{"n": 3, "reps": 8, "weight": 40, "unit": "lb"}]}]},
+  {"id": "crazy-12", "group": "crazy typos", "note": "farmer wlaks 3x50ft 150", "expect": [{"exercise": "Farmer's Walk", "sets": [{"n": 3, "distance": 50, "distanceUnit": "ft", "weight": 150, "unit": "lb"}]}]},
+  {"id": "crazy-13", "group": "crazy typos", "note": "kettlbelll swigns 3x20 53", "expect": [{"exercise": "Kettlebell Swing", "sets": [{"n": 3, "reps": 20, "weight": 53, "unit": "lb"}]}]},
+  {"id": "crazy-14", "group": "crazy typos", "note": "tricpe pushdwon 3x15 60", "expect": [{"exercise": "Triceps Pushdown", "sets": [{"n": 3, "reps": 15, "weight": 60, "unit": "lb"}]}]},
+  {"id": "crazy-15", "group": "crazy typos", "note": "hamer kurls 3x10 35", "expect": [{"exercise": "Hammer Curl", "sets": [{"n": 3, "reps": 10, "weight": 35, "unit": "lb"}]}]},
+  {"id": "crazy-16", "group": "crazy typos", "note": "facepuls 3x20 40", "expect": [{"exercise": "Face Pull", "sets": [{"n": 3, "reps": 20, "weight": 40, "unit": "lb"}]}]},
+  {"id": "crazy-17", "group": "crazy typos", "note": "atlass stoens 5x1 250", "expect": [{"exercise": "Atlas Stone", "sets": [{"n": 5, "reps": 1, "weight": 250, "unit": "lb"}]}]},
+  {"id": "crazy-18", "group": "crazy typos", "note": "gripr #2 x5", "expect": [{"exercise": "Gripper", "sets": [{"reps": 5, "level": "#2"}]}]},
+  {"id": "crazy-19", "group": "crazy typos", "note": "laterel raize 3x15 20", "expect": [{"exercise": "Lateral Raise", "sets": [{"n": 3, "reps": 15, "weight": 20, "unit": "lb"}]}]},
+  {"id": "crazy-20", "group": "crazy typos", "note": "skul crushrs 3x10 70", "expect": [{"exercise": "Skull Crusher", "sets": [{"n": 3, "reps": 10, "weight": 70, "unit": "lb"}]}]}
 ]
