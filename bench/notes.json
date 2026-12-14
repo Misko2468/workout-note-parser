@@ -454,5 +454,26 @@
   {"id": "crazy-17", "group": "crazy typos", "note": "atlass stoens 5x1 250", "expect": [{"exercise": "Atlas Stone", "sets": [{"n": 5, "reps": 1, "weight": 250, "unit": "lb"}]}]},
   {"id": "crazy-18", "group": "crazy typos", "note": "gripr #2 x5", "expect": [{"exercise": "Gripper", "sets": [{"reps": 5, "level": "#2"}]}]},
   {"id": "crazy-19", "group": "crazy typos", "note": "laterel raize 3x15 20", "expect": [{"exercise": "Lateral Raise", "sets": [{"n": 3, "reps": 15, "weight": 20, "unit": "lb"}]}]},
-  {"id": "crazy-20", "group": "crazy typos", "note": "skul crushrs 3x10 70", "expect": [{"exercise": "Skull Crusher", "sets": [{"n": 3, "reps": 10, "weight": 70, "unit": "lb"}]}]}
+  {"id": "crazy-20", "group": "crazy typos", "note": "skul crushrs 3x10 70", "expect": [{"exercise": "Skull Crusher", "sets": [{"n": 3, "reps": 10, "weight": 70, "unit": "lb"}]}]},
+
+  {"id": "crazy-21", "group": "crazy typos 2", "note": "SQUATTTTT 5X5 225", "expect": [{"exercise": "Back Squat", "sets": [{"n": 5, "reps": 5, "weight": 225, "unit": "lb"}]}]},
+  {"id": "crazy-22", "group": "crazy typos 2", "note": "bencch pressss 3x5 225", "expect": [{"exercise": "Bench Press", "sets": [{"n": 3, "reps": 5, "weight": 225, "unit": "lb"}]}]},
+  {"id": "crazy-23", "group": "crazy typos 2", "note": "dlft 3x3 495", "expect": [{"exercise": "Deadlift", "sets": [{"n": 3, "reps": 3, "weight": 495, "unit": "lb"}]}]},
+  {"id": "crazy-24", "group": "crazy typos 2", "note": "ohhp 3x8 115", "expect": [{"exercise": "Overhead Press", "sets": [{"n": 3, "reps": 8, "weight": 115, "unit": "lb"}]}]},
+  {"id": "crazy-25", "group": "crazy typos 2", "note": "pulll dwon 3x10 150", "expect": [{"exercise": "Lat Pulldown", "sets": [{"n": 3, "reps": 10, "weight": 150, "unit": "lb"}]}]},
+  {"id": "crazy-26", "group": "crazy typos 2", "note": "rdlll 3x8 245", "expect": [{"exercise": "Romanian Deadlift", "sets": [{"n": 3, "reps": 8, "weight": 245, "unit": "lb"}]}]},
+  {"id": "crazy-27", "group": "crazy typos 2", "note": "gobet sqaut 3x12 50", "expect": [{"exercise": "Goblet Squat", "sets": [{"n": 3, "reps": 12, "weight": 50, "unit": "lb"}]}]},
+  {"id": "crazy-28", "group": "crazy typos 2", "note": "hipthrsut 3x10 315", "expect": [{"exercise": "Hip Thrust", "sets": [{"n": 3, "reps": 10, "weight": 315, "unit": "lb"}]}]},
+  {"id": "crazy-29", "group": "crazy typos 2", "note": "legg exstention 3x12 100", "expect": [{"exercise": "Leg Extension", "sets": [{"n": 3, "reps": 12, "weight": 100, "unit": "lb"}]}]},
+  {"id": "crazy-30", "group": "crazy typos 2", "note": "cafl raises 4x15 180", "expect": [{"exercise": "Calf Raise", "sets": [{"n": 4, "reps": 15, "weight": 180, "unit": "lb"}]}]},
+  {"id": "crazy-31", "group": "crazy typos 2", "note": "barbell kurlz 3x10 65", "expect": [{"exercise": "Barbell Curl", "sets": [{"n": 3, "reps": 10, "weight": 65, "unit": "lb"}]}]},
+  {"id": "crazy-32", "group": "crazy typos 2", "note": "smuo deadlfit 3x3 405", "expect": [{"exercise": "Sumo Deadlift", "sets": [{"n": 3, "reps": 3, "weight": 405, "unit": "lb"}]}]},
+  {"id": "crazy-33", "group": "crazy typos 2", "note": "trapbarr dedlift 3x5 365", "expect": [{"exercise": "Trap Bar Deadlift", "sets": [{"n": 3, "reps": 5, "weight": 365, "unit": "lb"}]}]},
+  {"id": "crazy-34", "group": "crazy typos 2", "note": "powr cleen 5x3 185", "expect": [{"exercise": "Power Clean", "sets": [{"n": 5, "reps": 3, "weight": 185, "unit": "lb"}]}]},
+  {"id": "crazy-35", "group": "crazy typos 2", "note": "goood mornigns 3x8 135", "expect": [{"exercise": "Good Morning", "sets": [{"n": 3, "reps": 8, "weight": 135, "unit": "lb"}]}]},
+  {"id": "crazy-36", "group": "crazy typos 2", "note": "chin upppps 3x8", "expect": [{"exercise": "Chin-Up", "sets": [{"n": 3, "reps": 8, "bodyweight": true}]}]},
+  {"id": "crazy-37", "group": "crazy typos 2", "note": "pushupps 3x25", "expect": [{"exercise": "Push-Up", "sets": [{"n": 3, "reps": 25, "bodyweight": true}]}]},
+  {"id": "crazy-38", "group": "crazy typos 2", "note": "lunjes 3x12 40", "expect": [{"exercise": "Lunge", "sets": [{"n": 3, "reps": 12, "weight": 40, "unit": "lb"}]}]},
+  {"id": "crazy-39", "group": "crazy typos 2", "note": "shoulderpres dumbels 3x10 50", "expect": [{"exercise": "Dumbbell Shoulder Press", "sets": [{"n": 3, "reps": 10, "weight": 50, "unit": "lb"}]}]},
+  {"id": "crazy-40", "group": "crazy typos 2", "note": "loggg presss 5x2 245", "expect": [{"exercise": "Log Press", "sets": [{"n": 5, "reps": 2, "weight": 245, "unit": "lb"}]}]}
 ]
