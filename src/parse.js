@@ -91,6 +91,8 @@ function interpret(tokens, ex, ctx) {
   const kind = ex?.kind || 'reps';
   const bodyweightEx = !!ex?.bodyweight;
   tokens = tokens.map((t) => settleUnit(t, kind));
+  // "wrist roller 3 trips 15": a trip, lap or length has no reps, so a lone number with it is the load.
+  const noRepCount = tokens.some((t) => t.type === 'SETSW' && /^(?:trips?|laps?|lengths?|courses?)$/i.test(t.raw));
 
   // On a gripper, a lone "1" or "1.5" right after the name is the gripper's number ("coc 1 x5"),
   // unless it is packed against an x like "3x5", which is sets and reps.
@@ -285,7 +287,8 @@ function interpret(tokens, ex, ctx) {
       if ((T()?.type === 'OF' || T()?.type === 'X' || T()?.type === 'FOR') && isElem(T(1))) i++;
       if (T()?.type === 'NUM') {
         const e = elemOf(T());
-        if (e.bare != null) { if (kind === 'hang') s.seconds = e.bare; else s.reps = e.bare; if (e.amrap) s.amrap = true; i++; }
+        if (e.bare != null && noRepCount && kind !== 'hang' && !bodyweightEx && T(1)?.type !== 'REPSW') { items.push({ type: 'weight', chunk, weight: e.bare, unit: ctx.unit }); i++; }
+        else if (e.bare != null) { if (kind === 'hang') s.seconds = e.bare; else s.reps = e.bare; if (e.amrap) s.amrap = true; i++; }
         else if (e.seconds != null) { s.seconds = e.seconds; i++; }
         else if (e.distance != null) { s.distance = e.distance; s.dUnit = e.dUnit; i++; }
         if (T()?.type === 'REPSW') i++;

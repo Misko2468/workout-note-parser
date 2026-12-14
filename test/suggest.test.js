@@ -62,3 +62,13 @@ test('a short name word with a new letter on the end is not a close match', () =
   assert.equal(first('legg curl 3x12 90').exercise, 'Leg Curl');
   assert.equal(first('ham curl 3x12 90').exercise, 'Leg Curl');
 });
+
+test('a lone number with trips, laps or lengths is the load, not reps', () => {
+  // A trip on the wrist roller has no reps, so "3 trips 15" is three trips with 15 lb.
+  const sets = parseNote('wrist rolr 3 trips 15').entries[0].sets;
+  assert.equal(sets.length, 3);
+  assert.deepEqual([sets[0].weight, sets[0].reps], [15, undefined]);
+  assert.equal(parseNote('farmers 3 laps 100').entries[0].sets[0].weight, 100);
+  // Said as reps, it stays reps.
+  assert.equal(parseNote('sled drag 3 trips 10 reps').entries[0].sets[0].reps, 10);
+});
