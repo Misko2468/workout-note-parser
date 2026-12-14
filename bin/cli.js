@@ -28,11 +28,17 @@ function run(note) {
       const load = s.level ? s.level : s.weight != null ? `${s.bodyweight ? 'bw+' : ''}${s.weight}${s.unit}` : s.bodyweight ? 'bw' : '';
       const work = s.reps != null ? `${s.reps}` : s.seconds != null ? `${s.seconds}s` : '';
       const dist = s.distance != null ? ` ${s.distance}${s.distanceUnit}` : '';
-      return [load, work].filter(Boolean).join(' x ') + dist + (s.side ? ` (${s.side})` : '') + (s.failed ? ' missed' : '');
+      return [load, work].filter(Boolean).join(' x ') + dist + (s.side ? ` (${s.side})` : '') + (s.failed ? ' missed' : '') + (s.formBreak ? ' form broke' : '');
     });
     console.log(`${e.exercise ?? '(no name)'}${e.known ? '' : ' [not in list]'}: ${sets.join(', ')}${e.note ? `  // ${e.note}` : ''}`);
   }
   for (const n of result.notes) console.log(`// ${n}`);
+  const d = result.session;
+  const facts = [d.title, d.date && `${d.date.month}/${d.date.day}`, d.rating && `${d.rating}/5 stars`, d.chalk && 'chalk',
+    d.preworkout && 'pre-workout', d.gear?.join(', '), d.food && `food: ${d.food}`,
+    d.stoppedEarly && `stopped early${d.stopReasons ? ` (${d.stopReasons.join(', ')})` : ''}`, d.dontCount && "don't count",
+    d.hurt && `hurt: ${d.hurt.map((h) => (h.side ? h.side + ' ' : '') + h.part).join(', ')}`, d.tags?.join(', ')].filter(Boolean);
+  if (facts.length) console.log(`Workout: ${facts.join(' | ')}`);
 }
 
 if (text) run(text);

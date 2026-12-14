@@ -18,9 +18,23 @@ deadlift 3x5 @ 405, grip gave out
 }
 ```
 
+It also reads how the workout went, and copes with notes typed in a rush:
+
+```
+dedlfit 1x5 425, grip rolled on the last one. 4/5 stars, used chalk
+```
+
+```json
+{
+  "entries": [{ "exercise": "Deadlift", "guessed": true,
+                "sets": [{ "reps": 5, "weight": 425, "unit": "lb", "formBreak": true }] }],
+  "session": { "rating": 4, "chalk": true }
+}
+```
+
 **Try it in your browser:** [misko2468.github.io/workout-note-parser](https://misko2468.github.io/workout-note-parser/)
 (or download the repo and double-click `docs/index.html`; it works offline).
-It's a test dashboard: type your own notes and see what it reads, load any of the 208 example notes to compare
+It's a test dashboard: type your own notes and see what it reads, load any of the 297 example notes to compare
 against the hand-written answer, run them all for a score, and save a report when it reads something wrong.
 
 ---
@@ -44,26 +58,29 @@ could go. This library is the result, and it's built to take over that job in th
 
 ## How accurate is it?
 
-Accuracy is measured, not guessed. There are two sets of notes, each answer written by hand:
+Accuracy is measured, not guessed. Every example note has an answer written by hand, and new kinds of notes were
+written and scored *before* the parser was changed to handle them, so the first-run numbers are on record:
 
-| Test set | Notes | Fully right | Fields right |
-|---|---|---|---|
-| Main set (`bench/notes.json`), used while building | 154 | 154 (100%) | 100% |
-| Held-out set (`bench/holdout.json`), first run before any tuning | 54 | 46 (85%) | 97% |
-| Held-out set after fixing what it caught | 54 | 54 (100%) | 100% |
+| Test | Notes | Fully right |
+|---|---|---|
+| Held-out set, first run (written after the parser was built, never used to tune it) | 54 | 46 (85%), 97% of fields |
+| Bad misspellings (`dedlfit`, `barbel rows`, `lgo press`), written first, first run | 39 | 19 (49%) |
+| Workout details (stars, chalk, stopping early...), written first, first run | 30 | 2 (7%) |
+| 20 more unseen notes for misspellings and details, after those were built, first run | 20 | 20 (100%) |
+| Main set today (`bench/notes.json`) | 223 | 223 (100%) |
+| Held-out set today (`bench/holdout.json`) | 74 | 74 (100%) |
 
-The held-out first run is the honest number: those notes were written after the parser was built, and it got 85%
-of them completely right (every exercise, set, rep, weight and side) and 97% of individual fields right before I
-changed anything. "Fully right" is strict: one wrong field anywhere in a multi-exercise note counts the whole note
-as wrong.
+"Fully right" is strict: one wrong field anywhere in a multi-exercise note, or one wrong workout detail, counts the
+whole note as wrong. The first runs are the honest numbers; the 100% rows show the parser after fixing what the
+tests caught, and every fix is its own commit with its before and after score.
 
 ```
 $ node bench/run.js
-Workout note parser benchmark (notes.json): 154 hand-checked notes
+Workout note parser benchmark (notes.json): 223 hand-checked notes
 
-  Notes parsed exactly right: 154/154 (100.0%)
-  Fields right:               1817/1817 (100.0%)
-  Speed:                      0.85 ms per note, no AI, no network
+  Notes parsed exactly right: 223/223 (100.0%)
+  Fields right:               2811/2811 (100.0%)
+  Speed:                      1.42 ms per note, no AI, no network
 ```
 
 ## What it understands
@@ -73,13 +90,20 @@ Built from how people really write in the gym, including the shorthand:
 - **Sets, reps and weight in any order:** `3x5 @ 405`, `315x5x3`, `3x5x315`, `405 for 3 sets of 5`, `5 reps x 3 sets at 205`
 - **Lists:** `225 x 8, 8, 7`, `5/5/4 @ 100kg`, `135x10, 185x5, 225x3`, `95x8 x8 x7`
 - **Units:** lb, kg, `#`, pood, plates (`2 plates` = 225 lb), dumbbell pairs (`db bench 3x10 80s` = the 80s)
-- **Effort and extras:** RPE (`@8`, `rpe 8`), RIR, rest (`rest 3 min`), tempo, warm-ups, AMRAP (`5+`), PRs, missed reps
+- **Effort and extras:** RPE (`@8`, `rpe 8`), RIR, rest (`rest 3 min`), tempo (`3-1-X-1`, `slow negatives`, `paused`,
+  `speed`), warm-ups, AMRAP (`5+`), PRs, missed reps, and the set where form broke (`grip rolled`, `back rounded`)
 - **Grip training:** Captains of Crush grippers (`coc #1.5 x2 RH`, `T x15`), right/left hand, dead hangs and timed
   holds (`1:30`, `45s`), plate pinch (`2x25 for 45s` = two 25s), hub, blob, wrist roller, rolling thunder, axle work
 - **Strongman:** log, axle, yoke, farmers (`225/hand 3x100ft`), stones, sandbag, frame, keg, sled, with distances in ft, m or yd
-- **Whole sessions:** many exercises in one note, on one line or many, with headings like `Leg day 12/13` kept as notes
-- **Typos and unknown lifts:** `sqaut` is guessed as Back Squat (and marked as a guess); `zottman curl` is kept as
-  its own exercise instead of being dropped
+- **Whole sessions:** many exercises in one note, on one line or many, with a heading like `Leg day 12/13` read as
+  the title and date
+- **How it went:** a rating out of five (`4/5 stars`, `5 stars`, `rated it 3 out of 5`, `★★★★☆`), chalk, pre-workout,
+  what was eaten, wraps and sleeves, stopping early and why, "don't count this", what hurt and on which side
+  (`left forearm tweaked`), and tags like travel, night shift and comp prep. These come back in `session`, and
+  `4/5 stars`, `C4 before` or `ate 2 eggs` are never mistaken for sets
+- **Typos, even bad ones:** `sqaut`, `dedlfit`, `barbel rows`, `lgo press` and `bnech` are guessed (and marked as a
+  guess); when two lifts fit a typo equally well it doesn't guess. `zottman curl` is kept as its own exercise
+  instead of being dropped
 
 110 exercises are built in (27 grip, 26 strongman), and you can add your own.
 
@@ -90,9 +114,10 @@ Needs Node 18 or newer, or any modern browser. No dependencies. It isn't on npm 
 ```js
 import { parseNote } from './workout-note-parser/src/index.js';
 
-const { entries, notes } = parseNote('coc #1 x5 RH, x3 LH\nfarmers 225/hand 3x100ft');
+const { entries, notes, session } = parseNote('coc #1 x5 RH, x3 LH\nfarmers 225/hand 3x100ft\n4 stars, used chalk');
 // entries[0] -> { exercise: 'Gripper', sets: [{ reps: 5, level: '#1', side: 'R' }, { reps: 3, level: '#1', side: 'L' }] }
 // entries[1] -> { exercise: "Farmer's Walk", sets: [ 3 x { weight: 225, unit: 'lb', distance: 100, distanceUnit: 'ft', side: 'each' } ] }
+// session    -> { rating: 4, chalk: true }
 ```
 
 Options:
@@ -114,6 +139,12 @@ $ node bin/cli.js --summary "squat 315x5x3, felt fast"
 Back Squat: 315lb x 5, 315lb x 5, 315lb x 5  // felt fast
 ```
 
+```
+$ node bin/cli.js --summary "dedlfit 1x5 425, grip rolled on the last one. 4/5 stars, used chalk"
+Deadlift: 425lb x 5 form broke  // used chalk
+Workout: 4/5 stars | chalk
+```
+
 ### What comes back
 
 Each entry is one exercise. Each set is listed on its own (`3x5` becomes three sets), with only the fields that apply:
@@ -127,24 +158,45 @@ Each entry is one exercise. Each set is listed on its own (`3x5` becomes three s
 | `seconds` | time for hangs and holds |
 | `distance`, `distanceUnit` | carries: `ft`, `m` or `yd` |
 | `side` | `R`, `L`, `each` or `both` |
-| `rpe`, `rir`, `rest`, `tempo` | effort, reps in reserve, rest in seconds, tempo like `3-1-X-0` |
+| `rpe`, `rir`, `rest`, `tempo` | effort, reps in reserve, rest in seconds, tempo like `3-1-X-0` or `eccentric`, `paused`, `explosive` |
 | `warmup`, `amrap`, `failed`, `pr` | flags |
+| `formBreak` | form broke down on this set (`grip rolled`, `form broke down on the last set`); a grip that gives out is `failed`, not this |
 
 Each entry also has `exercise`, `written` (the words used), `category`, `known` (false if it wasn't in the list),
 and when present `note` (the leftover words, like "grip gave out"), `gear` (straps, belt, chalk), `base` (closest
-known lift for a variant like "pause squat") and `guessed` (name guessed from a typo).
+known lift for a variant like "zottman curl") and `guessed` (name guessed from a typo).
+
+`session` holds the details about the workout as a whole, again only the ones the note mentions:
+
+| Field | Meaning | Written like |
+|---|---|---|
+| `rating` | 1 to 5 stars | `4/5 stars`, `5 stars`, `rated it 3 out of 5`, `★★★★☆`, `8/10 session` (halved) |
+| `title`, `date` | a heading line, and its date as `{ month, day, year? }` | `12/13 push day`, `Heavy grip day` |
+| `chalk`, `preworkout` | `true` when used | `used chalk`, `took preworkout`, `C4`, `scoop of pre` (not `no chalk`) |
+| `food` | what was eaten or drunk, as written | `ate 2 eggs and toast`, `drank a monster` |
+| `gear` | `wrist wraps`, `sleeves`, `joint wraps` | `with knee sleeves`, `chalk + wrist wraps` |
+| `stoppedEarly`, `stopReasons` | ended early, and why: `pain`, `time`, `tired`, `equipment`, `weak`, `motivation` | `called it, ran out of time`, `too tired to finish` |
+| `dontCount` | leave this workout out of progress tracking | `don't count this`, `not for progress` |
+| `hurt` | `[{ part, side? }]`, side `L` or `R` | `left forearm tweaked`, `my elbow hurt` (not `sore`) |
+| `tags` | `travel`, `night shift`, `comp prep` | `hotel gym`, `night shift tonight`, `comp prep day` |
 
 ## How it works
 
-Four plain steps, no model and no randomness, so the same note always gives the same answer:
+Five plain steps, no model and no randomness, so the same note always gives the same answer:
 
-1. **Split** the note into lines (new lines, `;`, "then", ends of sentences).
-2. **Find exercise names** in each line, longest match first, so "bench press" beats "press".
-3. **Read the numbers** after each name. `src/lexer.js` turns text into tokens (`405`, `x`, `@`, `RH`, `100ft`), and
+1. **Read the workout details** (`src/details.js`): the star rating, heading, pre-workout, food, chalk, stopping
+   early, what hurt and so on. The rating, pre-workout, food and heading are lifted out of the text so their numbers
+   can't be read as sets. A rating needs a word like "stars" or "session" next to it, so `12/5` and `5/3/1` stay dates
+   and programs.
+2. **Split** the note into lines (new lines, `;`, "then", ends of sentences).
+3. **Find exercise names** in each line, longest match first, so "bench press" beats "press". A name that isn't in
+   the list is checked for typos (`src/fuzzy.js`): it compares letters and the outline of consonants, trusts the
+   first letter, and gives up rather than guess when two lifts fit equally well.
+4. **Read the numbers** after each name. `src/lexer.js` turns text into tokens (`405`, `x`, `@`, `RH`, `100ft`), and
    `src/parse.js` decides what each number is. Most of the work is ambiguity: in `315x5` the big number is the weight,
    in `3x5` it's sets, `@8` is effort but `@ 135` is weight, `1` after a gripper name is a gripper level, and `m` means
    meters on a carry but minutes on a hold.
-4. **Keep the leftover words** as the note.
+5. **Keep the leftover words** as the note.
 
 Every rule has a comment explaining why it's there, and every bug the test sets caught has its own commit, so the
 history shows how the rules were found.
@@ -166,6 +218,9 @@ node scripts/build-demo.js     # rebuild the test dashboard after changing src/ 
 - "Plates" assumes 45 lb plates a side on a 45 lb bar (20 kg on 20 kg in kg mode), which is wrong for machines
   like a leg press.
 - Free-text feelings ("felt heavy") are kept as a note, not scored.
+- Workout details are read from common phrases. "Sore" on purpose doesn't count as hurt, a lone `4/5` with no word
+  like "stars" next to it is left alone because it could be a date, and food is kept as written, not counted.
+- A typo has to start with the right letter to be guessed: `dedlfit` works, `eadlift` doesn't.
 
 ## License
 
