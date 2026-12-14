@@ -649,5 +649,26 @@
   {"id": "crazy6-47", "group": "crazy typos 6", "note": "ab weel 3x10", "expect": [{"exercise": "Ab Wheel", "sets": [{"n": 3, "reps": 10, "bodyweight": true}]}]},
   {"id": "crazy6-48", "group": "crazy typos 6", "note": "wal sit 3x60s", "expect": [{"exercise": "Wall Sit", "sets": [{"n": 3, "seconds": 60, "bodyweight": true}]}]},
   {"id": "crazy6-49", "group": "crazy typos 6", "note": "l sitt 5x15s", "expect": [{"exercise": "L-Sit", "sets": [{"n": 5, "seconds": 15, "bodyweight": true}]}]},
-  {"id": "crazy6-50", "group": "crazy typos 6", "note": "towl pullups 3x5", "expect": [{"exercise": "Towel Pull-Up", "sets": [{"n": 3, "reps": 5, "bodyweight": true}]}]}
+  {"id": "crazy6-50", "group": "crazy typos 6", "note": "towl pullups 3x5", "expect": [{"exercise": "Towel Pull-Up", "sets": [{"n": 3, "reps": 5, "bodyweight": true}]}]},
+
+  {"id": "crazy7-01", "group": "crazy typos 7", "note": "bench pres 225 x 5 x 5", "expect": [{"exercise": "Bench Press", "sets": [{"n": 5, "reps": 5, "weight": 225, "unit": "lb"}]}]},
+  {"id": "crazy7-02", "group": "crazy typos 7", "note": "benchpresss 3x8 185", "expect": [{"exercise": "Bench Press", "sets": [{"n": 3, "reps": 8, "weight": 185, "unit": "lb"}]}]},
+  {"id": "crazy7-03", "group": "crazy typos 7", "note": "Squart 315 3x5", "expect": [{"exercise": "Back Squat", "sets": [{"n": 3, "reps": 5, "weight": 315, "unit": "lb"}]}]},
+  {"id": "crazy7-04", "group": "crazy typos 7", "note": "dedd lifft 405 x 3", "expect": [{"exercise": "Deadlift", "sets": [{"reps": 3, "weight": 405, "unit": "lb"}]}]},
+  {"id": "crazy7-05", "group": "crazy typos 7", "note": "ovrhed press 135 5x5", "expect": [{"exercise": "Overhead Press", "sets": [{"n": 5, "reps": 5, "weight": 135, "unit": "lb"}]}]},
+  {"id": "crazy7-06", "group": "crazy typos 7", "note": "romainian dl 3x10 225", "expect": [{"exercise": "Romanian Deadlift", "sets": [{"n": 3, "reps": 10, "weight": 225, "unit": "lb"}]}]},
+  {"id": "crazy7-07", "group": "crazy typos 7", "note": "bentover row 4x8 185", "expect": [{"exercise": "Barbell Row", "sets": [{"n": 4, "reps": 8, "weight": 185, "unit": "lb"}]}]},
+  {"id": "crazy7-08", "group": "crazy typos 7", "note": "dumbbel benchh 3x10 80s", "expect": [{"exercise": "Dumbbell Bench Press", "sets": [{"n": 3, "reps": 10, "weight": 80, "unit": "lb"}]}]},
+  {"id": "crazy7-09", "group": "crazy typos 7", "note": "dumbell shouler press 3x10 50s", "expect": [{"exercise": "Dumbbell Shoulder Press", "sets": [{"n": 3, "reps": 10, "weight": 50, "unit": "lb"}]}]},
+  {"id": "crazy7-10", "group": "crazy typos 7", "note": "chinnups 3x10", "expect": [{"exercise": "Chin-Up", "sets": [{"n": 3, "reps": 10, "bodyweight": true}]}]},
+  {"id": "crazy7-11", "group": "crazy typos 7", "note": "weightd pullups 5x5 45", "expect": [{"exercise": "Weighted Pull-Up", "sets": [{"n": 5, "reps": 5, "weight": 45, "unit": "lb"}]}]},
+  {"id": "crazy7-12", "group": "crazy typos 7", "note": "leg presss 3x15 500", "expect": [{"exercise": "Leg Press", "sets": [{"n": 3, "reps": 15, "weight": 500, "unit": "lb"}]}]},
+  {"id": "crazy7-13", "group": "crazy typos 7", "note": "calff raises 4x15 200", "expect": [{"exercise": "Calf Raise", "sets": [{"n": 4, "reps": 15, "weight": 200, "unit": "lb"}]}]},
+  {"id": "crazy7-14", "group": "crazy typos 7", "note": "tricepp pushdown 3x15 70", "expect": [{"exercise": "Triceps Pushdown", "sets": [{"n": 3, "reps": 15, "weight": 70, "unit": "lb"}]}]},
+  {"id": "crazy7-15", "group": "crazy typos 7", "note": "faecpulls 3x20 40", "expect": [{"exercise": "Face Pull", "sets": [{"n": 3, "reps": 20, "weight": 40, "unit": "lb"}]}]},
+  {"id": "crazy7-16", "group": "crazy typos 7", "note": "shrugss 4x10 405", "expect": [{"exercise": "Shrug", "sets": [{"n": 4, "reps": 10, "weight": 405, "unit": "lb"}]}]},
+  {"id": "crazy7-17", "group": "crazy typos 7", "note": "kettlebel swings 5x20 32kg", "expect": [{"exercise": "Kettlebell Swing", "sets": [{"n": 5, "reps": 20, "weight": 32, "unit": "kg"}]}]},
+  {"id": "crazy7-18", "group": "crazy typos 7", "note": "gripper #3 x2 RH", "expect": [{"exercise": "Gripper", "sets": [{"reps": 2, "level": "#3", "side": "R"}]}]},
+  {"id": "crazy7-19", "group": "crazy typos 7", "note": "gripprs #2 x5 LH", "expect": [{"exercise": "Gripper", "sets": [{"reps": 5, "level": "#2", "side": "L"}]}]},
+  {"id": "crazy7-20", "group": "crazy typos 7", "note": "farmrs wlk 3x50m 100kg", "expect": [{"exercise": "Farmer's Walk", "sets": [{"n": 3, "distance": 50, "distanceUnit": "m", "weight": 100, "unit": "kg"}]}]}
 ]
