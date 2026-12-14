@@ -2,7 +2,7 @@
  * Gym talk that names a weight without a number: "2 plates and a 25", "a plate and a quarter",
  * "4 plates + 10", "3 wheels", "the bar", "the 100s", "2 hundy". This writes those as plain weights before the note is read.
  *
- * Plates are 45s a side on a 45 lb bar, so each plate is 90 lb on the bar. Anything added
+ * Plates are 45s a side on a 45 lb bar, so each plate is 90 lb on the bar (in kilos, 20s on a 20 kg bar). Anything added
  * after the plates ("and a 25", "+ 10", "and a dime") is one more plate a side, so twice its weight.
  */
 
@@ -21,7 +21,8 @@ export function plateSlang(text, unit = 'lb') {
     (all, c, join, a, e) => {
       // "2 plates and 5x5" is the sets, not a nickel: a bare number needs "a" or "+" in front of it.
       if (!a && !/[a-z]/i.test(e) && !/^(?:\+|plus)$/i.test(join)) return all;
-      return `${45 + 90 * count(c) + 2 * extra(e)}lb `;
+      // In a kilo gym a plate is 20 kg a side on a 20 kg bar.
+      return unit === 'kg' ? `${20 + 40 * count(c) + 2 * extra(e)}kg ` : `${45 + 90 * count(c) + 2 * extra(e)}lb `;
     },
   );
   // "the 100s", "pair of 80s": dumbbells, by the number on them.
