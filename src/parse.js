@@ -1,5 +1,6 @@
 import { buildIndex, findMentions, words, GRIPPER_LEVELS } from './exercises.js';
 import { tokenize, GRIPPER_NUMBERS } from './lexer.js';
+import { guessExercise } from './fuzzy.js';
 
 /*
  * How a note is read, in four steps:
@@ -538,7 +539,8 @@ const DATE_RE = /^\s*(?:\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?|(?:mon|tue|tues|wed
  * @param {'lb'|'kg'} [options.unit='lb']  Unit for weights written without one. Once a note writes
  *                                          kg (or lb) anywhere, later bare weights follow it.
  * @param {Array}  [options.exercises]      Extra exercises, same shape as EXERCISES, checked first.
- * @param {Function} [options.fuzzy]        Fallback matcher for names it doesn't know (typos).
+ * @param {boolean|Function} [options.fuzzy=true] Guess the name when it looks like a typo of a known
+ *                                          exercise. Pass false to turn off, or your own matcher.
  * @returns {{entries: Array, notes: string[]}}
  */
 export function parseNote(text, options = {}) {
@@ -614,7 +616,8 @@ export function parseNote(text, options = {}) {
       const named = lead.filter((w) => !NOT_A_NAME.has(w.toLowerCase().replace(/[^a-z']/g, '')));
       if (named.length && /[a-z]{3,}/i.test(named.join(' ')) && (line.first || !lastEntry)) {
         const leadText = line.text.slice(0, tokens[firstData]?.start ?? line.text.length);
-        const guess = options.fuzzy ? options.fuzzy(leadText.trim(), index) : null;
+        const fuzzy = options.fuzzy === false ? null : typeof options.fuzzy === 'function' ? options.fuzzy : guessExercise;
+        const guess = fuzzy ? fuzzy(leadText.trim(), index) : null;
         const ex = guess ? { ...guess.exercise, fuzzy: true } : { name: titleCase(named.join(' ')), category: null, kind: 'reps', unknown: true };
         lastEntry = addEntry(ex, leadText, line.text.slice(leadText.length));
         lastLineNo = line.lineNo;
