@@ -186,5 +186,26 @@
   {"id": "h-171", "group": "spanish", "note": "fondos 3x15", "expect": [{"exercise": "Dip", "sets": [{"n": 3, "reps": 15, "bodyweight": true}]}]},
   {"id": "h-172", "group": "spanish", "note": "sentadilla frontal 4x5 70kg", "expect": [{"exercise": "Front Squat", "sets": [{"n": 4, "reps": 5, "weight": 70, "unit": "kg"}]}]},
   {"id": "h-173", "group": "spanish", "note": "Press Militar 3x8 35 kilos", "expect": [{"exercise": "Overhead Press", "sets": [{"n": 3, "reps": 8, "weight": 35, "unit": "kg"}]}]},
-  {"id": "h-174", "group": "spanish", "note": "hip thrust 4x10 100kg\nzancadas 3x10 por pierna 16kg", "expect": [{"exercise": "Hip Thrust", "sets": [{"n": 4, "reps": 10, "weight": 100, "unit": "kg"}]}, {"exercise": "Lunge", "sets": [{"n": 3, "reps": 10, "weight": 16, "side": "each", "unit": "kg"}]}]}
+  {"id": "h-174", "group": "spanish", "note": "hip thrust 4x10 100kg\nzancadas 3x10 por pierna 16kg", "expect": [{"exercise": "Hip Thrust", "sets": [{"n": 4, "reps": 10, "weight": 100, "unit": "kg"}]}, {"exercise": "Lunge", "sets": [{"n": 3, "reps": 10, "weight": 16, "side": "each", "unit": "kg"}]}]},
+
+  {"id": "h-175", "group": "crazy typos", "note": "dedliffftt 2x5 455", "expect": [{"exercise": "Deadlift", "sets": [{"n": 2, "reps": 5, "weight": 455, "unit": "lb"}]}]},
+  {"id": "h-176", "group": "crazy typos", "note": "sqauttt 3x8 275", "expect": [{"exercise": "Back Squat", "sets": [{"n": 3, "reps": 8, "weight": 275, "unit": "lb"}]}]},
+  {"id": "h-177", "group": "crazy typos", "note": "nench prss 4x6 205", "expect": [{"exercise": "Bench Press", "sets": [{"n": 4, "reps": 6, "weight": 205, "unit": "lb"}]}]},
+  {"id": "h-178", "group": "crazy typos", "note": "frnt sqat 3x5 225", "expect": [{"exercise": "Front Squat", "sets": [{"n": 3, "reps": 5, "weight": 225, "unit": "lb"}]}]},
+  {"id": "h-179", "group": "crazy typos", "note": "ohverhead pres 3x5 135", "expect": [{"exercise": "Overhead Press", "sets": [{"n": 3, "reps": 5, "weight": 135, "unit": "lb"}]}]},
+  {"id": "h-180", "group": "crazy typos", "note": "barbel roe 4x10 155", "expect": [{"exercise": "Barbell Row", "sets": [{"n": 4, "reps": 10, "weight": 155, "unit": "lb"}]}]},
+  {"id": "h-181", "group": "crazy typos", "note": "puldown 3x12 120", "expect": [{"exercise": "Lat Pulldown", "sets": [{"n": 3, "reps": 12, "weight": 120, "unit": "lb"}]}]},
+  {"id": "h-182", "group": "crazy typos", "note": "chinnupps 3x8", "expect": [{"exercise": "Chin-Up", "sets": [{"n": 3, "reps": 8, "bodyweight": true}]}]},
+  {"id": "h-183", "group": "crazy typos", "note": "dipps 3x12", "expect": [{"exercise": "Dip", "sets": [{"n": 3, "reps": 12, "bodyweight": true}]}]},
+  {"id": "h-184", "group": "crazy typos", "note": "sumoo dedlfit 3x3 405", "expect": [{"exercise": "Sumo Deadlift", "sets": [{"n": 3, "reps": 3, "weight": 405, "unit": "lb"}]}]},
+  {"id": "h-185", "group": "crazy typos", "note": "trapbar dl 3x5 405", "expect": [{"exercise": "Trap Bar Deadlift", "sets": [{"n": 3, "reps": 5, "weight": 405, "unit": "lb"}]}]},
+  {"id": "h-186", "group": "crazy typos", "note": "rak pul 3x3 495", "expect": [{"exercise": "Rack Pull", "sets": [{"n": 3, "reps": 3, "weight": 495, "unit": "lb"}]}]},
+  {"id": "h-187", "group": "crazy typos", "note": "legg presss 4x12 450", "expect": [{"exercise": "Leg Press", "sets": [{"n": 4, "reps": 12, "weight": 450, "unit": "lb"}]}]},
+  {"id": "h-188", "group": "crazy typos", "note": "kalf raize 4x15 200", "expect": [{"exercise": "Calf Raise", "sets": [{"n": 4, "reps": 15, "weight": 200, "unit": "lb"}]}]},
+  {"id": "h-189", "group": "crazy typos", "note": "shrgs 3x12 315", "expect": [{"exercise": "Shrug", "sets": [{"n": 3, "reps": 12, "weight": 315, "unit": "lb"}]}]},
+  {"id": "h-190", "group": "crazy typos", "note": "kettelbel swing 3x20 53", "expect": [{"exercise": "Kettlebell Swing", "sets": [{"n": 3, "reps": 20, "weight": 53, "unit": "lb"}]}]},
+  {"id": "h-191", "group": "crazy typos", "note": "farmmers wallk 3x50ft 180", "expect": [{"exercise": "Farmer's Walk", "sets": [{"n": 3, "distance": 50, "distanceUnit": "ft", "weight": 180, "unit": "lb"}]}]},
+  {"id": "h-192", "group": "crazy typos", "note": "yokee 4x50ft 600", "expect": [{"exercise": "Yoke", "sets": [{"n": 4, "distance": 50, "distanceUnit": "ft", "weight": 600, "unit": "lb"}]}]},
+  {"id": "h-193", "group": "crazy typos", "note": "plnak 3x60s", "expect": [{"exercise": "Plank", "sets": [{"n": 3, "seconds": 60, "bodyweight": true}]}]},
+  {"id": "h-194", "group": "crazy typos", "note": "lateral raisess 3x15 20", "expect": [{"exercise": "Lateral Raise", "sets": [{"n": 3, "reps": 15, "weight": 20, "unit": "lb"}]}]}
 ]
