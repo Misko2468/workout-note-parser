@@ -475,5 +475,26 @@
   {"id": "crazy-37", "group": "crazy typos 2", "note": "pushupps 3x25", "expect": [{"exercise": "Push-Up", "sets": [{"n": 3, "reps": 25, "bodyweight": true}]}]},
   {"id": "crazy-38", "group": "crazy typos 2", "note": "lunjes 3x12 40", "expect": [{"exercise": "Lunge", "sets": [{"n": 3, "reps": 12, "weight": 40, "unit": "lb"}]}]},
   {"id": "crazy-39", "group": "crazy typos 2", "note": "shoulderpres dumbels 3x10 50", "expect": [{"exercise": "Dumbbell Shoulder Press", "sets": [{"n": 3, "reps": 10, "weight": 50, "unit": "lb"}]}]},
-  {"id": "crazy-40", "group": "crazy typos 2", "note": "loggg presss 5x2 245", "expect": [{"exercise": "Log Press", "sets": [{"n": 5, "reps": 2, "weight": 245, "unit": "lb"}]}]}
+  {"id": "crazy-40", "group": "crazy typos 2", "note": "loggg presss 5x2 245", "expect": [{"exercise": "Log Press", "sets": [{"n": 5, "reps": 2, "weight": 245, "unit": "lb"}]}]},
+
+  {"id": "crazy3-01", "group": "crazy typos 3", "note": "inclyne benhc 4x8 165", "expect": [{"exercise": "Incline Bench Press", "sets": [{"n": 4, "reps": 8, "weight": 165, "unit": "lb"}]}]},
+  {"id": "crazy3-02", "group": "crazy typos 3", "note": "dumbel bensh 3x10 70", "expect": [{"exercise": "Dumbbell Bench Press", "sets": [{"n": 3, "reps": 10, "weight": 70, "unit": "lb"}]}]},
+  {"id": "crazy3-03", "group": "crazy typos 3", "note": "closgrip bench 3x8 185", "expect": [{"exercise": "Close-Grip Bench Press", "sets": [{"n": 3, "reps": 8, "weight": 185, "unit": "lb"}]}]},
+  {"id": "crazy3-04", "group": "crazy typos 3", "note": "pussh press 5x3 175", "expect": [{"exercise": "Push Press", "sets": [{"n": 5, "reps": 3, "weight": 175, "unit": "lb"}]}]},
+  {"id": "crazy3-05", "group": "crazy typos 3", "note": "defecit dedlift 3x3 365", "expect": [{"exercise": "Deficit Deadlift", "sets": [{"n": 3, "reps": 3, "weight": 365, "unit": "lb"}]}]},
+  {"id": "crazy3-06", "group": "crazy typos 3", "note": "rackk pul 3x3 545", "expect": [{"exercise": "Rack Pull", "sets": [{"n": 3, "reps": 3, "weight": 545, "unit": "lb"}]}]},
+  {"id": "crazy3-07", "group": "crazy typos 3", "note": "seeted cabel row 3x12 140", "expect": [{"exercise": "Seated Cable Row", "sets": [{"n": 3, "reps": 12, "weight": 140, "unit": "lb"}]}]},
+  {"id": "crazy3-08", "group": "crazy typos 3", "note": "invertd rowz 3x12", "expect": [{"exercise": "Inverted Row", "sets": [{"n": 3, "reps": 12, "bodyweight": true}]}]},
+  {"id": "crazy3-09", "group": "crazy typos 3", "note": "lgpress 4x12 450", "expect": [{"exercise": "Leg Press", "sets": [{"n": 4, "reps": 12, "weight": 450, "unit": "lb"}]}]},
+  {"id": "crazy3-10", "group": "crazy typos 3", "note": "reverce kurl 3x12 50", "expect": [{"exercise": "Reverse Curl", "sets": [{"n": 3, "reps": 12, "weight": 50, "unit": "lb"}]}]},
+  {"id": "crazy3-11", "group": "crazy typos 3", "note": "sklul crushres 3x10 75", "expect": [{"exercise": "Skull Crusher", "sets": [{"n": 3, "reps": 10, "weight": 75, "unit": "lb"}]}]},
+  {"id": "crazy3-12", "group": "crazy typos 3", "note": "hng clean 5x2 155", "expect": [{"exercise": "Hang Clean", "sets": [{"n": 5, "reps": 2, "weight": 155, "unit": "lb"}]}]},
+  {"id": "crazy3-13", "group": "crazy typos 3", "note": "snach 5x2 115", "expect": [{"exercise": "Snatch", "sets": [{"n": 5, "reps": 2, "weight": 115, "unit": "lb"}]}]},
+  {"id": "crazy3-14", "group": "crazy typos 3", "note": "cleen n jerk 5x1 185", "expect": [{"exercise": "Clean and Jerk", "sets": [{"n": 5, "reps": 1, "weight": 185, "unit": "lb"}]}]},
+  {"id": "crazy3-15", "group": "crazy typos 3", "note": "abb wheeel 3x10", "expect": [{"exercise": "Ab Wheel", "sets": [{"n": 3, "reps": 10, "bodyweight": true}]}]},
+  {"id": "crazy3-16", "group": "crazy typos 3", "note": "wirst curls 3x20 95", "expect": [{"exercise": "Wrist Curl", "sets": [{"n": 3, "reps": 20, "weight": 95, "unit": "lb"}]}]},
+  {"id": "crazy3-17", "group": "crazy typos 3", "note": "zurcher sqat 3x5 185", "expect": [{"exercise": "Zercher Squat", "sets": [{"n": 3, "reps": 5, "weight": 185, "unit": "lb"}]}]},
+  {"id": "crazy3-18", "group": "crazy typos 3", "note": "boxx squatt 5x3 275", "expect": [{"exercise": "Box Squat", "sets": [{"n": 5, "reps": 3, "weight": 275, "unit": "lb"}]}]},
+  {"id": "crazy3-19", "group": "crazy typos 3", "note": "saftey bar sqaut 3x5 295", "expect": [{"exercise": "Safety Bar Squat", "sets": [{"n": 3, "reps": 5, "weight": 295, "unit": "lb"}]}]},
+  {"id": "crazy3-20", "group": "crazy typos 3", "note": "axel pres 5x2 205", "expect": [{"exercise": "Axle Press", "sets": [{"n": 5, "reps": 2, "weight": 205, "unit": "lb"}]}]}
 ]
