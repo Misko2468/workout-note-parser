@@ -11,6 +11,7 @@
   "files": ["src", "bin"],
   "scripts": {
     "check": "node bench/check.js",
+    "suggest": "node bench/suggest.js",
     "test": "node --test test/*.test.js",
     "bench": "node bench/run.js",
     "build:demo": "node scripts/build-demo.js"

@@ -1,0 +1,322 @@
+[
+ {
+  "note": "eadlift 3x5 405",
+  "want": "Deadlift"
+ },
+ {
+  "note": "beanch 5x5 225",
+  "want": "Bench Press"
+ },
+ {
+  "note": "sqwat 5x5 315",
+  "want": "Back Squat"
+ },
+ {
+  "note": "skwat 3x8 225",
+  "want": "Back Squat"
+ },
+ {
+  "note": "ded lif 1x3 455",
+  "want": "Deadlift"
+ },
+ {
+  "note": "dedlit 3x3 405",
+  "want": "Deadlift"
+ },
+ {
+  "note": "benhc prss 3x8 185",
+  "want": "Bench Press"
+ },
+ {
+  "note": "ovrhed pres 5x5 135",
+  "want": "Overhead Press"
+ },
+ {
+  "note": "lat puldwn 3x12 140",
+  "want": "Lat Pulldown"
+ },
+ {
+  "note": "pul up 3x10",
+  "want": "Pull-Up"
+ },
+ {
+  "note": "chinnup 3x8",
+  "want": "Chin-Up"
+ },
+ {
+  "note": "tricep pshdwn 3x15 60",
+  "want": "Triceps Pushdown"
+ },
+ {
+  "note": "skul crshr 3x10 70",
+  "want": "Skull Crusher"
+ },
+ {
+  "note": "latteral rase 3x15 20",
+  "want": "Lateral Raise"
+ },
+ {
+  "note": "fase pul 3x20 40",
+  "want": "Face Pull"
+ },
+ {
+  "note": "shrugss 3x12 315",
+  "want": "Shrug"
+ },
+ {
+  "note": "pwr clen 5x3 185",
+  "want": "Power Clean"
+ },
+ {
+  "note": "snach 5x2 135",
+  "want": "Snatch"
+ },
+ {
+  "note": "ketlbel swng 3x20 53",
+  "want": "Kettlebell Swing"
+ },
+ {
+  "note": "gobblet sqaut 3x10 70",
+  "want": "Goblet Squat"
+ },
+ {
+  "note": "planc 3x60",
+  "want": "Plank"
+ },
+ {
+  "note": "hamer curl 3x10 35",
+  "want": "Hammer Curl"
+ },
+ {
+  "note": "rumanian dedlift 3x8 225",
+  "want": "Romanian Deadlift"
+ },
+ {
+  "note": "bulgerian splt sqat 3x8 50",
+  "want": "Bulgarian Split Squat"
+ },
+ {
+  "note": "calf rase 4x15 200",
+  "want": "Calf Raise"
+ },
+ {
+  "note": "leg extnsion 3x12 120",
+  "want": "Leg Extension"
+ },
+ {
+  "note": "hip thrst 3x10 315",
+  "want": "Hip Thrust"
+ },
+ {
+  "note": "farmrs wlk 3x50ft 150",
+  "want": "Farmer's Walk"
+ },
+ {
+  "note": "atls ston 5x1 250",
+  "want": "Atlas Stone"
+ },
+ {
+  "note": "yok 3x50ft 600",
+  "want": "Yoke"
+ },
+ {
+  "note": "tir flip 4x6 600",
+  "want": "Tire Flip"
+ },
+ {
+  "note": "wrst rolr 3x2 25",
+  "want": "Wrist Roller"
+ },
+ {
+  "note": "plat pinch 3x30 2x25",
+  "want": "Plate Pinch"
+ },
+ {
+  "note": "grpper #2 x5",
+  "want": "Gripper"
+ },
+ {
+  "note": "axel press 5x1 200",
+  "want": "Axle Press"
+ },
+ {
+  "note": "log pres 5x1 220",
+  "want": "Log Press"
+ },
+ {
+  "note": "cuircus dumbell 3x1 120",
+  "want": "Circus Dumbbell"
+ },
+ {
+  "note": "sled drg 4x40yd 180",
+  "want": "Sled Drag"
+ },
+ {
+  "note": "trap bar dedlift 3x5 405",
+  "want": "Trap Bar Deadlift"
+ },
+ {
+  "note": "sumo dedlft 3x3 405",
+  "want": "Sumo Deadlift"
+ },
+ {
+  "note": "vench 5x5 225",
+  "want": "Bench Press"
+ },
+ {
+  "note": "nench 3x8 185",
+  "want": "Bench Press"
+ },
+ {
+  "note": "dwadlift 3x5 405",
+  "want": "Deadlift"
+ },
+ {
+  "note": "sesdlift 1x1 500",
+  "want": "Deadlift"
+ },
+ {
+  "note": "aquat 5x5 315",
+  "want": "Back Squat"
+ },
+ {
+  "note": "dquat 3x5 275",
+  "want": "Back Squat"
+ },
+ {
+  "note": "eench press 3x8 185",
+  "want": "Bench Press"
+ },
+ {
+  "note": "oberhead press 5x5 135",
+  "want": "Overhead Press"
+ },
+ {
+  "note": "kat pulldown 3x12 140",
+  "want": "Lat Pulldown"
+ },
+ {
+  "note": "oull ups 3x10",
+  "want": "Pull-Up"
+ },
+ {
+  "note": "xhin ups 3x8",
+  "want": "Chin-Up"
+ },
+ {
+  "note": "ruls 3x12 60",
+  "want": "Barbell Curl"
+ },
+ {
+  "note": "kurls 3x12 60",
+  "want": "Barbell Curl"
+ },
+ {
+  "note": "dipz 3x12",
+  "want": "Dip"
+ },
+ {
+  "note": "fips 3x12",
+  "want": "Dip"
+ },
+ {
+  "note": "lunjes 3x10 40",
+  "want": "Lunge"
+ },
+ {
+  "note": "lkank 3x60",
+  "want": "Plank"
+ },
+ {
+  "note": "shrigs 3x12 315",
+  "want": "Shrug"
+ },
+ {
+  "note": "fsce pulls 3x20 40",
+  "want": "Face Pull"
+ },
+ {
+  "note": "ksttlebell swing 3x20 53",
+  "want": "Kettlebell Swing"
+ },
+ {
+  "note": "rdk 3x8 225",
+  "want": "Romanian Deadlift"
+ },
+ {
+  "note": "hammwr curls 3x10 35",
+  "want": "Hammer Curl"
+ },
+ {
+  "note": "legg pres 3x12 400",
+  "want": "Leg Press"
+ },
+ {
+  "note": "lag curl 3x12 90",
+  "want": "Leg Curl"
+ },
+ {
+  "note": "fsrmers walk 3x50ft 150",
+  "want": "Farmer's Walk"
+ },
+ {
+  "note": "sumo dwadlift 3x3 405",
+  "want": "Sumo Deadlift"
+ },
+ {
+  "note": "yolk 3x50ft 600",
+  "want": "Yoke"
+ },
+ {
+  "note": "atlis stones 5x1 250",
+  "want": "Atlas Stone"
+ },
+ {
+  "note": "gripprr #2 x5",
+  "want": "Gripper"
+ },
+ {
+  "note": "tricep oushdown 3x15 60",
+  "want": "Triceps Pushdown"
+ },
+ {
+  "note": "nordic curl 3x5",
+  "want": null
+ },
+ {
+  "note": "jefferson curl 3x10 45",
+  "want": null
+ },
+ {
+  "note": "pec deck 3x12 120",
+  "want": null
+ },
+ {
+  "note": "cable fly 3x15 30",
+  "want": null
+ },
+ {
+  "note": "preacher curl 3x10 60",
+  "want": null
+ },
+ {
+  "note": "t bar row 4x8 135",
+  "want": null
+ },
+ {
+  "note": "reverse hyper 3x15 90",
+  "want": null
+ },
+ {
+  "note": "glute ham raise 3x8",
+  "want": null
+ },
+ {
+  "note": "pendulum squat 3x10 180",
+  "want": null
+ },
+ {
+  "note": "chest supported row 3x10 60",
+  "want": null
+ }
+]
