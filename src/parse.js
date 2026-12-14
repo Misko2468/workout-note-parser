@@ -1,4 +1,5 @@
 import { spokenNumbers } from './spoken.js';
+import { spanishWords } from './spanish.js';
 import { plateSlang, repeatSlang, roundsSlang, trailingUnit } from './slang.js';
 import { buildIndex, findMentions, words, GRIPPER_LEVELS } from './exercises.js';
 import { tokenize, GRIPPER_NUMBERS } from './lexer.js';
@@ -722,6 +723,8 @@ export function parseNote(text, options = {}) {
   const entries = [];
   const notes = [];
   if (typeof text !== 'string' || !text.trim()) return { entries, notes, session: {}, check: { sure: true, reasons: [] } };
+  // Spanish lift names and gym words to English: "sentadilla 3 series de 5" is "squat 3x5".
+  text = spanishWords(text);
   const original = text;
 
   // Spoken numbers to digits first: "two twenty five" is 225.

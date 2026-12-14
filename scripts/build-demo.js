@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const order = ['exercises.js', 'spoken.js', 'slang.js', 'lexer.js', 'fuzzy.js', 'details.js', 'check.js', 'parse.js'];
+const order = ['exercises.js', 'spanish.js', 'spoken.js', 'slang.js', 'lexer.js', 'fuzzy.js', 'details.js', 'check.js', 'parse.js'];
 
 const code = order.map((f) => {
   const src = readFileSync(join(root, 'src', f), 'utf8')

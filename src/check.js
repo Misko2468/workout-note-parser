@@ -41,7 +41,7 @@ coffee breakfast dinner meal protein shake banana rice chicken dropset dropsets 
 jan feb mar apr may jun jul aug sep sept oct nov dec mon tue tues wed thu thur thurs fri sat sun went were what when which while who why will with without work worked working worse worst would wrecked wrist yesterday yet you`.split(/\s+/));
 
 // Short words the reader itself knows: units, effort scores, hands, warm-up, "x".
-const READER_WORDS = new Set(`x kg kgs k kilo kilos lb lbs lbz pound pounds s sec secs m min mins ft feet yd yds km mi rpe rir rh lh r l
+const READER_WORDS = new Set(`x kg kgs k kilo kilos kilogram kilograms lb lbs lbz pound pounds s sec secs m min mins ft feet yd yds km mi rpe rir rh lh r l
 pood poods wu bw pr prs pb amrap reps rep sets set st nd rd th am pm per each side sides hand hands of for at by in x2 ea w e
 plates plate wheels hundy hunnid bar bars rounds round emom min ss a b c d`.split(/\s+/));
 
