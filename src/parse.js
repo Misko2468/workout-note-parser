@@ -461,7 +461,7 @@ function expand(s, kind) {
   for (const m of s.mods || []) {
     const last = out[out.length - 1];
     switch (m.key) {
-      case 'hand': for (const o of out) o.hand = m.value; break;
+      case 'hand': for (const o of out) o.side = m.value; break;
       case 'rpe': for (const o of out) o.rpe = m.value; break;
       case 'rir': for (const o of out) o.rir = m.value; break;
       case 'rest': for (const o of out) o.rest = m.value; break;
