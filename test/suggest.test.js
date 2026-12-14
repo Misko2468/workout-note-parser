@@ -78,3 +78,8 @@ test('a lone l in front of a name can be the L of L-Sit, not the left hand', () 
   // When the word after it is a lift on its own, the l is still the left hand.
   assert.equal(first('l curl 3x10 30').sets[0].side, 'L');
 });
+
+test('a word spelled by sound with a silent e is read ("nale" is "nail")', () => {
+  assert.equal(first('nale bending 5x1').exercise, 'Nail Bending');
+  assert.equal(first('plat pinch 3x30s 45').exercise, 'Plate Pinch');
+});
