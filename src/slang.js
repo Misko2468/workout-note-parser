@@ -88,3 +88,22 @@ function roundItems(rest, rounds) {
   }
   return out.join('\n');
 }
+
+/**
+ * "bench 60x10 80x5 100x3 kg": one unit at the end of a line of sets is for every set in it,
+ * not just the last number. Writes it onto the weight of each set: "60kg x10 80kg x5 100kg x3".
+ */
+export function trailingUnit(text) {
+  return text.split('\n').map((line) => {
+    const end = line.match(/(\d+(?:\.\d+)?\s*[x×*]\s*\d+(?:\.\d+)?)\s*(kgs?|kilos?|kilograms?|lbs?|pounds?)\s*$/i);
+    if (!end) return line;
+    const body = line.slice(0, end.index + end[1].length);
+    const pairs = [...body.matchAll(/(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)/gi)];
+    // Only when the line has more than one set and names no unit anywhere else.
+    if (pairs.length < 2 || /\d\s*(?:kgs?|kilos?|lbs?|pounds?)\b/i.test(body)) return line;
+    const unit = end[2].toLowerCase().startsWith('k') ? 'kg' : 'lb';
+    // The weight is the bigger number of each pair ("60x10" is 60 for 10, "10x60" too).
+    return body.replace(/(\d+(?:\.\d+)?)\s*([x×*])\s*(\d+(?:\.\d+)?)/gi, (all, a, x, b) =>
+      Number(a) >= Number(b) ? `${a}${unit} ${x}${b}` : `${a}${x}${b}${unit}`);
+  }).join('\n');
+}

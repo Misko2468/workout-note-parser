@@ -1,5 +1,5 @@
 import { spokenNumbers } from './spoken.js';
-import { plateSlang, repeatSlang, roundsSlang } from './slang.js';
+import { plateSlang, repeatSlang, roundsSlang, trailingUnit } from './slang.js';
 import { buildIndex, findMentions, words, GRIPPER_LEVELS } from './exercises.js';
 import { tokenize, GRIPPER_NUMBERS } from './lexer.js';
 import { guessExercise, suggestExercises } from './fuzzy.js';
@@ -732,6 +732,8 @@ export function parseNote(text, options = {}) {
   text = repeatSlang(text);
   // "3 rounds: 10 push ups, 10 dips", "EMOM 10 min ...": the rounds are the sets of each lift.
   text = roundsSlang(text);
+  // "60x10 80x5 100x3 kg": a unit written once at the end is for every set on the line.
+  text = trailingUnit(text);
   // Workout details first (stars, title, pre-workout, food...), so "4/5 stars" or "C4" can't become a set.
   const details = readDetails(text, (s) => findMentions(s, index).length > 0);
   const session = details.session;
