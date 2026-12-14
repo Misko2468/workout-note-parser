@@ -305,6 +305,10 @@ function interpret(tokens, ex, ctx) {
       // A number standing on its own.
       if (T(1)?.type === 'REST') { mod('rest', t.unit === 's' ? t.value : t.value <= 5 ? t.value * 60 : t.value); i += 2; continue; }
       if (WEIGHT_UNITS.has(t.unit)) { items.push({ type: 'weight', chunk, weight: t.value, unit: t.unit }); i++; continue; }
+      // "db bench 3x10 80s": on a lift done for reps, "80s" means the 80 lb dumbbells, not 80 seconds.
+      if (t.unit === 's' && kind === 'reps' && !bodyweightEx && /^\d+(\.5)?s$/i.test(t.raw) && t.value >= 5) {
+        items.push({ type: 'weight', chunk, weight: t.value, unit: ctx.unit }); i++; continue;
+      }
       if (t.unit === 's') { mod('seconds', t.value); if (t.amrap) mod('amrap', true); i++; continue; }
       if (DIST_UNITS.has(t.unit)) { mod('distance', { value: t.value, unit: t.unit }); i++; continue; }
       if (kind === 'hang') { scheme({ seconds: t.value }); i++; continue; }
