@@ -4,6 +4,7 @@ import { buildIndex, findMentions, words, GRIPPER_LEVELS } from './exercises.js'
 import { tokenize, GRIPPER_NUMBERS } from './lexer.js';
 import { guessExercise } from './fuzzy.js';
 import { readDetails } from './details.js';
+import { checkReading } from './check.js';
 
 /*
  * How a note is read, in four steps:
@@ -642,7 +643,7 @@ function withTypos(text, mentions, index, fuzzy) {
       const start = run[run.length - n].start;
       const guess = fuzzy(text.slice(start, m.end), index);
       if (guess) {
-        out[out.indexOf(m)] = { exercise: { ...guess.exercise, fuzzy: true }, alias: guess.alias, start, end: m.end, text: text.slice(start, m.end) };
+        out[out.indexOf(m)] = { exercise: { ...guess.exercise, fuzzy: guess.distance || true }, alias: guess.alias, start, end: m.end, text: text.slice(start, m.end) };
         break;
       }
     }
@@ -662,7 +663,7 @@ function withTypos(text, mentions, index, fuzzy) {
       const end = run[n - 1].end;
       const guess = fuzzy(text.slice(m.start, end), index);
       if (guess && guess.exercise.name !== m.exercise.name && guess.distance <= 1.5) {
-        out[out.indexOf(m)] = { exercise: { ...guess.exercise, fuzzy: true }, alias: guess.alias, start: m.start, end, text: text.slice(m.start, end) };
+        out[out.indexOf(m)] = { exercise: { ...guess.exercise, fuzzy: guess.distance || true }, alias: guess.alias, start: m.start, end, text: text.slice(m.start, end) };
         break;
       }
     }
@@ -686,7 +687,7 @@ function withTypos(text, mentions, index, fuzzy) {
       const end = run[run.length - 1].end;
       const guess = fuzzy(text.slice(start, end), index);
       if (guess) {
-        out.push({ exercise: { ...guess.exercise, fuzzy: true }, alias: guess.alias, start, end, text: text.slice(start, end) });
+        out.push({ exercise: { ...guess.exercise, fuzzy: guess.distance || true }, alias: guess.alias, start, end, text: text.slice(start, end) });
         break;
       }
     }
@@ -720,7 +721,8 @@ export function parseNote(text, options = {}) {
   const ctx = { unit: options.unit === 'kg' ? 'kg' : 'lb' };
   const entries = [];
   const notes = [];
-  if (typeof text !== 'string' || !text.trim()) return { entries, notes, session: {} };
+  if (typeof text !== 'string' || !text.trim()) return { entries, notes, session: {}, check: { sure: true, reasons: [] } };
+  const original = text;
 
   // Spoken numbers to digits first: "two twenty five" is 225.
   text = spokenNumbers(text);
@@ -758,6 +760,7 @@ export function parseNote(text, options = {}) {
     };
     if (variant) entry.base = ex.name;
     if (ex.fuzzy) entry.guessed = true;
+    Object.defineProperty(entry, '_guessCost', { value: typeof ex.fuzzy === 'number' ? ex.fuzzy : 0, enumerable: false });
     if (res.note) entry.note = res.note;
     if (res.gear.length) entry.gear = res.gear;
     capSets(entry);
@@ -818,7 +821,7 @@ export function parseNote(text, options = {}) {
           const g = fuzzy(line.text.slice(0, leadWords[n - 1].end), index);
           if (g) { guess = g; leadText = line.text.slice(0, leadWords[n - 1].end); }
         }
-        const ex = guess ? { ...guess.exercise, fuzzy: true } : { name: titleCase(named.join(' ')), category: null, kind: 'reps', unknown: true };
+        const ex = guess ? { ...guess.exercise, fuzzy: guess.distance || true } : { name: titleCase(named.join(' ')), category: null, kind: 'reps', unknown: true };
         lastEntry = addEntry(ex, leadText, line.text.slice(leadText.length));
         lastLineNo = line.lineNo;
         continue;
@@ -874,5 +877,8 @@ export function parseNote(text, options = {}) {
     lastLineNo = line.lineNo;
   }
 
-  return { entries, notes, session };
+  const result = { entries, notes, session };
+  // The "not sure" flag: signs the reading may be wrong, so an app knows which notes to double-check.
+  result.check = checkReading(result, index, original);
+  return result;
 }
