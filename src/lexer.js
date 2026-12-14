@@ -133,6 +133,8 @@ export function tokenize(text) {
     if ((m = rest.match(/^(\d+(?:\.\d+)?)\s*rpe\b/)) && Number(m[1]) <= 10) { push({ type: 'RPE', value: Number(m[1]) }, m[0].length); continue; }
     if ((m = rest.match(/^(\d+)\s*rir\b/))) { push({ type: 'RIR', value: Number(m[1]) }, m[0].length); continue; }
     if ((m = rest.match(/^(\d+)\s*(?:reps?\s+)?(?:left\s+)?in\s+the\s+tank\b/))) { push({ type: 'RIR', value: Number(m[1]) }, m[0].length); continue; }
+    // "3 sec negatives", "2s pause": how the reps were done, not a hold time.
+    if ((m = rest.match(/^\d+\s*(?:s|secs?|seconds?)\s+(?:(negatives?|eccentrics?|lowers?|lowering|down)|(pauses?|paused))\b/))) { push({ type: 'TEMPOWORD', value: m[1] ? 'eccentric' : 'paused' }, m[0].length); continue; }
     if ((m = rest.match(/^(\d)\s*plates?\b(?!\s*pinch)/))) { push({ type: 'PLATES', value: Number(m[1]) }, m[0].length); continue; }
 
     // Gripper levels: #1, #1.5, #2 ...
