@@ -78,5 +78,27 @@
   {"id": "h-71", "group": "workout details", "note": "pull ups 3x8, right shoulder was aching", "expect": [{"exercise": "Pull-Up", "sets": [{"n": 3, "reps": 8, "bodyweight": true}]}], "session": {"hurt": [{"part": "shoulder", "side": "R"}]}},
   {"id": "h-72", "group": "workout details", "note": "deadlift 1x5 455 back rounded on the last one", "expect": [{"exercise": "Deadlift", "sets": [{"reps": 5, "weight": 455, "unit": "lb", "formBreak": true}]}]},
   {"id": "h-73", "group": "workout details", "note": "pause squats 3x3 275", "expect": [{"exercise": "Back Squat", "sets": [{"n": 3, "reps": 3, "weight": 275, "unit": "lb", "tempo": "paused"}]}]},
-  {"id": "h-74", "group": "workout details", "note": "traveling, hotel gym. db bench 3x10 70, dont count it", "expect": [{"exercise": "Dumbbell Bench Press", "sets": [{"n": 3, "reps": 10, "weight": 70, "unit": "lb"}]}], "session": {"dontCount": true, "tags": ["travel"]}}
+  {"id": "h-74", "group": "workout details", "note": "traveling, hotel gym. db bench 3x10 70, dont count it", "expect": [{"exercise": "Dumbbell Bench Press", "sets": [{"n": 3, "reps": 10, "weight": 70, "unit": "lb"}]}], "session": {"dontCount": true, "tags": ["travel"]}},
+
+  {"id": "h-75", "group": "misspelled", "note": "sqaut 5x5 275", "expect": [{"exercise": "Back Squat", "sets": [{"n": 5, "reps": 5, "weight": 275, "unit": "lb"}]}]},
+  {"id": "h-76", "group": "misspelled", "note": "dedlif 1x5 405", "expect": [{"exercise": "Deadlift", "sets": [{"reps": 5, "weight": 405, "unit": "lb"}]}]},
+  {"id": "h-77", "group": "misspelled", "note": "bnech 3x8 185", "expect": [{"exercise": "Bench Press", "sets": [{"n": 3, "reps": 8, "weight": 185, "unit": "lb"}]}]},
+  {"id": "h-78", "group": "misspelled", "note": "overhed pres 3x5 135", "expect": [{"exercise": "Overhead Press", "sets": [{"n": 3, "reps": 5, "weight": 135, "unit": "lb"}]}]},
+  {"id": "h-79", "group": "misspelled", "note": "bent ovr row 4x8 155", "expect": [{"exercise": "Barbell Row", "sets": [{"n": 4, "reps": 8, "weight": 155, "unit": "lb"}]}]},
+  {"id": "h-80", "group": "misspelled", "note": "lat puldown 3x12 120", "expect": [{"exercise": "Lat Pulldown", "sets": [{"n": 3, "reps": 12, "weight": 120, "unit": "lb"}]}]},
+  {"id": "h-81", "group": "misspelled", "note": "romainan dl 3x10 225", "expect": [{"exercise": "Romanian Deadlift", "sets": [{"n": 3, "reps": 10, "weight": 225, "unit": "lb"}]}]},
+  {"id": "h-82", "group": "misspelled", "note": "chinups 3x10", "expect": [{"exercise": "Chin-Up", "sets": [{"n": 3, "reps": 10, "bodyweight": true}]}]},
+  {"id": "h-83", "group": "misspelled", "note": "frmers walk 3x 60m 100", "expect": [{"exercise": "Farmer's Walk", "sets": [{"n": 3, "distance": 60, "distanceUnit": "m", "weight": 100, "unit": "lb"}]}]},
+  {"id": "h-84", "group": "misspelled", "note": "curlz 3x12 30", "expect": [{"exercise": "Barbell Curl", "sets": [{"n": 3, "reps": 12, "weight": 30, "unit": "lb"}]}]},
+
+  {"id": "h-85", "group": "workout details", "note": "squat 5x3 315, 3/5 tired today", "expect": [{"exercise": "Back Squat", "sets": [{"n": 5, "reps": 3, "weight": 315, "unit": "lb"}]}], "session": {"rating": 3}},
+  {"id": "h-86", "group": "workout details", "note": "bench 3x5 225 3 sec negatives", "expect": [{"exercise": "Bench Press", "sets": [{"n": 3, "reps": 5, "weight": 225, "unit": "lb", "tempo": "eccentric"}]}]},
+  {"id": "h-87", "group": "workout details", "note": "deadlift 2x3 475, lost my brace on the last one", "expect": [{"exercise": "Deadlift", "sets": [{"reps": 3, "weight": 475, "unit": "lb"}, {"reps": 3, "weight": 475, "unit": "lb", "formBreak": true}]}]},
+  {"id": "h-88", "group": "workout details", "note": "ohp 3x8 115. shoulder acting up", "expect": [{"exercise": "Overhead Press", "sets": [{"n": 3, "reps": 8, "weight": 115, "unit": "lb"}]}], "session": {"hurt": [{"part": "shoulder"}]}},
+  {"id": "h-89", "group": "workout details", "note": "squat 3x5 315, too tired for lunges", "expect": [{"exercise": "Back Squat", "sets": [{"n": 3, "reps": 5, "weight": 315, "unit": "lb"}]}], "session": {"stoppedEarly": true, "stopReasons": ["tired"]}},
+  {"id": "h-90", "group": "workout details", "note": "bench 5x5 225 in wrist wraps", "expect": [{"exercise": "Bench Press", "sets": [{"n": 5, "reps": 5, "weight": 225, "unit": "lb"}]}], "session": {"gear": ["wrist wraps"]}},
+  {"id": "h-91", "group": "workout details", "note": "pull ups 3x8\nskipped my curls", "expect": [{"exercise": "Pull-Up", "sets": [{"n": 3, "reps": 8, "bodyweight": true}]}]},
+  {"id": "h-92", "group": "workout details", "note": "deadlift 3x5 365 ★★★★★", "expect": [{"exercise": "Deadlift", "sets": [{"n": 3, "reps": 5, "weight": 365, "unit": "lb"}]}], "session": {"rating": 5}},
+  {"id": "h-93", "group": "workout details", "note": "rows 4x10 135, lower back bugging me", "expect": [{"exercise": "Barbell Row", "sets": [{"n": 4, "reps": 10, "weight": 135, "unit": "lb"}]}], "session": {"hurt": [{"part": "lower back"}]}},
+  {"id": "h-94", "group": "workout details", "note": "front squat 3x3 225 2 sec pause", "expect": [{"exercise": "Front Squat", "sets": [{"n": 3, "reps": 3, "weight": 225, "unit": "lb", "tempo": "paused"}]}]}
 ]
