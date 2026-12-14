@@ -669,6 +669,8 @@ export function parseNote(text, options = {}) {
   const details = readDetails(text, (s) => findMentions(s, index).length > 0);
   const session = details.session;
   text = details.text;
+  // "squat5x5 275", "deadlift3x5": a name typed straight into the numbers.
+  text = text.replace(/([a-z]{3,})(?=\d+\s*[x×*]\s*\d)/gi, '$1 ');
 
   // Once a note says kg (or lb), assume the rest of it does too.
   const firstUnit = text.toLowerCase().match(/\d\s*(kgs?|kilos?|lbs?|pounds?)\b/);

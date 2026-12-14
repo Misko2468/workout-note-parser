@@ -68,10 +68,12 @@ function phraseCost(typed, name) {
     let sum = 0;
     for (let i = 0; i < typed.length; i++) {
       const c = wordCost(typed[i], name[i]);
-      if (c === Infinity) return Infinity;
+      if (c === Infinity) { sum = Infinity; break; }
       sum += c;
     }
-    return sum;
+    if (sum !== Infinity) return sum;
+    // Same letters, space in the wrong place: "fronts quat".
+    return typed.join('') === name.join('') ? 0.5 : Infinity;
   }
   // Different number of words ("latpulldown", "lat pul down", "benchpres"): compare without spaces, strictly.
   const a = typed.join(''), b = name.join('');
