@@ -146,6 +146,11 @@ function interpret(tokens, ex, ctx) {
     }
     bare = bare.filter((b) => !b.tag);
 
+    // "plate pinch 2x25": two 25 lb plates pinched together, 50 lb.
+    if (ex?.pinch && weightAt === -1 && bare.length === 2 && bare[0].bare <= 4 && PLATE_SIZES.has(bare[1].bare)) {
+      s.weight = bare[0].bare * bare[1].bare; s.unit = ctx.unit; weightAt = bare[1].idx;
+      bare = [];
+    }
     // No unit anywhere: guess which bare number is the weight.
     const canWeigh = !bodyweightEx && kind !== 'hang' && kind !== 'gripper';
     if (weightAt === -1 && canWeigh && bare.length) {
