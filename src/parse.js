@@ -28,6 +28,7 @@ const NOT_A_NAME = new Set([...FILLER, 'felt', 'feel', 'good', 'great', 'bad', '
   'total', 'warmup', 'warmups', 'warm', 'left', 'right', 'both', 'bodyweight', 'bw', 'max', 'tried', 'try', 'attempt']);
 
 const WEIGHT_UNITS = new Set(['lb', 'kg']);
+const PLATE_SIZES = new Set([2.5, 5, 10, 15, 20, 25, 35, 45]);
 const DIST_UNITS = new Set(['ft', 'm', 'yd']);
 const ELEM_TYPES = new Set(['NUM', 'LEVEL', 'PLATES', 'BW', 'LEVELWORD']);
 
@@ -277,6 +278,13 @@ function interpret(tokens, ex, ctx) {
       word(t); i++; continue;
     }
 
+    // "pinch 2 plates 25s each": two 25 lb plates, 50 lb in the hand, not two plates a side on a bar.
+    if (t.type === 'PLATES' && T(1)?.type === 'NUM' && /^\d+(\.5)?s$/i.test(T(1).raw) && PLATE_SIZES.has(T(1).value)) {
+      items.push({ type: 'weight', chunk, weight: t.value * T(1).value, unit: ctx.unit });
+      i += 2;
+      if (T()?.type === 'HAND' && T().value === 'each') i++;
+      continue;
+    }
     if (t.type === 'PLATES') { items.push({ type: 'weight', chunk, weight: plateWeight(t.value, ctx.unit), unit: ctx.unit, plates: true }); i++; continue; }
 
     if (t.type === 'BW') {
@@ -332,7 +340,12 @@ function interpret(tokens, ex, ctx) {
     if (t.type === 'RIR') { mod('rir', t.value); i++; continue; }
     if (t.type === 'TEMPO') { mod('tempo', t.value); i++; continue; }
     if (t.type === 'WARMUP') { mod('warmup', true); i++; continue; }
-    if (t.type === 'FAIL') { mod('failed', true); i++; continue; }
+    if (t.type === 'FAIL') {
+      // "30 x 1 left, failed right": a missed attempt on the other hand is a set of its own.
+      const chunkHasSet = items.some((x) => x.chunk === chunk && (x.type === 'scheme' || x.type === 'weight'));
+      if (!chunkHasSet && items.some((x) => x.type === 'scheme') && (T(1)?.type === 'HAND' || tokens[i - 1]?.type === 'HAND')) scheme({});
+      mod('failed', true); i++; continue;
+    }
     if (t.type === 'AMRAP') { mod('amrap', true); i++; continue; }
     if (t.type === 'PR') { mod('pr', true); i++; continue; }
     if (t.type === 'GEAR') { gear.add(t.value); i++; continue; }
