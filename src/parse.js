@@ -59,6 +59,8 @@ function interpret(tokens, ex, ctx) {
 
   // On a gripper, a lone "1" or "1.5" right after the name is the gripper's number ("coc 1 x5"),
   // unless it is packed against an x like "3x5", which is sets and reps.
+  // "T x15" on a gripper is the Trainer.
+  if (kind === 'gripper') tokens = tokens.map((t) => (t.type === 'WORD' && /^t$/i.test(t.raw) ? { ...t, type: 'LEVELWORD', value: 'Trainer' } : t));
   if (kind === 'gripper' && !tokens.some((t) => t.type === 'LEVEL' || t.type === 'LEVELWORD')) {
     const k = tokens.findIndex((t) => t.type === 'NUM');
     const t = tokens[k];
@@ -313,6 +315,7 @@ function interpret(tokens, ex, ctx) {
       if (t.unit === 's' && kind === 'reps' && !bodyweightEx && /^\d+(\.5)?s$/i.test(t.raw) && t.value >= 5) {
         items.push({ type: 'weight', chunk, weight: t.value, unit: ctx.unit }); i++; continue;
       }
+      if (t.unit === 's' && kind === 'hang') { scheme({ seconds: t.value }); i++; continue; } // "hang 30s, 30s, 25s"
       if (t.unit === 's') { mod('seconds', t.value); if (t.amrap) mod('amrap', true); i++; continue; }
       if (DIST_UNITS.has(t.unit)) { mod('distance', { value: t.value, unit: t.unit }); i++; continue; }
       if (kind === 'hang') { scheme({ seconds: t.value }); i++; continue; }
@@ -336,10 +339,12 @@ function interpret(tokens, ex, ctx) {
     if (t.type === 'LASTSET') {
       // "last set 4 reps", "last one only 3"
       let k = 1;
-      while (T(k) && T(k).type === 'WORD' && k < 4) k++;
+      let amrapLast = false;
+      while (T(k) && (T(k).type === 'WORD' || T(k).type === 'AMRAP') && k < 4) { if (T(k).type === 'AMRAP') amrapLast = true; k++; }
       if (T(k)?.type === 'NUM' && !T(k).unit) {
         mod('lastReps', T(k).value);
-        for (let j = 1; j < k; j++) word(T(j));
+        if (amrapLast || T(k).amrap) mod('amrap', true);
+        for (let j = 1; j < k; j++) if (T(j).type === 'WORD') word(T(j));
         i += k + 1;
         if (T()?.type === 'REPSW') i++;
         continue;
