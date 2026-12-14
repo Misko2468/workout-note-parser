@@ -121,7 +121,8 @@ export function tokenize(text) {
     }
 
     // "8 rpe", "2 rir" have to be caught before the bare number.
-    if ((m = rest.match(/^(\d+(?:\.\d+)?)\s*rpe\b/))) { push({ type: 'RPE', value: Number(m[1]) }, m[0].length); continue; }
+    // "8 rpe" (a number before the word only counts when it could be an effort score, so "@ 135 rpe 8" stays a weight)
+    if ((m = rest.match(/^(\d+(?:\.\d+)?)\s*rpe\b/)) && Number(m[1]) <= 10) { push({ type: 'RPE', value: Number(m[1]) }, m[0].length); continue; }
     if ((m = rest.match(/^(\d+)\s*rir\b/))) { push({ type: 'RIR', value: Number(m[1]) }, m[0].length); continue; }
     if ((m = rest.match(/^(\d+)\s*(?:reps?\s+)?(?:left\s+)?in\s+the\s+tank\b/))) { push({ type: 'RIR', value: Number(m[1]) }, m[0].length); continue; }
     if ((m = rest.match(/^(\d)\s*plates?\b(?!\s*pinch)/))) { push({ type: 'PLATES', value: Number(m[1]) }, m[0].length); continue; }
