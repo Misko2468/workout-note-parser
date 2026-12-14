@@ -89,7 +89,7 @@ const FOOD = /\b(?:ate|eat|eating|eaten|drank|breakfast|lunch|dinner|snack|meal|
 const STOP = /\b(?:stopped|quit|bailed|called\s+it|cut\s+(?:it\s+|the\s+session\s+|the\s+workout\s+)?short|left\s+early|ended\s+early|(?:didn'?t|did\s+not|couldn'?t|could\s+not)\s+finish|had\s+to\s+(?:stop|leave|go|bail)|too\s+\w+\s+to\s+(?:finish|continue|keep\s+going|do\s+(?:the\s+)?rest)|too\s+(?:tired|gassed|beat|exhausted|sore|cooked|fried|hurt)\s+(?:for|to\s+do)\s+|ran\s+out\s+of\s+time|skipped\s+the\s+rest)\b/i;
 const NOT_STOP = /\bdead\s+stop|\bstopped\s+(?:at\s+the\s+bottom|dead)|\bpin\s+stop/i;
 const REASONS = [
-  ['pain', /\b(?:hurt\w*|pain\w*|tweak\w*|injur\w*|pulled|strain\w*|sprain\w*|ach(?:e|es|ing|y)|flared|twinge|bugging|bothering|acting\s+up|cranky)\b/i],
+  ['pain', /\b(?:hurt\w*|pain\w*|tweak\w*|injur\w*|pulled|strain\w*|sprain\w*|ach(?:e|es|ing|y)|flared|twinge|bugging|bothering|acting\s+up|cranky|tight(?:ness)?)\b/i],
   ['time', /\b(?:time|late|had\s+to\s+(?:leave|go)|work|class|appointment|pick\s+up)\b/i],
   ['tired', /\b(?:tired|exhausted|gassed|fatigued?|drained|wiped|no\s+energy|sleepy|beat|cooked|fried)\b/i],
   ['equipment', /\b(?:packed|busy|crowded|rack(?:s)?\s+(?:was|were)\s+taken|no\s+(?:free\s+|open\s+)?(?:racks?|bench(?:es)?|bars?|plates|platforms?|equipment|machines?)|taken|occupied|broken|closed|out\s+of\s+order)\b/i],
@@ -107,9 +107,9 @@ const TAGS = [
 
 // ---- what hurt ----
 const PARTS = ['lower back', 'upper back', 'hamstring', 'shoulder', 'forearm', 'fingers', 'finger', 'thumb', 'wrist', 'elbow', 'bicep', 'tricep', 'knee', 'ankle', 'neck', 'back', 'hip', 'hand', 'foot', 'groin', 'glute', 'quad', 'calf', 'chest', 'pec', 'trap', 'lat'];
-const HURT = /^\s*(?:(?:is|was|were|are|kinda|kind\s+of|a\s+bit|a\s+little|got|started|starting\s+to|still|really|feels|felt|been)\s+)*(?:hurt\w*|pain\w*|tweak\w*|injur\w*|pulled|strain\w*|sprain\w*|ach(?:e|es|ing|y)|flared(?:\s+up)?|twinge\w*|banged\s+up|popped|messed\s+up|jacked\s+up|bugging|bothering|acting\s+up|cranky|angry|killing)\b/i;
-const HURT_ANY = /\b(?:hurt\w*|pain\w*|tweak\w*|injur\w*|strain\w*|sprain\w*|ach(?:e|es|ing|y)|flared|twinge\w*|banged\s+up|messed\s+up|bugging|bothering|acting\s+up|cranky|killing)\b/i;
-const NO_HURT = /\b(?:no\s+pain|pain[\s-]free|(?:didn'?t|doesn'?t|don'?t|did\s+not|does\s+not|not|never)\s+(?:\w+\s+)?(?:hurt|bother)|felt\s+fine|feels\s+fine|all\s+good)\b/i;
+const HURT = /^\s*(?:(?:is|was|were|are|kinda|kind\s+of|a\s+bit|a\s+little|got|started|starting\s+to|still|really|feels|felt|been)\s+)*(?:hurt\w*|pain\w*|tweak\w*|injur\w*|pulled|strain\w*|sprain\w*|ach(?:e|es|ing|y)|flared(?:\s+up)?|twinge\w*|banged\s+up|popped|messed\s+up|jacked\s+up|bugging|bothering|acting\s+up|cranky|angry|killing|tight(?:ness)?)\b/i;
+const HURT_ANY = /\b(?:hurt\w*|pain\w*|tweak\w*|injur\w*|strain\w*|sprain\w*|ach(?:e|es|ing|y)|flared|twinge\w*|banged\s+up|messed\s+up|bugging|bothering|acting\s+up|cranky|killing|tight(?:ness)?)\b/i;
+const NO_HURT = /\b(?:no\s+pain|pain[\s-]free|(?:didn'?t|doesn'?t|don'?t|did\s+not|does\s+not|not|never)\s+(?:\w+\s+)?(?:hurt|bother)|felt\s+fine|feels\s+fine|all\s+good|(?:keep|kept|keeping|stay|stayed|staying|get|got|stayed)\s+(?:\w+\s+){0,2}tight)\b/i;
 const PART_RE = new RegExp(`\\b(?:(my|the|left|right|l|r|lh|rh)\\s+)?(?:(left|right|l|r)\\s+)?(${PARTS.map((p) => p.replace(' ', '\\s+')).join('|')})s?\\b`, 'gi');
 
 function findHurt(text) {
@@ -231,6 +231,13 @@ export function readDetails(text, hasExercise = () => false) {
       const lead = m[0].match(/^\s*/)[0].length;
       if (!negated(text, m.index + lead)) gear.add(name);
     }
+  }
+  // Plain "wraps": wrist wraps, unless the lift on that line is a squat (then knee wraps).
+  const BARE_WRAPS = /\b(?<!(?:wrist|knee|elbow|joint)\s+)wraps?\b/gi;
+  while ((m = BARE_WRAPS.exec(text))) {
+    if (negated(text, m.index)) continue;
+    const line = text.slice(text.lastIndexOf('\n', m.index) + 1, (text.indexOf('\n', m.index) + 1 || text.length + 1) - 1);
+    gear.add(/\b(?:squat|squats|sq|knee)\b/i.test(line) ? 'joint wraps' : 'wrist wraps');
   }
   if (gear.size) session.gear = [...gear].sort();
 
