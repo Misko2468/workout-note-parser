@@ -3,7 +3,7 @@ import { spanishWords } from './spanish.js';
 import { plateSlang, repeatSlang, roundsSlang, trailingUnit } from './slang.js';
 import { buildIndex, findMentions, words, GRIPPER_LEVELS } from './exercises.js';
 import { tokenize, GRIPPER_NUMBERS } from './lexer.js';
-import { guessExercise, suggestExercises, onlyCloseLift, jumbledLift } from './fuzzy.js';
+import { guessExercise, suggestExercises, onlyCloseLift, jumbledLift, editDistance } from './fuzzy.js';
 import { readDetails } from './details.js';
 import { checkReading } from './check.js';
 
@@ -78,7 +78,7 @@ function joinedLetterName(text, index, fuzzy) {
 }
 
 /** Real kinds of a lift that look like a typo of another lift's first word ("hack squat" is not "back squat"). */
-const REAL_KINDS = new Set(['hack', 'belt', 'box', 'pin', 'jm', 'tate', 'seal', 'kroc', 'sumo', 'pause', 'paused', 'deck', 'rack', 'safety', 'spoto', 'smith', 'sissy', 'split', 'floor', 'board', 'push', 'pull', 'high', 'low', 'wide', 'close', 'front', 'back', 'side', 'rear', 'neck', 'hip', 'leg', 'arm', 'one', 'two', 'top', 'half', 'full', 'band', 'chain', 'cable', 'bent', 'hang', 'drag', 'reverse', 'incline', 'decline', 'flat', 'seated', 'standing', 'single']);
+const REAL_KINDS = new Set(['hack', 'belt', 'box', 'pin', 'jm', 'tate', 'seal', 'kroc', 'sumo', 'pause', 'paused', 'deck', 'rack', 'safety', 'spoto', 'smith', 'sissy', 'split', 'floor', 'board', 'push', 'pull', 'high', 'low', 'wide', 'close', 'front', 'back', 'side', 'rear', 'neck', 'hip', 'leg', 'arm', 'one', 'two', 'top', 'half', 'full', 'band', 'chain', 'cable', 'bent', 'hang', 'drag', 'reverse', 'incline', 'decline', 'flat', 'seated', 'standing', 'single', 'weighted']);
 
 /** "curls" -> "curl", so an unlisted variant reads like an exercise name. */
 function singular(s) {
@@ -413,6 +413,10 @@ function interpret(tokens, ex, ctx) {
       if (kind === 'hang') { scheme({ seconds: t.value }); i++; continue; }
       if (!bodyweightEx && kind !== 'gripper' && (t.value >= 20 || (t.value % 1 !== 0 && t.value > 10))) {
         items.push({ type: 'weight', chunk, weight: t.value, unit: ctx.unit }); i++; continue;
+      }
+      // "weighted pullups 5x5 45": on a weighted body-weight lift, a load-sized number after the sets is the added weight.
+      if (bodyweightEx && ex?.weighted && t.value >= 20 && items.some((x) => x.type === 'scheme')) {
+        items.push({ type: 'weight', chunk, weight: t.value, unit: ctx.unit, bw: true }); i++; continue;
       }
       const s = { reps: t.value };
       if (t.amrap) s.amrap = true;
@@ -952,6 +956,8 @@ export function parseNote(text, options = {}) {
       if (!hasData(tokenize(seg)) && lastEntry && lastEntry._ex === ex && !seg.trim()) return; // repeated name, nothing new
       // "nench prss", "eench press": one odd word in front of a lift word is usually a typo of the lift's own
       // first word. Read it as that lift when it's the only one close, but keep real kinds ("hack squat").
+      // "weightd", "wieghted": a typo of weighted is still weighted.
+      if (k === 0 && variant && /^w[a-z]{5,}$/i.test(variant) && editDistance(variant.toLowerCase(), 'weighted') <= 2) variant = 'weighted';
       if (k === 0 && variant && suggest && /^[a-z]{2,}$/i.test(variant) && !REAL_KINDS.has(variant.toLowerCase())) {
         const whole = `${variant} ${m.text}`;
         // "deadlfit romanian": the same word typed after the lift word instead of before.
@@ -962,7 +968,8 @@ export function parseNote(text, options = {}) {
           return;
         }
       }
-      lastEntry = addEntry(ex, m.text, seg, k === 0 ? variant : null);
+      const weighted = k === 0 && variant?.toLowerCase() === 'weighted' && ex.bodyweight;
+      lastEntry = addEntry(weighted ? { ...ex, weighted: true } : ex, m.text, seg, k === 0 ? variant : null);
     });
     lastLineNo = line.lineNo;
   }

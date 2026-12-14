@@ -88,3 +88,12 @@ test('a kind of a lift is named with the lift\'s own name when only spacing or p
   assert.equal(first('weighted pullups +45 3x5').exercise, 'Weighted Pull-Up');
   assert.equal(first('zottman curls 3x10 30').exercise, 'Zottman Curl');
 });
+
+test('a typo of weighted is weighted, and a bare load after the sets is the added weight', () => {
+  const p = first('weightd pullups 5x5 45');
+  assert.equal(p.exercise, 'Weighted Pull-Up');
+  assert.deepEqual([p.sets[0].reps, p.sets[0].weight, p.sets[0].bodyweight], [5, 45, true]);
+  assert.equal(first('wieghted dips 3x8 90').sets[0].weight, 90);
+  // Without "weighted", a pull-up stays a body-weight lift.
+  assert.equal(first('pullups 3x10').sets[0].weight, undefined);
+});

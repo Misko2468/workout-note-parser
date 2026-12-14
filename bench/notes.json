@@ -661,7 +661,7 @@
   {"id": "crazy7-08", "group": "crazy typos 7", "note": "dumbbel benchh 3x10 80s", "expect": [{"exercise": "Dumbbell Bench Press", "sets": [{"n": 3, "reps": 10, "weight": 80, "unit": "lb"}]}]},
   {"id": "crazy7-09", "group": "crazy typos 7", "note": "dumbell shouler press 3x10 50s", "expect": [{"exercise": "Dumbbell Shoulder Press", "sets": [{"n": 3, "reps": 10, "weight": 50, "unit": "lb"}]}]},
   {"id": "crazy7-10", "group": "crazy typos 7", "note": "chinnups 3x10", "expect": [{"exercise": "Chin-Up", "sets": [{"n": 3, "reps": 10, "bodyweight": true}]}]},
-  {"id": "crazy7-11", "group": "crazy typos 7", "note": "weightd pullups 5x5 45", "expect": [{"exercise": "Weighted Pull-Up", "sets": [{"n": 5, "reps": 5, "weight": 45, "unit": "lb"}]}]},
+  {"id": "crazy7-11", "group": "crazy typos 7", "note": "weightd pullups 5x5 45", "expect": [{"exercise": "Weighted Pull-Up", "sets": [{"n": 5, "reps": 5, "weight": 45, "unit": "lb", "bodyweight": true}]}]},
   {"id": "crazy7-12", "group": "crazy typos 7", "note": "leg presss 3x15 500", "expect": [{"exercise": "Leg Press", "sets": [{"n": 3, "reps": 15, "weight": 500, "unit": "lb"}]}]},
   {"id": "crazy7-13", "group": "crazy typos 7", "note": "calff raises 4x15 200", "expect": [{"exercise": "Calf Raise", "sets": [{"n": 4, "reps": 15, "weight": 200, "unit": "lb"}]}]},
   {"id": "crazy7-14", "group": "crazy typos 7", "note": "tricepp pushdown 3x15 70", "expect": [{"exercise": "Triceps Pushdown", "sets": [{"n": 3, "reps": 15, "weight": 70, "unit": "lb"}]}]},
