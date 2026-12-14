@@ -45,6 +45,10 @@
   .check.pass { background:#132a1b; border:1px solid #2c5e38; }
   .check.fail { background:#2a1717; border:1px solid #6b2a26; }
   .check ul { margin:6px 0 0 18px; padding:0; }
+  .sure { margin-top:10px; border-radius:10px; padding:8px 12px; font-size:13px; }
+  .sure.yes { background:#132a1b; border:1px solid #2c5e38; }
+  .sure.no { background:#2e2614; border:1px solid #6b5420; }
+  .sure ul { margin:4px 0 0 18px; padding:0; }
   .fb { margin-top:12px; display:grid; gap:6px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px; }
   .fb textarea { width:100%; min-height:54px; resize:vertical; font-size:13px; }
   .saved { font-size:12px; color:var(--ok); }
@@ -1104,6 +1108,150 @@ function readDetails(text, hasExercise = () => false) {
   return { session, text: kept };
 }
 
+// ---- src/check.js ----
+
+/**
+ * The "not sure" flag. After a note is read, this looks for signs the reading may be wrong,
+ * so an app can trust the sure ones and send only the rest to AI (or ask the lifter).
+ *
+ *   check: { sure: false, reasons: ["didn't know the lift \"oph\""] }
+ *
+ * It never changes the reading itself.
+ */
+
+// Words that change what a set means. One of these with a typo ("waremup", "rwest", "fiev")
+// isn't read, so a leftover word a letter or two away from one is a warning sign.
+const KEY_WORDS = ['sets', 'set', 'reps', 'rep', 'rest', 'rested', 'warmup', 'warm', 'failed', 'fail', 'missed', 'plates', 'plate',
+  'last', 'drop', 'same', 'ditto', 'rounds', 'round', 'singles', 'single', 'doubles', 'double', 'triples', 'triple', 'each',
+  'side', 'hand', 'right', 'left', 'paused', 'pause', 'negatives', 'tempo', 'stars', 'star', 'rating', 'rated', 'chalk',
+  'preworkout', 'stopped', 'early', 'count', 'dont', 'hurt', 'hurts', 'tweaked', 'pr', 'amrap', 'rpe', 'rir', 'seconds',
+  'secs', 'minutes', 'mins', 'feet', 'meters', 'pounds', 'kilos', 'with', 'for', 'then', 'and', 'superset', 'emom',
+  'wraps', 'sleeves', 'straps', 'belt', 'title', 'session', 'workout', 'skipped', 'every', 'minute', 'times'];
+
+const SPELLED_NUMBERS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+  'fifteen', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety', 'hundred', 'kilos', 'kilo',
+  'pounds', 'pound', 'feet', 'meters', 'metres', 'minutes', 'minute', 'seconds', 'second', 'yards', 'number'];
+
+// Everyday words people write in gym notes. These are real words, not typos, even when one
+// is a letter or two from a gym word ("felt" and "feet", "slipped" and "stopped").
+const EVERYDAY = new Set(`a about after again ago all almost already also always an and any are arm arms as at ate attempt away
+back bad bailed bar bars be because been before belt best better big bit body both bottom bounce bugging busy but by calf called
+came can cant cause chalk chest class clean coach cold come cooked could cranky crowded cut day days deload did didnt different
+dont down dull each early easy elbow else end energy event even every extra fast felt few fine finish flat food for forearm
+forearms form free fresh friend from full garage gassed gave get glute glutes go good got great grind grinder grip gym had hair
+half hamstring hamstrings hard has have he heavy her here high him hip hips home hot hotel how hurt i if im in is it its just
+kinda knee knees last lat lats leave left legs less lift light like little lockout long lost low lower lunch machines made me
+meh mid middle might more morning most much my need neck new next nice night no not now of off ok okay old on only or other our
+out over pain partner point pre pressed pretty pump quad quads quick racks ran really recovery right rough said same session set
+sharp she shift short should shoulder shoulders sick skipped sleep slept slipped sloppy slow smoked smooth so solid some sore
+speed spot spotter still strong sweaty than that the their them then there they thing think this thumb tight time to today
+tonight too top tough travel tried try tweaked ugly under up used vacation very want warm was water way we weak week weird well
+weeks months years hours comp tired packed aching achy ache stiff cramp acting edge mm cm took eggs egg toast oatmeal
+coffee breakfast dinner meal protein shake banana rice chicken dropset dropsets backoff backoffs top quarter quarters dime dimes nickel
+jan feb mar apr may jun jul aug sep sept oct nov dec mon tue tues wed thu thur thurs fri sat sun went were what when which while who why will with without work worked working worse worst would wrecked wrist yesterday yet you`.split(/\s+/));
+
+// Short words the reader itself knows: units, effort scores, hands, warm-up, "x".
+const READER_WORDS = new Set(`x kg kgs k kilo kilos lb lbs lbz pound pounds s sec secs m min mins ft feet yd yds km mi rpe rir rh lh r l
+pood poods wu bw pr prs pb amrap reps rep sets set st nd rd th am pm per each side sides hand hands of for at by in x2 ea w e
+plates plate wheels hundy hunnid bar bars rounds round emom min ss a b c d`.split(/\s+/));
+
+// Words the reader turns into something ("trips", "pood", "trainer", "singles").
+function readerKnows(w) {
+  const t = tokenize(w);
+  return t.length === 1 && t[0].type !== 'WORD';
+}
+
+let vocab = null;
+function vocabulary(index) {
+  if (vocab) return vocab;
+  const set = new Set([...KEY_WORDS, ...SPELLED_NUMBERS]);
+  for (const ex of index?.exercises || []) {
+    for (const alias of [ex.name, ...(ex.aliases || [])]) {
+      for (const w of String(alias).toLowerCase().match(/[a-z]+/g) || []) if (w.length >= 4) set.add(w);
+    }
+  }
+  vocab = [...set];
+  return vocab;
+}
+
+function wordDistance(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 3;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+
+/** A leftover word that isn't an everyday word but is a letter or two off a gym word, a number word or a lift name. */
+function nearGymWord(w, index) {
+  if (w.length < 3 || EVERYDAY.has(w)) return null;
+  const words = vocabulary(index);
+  if (words.includes(w)) return null;
+  for (const k of words) {
+    if (k.length < 4) continue;
+    const d = wordDistance(w, k);
+    if (d === 1 || (d === 2 && k.length >= 6)) return k;
+  }
+  return null;
+}
+
+function checkReading(result, index, text = '') {
+  const reasons = [];
+  const add = (r) => { if (!reasons.includes(r)) reasons.push(r); };
+
+  for (const e of result.entries) {
+    const name = e.written || e.exercise || 'a lift';
+    if (!e.exercise) add('numbers with no lift named');
+    else if (e.base) add(`read "${e.written}" as a kind of ${e.base}`);
+    else if (!e.known) add(`didn't know the lift "${name}"`);
+    if (!e.sets.length) add(`no sets for ${e.exercise || name}`);
+    if (e.note?.includes('more than 100 sets')) add(`too many sets for ${e.exercise}`);
+    for (const s of e.sets) {
+      if (s.reps != null && s.reps > 100) add(`${s.reps} reps of ${e.exercise}`);
+      if (s.weight != null && ((s.unit === 'kg' && s.weight > 600) || (s.unit !== 'kg' && s.weight > 1300))) add(`${s.weight} ${s.unit} on ${e.exercise}`);
+      if (s.seconds != null && s.seconds > 3600) add(`${s.seconds} seconds of ${e.exercise}`);
+    }
+    if (e.sets.length > 30) add(`${e.sets.length} sets of ${e.exercise}`);
+  }
+
+  // Words of the lifts it found. A leftover typo of one of these ("hammer culrs") is just the rest of
+  // that name, already read, not something it missed.
+  const liftWords = new Set();
+  for (const e of result.entries) {
+    const ex = e._ex || {};
+    for (const alias of [e.exercise, ex.name, ...(ex.aliases || [])]) {
+      for (const w of String(alias || '').toLowerCase().match(/[a-z]+/g) || []) liftWords.add(w);
+    }
+  }
+  const restOfName = (w) => [...liftWords].some((k) => k.length >= 4 && wordDistance(w, k) <= (k.length >= 6 ? 2 : 1));
+
+  // Text it didn't place: numbers there are training it may have missed, and a word close to
+  // a gym word ("waremup", "rwest") is likely a typo of one.
+  const leftovers = [...result.notes, ...result.entries.map((e) => e.note || '')].join(' ');
+  for (const w of leftovers.toLowerCase().match(/[a-z]+/g) || []) {
+    const k = nearGymWord(w, index);
+    if (k && !restOfName(w)) add(`"${w}" might be "${k}"`);
+  }
+  // A word it didn't understand right next to a number ("rp 8", "3 snec", "ognly 4") can change what the number means.
+  const named = new Set(result.entries.flatMap((e) => (e.written || '').toLowerCase().match(/[a-z]+/g) || []));
+  const known = (w) => READER_WORDS.has(w) || readerKnows(w) || EVERYDAY.has(w) || named.has(w) || vocabulary(index).includes(w)
+    || (index?.byFirst && [...index.byFirst.values()].some((list) => list.some((c) => c.alias.toLowerCase().split(/[^a-z]+/).includes(w))));
+  for (const m of String(text).toLowerCase().matchAll(/([a-z]+)\s*(?=\d)|\d\s*([a-z]+)\b/g)) {
+    const w = m[1] || m[2];
+    if (!known(w) && !restOfName(w)) add(`didn't understand "${w}" next to a number`);
+  }
+  for (const n of result.notes) {
+    if (/\d/.test(n)) add(`numbers it couldn't place: "${n}"`);
+  }
+
+  return { sure: reasons.length === 0, reasons };
+}
+
 // ---- src/parse.js ----
 
 /*
@@ -1743,7 +1891,7 @@ function withTypos(text, mentions, index, fuzzy) {
       const start = run[run.length - n].start;
       const guess = fuzzy(text.slice(start, m.end), index);
       if (guess) {
-        out[out.indexOf(m)] = { exercise: { ...guess.exercise, fuzzy: true }, alias: guess.alias, start, end: m.end, text: text.slice(start, m.end) };
+        out[out.indexOf(m)] = { exercise: { ...guess.exercise, fuzzy: guess.distance || true }, alias: guess.alias, start, end: m.end, text: text.slice(start, m.end) };
         break;
       }
     }
@@ -1763,7 +1911,7 @@ function withTypos(text, mentions, index, fuzzy) {
       const end = run[n - 1].end;
       const guess = fuzzy(text.slice(m.start, end), index);
       if (guess && guess.exercise.name !== m.exercise.name && guess.distance <= 1.5) {
-        out[out.indexOf(m)] = { exercise: { ...guess.exercise, fuzzy: true }, alias: guess.alias, start: m.start, end, text: text.slice(m.start, end) };
+        out[out.indexOf(m)] = { exercise: { ...guess.exercise, fuzzy: guess.distance || true }, alias: guess.alias, start: m.start, end, text: text.slice(m.start, end) };
         break;
       }
     }
@@ -1787,7 +1935,7 @@ function withTypos(text, mentions, index, fuzzy) {
       const end = run[run.length - 1].end;
       const guess = fuzzy(text.slice(start, end), index);
       if (guess) {
-        out.push({ exercise: { ...guess.exercise, fuzzy: true }, alias: guess.alias, start, end, text: text.slice(start, end) });
+        out.push({ exercise: { ...guess.exercise, fuzzy: guess.distance || true }, alias: guess.alias, start, end, text: text.slice(start, end) });
         break;
       }
     }
@@ -1807,12 +1955,22 @@ function withTypos(text, mentions, index, fuzzy) {
  *                                          exercise. Pass false to turn off, or your own matcher.
  * @returns {{entries: Array, notes: string[]}}
  */
+// No real workout logs more than 100 sets of one lift; past that the note is garbled, so keep the first 100 and say so.
+const MAX_SETS = 100;
+function capSets(entry) {
+  if (entry.sets.length <= MAX_SETS) return;
+  entry.sets.length = MAX_SETS;
+  const msg = 'more than 100 sets, kept the first 100';
+  if (!entry.note?.includes(msg)) entry.note = entry.note ? `${entry.note}, ${msg}` : msg;
+}
+
 function parseNote(text, options = {}) {
   const index = options.index || buildIndex(options.exercises || []);
   const ctx = { unit: options.unit === 'kg' ? 'kg' : 'lb' };
   const entries = [];
   const notes = [];
-  if (typeof text !== 'string' || !text.trim()) return { entries, notes, session: {} };
+  if (typeof text !== 'string' || !text.trim()) return { entries, notes, session: {}, check: { sure: true, reasons: [] } };
+  const original = text;
 
   // Spoken numbers to digits first: "two twenty five" is 225.
   text = spokenNumbers(text);
@@ -1850,8 +2008,10 @@ function parseNote(text, options = {}) {
     };
     if (variant) entry.base = ex.name;
     if (ex.fuzzy) entry.guessed = true;
+    Object.defineProperty(entry, '_guessCost', { value: typeof ex.fuzzy === 'number' ? ex.fuzzy : 0, enumerable: false });
     if (res.note) entry.note = res.note;
     if (res.gear.length) entry.gear = res.gear;
+    capSets(entry);
     Object.defineProperty(entry, '_ex', { value: ex, enumerable: false });
     Object.defineProperty(entry, '_ctx', { value: local, enumerable: false });
     entries.push(entry);
@@ -1861,7 +2021,8 @@ function parseNote(text, options = {}) {
   const appendTo = (entry, segText) => {
     const tokens = tokenize(segText);
     const res = interpret(tokens, entry._ex, entry._ctx);
-    entry.sets.push(...res.sets);
+    entry.sets.push(...res.sets.slice(0, MAX_SETS + 1 - entry.sets.length));
+    capSets(entry);
     if (res.note) entry.note = entry.note ? `${entry.note}, ${res.note}` : res.note;
     if (res.gear.length) entry.gear = [...new Set([...(entry.gear || []), ...res.gear])];
   };
@@ -1908,7 +2069,7 @@ function parseNote(text, options = {}) {
           const g = fuzzy(line.text.slice(0, leadWords[n - 1].end), index);
           if (g) { guess = g; leadText = line.text.slice(0, leadWords[n - 1].end); }
         }
-        const ex = guess ? { ...guess.exercise, fuzzy: true } : { name: titleCase(named.join(' ')), category: null, kind: 'reps', unknown: true };
+        const ex = guess ? { ...guess.exercise, fuzzy: guess.distance || true } : { name: titleCase(named.join(' ')), category: null, kind: 'reps', unknown: true };
         lastEntry = addEntry(ex, leadText, line.text.slice(leadText.length));
         lastLineNo = line.lineNo;
         continue;
@@ -1964,7 +2125,10 @@ function parseNote(text, options = {}) {
     lastLineNo = line.lineNo;
   }
 
-  return { entries, notes, session };
+  const result = { entries, notes, session };
+  // The "not sure" flag: signs the reading may be wrong, so an app knows which notes to double-check.
+  result.check = checkReading(result, index, original);
+  return result;
 }
 
 window.WNP = { parseNote, EXERCISES };
@@ -2030,7 +2194,12 @@ const TESTS = [{"id":"bb-01","group":"barbell","note":"deadlift 3x5 @ 405, grip 
     const facts = detailFacts(res.session);
     if (Object.keys(facts).length) parts.unshift(`<div class="entry" style="border-left-color:var(--gold)"><span class="name">Workout details</span><table>${Object.entries(facts).map(([k, v]) => `<tr><td>${esc(DETAIL_LABEL[k])}</td><td>${esc(v)}</td></tr>`).join('')}</table></div>`);
     if (res.notes.length) parts.push(`<div class="entry" style="border-left-color:var(--line)"><span class="name">Other notes</span><div class="note">${res.notes.map(esc).join('<br>')}</div></div>`);
-    return parts.join('') || '<p class="muted" style="margin-top:12px">Nothing to read yet. Try "deadlift 3x5 @ 405".</p>';
+    if (!parts.length) return '<p class="muted" style="margin-top:12px">Nothing to read yet. Try "deadlift 3x5 @ 405".</p>';
+    const c = res.check || { sure: true, reasons: [] };
+    const sure = c.sure
+      ? '<div class="sure yes"><b>Sure.</b> <span class="muted">Nothing here looks like a guess, so an app could save this as is.</span></div>'
+      : `<div class="sure no"><b>Not sure.</b> <span class="muted">An app would send this one to AI or ask you to check:</span><ul>${c.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>`;
+    return sure + parts.join('');
   }
 
   // ---------- checking against a hand-written answer ----------

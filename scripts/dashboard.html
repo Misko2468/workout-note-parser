@@ -45,6 +45,10 @@
   .check.pass { background:#132a1b; border:1px solid #2c5e38; }
   .check.fail { background:#2a1717; border:1px solid #6b2a26; }
   .check ul { margin:6px 0 0 18px; padding:0; }
+  .sure { margin-top:10px; border-radius:10px; padding:8px 12px; font-size:13px; }
+  .sure.yes { background:#132a1b; border:1px solid #2c5e38; }
+  .sure.no { background:#2e2614; border:1px solid #6b5420; }
+  .sure ul { margin:4px 0 0 18px; padding:0; }
   .fb { margin-top:12px; display:grid; gap:6px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px; }
   .fb textarea { width:100%; min-height:54px; resize:vertical; font-size:13px; }
   .saved { font-size:12px; color:var(--ok); }
@@ -201,7 +205,12 @@ const TESTS = /*TESTS*/;
     const facts = detailFacts(res.session);
     if (Object.keys(facts).length) parts.unshift(`<div class="entry" style="border-left-color:var(--gold)"><span class="name">Workout details</span><table>${Object.entries(facts).map(([k, v]) => `<tr><td>${esc(DETAIL_LABEL[k])}</td><td>${esc(v)}</td></tr>`).join('')}</table></div>`);
     if (res.notes.length) parts.push(`<div class="entry" style="border-left-color:var(--line)"><span class="name">Other notes</span><div class="note">${res.notes.map(esc).join('<br>')}</div></div>`);
-    return parts.join('') || '<p class="muted" style="margin-top:12px">Nothing to read yet. Try "deadlift 3x5 @ 405".</p>';
+    if (!parts.length) return '<p class="muted" style="margin-top:12px">Nothing to read yet. Try "deadlift 3x5 @ 405".</p>';
+    const c = res.check || { sure: true, reasons: [] };
+    const sure = c.sure
+      ? '<div class="sure yes"><b>Sure.</b> <span class="muted">Nothing here looks like a guess, so an app could save this as is.</span></div>'
+      : `<div class="sure no"><b>Not sure.</b> <span class="muted">An app would send this one to AI or ask you to check:</span><ul>${c.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>`;
+    return sure + parts.join('');
   }
 
   // ---------- checking against a hand-written answer ----------

@@ -18,7 +18,7 @@ const KEY_WORDS = ['sets', 'set', 'reps', 'rep', 'rest', 'rested', 'warmup', 'wa
   'secs', 'minutes', 'mins', 'feet', 'meters', 'pounds', 'kilos', 'with', 'for', 'then', 'and', 'superset', 'emom',
   'wraps', 'sleeves', 'straps', 'belt', 'title', 'session', 'workout', 'skipped', 'every', 'minute', 'times'];
 
-const NUMBER_WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+const SPELLED_NUMBERS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
   'fifteen', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety', 'hundred', 'kilos', 'kilo',
   'pounds', 'pound', 'feet', 'meters', 'metres', 'minutes', 'minute', 'seconds', 'second', 'yards', 'number'];
 
@@ -54,7 +54,7 @@ function readerKnows(w) {
 let vocab = null;
 function vocabulary(index) {
   if (vocab) return vocab;
-  const set = new Set([...KEY_WORDS, ...NUMBER_WORDS]);
+  const set = new Set([...KEY_WORDS, ...SPELLED_NUMBERS]);
   for (const ex of index?.exercises || []) {
     for (const alias of [ex.name, ...(ex.aliases || [])]) {
       for (const w of String(alias).toLowerCase().match(/[a-z]+/g) || []) if (w.length >= 4) set.add(w);
@@ -64,7 +64,7 @@ function vocabulary(index) {
   return vocab;
 }
 
-function editDistance(a, b) {
+function wordDistance(a, b) {
   if (Math.abs(a.length - b.length) > 2) return 3;
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
   for (let j = 1; j <= b.length; j++) d[0][j] = j;
@@ -84,7 +84,7 @@ function nearGymWord(w, index) {
   if (words.includes(w)) return null;
   for (const k of words) {
     if (k.length < 4) continue;
-    const d = editDistance(w, k);
+    const d = wordDistance(w, k);
     if (d === 1 || (d === 2 && k.length >= 6)) return k;
   }
   return null;
@@ -118,7 +118,7 @@ export function checkReading(result, index, text = '') {
       for (const w of String(alias || '').toLowerCase().match(/[a-z]+/g) || []) liftWords.add(w);
     }
   }
-  const restOfName = (w) => [...liftWords].some((k) => k.length >= 4 && editDistance(w, k) <= (k.length >= 6 ? 2 : 1));
+  const restOfName = (w) => [...liftWords].some((k) => k.length >= 4 && wordDistance(w, k) <= (k.length >= 6 ? 2 : 1));
 
   // Text it didn't place: numbers there are training it may have missed, and a word close to
   // a gym word ("waremup", "rwest") is likely a typo of one.
