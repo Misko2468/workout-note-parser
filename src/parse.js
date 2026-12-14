@@ -1,0 +1,658 @@
+import { buildIndex, findMentions, words, GRIPPER_LEVELS } from './exercises.js';
+import { tokenize, GRIPPER_NUMBERS } from './lexer.js';
+
+/*
+ * How a note is read, in four steps:
+ *
+ * 1. Split it into lines (new lines, semicolons, "then", ends of sentences).
+ * 2. Find the exercise names in each line ("deadlift", "coc", "farmers").
+ *    Everything after a name, up to the next name, belongs to that exercise.
+ * 3. Read the numbers in that stretch: "3x5" is sets x reps, "315x5" is weight
+ *    x reps, "@ 405" is a weight, "@8" is effort, "60s" is a hold, "50ft" is a
+ *    carry distance. Which reading wins depends on the kind of exercise.
+ * 4. Whatever words are left over become the note ("grip gave out").
+ *
+ * No AI, no network, no randomness: the same note always gives the same answer.
+ */
+
+// Words that don't make a note worth keeping, and that never name an exercise.
+const FILLER = new Set(['and', 'then', 'also', 'plus', 'with', 'w', 'for', 'at', 'of', 'the', 'a', 'an', 'on', 'did',
+  'top', 'set', 'sets', 'backoff', 'backoffs', 'back', 'off', 'x', 'reps', 'rep', 'to', 'my', 'some', 'today', 'work',
+  'working', 'heavy', 'light', 'easy', 'more', 'few', 'next', 'after', 'before', 'first', 'second', 'third', 'drop',
+  'dropset', 'drop', 'added', 'used', 'extra', 'got', 'hit', 'went', 'in', 'up', 'down', 'all', 'each', 'used', 'using',
+  'did', 'done', 'just', 'then', 'still', 'is', 'was', 'were', 'it', 'i', 'im', "i'm", 'again', 'same', 'weight', 'hand', 'hands', 'per']);
+
+const NOT_A_NAME = new Set([...FILLER, 'felt', 'feel', 'good', 'great', 'bad', 'ok', 'okay', 'hard', 'tough', 'slow', 'fast',
+  'grip', 'pump', 'tired', 'sore', 'pain', 'day', 'session', 'workout', 'week', 'pr', 'pb', 'rest', 'note', 'notes',
+  'total', 'warmup', 'warmups', 'warm', 'left', 'right', 'both', 'bodyweight', 'bw', 'max', 'tried', 'try', 'attempt']);
+
+const WEIGHT_UNITS = new Set(['lb', 'kg']);
+const DIST_UNITS = new Set(['ft', 'm', 'yd']);
+const ELEM_TYPES = new Set(['NUM', 'LEVEL', 'PLATES', 'BW', 'LEVELWORD']);
+
+const isElem = (t) => !!t && ELEM_TYPES.has(t.type);
+
+function round(n) { return Math.round(n * 100) / 100; }
+
+function titleCase(s) {
+  return s.replace(/\s+/g, ' ').trim().replace(/\b([a-z])/g, (c) => c.toUpperCase());
+}
+
+/** "2 plates" means two 45s a side on a 45 lb bar (225 lb), or two 20s on a 20 kg bar (100 kg). */
+function plateWeight(count, unit) {
+  return unit === 'kg' ? 20 + 40 * count : 45 + 90 * count;
+}
+
+/** Resolves "m" (metres on a carry, minutes on a hold) into seconds or a distance. */
+function settleUnit(tok, kind) {
+  if (!tok || tok.type !== 'NUM' || tok.unit !== 'm?') return tok;
+  if (kind === 'hang' || kind === 'hold') return { ...tok, value: tok.value * 60, unit: 's' };
+  return { ...tok, unit: 'm' };
+}
+
+/** Turns one exercise's stretch of tokens into sets, a note and gear. */
+function interpret(tokens, ex, ctx) {
+  const kind = ex?.kind || 'reps';
+  const bodyweightEx = !!ex?.bodyweight;
+  tokens = tokens.map((t) => settleUnit(t, kind));
+
+  // On a gripper, a lone "1" or "1.5" right after the name is the gripper's number ("coc 1 x5"),
+  // unless it is packed against an x like "3x5", which is sets and reps.
+  if (kind === 'gripper' && !tokens.some((t) => t.type === 'LEVEL' || t.type === 'LEVELWORD')) {
+    const k = tokens.findIndex((t) => t.type === 'NUM');
+    const t = tokens[k];
+    const next = tokens[k + 1];
+    if (t && !t.unit && GRIPPER_NUMBERS.has(String(t.value)) && !(next && (next.type === 'REPSW' || next.type === 'SETSW'))
+        && !(next && next.type === 'X' && !next.spaceBefore) && !(k > 0 && tokens[k - 1].type === 'X')) {
+      tokens[k] = { ...t, type: 'LEVEL', value: `#${t.value}` };
+    }
+  }
+
+  const items = [];
+  const notes = []; // { tok, chunk }
+  const gear = new Set();
+  let chunk = 0;
+  let i = 0;
+  const T = (k = 0) => tokens[i + k];
+
+  const elemOf = (t) => {
+    if (t.type === 'LEVEL') return { level: t.value };
+    if (t.type === 'LEVELWORD') return kind === 'gripper' ? { level: t.value } : null;
+    if (t.type === 'PLATES') return { weight: plateWeight(t.value, ctx.unit), unit: ctx.unit };
+    if (t.type === 'BW') return { bw: true };
+    if (t.type === 'NUM') {
+      if (WEIGHT_UNITS.has(t.unit)) return { weight: t.value, unit: t.unit, amrap: t.amrap };
+      if (t.unit === 's') return { seconds: t.value, amrap: t.amrap };
+      if (DIST_UNITS.has(t.unit)) return { distance: t.value, dUnit: t.unit };
+      return { bare: t.value, amrap: t.amrap };
+    }
+    return null;
+  };
+
+  const scheme = (fields) => items.push({ type: 'scheme', chunk, ...fields });
+  const mod = (key, value) => items.push({ type: 'mod', chunk, key, value });
+  const word = (tok) => notes.push({ tok, chunk });
+
+  /** Reads "3x5", "315x5", "315x5x3", "x5", "3x", "3 x 50ft", "bw x 10". */
+  function readChain() {
+    const start = i;
+    const elems = [];
+    let leadingX = false;
+    let trailingX = false;
+    if (T().type === 'X') { leadingX = true; i++; }
+    while (i < tokens.length && isElem(T())) {
+      const e = elemOf(T());
+      if (!e) break;
+      // "bw+25" inside a chain
+      if (e.bw && T(1)?.type === 'PLUS' && T(2)?.type === 'NUM') {
+        e.added = T(2).value; e.unit = WEIGHT_UNITS.has(T(2).unit) ? T(2).unit : null; i += 2;
+      }
+      elems.push(e);
+      i++;
+      if (T()?.type === 'X') {
+        if (isElem(T(1))) { i++; continue; }
+        trailingX = true; i++;
+      }
+      break;
+    }
+    if (!elems.length || (elems.length === 1 && !leadingX && !trailingX)) { i = start; return false; }
+    // "3x5 reps", "x3 sets"
+    if (T()?.type === 'REPSW' || T()?.type === 'SETSW') { elems[elems.length - 1].tag = T().type === 'REPSW' ? 'reps' : 'sets'; i++; }
+    scheme(resolveChain(elems, leadingX, trailingX));
+    return true;
+  }
+
+  function resolveChain(elems, leadingX, trailingX) {
+    const s = {};
+    let weightAt = -1;
+    elems.forEach((e, idx) => {
+      if (e.level) { s.level = e.level; weightAt = idx; }
+      else if (e.bw) { s.bw = true; if (e.added != null) { s.weight = e.added; if (e.unit) s.unit = e.unit; } weightAt = idx; }
+      else if (e.weight != null) { s.weight = e.weight; s.unit = e.unit; weightAt = idx; if (e.amrap) s.amrap = true; }
+      else if (e.seconds != null) { s.seconds = e.seconds; if (e.amrap) s.amrap = true; }
+      else if (e.distance != null) { s.distance = e.distance; s.dUnit = e.dUnit; }
+    });
+    let bare = elems.map((e, idx) => ({ ...e, idx })).filter((e) => e.bare != null);
+    for (const b of bare) {
+      if (b.tag === 'sets') s.sets = b.bare;
+      if (b.tag === 'reps') { s.reps = b.bare; if (b.amrap) s.amrap = true; }
+    }
+    bare = bare.filter((b) => !b.tag);
+
+    // No unit anywhere: guess which bare number is the weight.
+    const canWeigh = !bodyweightEx && kind !== 'hang' && kind !== 'gripper';
+    if (weightAt === -1 && canWeigh && bare.length) {
+      let w = null;
+      if (bare.length >= 2) {
+        const first = bare[0];
+        const last = bare[bare.length - 1];
+        if (first.bare >= 20 && first.bare > bare[1].bare) w = first;                                    // 315x5
+        else if (bare.length >= 3 && last.bare >= 20 && last.bare > bare[bare.length - 2].bare) w = last; // 3x5x315
+        else if ((kind === 'carry' || kind === 'hold') && last.bare >= 20 && last.bare > first.bare) w = last; // farmers 3x150
+      } else if (elems.length >= 2 && bare[0].bare >= 20 && (s.seconds != null || s.distance != null)) {
+        w = bare[0];                                                                                      // 600 x 50ft
+      }
+      if (w) {
+        s.weight = w.bare; s.unit = ctx.unit; weightAt = w.idx;
+        if (w.amrap) s.amrap = true;
+        bare = bare.filter((b) => b !== w);
+      }
+    }
+
+    if (bare.length >= 2) {
+      const [a, b] = bare;
+      if (weightAt === 0) { if (s.reps == null) s.reps = a.bare; if (s.sets == null) s.sets = b.bare; if (a.amrap) s.amrap = true; }
+      else { if (s.sets == null) s.sets = a.bare; if (s.reps == null) s.reps = b.bare; if (b.amrap) s.amrap = true; }
+    } else if (bare.length === 1) {
+      const v = bare[0];
+      const workFilled = s.seconds != null || s.distance != null || s.reps != null;
+      if (leadingX && elems.length === 1) { if (s.reps == null) s.reps = v.bare; }
+      else if (trailingX && v.idx === elems.length - 1 && elems.length === 1) { if (s.sets == null) s.sets = v.bare; }
+      else if (workFilled) { if (s.sets == null) s.sets = v.bare; else s.reps = v.bare; }
+      else if (weightAt !== -1 && weightAt > v.idx && (kind === 'carry' || kind === 'hold')) { if (s.sets == null) s.sets = v.bare; }
+      else if (s.reps == null) s.reps = v.bare;
+      else if (s.sets == null) s.sets = v.bare;
+      if (v.amrap) s.amrap = true;
+    }
+    if (trailingX && s.sets == null && elems.length > 1) {
+      // "225x5 3x" rarely happens; leave it.
+    }
+    // Holds without a load are timed: "hang 3x30" is three 30-second hangs.
+    if (kind === 'hang' && s.reps != null && s.seconds == null) { s.seconds = s.reps; delete s.reps; }
+    return s;
+  }
+
+  /** "5/5/4", "5-5-4", "135/185/225 x5" */
+  function readList() {
+    if (T()?.type !== 'NUM' || T(1)?.type !== 'SLASH' || T(2)?.type !== 'NUM') return false;
+    const vals = [T()];
+    let k = 1;
+    while (T(k)?.type === 'SLASH' && T(k + 1)?.type === 'NUM') { vals.push(T(k + 1)); k += 2; }
+    const lastUnit = vals[vals.length - 1].unit;
+    const unitAll = vals.find((v) => v.unit)?.unit || null;
+    const asWeights = WEIGHT_UNITS.has(lastUnit) || (!unitAll && !bodyweightEx && kind !== 'hang' && vals.every((v) => v.value >= 20));
+    i += k;
+    if (asWeights) {
+      const u = WEIGHT_UNITS.has(unitAll) ? unitAll : ctx.unit;
+      const s = { weightList: vals.map((v) => v.value), unit: u };
+      if (T()?.type === 'X' && T(1)?.type === 'NUM' && !T(1).unit) { s.reps = T(1).value; if (T(1).amrap) s.amrap = true; i += 2; }
+      scheme(s);
+    } else if (kind === 'hang' || unitAll === 's') {
+      scheme({ secondsList: vals.map((v) => v.value) });
+    } else {
+      scheme({ repsList: vals.map((v) => v.value), amrapLast: vals[vals.length - 1].amrap });
+      if (T()?.type === 'REPSW') i++;
+    }
+    return true;
+  }
+
+  while (i < tokens.length) {
+    const t = T();
+
+    if (t.type === 'SEP') { chunk++; i++; continue; }
+
+    // "3 sets of 5", "3 sets x 5 reps", "5 singles", "3 sets of 30s"
+    if (t.type === 'NUM' && !t.unit && T(1)?.type === 'SETSW') {
+      const s = { sets: t.value };
+      if (T(1).reps != null) s.reps = T(1).reps;
+      i += 2;
+      if ((T()?.type === 'OF' || T()?.type === 'X' || T()?.type === 'FOR') && isElem(T(1))) i++;
+      if (T()?.type === 'NUM') {
+        const e = elemOf(T());
+        if (e.bare != null) { if (kind === 'hang') s.seconds = e.bare; else s.reps = e.bare; if (e.amrap) s.amrap = true; i++; }
+        else if (e.seconds != null) { s.seconds = e.seconds; i++; }
+        else if (e.distance != null) { s.distance = e.distance; s.dUnit = e.dUnit; i++; }
+        if (T()?.type === 'REPSW') i++;
+      } else if (T()?.type === 'REPSW' && false) i++;
+      scheme(s);
+      continue;
+    }
+    // "5 reps", "5 reps x 3 sets", "8 reps each"
+    if (t.type === 'NUM' && !t.unit && T(1)?.type === 'REPSW') {
+      const s = { reps: t.value };
+      if (t.amrap) s.amrap = true;
+      i += 2;
+      if ((T()?.type === 'X' || T()?.type === 'FOR') && T(1)?.type === 'NUM' && T(2)?.type === 'SETSW') { s.sets = T(1).value; i += 3; }
+      else if (T()?.type === 'NUM' && T(1)?.type === 'SETSW') { s.sets = T().value; i += 2; }
+      if (kind === 'hang') { s.seconds = s.reps; delete s.reps; }
+      scheme(s);
+      continue;
+    }
+
+    if (readList()) continue;
+    if ((isElem(t) || t.type === 'X') && readChain()) continue;
+
+    if (t.type === 'AT') {
+      const n = T(1);
+      if (n && (n.type === 'PLATES' || n.type === 'BW' || n.type === 'LEVEL' || (n.type === 'LEVELWORD' && kind === 'gripper'))) {
+        i++; continue; // read on the next pass as a weight
+      }
+      if (n && n.type === 'NUM') {
+        if (WEIGHT_UNITS.has(n.unit)) { items.push({ type: 'weight', chunk, weight: n.value, unit: n.unit }); i += 2; continue; }
+        if (!n.unit && n.value <= 10 && T(2)?.type !== 'X') { mod('rpe', n.value); i += 2; continue; }
+        if (!n.unit && T(2)?.type !== 'X') { items.push({ type: 'weight', chunk, weight: n.value, unit: ctx.unit }); i += 2; continue; }
+        i++; continue;
+      }
+      word(t); i++; continue;
+    }
+
+    if (t.type === 'FOR') {
+      const n = T(1);
+      if (n && n.type === 'NUM' && !n.unit && !['X', 'SETSW', 'SLASH'].includes(T(2)?.type)) {
+        const s = { reps: n.value };
+        if (n.amrap) s.amrap = true;
+        i += 2;
+        if (T()?.type === 'REPSW') i++;
+        if (kind === 'hang') { s.seconds = s.reps; delete s.reps; }
+        scheme(s);
+        continue;
+      }
+      if (n && (isElem(n) || n.type === 'X')) { i++; continue; }
+      word(t); i++; continue;
+    }
+
+    if (t.type === 'PLATES') { items.push({ type: 'weight', chunk, weight: plateWeight(t.value, ctx.unit), unit: ctx.unit, plates: true }); i++; continue; }
+
+    if (t.type === 'BW') {
+      const w = { type: 'weight', chunk, bw: true };
+      i++;
+      if (T()?.type === 'PLUS' && T(1)?.type === 'NUM') { w.weight = T(1).value; w.unit = WEIGHT_UNITS.has(T(1).unit) ? T(1).unit : ctx.unit; i += 2; }
+      // "bw 185" on its own is a body-weight reading, not a lift; leave it in the note.
+      items.push(w);
+      continue;
+    }
+    if (t.type === 'PLUS' && T(1)?.type === 'NUM') {
+      items.push({ type: 'weight', chunk, weight: T(1).value, unit: WEIGHT_UNITS.has(T(1).unit) ? T(1).unit : ctx.unit, bw: bodyweightEx || undefined });
+      i += 2; continue;
+    }
+    if (t.type === 'LEVEL' || (t.type === 'LEVELWORD' && kind === 'gripper')) { items.push({ type: 'weight', chunk, level: t.value }); i++; continue; }
+
+    if (t.type === 'REST') {
+      const n = T(1);
+      const prevTok = tokens[i - 1];
+      const last = items[items.length - 1];
+      if (prevTok && prevTok.type === 'NUM' && prevTok.unit === 's' && last?.type === 'mod' && last.key === 'seconds') {
+        last.key = 'rest'; i++; continue;
+      }
+      if (n && n.type === 'NUM' && (n.unit === 's' || !n.unit)) {
+        const secs = n.unit === 's' ? n.value : (n.value <= 5 ? n.value * 60 : n.value);
+        mod('rest', secs); i += 2; continue;
+      }
+      word(t); i++; continue;
+    }
+
+    if (t.type === 'NUM') {
+      // A number standing on its own.
+      if (T(1)?.type === 'REST') { mod('rest', t.unit === 's' ? t.value : t.value <= 5 ? t.value * 60 : t.value); i += 2; continue; }
+      if (WEIGHT_UNITS.has(t.unit)) { items.push({ type: 'weight', chunk, weight: t.value, unit: t.unit }); i++; continue; }
+      if (t.unit === 's') { mod('seconds', t.value); if (t.amrap) mod('amrap', true); i++; continue; }
+      if (DIST_UNITS.has(t.unit)) { mod('distance', { value: t.value, unit: t.unit }); i++; continue; }
+      if (kind === 'hang') { scheme({ seconds: t.value }); i++; continue; }
+      if (!bodyweightEx && kind !== 'gripper' && (t.value >= 20 || (t.value % 1 !== 0 && t.value > 10))) {
+        items.push({ type: 'weight', chunk, weight: t.value, unit: ctx.unit }); i++; continue;
+      }
+      const s = { reps: t.value };
+      if (t.amrap) s.amrap = true;
+      scheme(s); i++; continue;
+    }
+
+    if (t.type === 'HAND') { mod('hand', t.value); i++; continue; }
+    if (t.type === 'RPE') { mod('rpe', t.value); i++; continue; }
+    if (t.type === 'RIR') { mod('rir', t.value); i++; continue; }
+    if (t.type === 'TEMPO') { mod('tempo', t.value); i++; continue; }
+    if (t.type === 'WARMUP') { mod('warmup', true); i++; continue; }
+    if (t.type === 'FAIL') { mod('failed', true); i++; continue; }
+    if (t.type === 'AMRAP') { mod('amrap', true); i++; continue; }
+    if (t.type === 'PR') { mod('pr', true); i++; continue; }
+    if (t.type === 'GEAR') { gear.add(t.value); i++; continue; }
+    if (t.type === 'LASTSET') {
+      // "last set 4 reps", "last one only 3"
+      let k = 1;
+      while (T(k) && T(k).type === 'WORD' && k < 4) k++;
+      if (T(k)?.type === 'NUM' && !T(k).unit) {
+        mod('lastReps', T(k).value);
+        for (let j = 1; j < k; j++) word(T(j));
+        i += k + 1;
+        if (T()?.type === 'REPSW') i++;
+        continue;
+      }
+      mod('lastSet', true);
+      i++; continue;
+    }
+
+    word(t); i++;
+  }
+
+  return finish(items, notes, gear, ex, ctx);
+}
+
+function hasLoad(s) { return s.weight != null || s.level != null || s.bw || s.weightList; }
+
+function finish(items, notes, gear, ex, ctx) {
+  const kind = ex?.kind || 'reps';
+
+  // 1. Put each weight on the sets it belongs to: "3x5 @ 405" (before) or "405 3x5" (after).
+  for (let p = 0; p < items.length; p++) {
+    const w = items[p];
+    if (w.type !== 'weight') continue;
+    const before = items.slice(0, p).reverse().find((x) => x.type === 'scheme');
+    const after = items.slice(p + 1).find((x) => x.type === 'scheme');
+    let target = null;
+    if (before && before.chunk === w.chunk && !hasLoad(before)) target = before;
+    else if (after && after.chunk === w.chunk && !hasLoad(after)) target = after;
+    else if (before && !hasLoad(before)) target = before;
+    else if (after && !hasLoad(after) && (!before || hasLoad(before))) target = after;
+    if (!target) {
+      target = { type: 'scheme', chunk: w.chunk };
+      items.splice(p, 1, target);
+    } else {
+      items.splice(p, 1);
+      p--;
+    }
+    if (w.level) target.level = w.level;
+    if (w.bw) target.bw = true;
+    if (w.weight != null) { target.weight = w.weight; target.unit = w.unit; }
+  }
+
+  const schemes = items.filter((x) => x.type === 'scheme');
+
+  // 2. Hands, effort, rest, holds and flags go on the nearest sets in the same chunk.
+  const leftovers = [];
+  for (let p = 0; p < items.length; p++) {
+    const m = items[p];
+    if (m.type !== 'mod') continue;
+    const before = items.slice(0, p).reverse().find((x) => x.type === 'scheme');
+    const after = items.slice(p + 1).find((x) => x.type === 'scheme');
+    let target = null;
+    if (before && before.chunk === m.chunk) target = before;
+    else if (after && after.chunk === m.chunk) target = after;
+    else if (m.key === 'hand') target = null;
+    else if (m.key === 'warmup' && after) target = after;
+    else if (before) target = before;
+    else if (after) target = after;
+    if (!target && (m.key === 'seconds' || m.key === 'distance')) {
+      target = { type: 'scheme', chunk: m.chunk };
+      items.splice(p, 0, target);
+      schemes.push(target);
+      p++;
+    }
+    if (!target) { leftovers.push(m); continue; }
+    switch (m.key) {
+      case 'seconds': target.seconds = m.value; break;
+      case 'distance': target.distance = m.value.value; target.dUnit = m.value.unit; break;
+      case 'warmup':
+        for (const s of schemes) if (s.chunk === target.chunk) s.warmup = true;
+        break;
+      default: (target.mods ||= []).push(m);
+    }
+  }
+
+  // 3. Sets with no weight carry the last weight forward ("225x5, x5, x4").
+  let lastLoad = ctx.lastLoad || null;
+  const ordered = items.filter((x) => x.type === 'scheme');
+  for (const s of ordered) {
+    if (hasLoad(s)) {
+      lastLoad = s.weightList ? { weight: s.weightList[s.weightList.length - 1], unit: s.unit } : { weight: s.weight, unit: s.unit, level: s.level, bw: s.bw };
+      continue;
+    }
+    if (lastLoad && kind !== 'hang' && !ex?.bodyweight) {
+      if (lastLoad.level) s.level = lastLoad.level;
+      if (lastLoad.weight != null) { s.weight = lastLoad.weight; s.unit = lastLoad.unit; }
+      if (lastLoad.bw) s.bw = true;
+    }
+  }
+  ctx.lastLoad = lastLoad;
+
+  // 4. Spell each scheme out as individual sets.
+  const sets = [];
+  for (const s of ordered) {
+    const out = expand(s, kind);
+    sets.push(...out);
+  }
+
+  // Mods that found no sets: a "last set 4 reps" refers to the sets before it on the line.
+  for (const m of leftovers) {
+    if (m.key === 'hand') {/* kept in the note */}
+  }
+
+  const noteText = buildNote(notes, leftovers);
+  return { sets, note: noteText, gear: [...gear] };
+}
+
+function expand(s, kind) {
+  const n = s.repsList ? s.repsList.length : s.weightList ? s.weightList.length : s.secondsList ? s.secondsList.length : Math.max(1, Math.min(s.sets || 1, 50));
+  const out = [];
+  for (let k = 0; k < n; k++) {
+    const set = {};
+    const reps = s.repsList ? s.repsList[k] : s.reps;
+    if (reps != null) set.reps = reps;
+    const weight = s.weightList ? s.weightList[k] : s.weight;
+    if (s.bw) set.bodyweight = true;
+    if (weight != null) { set.weight = round(weight); set.unit = s.unit || 'lb'; }
+    if (s.level) set.level = normaliseLevel(s.level);
+    const secs = s.secondsList ? s.secondsList[k] : s.seconds;
+    if (secs != null) set.seconds = round(secs);
+    if (s.distance != null) { set.distance = s.distance; set.distanceUnit = s.dUnit; }
+    if (s.warmup) set.warmup = true;
+    out.push(set);
+  }
+  if (s.amrap && out.length) out[out.length - 1].amrap = true;
+  if (s.amrapLast && out.length) out[out.length - 1].amrap = true;
+  for (const m of s.mods || []) {
+    const last = out[out.length - 1];
+    switch (m.key) {
+      case 'hand': for (const o of out) o.hand = m.value; break;
+      case 'rpe': for (const o of out) o.rpe = m.value; break;
+      case 'rir': for (const o of out) o.rir = m.value; break;
+      case 'rest': for (const o of out) o.rest = m.value; break;
+      case 'tempo': for (const o of out) o.tempo = m.value; break;
+      case 'failed': if (last) last.failed = true; break;
+      case 'amrap': if (last) last.amrap = true; break;
+      case 'pr': if (last) last.pr = true; break;
+      case 'lastReps': if (last) last.reps = m.value; break;
+      default: break;
+    }
+  }
+  return out;
+}
+
+function normaliseLevel(level) {
+  if (GRIPPER_LEVELS.includes(level)) return level;
+  const n = String(level).replace(/^#/, '');
+  return `#${n}`;
+}
+
+function buildNote(notes, leftovers) {
+  if (!notes.length) return '';
+  // Group the leftover words by chunk and keep each run as it was written.
+  const byChunk = new Map();
+  for (const n of notes) {
+    if (!byChunk.has(n.chunk)) byChunk.set(n.chunk, []);
+    byChunk.get(n.chunk).push(n.tok);
+  }
+  const parts = [];
+  for (const toks of byChunk.values()) {
+    const ws = toks.map((t) => t.raw.toLowerCase().replace(/[^a-z']/g, '')).filter(Boolean);
+    if (!ws.length || ws.every((w) => FILLER.has(w))) continue;
+    // Keep the original wording between the first and last kept word.
+    let a = 0;
+    let b = toks.length - 1;
+    const filler = (t) => FILLER.has(t.raw.toLowerCase().replace(/[^a-z']/g, '')) || !/[a-z0-9]/i.test(t.raw);
+    while (a < b && filler(toks[a])) a++;
+    while (b > a && filler(toks[b])) b--;
+    const text = toks.slice(a, b + 1).map((t) => t.raw).join(' ').replace(/\s+([!?.,])/g, '$1').trim();
+    if (text) parts.push(text);
+  }
+  return parts.join(', ');
+}
+
+/** True when a stretch of text holds anything that reads as a set. */
+function hasData(tokens) {
+  return tokens.some((t) => t.type === 'NUM' || t.type === 'LEVEL' || t.type === 'PLATES');
+}
+
+function splitLines(text) {
+  const out = [];
+  const physical = text.replace(/\r/g, '').split('\n');
+  physical.forEach((line, lineNo) => {
+    let l = line.replace(/^\s*(?:[-*•>]+|\d{1,2}[.)])\s+/, '');
+    const parts = l.split(/;|\s+(?:and\s+)?then\s+|[.!?]+\s+(?=\S)/i);
+    parts.forEach((p, k) => { if (p.trim()) out.push({ text: p.trim(), lineNo, first: k === 0 }); });
+  });
+  return out;
+}
+
+const DATE_RE = /^\s*(?:\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?|(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?:day)?\b|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2})/i;
+
+/**
+ * Parse a typed workout note.
+ *
+ * @param {string} text   The note, e.g. "deadlift 3x5 @ 405, grip gave out".
+ * @param {object} [options]
+ * @param {'lb'|'kg'} [options.unit='lb']  Unit for weights written without one. Once a note writes
+ *                                          kg (or lb) anywhere, later bare weights follow it.
+ * @param {Array}  [options.exercises]      Extra exercises, same shape as EXERCISES, checked first.
+ * @param {Function} [options.fuzzy]        Fallback matcher for names it doesn't know (typos).
+ * @returns {{entries: Array, notes: string[]}}
+ */
+export function parseNote(text, options = {}) {
+  const index = options.index || buildIndex(options.exercises || []);
+  const ctx = { unit: options.unit === 'kg' ? 'kg' : 'lb' };
+  const entries = [];
+  const notes = [];
+  if (typeof text !== 'string' || !text.trim()) return { entries, notes };
+
+  // Once a note says kg (or lb), assume the rest of it does too.
+  const firstUnit = text.toLowerCase().match(/\d\s*(kgs?|kilos?|lbs?|pounds?)\b/);
+  if (firstUnit) ctx.unit = firstUnit[1].startsWith('k') ? 'kg' : 'lb';
+
+  let lastEntry = null;
+  let lastLineNo = -1;
+
+  const addEntry = (ex, written, segText, variant) => {
+    const tokens = tokenize(segText);
+    const local = { unit: ctx.unit, lastLoad: null };
+    const res = interpret(tokens, ex, local);
+    const entry = {
+      exercise: variant ? titleCase(`${variant} ${ex.name}`) : ex.name,
+      written: written.trim(),
+      category: ex.category || null,
+      known: !variant && !ex.unknown,
+      sets: res.sets,
+    };
+    if (variant) entry.base = ex.name;
+    if (ex.fuzzy) entry.guessed = true;
+    if (res.note) entry.note = res.note;
+    if (res.gear.length) entry.gear = res.gear;
+    Object.defineProperty(entry, '_ex', { value: ex, enumerable: false });
+    Object.defineProperty(entry, '_ctx', { value: local, enumerable: false });
+    entries.push(entry);
+    return entry;
+  };
+
+  const appendTo = (entry, segText) => {
+    const tokens = tokenize(segText);
+    const res = interpret(tokens, entry._ex, entry._ctx);
+    entry.sets.push(...res.sets);
+    if (res.note) entry.note = entry.note ? `${entry.note}, ${res.note}` : res.note;
+    if (res.gear.length) entry.gear = [...new Set([...(entry.gear || []), ...res.gear])];
+  };
+
+  const addNote = (s, lineNo, sameLine) => {
+    const clean = s.replace(/^[\s,:;-]+|[\s,:;-]+$/g, '');
+    if (!clean) return;
+    if (lastEntry && sameLine) lastEntry.note = lastEntry.note ? `${lastEntry.note}, ${clean}` : clean;
+    else notes.push(clean);
+  };
+
+  for (const line of splitLines(text)) {
+    const sameLine = line.lineNo === lastLineNo && !line.first;
+    const mentions = findMentions(line.text, index);
+
+    // Only names followed by numbers start a new exercise mid-line; "felt like my squat" stays a note.
+    const real = mentions.filter((m, k) => {
+      if (k === 0) return true;
+      const nextStart = mentions[k + 1]?.start ?? line.text.length;
+      return hasData(tokenize(line.text.slice(m.end, nextStart)));
+    });
+
+    if (!real.length) {
+      const tokens = tokenize(line.text);
+      const isDate = DATE_RE.test(line.text) && !/\d\s*x\s*\d/i.test(line.text);
+      const isBodyweightReading = tokens[0]?.type === 'BW' && !tokens.some((t) => t.type === 'X');
+      if (!hasData(tokens) || isDate || isBodyweightReading) { addNote(line.text, line.lineNo, sameLine); continue; }
+
+      // Leading words before the first number might be an exercise we don't know ("zottman curl 3x10").
+      const firstData = tokens.findIndex((t) => t.type !== 'WORD' && t.type !== 'SEP');
+      const lead = tokens.slice(0, firstData).filter((t) => t.type === 'WORD').map((t) => t.raw);
+      const named = lead.filter((w) => !NOT_A_NAME.has(w.toLowerCase().replace(/[^a-z']/g, '')));
+      if (named.length && /[a-z]{3,}/i.test(named.join(' ')) && (line.first || !lastEntry)) {
+        const leadText = line.text.slice(0, tokens[firstData]?.start ?? line.text.length);
+        const guess = options.fuzzy ? options.fuzzy(leadText.trim(), index) : null;
+        const ex = guess ? { ...guess.exercise, fuzzy: true } : { name: titleCase(named.join(' ')), category: null, kind: 'reps', unknown: true };
+        lastEntry = addEntry(ex, leadText, line.text.slice(leadText.length));
+        lastLineNo = line.lineNo;
+        continue;
+      }
+      // Numbers with no name carry on the exercise above ("225x5" under "Squat").
+      if (lastEntry) appendTo(lastEntry, line.text);
+      else lastEntry = addEntry({ name: null, category: null, kind: 'reps', unknown: true }, '', line.text);
+      lastLineNo = line.lineNo;
+      continue;
+    }
+
+    // Text before the first name: numbers move onto that exercise, words become a note or a variant name.
+    const first = real[0];
+    let prefix = line.text.slice(0, first.start);
+    let variant = null;
+    const pw = words(prefix);
+    if (pw.length && /^\s*$/.test(prefix.slice(pw[pw.length - 1].end))) {
+      const take = [];
+      for (let k = pw.length - 1; k >= 0; k--) {
+        const key = pw[k].raw.toLowerCase();
+        if (/\d/.test(key) || NOT_A_NAME.has(key) || /^(?:r|l|rh|lh|kb|db|bb)$/.test(key)) break;
+        if (k < pw.length - 1 && !/^\s+$/.test(prefix.slice(pw[k].end, pw[k + 1].start))) break;
+        take.unshift(pw[k]);
+      }
+      if (take.length) {
+        variant = take.map((w) => w.raw).join(' ');
+        prefix = prefix.slice(0, take[0].start);
+      }
+    }
+    const prefixTokens = tokenize(prefix);
+    const prefixUseful = prefixTokens.some((t) => t.type !== 'WORD' && t.type !== 'SEP');
+    if (!prefixUseful && prefix.trim()) addNote(prefix, line.lineNo, sameLine);
+
+    real.forEach((m, k) => {
+      const end = real[k + 1]?.start ?? line.text.length;
+      let seg = line.text.slice(m.end, end);
+      if (k === 0 && prefixUseful) seg = `${prefix} ${seg}`;
+      const ex = m.exercise;
+      if (!hasData(tokenize(seg)) && lastEntry && lastEntry._ex === ex && !seg.trim()) return; // repeated name, nothing new
+      lastEntry = addEntry(ex, m.text, seg, k === 0 ? variant : null);
+    });
+    lastLineNo = line.lineNo;
+  }
+
+  return { entries, notes };
+}
