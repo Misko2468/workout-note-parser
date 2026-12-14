@@ -128,7 +128,9 @@ function interpret(tokens, ex, ctx) {
       if (T()?.type === 'X') {
         // "95x8 x8 x7": after a packed weight x reps pair, a spaced " x8" starts the next set.
         const packed = tokens.slice(start + 1, i).every((tk) => !tk.spaceBefore);
-        if ((elems.length >= 2 || leadingX) && packed && T().spaceBefore && T(1) && !T(1).spaceBefore) break;
+        // But one spaced " x3" at the end, a set count, is "3 sets": "225x5 x3", "225×5 ×3".
+        const lastSetCount = elems.length === 2 && !leadingX && T(1)?.type === 'NUM' && !T(1).unit && T(1).value <= 6 && T(2)?.type !== 'X';
+        if ((elems.length >= 2 || leadingX) && packed && T().spaceBefore && T(1) && !T(1).spaceBefore && !lastSetCount) break;
         if (isElem(T(1))) { i++; continue; }
         trailingX = true; i++;
       }
@@ -215,6 +217,13 @@ function interpret(tokens, ex, ctx) {
     const lastUnit = vals[vals.length - 1].unit;
     const unitAll = vals.find((v) => v.unit)?.unit || null;
     const asWeights = WEIGHT_UNITS.has(lastUnit) || (!unitAll && !bodyweightEx && kind !== 'hang' && vals.every((v) => v.value >= 20));
+    // "225/5, 245/3": weight over reps, the way some phones' logs write it.
+    if (vals.length === 2 && !unitAll && !bodyweightEx && kind !== 'hang' && kind !== 'gripper'
+        && vals[0].value >= 20 && vals[1].value <= 30 && vals[0].value > vals[1].value && T(k)?.type !== 'X') {
+      i += k;
+      scheme({ weight: vals[0].value, unit: ctx.unit, reps: vals[1].value, amrap: vals[1].amrap });
+      return true;
+    }
     i += k;
     if (asWeights) {
       const u = WEIGHT_UNITS.has(unitAll) ? unitAll : ctx.unit;
