@@ -706,6 +706,15 @@ function withTypos(text, mentions, index, fuzzy) {
  *                                          exercise. Pass false to turn off, or your own matcher.
  * @returns {{entries: Array, notes: string[]}}
  */
+// No real workout logs more than 100 sets of one lift; past that the note is garbled, so keep the first 100 and say so.
+const MAX_SETS = 100;
+function capSets(entry) {
+  if (entry.sets.length <= MAX_SETS) return;
+  entry.sets.length = MAX_SETS;
+  const msg = 'more than 100 sets, kept the first 100';
+  if (!entry.note?.includes(msg)) entry.note = entry.note ? `${entry.note}, ${msg}` : msg;
+}
+
 export function parseNote(text, options = {}) {
   const index = options.index || buildIndex(options.exercises || []);
   const ctx = { unit: options.unit === 'kg' ? 'kg' : 'lb' };
@@ -751,6 +760,7 @@ export function parseNote(text, options = {}) {
     if (ex.fuzzy) entry.guessed = true;
     if (res.note) entry.note = res.note;
     if (res.gear.length) entry.gear = res.gear;
+    capSets(entry);
     Object.defineProperty(entry, '_ex', { value: ex, enumerable: false });
     Object.defineProperty(entry, '_ctx', { value: local, enumerable: false });
     entries.push(entry);
@@ -760,7 +770,8 @@ export function parseNote(text, options = {}) {
   const appendTo = (entry, segText) => {
     const tokens = tokenize(segText);
     const res = interpret(tokens, entry._ex, entry._ctx);
-    entry.sets.push(...res.sets);
+    entry.sets.push(...res.sets.slice(0, MAX_SETS + 1 - entry.sets.length));
+    capSets(entry);
     if (res.note) entry.note = entry.note ? `${entry.note}, ${res.note}` : res.note;
     if (res.gear.length) entry.gear = [...new Set([...(entry.gear || []), ...res.gear])];
   };
