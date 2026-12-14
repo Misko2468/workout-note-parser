@@ -792,6 +792,8 @@ export function parseNote(text, options = {}) {
       const sugg = suggest(variant ? entry.exercise : written, index);
       if (sugg.length) entry.suggestions = sugg.map((x) => x.name);
     }
+    // A close call between two lifts ("lgpress": Leg Press or Log Press) offers the other one too.
+    if (ex.others?.length) entry.suggestions = ex.others;
     Object.defineProperty(entry, '_guessCost', { value: typeof ex.fuzzy === 'number' ? ex.fuzzy : 0, enumerable: false });
     if (res.note) entry.note = res.note;
     if (res.gear.length) entry.gear = res.gear;
@@ -879,7 +881,7 @@ export function parseNote(text, options = {}) {
           const g2 = fuzzy(longer.trim(), index);
           if (g2 && g2.exercise.name === guess.exercise.name) { guess = g2; leadText = longer; }
         }
-        const ex = guess ? { ...guess.exercise, fuzzy: guess.distance || true, loose: guess.loose } : { name: titleCase(named.join(' ')), category: null, kind: 'reps', unknown: true };
+        const ex = guess ? { ...guess.exercise, fuzzy: guess.distance || true, loose: guess.loose, others: guess.others } : { name: titleCase(named.join(' ')), category: null, kind: 'reps', unknown: true };
         lastEntry = addEntry(ex, leadText, line.text.slice(leadText.length));
         lastLineNo = line.lineNo;
         continue;
@@ -932,12 +934,13 @@ export function parseNote(text, options = {}) {
       if (!hasData(tokenize(seg)) && lastEntry && lastEntry._ex === ex && !seg.trim()) return; // repeated name, nothing new
       // "nench prss", "eench press": one odd word in front of a lift word is usually a typo of the lift's own
       // first word. Read it as that lift when it's the only one close, but keep real kinds ("hack squat").
-      if (k === 0 && variant && suggest && /^[a-z]{3,}$/i.test(variant) && !REAL_KINDS.has(variant.toLowerCase())) {
+      if (k === 0 && variant && suggest && /^[a-z]{2,}$/i.test(variant) && !REAL_KINDS.has(variant.toLowerCase())) {
         const whole = `${variant} ${m.text}`;
         // "deadlfit romanian": the same word typed after the lift word instead of before.
         const g = onlyCloseLift(whole, index) || (fuzzy ? fuzzy(`${m.text} ${variant}`, index) : null);
-        if (g) {
-          lastEntry = addEntry({ ...g.exercise, fuzzy: g.distance, loose: true }, whole, seg, null);
+        // A two-letter word like "lg" has to start the lift's name ("lg press" is Leg Press; "ss squat" stays as written).
+        if (g && (variant.length > 2 || g.exercise.name[0].toLowerCase() === variant[0].toLowerCase())) {
+          lastEntry = addEntry({ ...g.exercise, fuzzy: g.distance, loose: true, others: g.others }, whole, seg, null);
           return;
         }
       }

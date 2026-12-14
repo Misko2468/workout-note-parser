@@ -213,13 +213,25 @@ export function suggestExercises(text, index, max = 3) {
  * ("vench" is only Bench Press, "eadlift" only Deadlift, "hamer kurls" only Hammer Curl). Used only for a
  * name in front of the numbers, never to swap out a lift the note named, and the reading is marked not sure.
  */
+const SPECIALTY = new Set(['grip', 'strongman']);
+
 export function onlyCloseLift(text, index) {
   const letters = text.toLowerCase().replace(/[^a-z]/g, '');
   if (letters.length < 4) return null;
-  const sugg = suggestExercises(text, index, 2);
-  if (sugg.length !== 1) return null;
-  const { exercise, cost } = sugg[0];
-  return { exercise: { kind: 'reps', bodyweight: false, ...exercise }, alias: exercise.name, distance: cost + 1, loose: true };
+  const sugg = suggestExercises(text, index, 3);
+  if (!sugg.length) return null;
+  let pick = sugg.length === 1 ? sugg[0] : null;
+  // "lgpress" is a letter off both Leg Press and Log Press. When the closest ones tie and only one is an everyday
+  // gym lift (not a grip or strongman one), take that one and offer the other.
+  if (!pick) {
+    const tied = sugg.filter((x) => x.cost === sugg[0].cost);
+    const everyday = tied.filter((x) => !SPECIALTY.has(x.exercise.category));
+    if (tied.length >= 2 && everyday.length === 1) pick = everyday[0];
+  }
+  if (!pick) return null;
+  const { exercise, cost } = pick;
+  const others = sugg.filter((x) => x !== pick).map((x) => x.name);
+  return { exercise: { kind: 'reps', bodyweight: false, ...exercise }, alias: exercise.name, distance: cost + 1, loose: true, others };
 }
 
 /**

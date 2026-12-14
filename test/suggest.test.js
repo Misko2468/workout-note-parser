@@ -46,3 +46,12 @@ test('names typed back to front are turned around', () => {
   }
   assert.equal(parseNote('bench 3x5 225 felt good').entries[0].exercise, 'Bench Press');
 });
+
+test('a close call between two lifts takes the everyday one and offers the other', () => {
+  for (const note of ['lgpress 4x12 450', 'lg press 4x12 450']) {
+    const res = parseNote(note);
+    assert.equal(res.entries[0].exercise, 'Leg Press', note);
+    assert.ok(res.entries[0].suggestions.includes('Log Press'), note);
+    assert.equal(res.check.sure, false, note);
+  }
+});
