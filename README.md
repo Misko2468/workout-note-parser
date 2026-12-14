@@ -34,7 +34,7 @@ dedlfit 1x5 425, grip rolled on the last one. 4/5 stars, used chalk
 
 **Try it in your browser:** [misko2468.github.io/workout-note-parser](https://misko2468.github.io/workout-note-parser/)
 (or download the repo and double-click `docs/index.html`; it works offline).
-It's a test dashboard: type your own notes and see what it reads, load any of the 297 example notes to compare
+It's a test dashboard: type your own notes and see what it reads, load any of the 357 example notes to compare
 against the hand-written answer, run them all for a score, and save a report when it reads something wrong.
 
 ---
@@ -67,8 +67,10 @@ written and scored *before* the parser was changed to handle them, so the first-
 | Bad misspellings (`dedlfit`, `barbel rows`, `lgo press`), written first, first run | 39 | 19 (49%) |
 | Workout details (stars, chalk, stopping early...), written first, first run | 30 | 2 (7%) |
 | 20 more unseen notes for misspellings and details, after those were built, first run | 20 | 20 (100%) |
-| Main set today (`bench/notes.json`) | 223 | 223 (100%) |
-| Held-out set today (`bench/holdout.json`) | 74 | 74 (100%) |
+| Round 2: 40 harder notes (worse typos, more ways to write details), written first, first run | 40 | 32 (80%) |
+| Round 2: 20 more unseen notes after those fixes, first run | 20 | 18 (90%) |
+| Main set today (`bench/notes.json`) | 263 | 263 (100%) |
+| Held-out set today (`bench/holdout.json`) | 94 | 94 (100%) |
 
 "Fully right" is strict: one wrong field anywhere in a multi-exercise note, or one wrong workout detail, counts the
 whole note as wrong. The first runs are the honest numbers; the 100% rows show the parser after fixing what the
@@ -76,11 +78,11 @@ tests caught, and every fix is its own commit with its before and after score.
 
 ```
 $ node bench/run.js
-Workout note parser benchmark (notes.json): 223 hand-checked notes
+Workout note parser benchmark (notes.json): 263 hand-checked notes
 
-  Notes parsed exactly right: 223/223 (100.0%)
-  Fields right:               2811/2811 (100.0%)
-  Speed:                      1.42 ms per note, no AI, no network
+  Notes parsed exactly right: 263/263 (100.0%)
+  Fields right:               3383/3383 (100.0%)
+  Speed:                      1.40 ms per note, no AI, no network
 ```
 
 ## What it understands
@@ -91,7 +93,7 @@ Built from how people really write in the gym, including the shorthand:
 - **Lists:** `225 x 8, 8, 7`, `5/5/4 @ 100kg`, `135x10, 185x5, 225x3`, `95x8 x8 x7`
 - **Units:** lb, kg, `#`, pood, plates (`2 plates` = 225 lb), dumbbell pairs (`db bench 3x10 80s` = the 80s)
 - **Effort and extras:** RPE (`@8`, `rpe 8`), RIR, rest (`rest 3 min`), tempo (`3-1-X-1`, `slow negatives`, `paused`,
-  `speed`), warm-ups, AMRAP (`5+`), PRs, missed reps, and the set where form broke (`grip rolled`, `back rounded`)
+  `speed`, `3 sec negatives`, `2 sec pause`), warm-ups, AMRAP (`5+`), PRs, missed reps, and the set where form broke (`grip rolled`, `back rounded`)
 - **Grip training:** Captains of Crush grippers (`coc #1.5 x2 RH`, `T x15`), right/left hand, dead hangs and timed
   holds (`1:30`, `45s`), plate pinch (`2x25 for 45s` = two 25s), hub, blob, wrist roller, rolling thunder, axle work
 - **Strongman:** log, axle, yoke, farmers (`225/hand 3x100ft`), stones, sandbag, frame, keg, sled, with distances in ft, m or yd
