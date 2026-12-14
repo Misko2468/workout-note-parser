@@ -93,6 +93,19 @@ function phraseCost(typed, name) {
  * @returns {{exercise: object, alias: string, distance: number} | null}
  */
 export function guessExercise(text, index) {
+  const first = guessOnce(text, index);
+  if (first) return first;
+  // A key held down too long: "sqwaaat", "benchhh". Try again with any letter typed 3 or more times in a row
+  // as one, at a small extra cost.
+  const once = text.replace(/([a-z])\1{2,}/gi, '$1');
+  if (once !== text) {
+    const g = guessOnce(once, index);
+    if (g) return { ...g, distance: g.distance + 0.5 };
+  }
+  return null;
+}
+
+function guessOnce(text, index) {
   const typed = words(text).map((w) => w.raw.toLowerCase().replace(/['’]/g, ''));
   if (!typed.length || typed.join('').length < 3) return null;
   let best = null;
