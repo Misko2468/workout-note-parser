@@ -23,7 +23,7 @@ export const EXERCISES = [
   { name: 'Bench Press', category: 'barbell', aliases: ['bench', 'bench press', 'bp', 'flat bench', 'barbell bench', 'bb bench'] },
   { name: 'Incline Bench Press', category: 'barbell', aliases: ['incline bench', 'incline bench press', 'incline press', 'incline bb bench'] },
   { name: 'Close-Grip Bench Press', category: 'barbell', aliases: ['close grip bench', 'close grip bench press', 'cgbp', 'cg bench'] },
-  { name: 'Dumbbell Bench Press', category: 'dumbbell', aliases: ['db bench', 'dumbbell bench', 'db bench press', 'dumbbell bench press', 'db press flat'] },
+  { name: 'Dumbbell Bench Press', category: 'dumbbell', aliases: ['db bench', 'dumbbell bench', 'db bench press', 'dumbbell bench press', 'db press flat', 'db press', 'dumbbell press', 'db presses'] },
   { name: 'Incline Dumbbell Press', category: 'dumbbell', aliases: ['incline db', 'incline db press', 'incline dumbbell press', 'incline db bench'] },
   { name: 'Overhead Press', category: 'barbell', aliases: ['ohp', 'overhead press', 'press', 'strict press', 'military press', 'military', 'standing press', 'shoulder press', 'bb press'] },
   { name: 'Push Press', category: 'barbell', aliases: ['push press'] },
