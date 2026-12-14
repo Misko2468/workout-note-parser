@@ -496,5 +496,26 @@
   {"id": "crazy3-17", "group": "crazy typos 3", "note": "zurcher sqat 3x5 185", "expect": [{"exercise": "Zercher Squat", "sets": [{"n": 3, "reps": 5, "weight": 185, "unit": "lb"}]}]},
   {"id": "crazy3-18", "group": "crazy typos 3", "note": "boxx squatt 5x3 275", "expect": [{"exercise": "Box Squat", "sets": [{"n": 5, "reps": 3, "weight": 275, "unit": "lb"}]}]},
   {"id": "crazy3-19", "group": "crazy typos 3", "note": "saftey bar sqaut 3x5 295", "expect": [{"exercise": "Safety Bar Squat", "sets": [{"n": 3, "reps": 5, "weight": 295, "unit": "lb"}]}]},
-  {"id": "crazy3-20", "group": "crazy typos 3", "note": "axel pres 5x2 205", "expect": [{"exercise": "Axle Press", "sets": [{"n": 5, "reps": 2, "weight": 205, "unit": "lb"}]}]}
+  {"id": "crazy3-20", "group": "crazy typos 3", "note": "axel pres 5x2 205", "expect": [{"exercise": "Axle Press", "sets": [{"n": 5, "reps": 2, "weight": 205, "unit": "lb"}]}]},
+
+  {"id": "crazy4-01", "group": "crazy typos 4", "note": "cok #2 x4 rh", "expect": [{"exercise": "Gripper", "sets": [{"reps": 4, "level": "#2", "side": "R"}]}]},
+  {"id": "crazy4-02", "group": "crazy typos 4", "note": "dedd hangg 3x45s", "expect": [{"exercise": "Dead Hang", "sets": [{"n": 3, "seconds": 45, "bodyweight": true}]}]},
+  {"id": "crazy4-03", "group": "crazy typos 4", "note": "plaet pinsh 45lb 3x20s", "expect": [{"exercise": "Plate Pinch", "sets": [{"n": 3, "weight": 45, "seconds": 20, "unit": "lb"}]}]},
+  {"id": "crazy4-04", "group": "crazy typos 4", "note": "hubb lfit 25lb x3 each hand", "expect": [{"exercise": "Hub Lift", "sets": [{"reps": 3, "weight": 25, "side": "each", "unit": "lb"}]}]},
+  {"id": "crazy4-05", "group": "crazy typos 4", "note": "wirst rollr 15lb 3 trips", "expect": [{"exercise": "Wrist Roller", "sets": [{"n": 3, "weight": 15, "unit": "lb"}]}]},
+  {"id": "crazy4-06", "group": "crazy typos 4", "note": "rolin thundr 100 x 2 rh", "expect": [{"exercise": "Rolling Thunder", "sets": [{"reps": 2, "weight": 100, "side": "R", "unit": "lb"}]}]},
+  {"id": "crazy4-07", "group": "crazy typos 4", "note": "farmrs hodl 200/hand 2x30s", "expect": [{"exercise": "Farmer's Hold", "sets": [{"n": 2, "weight": 200, "seconds": 30, "side": "each", "unit": "lb"}]}]},
+  {"id": "crazy4-08", "group": "crazy typos 4", "note": "sandbg to sholder 150 x 8", "expect": [{"exercise": "Sandbag to Shoulder", "sets": [{"reps": 8, "weight": 150, "unit": "lb"}]}]},
+  {"id": "crazy4-09", "group": "crazy typos 4", "note": "vikng pres 5x5 @ 250", "expect": [{"exercise": "Viking Press", "sets": [{"n": 5, "reps": 5, "weight": 250, "unit": "lb"}]}]},
+  {"id": "crazy4-10", "group": "crazy typos 4", "note": "tyre flipp 5x3 600", "expect": [{"exercise": "Tire Flip", "sets": [{"n": 5, "reps": 3, "weight": 600, "unit": "lb"}]}]},
+  {"id": "crazy4-11", "group": "crazy typos 4", "note": "keg tos 3x3 30", "expect": [{"exercise": "Keg Toss", "sets": [{"n": 3, "reps": 3, "weight": 30, "unit": "lb"}]}]},
+  {"id": "crazy4-12", "group": "crazy typos 4", "note": "husafel 2x50ft 300", "expect": [{"exercise": "Husafell Carry", "sets": [{"n": 2, "distance": 50, "distanceUnit": "ft", "weight": 300, "unit": "lb"}]}]},
+  {"id": "crazy4-13", "group": "crazy typos 4", "note": "frame carri 3x50ft 500", "expect": [{"exercise": "Frame Carry", "sets": [{"n": 3, "distance": 50, "distanceUnit": "ft", "weight": 500, "unit": "lb"}]}]},
+  {"id": "crazy4-14", "group": "crazy typos 4", "note": "sled pussh 4x20m 270", "expect": [{"exercise": "Sled Push", "sets": [{"n": 4, "distance": 20, "distanceUnit": "m", "weight": 270, "unit": "lb"}]}]},
+  {"id": "crazy4-15", "group": "crazy typos 4", "note": "circs dumbell 3x3 120", "expect": [{"exercise": "Circus Dumbbell", "sets": [{"n": 3, "reps": 3, "weight": 120, "unit": "lb"}]}]},
+  {"id": "crazy4-16", "group": "crazy typos 4", "note": "conans weel 2x50ft 400", "expect": [{"exercise": "Conan's Wheel", "sets": [{"n": 2, "distance": 50, "distanceUnit": "ft", "weight": 400, "unit": "lb"}]}]},
+  {"id": "crazy4-17", "group": "crazy typos 4", "note": "suitcse cary 3x50ft 100", "expect": [{"exercise": "Suitcase Carry", "sets": [{"n": 3, "distance": 50, "distanceUnit": "ft", "weight": 100, "unit": "lb"}]}]},
+  {"id": "crazy4-18", "group": "crazy typos 4", "note": "thik bar hld 2x20s 225", "expect": [{"exercise": "Thick Bar Hold", "sets": [{"n": 2, "seconds": 20, "weight": 225, "unit": "lb"}]}]},
+  {"id": "crazy4-19", "group": "crazy typos 4", "note": "axl dedlift 3x3 405", "expect": [{"exercise": "Axle Deadlift", "sets": [{"n": 3, "reps": 3, "weight": 405, "unit": "lb"}]}]},
+  {"id": "crazy4-20", "group": "crazy typos 4", "note": "pinsh blok 3x30s 35", "expect": [{"exercise": "Pinch Block", "sets": [{"n": 3, "seconds": 30, "weight": 35, "unit": "lb"}]}]}
 ]
