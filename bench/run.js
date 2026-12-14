@@ -2,9 +2,10 @@
 // Scores the parser against hand-written answers in bench/notes.json.
 // Each note's expected answer was written by a person, not produced by the parser.
 //
-//   node bench/run.js            summary
-//   node bench/run.js --misses   also show every note it got wrong
-//   node bench/run.js --json     machine-readable result
+//   node bench/run.js                  summary for the main set (notes.json)
+//   node bench/run.js --holdout        the held-out set (holdout.json), never used to tune the parser
+//   node bench/run.js --misses         also show every note it got wrong
+//   node bench/run.js --json           machine-readable result
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -12,8 +13,9 @@ import { dirname, join } from 'node:path';
 import { parseNote } from '../src/index.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const cases = JSON.parse(readFileSync(join(here, 'notes.json'), 'utf8'));
 const args = new Set(process.argv.slice(2));
+const file = args.has('--holdout') ? 'holdout.json' : 'notes.json';
+const cases = JSON.parse(readFileSync(join(here, file), 'utf8'));
 
 // The set fields that are scored. Free-text notes and gear are not scored.
 export const FIELDS = ['reps', 'weight', 'unit', 'bodyweight', 'level', 'seconds', 'distance', 'distanceUnit',
@@ -85,7 +87,7 @@ const result = {
 if (args.has('--json')) {
   console.log(JSON.stringify({ ...result, misses: misses.map(m => m.id) }, null, 2));
 } else {
-  console.log(`Workout note parser benchmark: ${cases.length} hand-checked notes\n`);
+  console.log(`Workout note parser benchmark (${file}): ${cases.length} hand-checked notes\n`);
   console.log(`  Notes parsed exactly right: ${exact}/${cases.length} (${result.noteAccuracy})`);
   console.log(`  Fields right:               ${right}/${checks} (${result.fieldAccuracy})`);
   console.log(`  Speed:                      ${result.msPerNote} ms per note, no AI, no network\n`);
