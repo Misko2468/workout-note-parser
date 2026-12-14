@@ -1,0 +1,23 @@
+{
+  "name": "workout-note-parser",
+  "version": "0.1.0",
+  "description": "Turns typed gym notes like \"deadlift 3x5 @ 405, grip gave out\" into clean sets, reps and weights. No AI, no dependencies.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": "./src/index.js",
+  "bin": {
+    "workout-note-parser": "bin/cli.js"
+  },
+  "files": ["src", "bin"],
+  "scripts": {
+    "test": "node --test test/",
+    "bench": "node bench/run.js",
+    "build:demo": "node scripts/build-demo.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["workout", "parser", "strength training", "grip", "strongman", "fitness", "gym log"],
+  "author": "Michael Schemmel",
+  "license": "MIT"
+}
