@@ -834,6 +834,14 @@ export function parseNote(text, options = {}) {
           const g = fuzzy(line.text.slice(0, leadWords[n - 1].end), index);
           if (g) { guess = g; leadText = line.text.slice(0, leadWords[n - 1].end); }
         }
+        // "bnch prs 3x8": "prs" looks like a PR, but here it's the rest of the name. Take the next word into the
+        // name when the name with it is still the same lift.
+        const nextTok = tokens[firstData];
+        if (guess && nextTok && /^[a-z]{2,}$/i.test(nextTok.raw) && nextTok.type !== 'NUM') {
+          const longer = line.text.slice(0, nextTok.end);
+          const g2 = fuzzy(longer.trim(), index);
+          if (g2 && g2.exercise.name === guess.exercise.name) { guess = g2; leadText = longer; }
+        }
         const ex = guess ? { ...guess.exercise, fuzzy: guess.distance || true } : { name: titleCase(named.join(' ')), category: null, kind: 'reps', unknown: true };
         lastEntry = addEntry(ex, leadText, line.text.slice(leadText.length));
         lastLineNo = line.lineNo;
