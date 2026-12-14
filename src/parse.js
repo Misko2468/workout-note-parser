@@ -46,6 +46,9 @@ function sameWords(a, b) {
   return words(a).map((w) => w.key).join(' ') === words(b).map((w) => w.key).join(' ');
 }
 
+/** Real kinds of a lift that look like a typo of another lift's first word ("hack squat" is not "back squat"). */
+const REAL_KINDS = new Set(['hack', 'belt', 'box', 'pin', 'jm', 'tate', 'seal', 'kroc', 'sumo', 'pause', 'paused', 'deck', 'rack', 'safety', 'spoto', 'smith', 'sissy', 'split', 'floor', 'board', 'push', 'pull', 'high', 'low', 'wide', 'close', 'front', 'back', 'side', 'rear', 'neck', 'hip', 'leg', 'arm', 'one', 'two', 'top', 'half', 'full', 'band', 'chain', 'cable', 'bent', 'hang', 'drag', 'reverse', 'incline', 'decline', 'flat', 'seated', 'standing', 'single']);
+
 /** "curls" -> "curl", so an unlisted variant reads like an exercise name. */
 function singular(s) {
   return s.replace(/([a-z]{3,}[^s])s$/i, '$1');
@@ -896,6 +899,16 @@ export function parseNote(text, options = {}) {
       if (k === 0 && prefixUseful) seg = `${prefix} ${seg}`;
       const ex = m.exercise;
       if (!hasData(tokenize(seg)) && lastEntry && lastEntry._ex === ex && !seg.trim()) return; // repeated name, nothing new
+      // "nench prss", "eench press": one odd word in front of a lift word is usually a typo of the lift's own
+      // first word. Read it as that lift when it's the only one close, but keep real kinds ("hack squat").
+      if (k === 0 && variant && suggest && /^[a-z]{3,}$/i.test(variant) && !REAL_KINDS.has(variant.toLowerCase())) {
+        const whole = `${variant} ${m.text}`;
+        const g = onlyCloseLift(whole, index);
+        if (g) {
+          lastEntry = addEntry({ ...g.exercise, fuzzy: g.distance, loose: true }, whole, seg, null);
+          return;
+        }
+      }
       lastEntry = addEntry(ex, m.text, seg, k === 0 ? variant : null);
     });
     lastLineNo = line.lineNo;
