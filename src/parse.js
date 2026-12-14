@@ -246,6 +246,9 @@ function interpret(tokens, ex, ctx) {
       continue;
     }
 
+    // "230kg single", "a double at 405": one set of 1, 2 or 3 reps.
+    if (t.type === 'SETSW' && t.reps != null) { scheme({ reps: t.reps }); i++; continue; }
+
     if (readList()) continue;
     if ((isElem(t) || t.type === 'X') && readChain()) continue;
 
@@ -441,7 +444,7 @@ function finish(items, notes, gear, ex, ctx) {
       lastLoad = s.weightList ? { weight: s.weightList[s.weightList.length - 1], unit: s.unit } : { weight: s.weight, unit: s.unit, level: s.level, bw: s.bw };
       continue;
     }
-    if (lastLoad && kind !== 'hang' && !ex?.bodyweight) {
+    if (lastLoad && kind !== 'hang') {
       if (lastLoad.level) s.level = lastLoad.level;
       if (lastLoad.weight != null) { s.weight = lastLoad.weight; s.unit = lastLoad.unit; }
       if (lastLoad.bw) s.bw = true;
