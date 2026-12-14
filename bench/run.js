@@ -14,9 +14,27 @@ import { parseNote } from '../src/index.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-// The set fields that are scored. Free-text notes and gear are not scored.
+// The set fields that are scored. Free-text notes and per-exercise gear are not scored.
 export const FIELDS = ['reps', 'weight', 'unit', 'bodyweight', 'level', 'seconds', 'distance', 'distanceUnit',
-  'side', 'rpe', 'rir', 'rest', 'tempo', 'warmup', 'failed', 'amrap', 'pr'];
+  'side', 'rpe', 'rir', 'rest', 'tempo', 'warmup', 'failed', 'amrap', 'pr', 'formBreak'];
+
+// Workout details ("4/5 stars", "used chalk", "stopped early, elbow hurt"), each made into
+// plain text so it can be compared. A note with no "session" in its answer expects none.
+// Food is free text, so only whether some was found is scored.
+export function sessionFacts(s = {}) {
+  const o = {};
+  const list = (a) => [...a].map(String).sort().join(', ');
+  if (s.title) o.title = String(s.title).trim().toLowerCase();
+  if (s.date) o.date = [s.date.month, s.date.day, s.date.year].filter((x) => x != null).join('/');
+  if (s.rating) o.rating = String(s.rating);
+  for (const k of ['chalk', 'preworkout', 'stoppedEarly', 'dontCount']) if (s[k]) o[k] = 'yes';
+  if (s.food) o.food = 'yes';
+  if (s.gear?.length) o.gear = list(s.gear);
+  if (s.stopReasons?.length) o.stopReasons = list(s.stopReasons);
+  if (s.tags?.length) o.tags = list(s.tags);
+  if (s.hurt?.length) o.hurt = list(s.hurt.map((h) => `${h.part}${h.side ? ' ' + h.side : ''}`));
+  return o;
+}
 
 // {"n": 3, "reps": 5} is shorthand for three identical sets.
 export function expandSets(sets) {
@@ -35,7 +53,7 @@ function pick(set) {
   return o;
 }
 
-export function score(expected, got) {
+export function score(expected, got, session = {}) {
   // Field level: every expected field, plus every extra field the parser invented, is one check.
   let checks = 0, right = 0;
   const exp = expected.map(e => ({ exercise: e.exercise, sets: expandSets(e.sets).map(pick) }));
@@ -54,6 +72,12 @@ export function score(expected, got) {
       }
     }
   }
+  const sa = sessionFacts(session), sb = sessionFacts(got.session);
+  for (const k of new Set([...Object.keys(sa), ...Object.keys(sb)])) { checks++; if (sa[k] === sb[k]) right++; }
+  if (Object.keys(sa).length || Object.keys(sb).length) {
+    exp.push({ details: sa });
+    out.push({ details: sb });
+  }
   return { checks, right, exact: checks === right, exp, out };
 }
 
@@ -67,7 +91,7 @@ const misses = [];
 const t0 = performance.now();
 for (const c of cases) {
   const got = parseNote(c.note, c.unit ? { unit: c.unit } : {});
-  const r = score(c.expect, got);
+  const r = score(c.expect, got, c.session);
   checks += r.checks; right += r.right;
   const g = groups[c.group] ||= { notes: 0, exact: 0 };
   g.notes++;
@@ -92,7 +116,7 @@ if (args.has('--json')) {
   console.log(`  Notes parsed exactly right: ${exact}/${cases.length} (${result.noteAccuracy})`);
   console.log(`  Fields right:               ${right}/${checks} (${result.fieldAccuracy})`);
   console.log(`  Speed:                      ${result.msPerNote} ms per note, no AI, no network\n`);
-  for (const [k, v] of Object.entries(groups)) console.log(`  ${k.padEnd(13)} ${v.exact}/${v.notes}`);
+  for (const [k, v] of Object.entries(groups)) console.log(`  ${k.padEnd(16)} ${v.exact}/${v.notes}`);
   if (args.has('--misses')) {
     for (const m of misses) {
       console.log(`\n✗ ${m.id}: ${JSON.stringify(m.note)}`);

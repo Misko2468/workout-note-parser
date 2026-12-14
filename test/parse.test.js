@@ -94,7 +94,7 @@ test('never throws on odd input', () => {
 for (const file of ['notes.json', 'holdout.json']) {
   test(`every note in bench/${file} still parses right`, () => {
     const cases = JSON.parse(readFileSync(new URL(`../bench/${file}`, import.meta.url), 'utf8'));
-    const wrong = cases.filter((c) => !score(c.expect, parseNote(c.note, c.unit ? { unit: c.unit } : {})).exact).map((c) => c.id);
+    const wrong = cases.filter((c) => !score(c.expect, parseNote(c.note, c.unit ? { unit: c.unit } : {}), c.session).exact).map((c) => c.id);
     assert.deepEqual(wrong, []);
   });
 }
