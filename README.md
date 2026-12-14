@@ -34,8 +34,9 @@ dedlfit 1x5 425, grip rolled on the last one. 4/5 stars, used chalk
 
 **Try it in your browser:** [misko2468.github.io/workout-note-parser](https://misko2468.github.io/workout-note-parser/)
 (or download the repo and double-click `docs/index.html`; it works offline).
-It's a test dashboard: type your own notes and see what it reads, load any of the 537 example notes to compare
+It's a test dashboard: type your own notes and see what it reads, load any of the 597 example notes to compare
 against the hand-written answer, run them all for a score, and save a report when it reads something wrong.
+Each reading says whether it's **sure**, and a lift it can't read says **did you mean ...?**
 
 ---
 
@@ -75,8 +76,10 @@ written and scored *before* the parser was changed to handle them, so the first-
 | Round 4: 20 more unseen notes after those fixes, first run | 20 | 20 (100%) |
 | Round 5: 40 training-style and gym-slang notes (`2 plates and a 25`, `225x5, same, same`), written first, first run | 40 | 20 (50%) |
 | Round 5: 20 more unseen notes after those fixes, first run | 20 | 20 (100%) |
-| Main set today (`bench/notes.json`) | 383 | 383 (100%) |
-| Held-out set today (`bench/holdout.json`) | 154 | 154 (100%) |
+| Round 6: 40 kilo and Spanish notes (`100k`, `60x10 80x5 100x3 kg`, `sentadilla 3 series de 5`), written first, first run | 40 | 20 (50%): kilos 18/20, Spanish 2/20 |
+| Round 6: 20 more unseen kilo and Spanish notes after those fixes, first run | 20 | 19 (95%) |
+| Main set today (`bench/notes.json`) | 423 | 423 (100%) |
+| Held-out set today (`bench/holdout.json`) | 174 | 174 (100%) |
 
 "Fully right" is strict: one wrong field anywhere in a multi-exercise note, or one wrong workout detail, counts the
 whole note as wrong. The first runs are the honest numbers; the 100% rows show the parser after fixing what the
@@ -84,12 +87,64 @@ tests caught, and every fix is its own commit with its before and after score.
 
 ```
 $ node bench/run.js
-Workout note parser benchmark (notes.json): 383 hand-checked notes
+Workout note parser benchmark (notes.json): 423 hand-checked notes
 
-  Notes parsed exactly right: 383/383 (100.0%)
-  Fields right:               5289/5289 (100.0%)
-  Speed:                      1.40 ms per note, no AI, no network
+  Notes parsed exactly right: 423/423 (100.0%)
+  Fields right:               5818/5818 (100.0%)
+  Speed:                      1.87 ms per note, no AI, no network
 ```
+
+## Does it know when it might be wrong?
+
+Yes. Every result has `check: { sure, reasons }`. The idea: an app trusts the readings it's sure of and sends only
+the rest to an AI model (or asks the user), so AI is the backup, not the default.
+
+```js
+parseNote('bench 135x10 waremup, 225x5').check
+// { sure: false, reasons: ['"waremup" might be "warmup"', 'didn\'t understand "waremup" next to a number'] }
+```
+
+It's not sure when a lift isn't known or was read as a kind of another lift, when a word it doesn't understand sits
+right next to a number (`rp 8`, `3 snec`), when a leftover word is a letter or two off a gym word (`waremup`,
+`fiev`), when numbers were left over, or when the numbers are ones nobody could lift.
+
+To score it, `bench/check.js` takes all 597 example notes and makes typo versions of them (1 to 3 typos each, the
+first letter left alone), then checks every reading against the hand-written answer. On typo versions it had never
+seen (`node bench/check.js --unseen`):
+
+| | |
+|---|---|
+| Wrong readings it flagged as not sure | 87.6% |
+| Wrong exercises or sets it flagged | 92.0% |
+| Right readings it called sure | 88.9% |
+| Clean example notes called sure | 591 of 597 (99%) |
+
+The typo test is meant to be hard, so about 4 in 10 of those notes get flagged; on the clean notes it's 1 in 100.
+
+## Did you mean ...?
+
+When a name is too far off to guess safely, the entry lists the closest lifts so an app can ask:
+
+```js
+parseNote('vench 5x5 225').entries[0].suggestions   // ['Bench Press']
+parseNote('oull ups 3x10').entries[0].suggestions   // ['Pull-Up']
+```
+
+It's looser than the typo guess: the first letter can be wrong, hitting the key next to the right one counts as half
+a typo, and spelling by sound counts (`skwat`, `kurls`). Each word still has to be close, so a real lift that isn't
+in the list, like `reverse hyper` or `pec deck`, isn't pushed onto another one.
+
+`bench/suggest.json` has 70 badly typed names and 10 real lifts that aren't in the list, written before the code.
+Before: 53 of the 70 were read right and the other 17 got nothing. Now 69 of 70 are read right or have the right
+lift as the first suggestion, and all 10 real lifts stay "not in the list" (`node bench/suggest.js`).
+
+## It doesn't crash
+
+`test/garbage.test.js` feeds it over 5,000 broken notes every test run: 3,000 example notes with letters dropped,
+added and swapped and pieces of other notes spliced in, 2,000 random strings of gym words and symbols, and odd cases
+like `999999`, `1e9`, `-5`, emoji and empty lines. Every one has to come back in under 250 ms with no errors and
+no impossible numbers. The first run found one problem (12 garbled notes gave a lift more than 100 sets), so a
+lift now keeps at most 100 sets and says so in its note.
 
 ## What it understands
 
@@ -97,7 +152,7 @@ Built from how people really write in the gym, including the shorthand:
 
 - **Sets, reps and weight in any order:** `3x5 @ 405`, `315x5x3`, `3x5x315`, `405 for 3 sets of 5`, `5 reps x 3 sets at 205`
 - **Lists:** `225 x 8, 8, 7`, `5/5/4 @ 100kg`, `135x10, 185x5, 225x3`, `95x8 x8 x7`
-- **Units:** lb, kg, `#`, pood, plates (`2 plates` = 225 lb), dumbbell pairs (`db bench 3x10 80s` = the 80s)
+- **Units:** lb, kg (`100k`, `80 kilos`, `180kgs`, `kilogram`), `#`, pood, plates (`2 plates` = 225 lb), dumbbell pairs (`db bench 3x10 80s` = the 80s)
 - **Effort and extras:** RPE (`@8`, `rpe 8`), RIR, rest (`rest 3 min`), tempo (`3-1-X-1`, `slow negatives`, `paused`,
   `speed`, `3 sec negatives`, `2 sec pause`), warm-ups, AMRAP (`5+`), PRs, missed reps, and the set where form broke (`grip rolled`, `back rounded`)
 - **Grip training:** Captains of Crush grippers (`coc #1.5 x2 RH`, `T x15`), right/left hand, dead hangs and timed
@@ -119,6 +174,11 @@ Built from how people really write in the gym, including the shorthand:
   `3 wheels`, `the bar`), dumbbells (`the 100s`, `pair of 80s`, `curls 30s x10`), `2 hundy`, `315 single`,
   drop sets, supersets labelled `A1`/`B2` or `SS`, `225x5, same, same`, `ditto`, rounds
   (`3 rounds: 10 push ups, 10 dips`) and EMOMs (`EMOM 10 min deadlift 2 reps 315`)
+- **Kilos:** a unit written once at the end (`bench 60x10 80x5 100x3 kg`), and kilo plates in kilo mode
+  (`2 plates` is 100 kg, `plate and a 10` is 80 kg)
+- **Spanish:** `sentadilla 3 series de 5 con 100 kilos`, `press de banca 4x8 70kg`, `peso muerto rumano`,
+  `dominadas lastradas +10kg`, `plancha 3x45 segundos`, `paseo del granjero 3x30 metros 40kg por mano`,
+  `fondos tres series de doce`. Lift names come back in English, so the same workout matches either way
 
 110 exercises are built in (27 grip, 26 strongman), and you can add your own.
 
@@ -179,7 +239,10 @@ Each entry is one exercise. Each set is listed on its own (`3x5` becomes three s
 
 Each entry also has `exercise`, `written` (the words used), `category`, `known` (false if it wasn't in the list),
 and when present `note` (the leftover words, like "grip gave out"), `gear` (straps, belt, chalk), `base` (closest
-known lift for a variant like "zottman curl") and `guessed` (name guessed from a typo).
+known lift for a variant like "zottman curl"), `guessed` (name guessed from a typo) and `suggestions` (closest
+lifts for a name it couldn't read, best first).
+
+The result also has `check: { sure, reasons }` (see above).
 
 `session` holds the details about the workout as a whole, again only the ones the note mentions:
 
@@ -198,8 +261,9 @@ known lift for a variant like "zottman curl") and `guessed` (name guessed from a
 ## How it works
 
 Five plain steps, no model and no randomness, so the same note always gives the same answer
-(before them, numbers said out loud are turned into digits by `src/spoken.js`, and gym talk like
-`2 plates and a 25`, `same` and `3 rounds:` is written out plainly by `src/slang.js`):
+(before them, Spanish names and words are turned into English by `src/spanish.js`, numbers said out loud are turned
+into digits by `src/spoken.js`, and gym talk like `2 plates and a 25`, `same` and `3 rounds:` is written out plainly
+by `src/slang.js`; after them, `src/check.js` decides whether the reading is sure):
 
 1. **Read the workout details** (`src/details.js`): the star rating, heading, pre-workout, food, chalk, stopping
    early, what hurt and so on. The rating, pre-workout, food and heading are lifted out of the text so their numbers
@@ -221,15 +285,17 @@ history shows how the rules were found.
 ## Run the tests
 
 ```
-npm test                       # unit tests + every note in both test sets
+npm test                       # unit tests, 5,000 garbage notes, every note in both test sets
 node bench/run.js --misses     # score the main set and show any misses
 node bench/run.js --holdout    # score the held-out set
+node bench/check.js --unseen   # score the "not sure" flag on typo notes it hasn't seen
+node bench/suggest.js          # score "did you mean" on badly typed names
 node scripts/build-demo.js     # rebuild the test dashboard after changing src/ or bench/
 ```
 
 ## Limits
 
-- English notes only.
+- English and Spanish notes. Other languages aren't read yet.
 - When a note is truly ambiguous it picks the most common reading. `bench 3x20` is read as 3 sets of 20 reps, not
   20 lb for 3 reps.
 - "Plates" assumes 45 lb plates a side on a 45 lb bar (20 kg on 20 kg in kg mode), which is wrong for machines
@@ -237,7 +303,8 @@ node scripts/build-demo.js     # rebuild the test dashboard after changing src/ 
 - Free-text feelings ("felt heavy") are kept as a note, not scored.
 - Workout details are read from common phrases. "Sore" on purpose doesn't count as hurt, a lone `4/5` with no word
   like "stars" next to it is left alone because it could be a date, and food is kept as written, not counted.
-- A typo has to start with the right letter to be guessed: `dedlfit` works, `eadlift` doesn't.
+- A typo has to start with the right letter to be guessed: `dedlfit` works, `eadlift` doesn't (it's suggested
+  instead, and the reading is marked not sure).
 
 ## License
 
