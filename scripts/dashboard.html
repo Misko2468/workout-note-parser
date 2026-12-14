@@ -81,7 +81,7 @@
         <button class="small" id="clear">Clear</button>
       </div>
     </div>
-    <p class="muted" style="margin:6px 0 8px">Type a workout the way you'd jot it on your phone. One exercise per line, or several on one line.</p>
+    <p class="muted" style="margin:6px 0 8px">Type a workout the way you'd jot it on your phone. One exercise per line, or several on one line. Add how it went too, like "4/5 stars", "used chalk", "took preworkout" or "stopped early, elbow hurt". Typos are fine.</p>
     <textarea id="note" spellcheck="false"></textarea>
     <div id="check"></div>
     <div id="out"></div>
@@ -106,7 +106,7 @@
     <p class="muted" style="margin:6px 0 10px">Each example has an answer written by hand. Click one to load it and see if the parser matches.</p>
     <div class="summary" id="summary">
       <div class="stat"><b id="s-notes">–</b><span>notes fully right</span></div>
-      <div class="stat"><b id="s-fields">–</b><span>details right</span></div>
+      <div class="stat"><b id="s-fields">–</b><span>fields right</span></div>
       <div class="stat"><b id="s-miss">–</b><span>notes wrong</span></div>
       <div class="stat"><b id="s-time">–</b><span>to read them all</span></div>
     </div>
@@ -149,10 +149,29 @@ const TESTS = /*TESTS*/;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const FIELDS = ['reps', 'weight', 'unit', 'bodyweight', 'level', 'seconds', 'distance', 'distanceUnit',
-    'side', 'rpe', 'rir', 'rest', 'tempo', 'warmup', 'failed', 'amrap', 'pr'];
+    'side', 'rpe', 'rir', 'rest', 'tempo', 'warmup', 'failed', 'amrap', 'pr', 'formBreak'];
   const LABEL = { reps: 'reps', weight: 'weight', unit: 'unit', bodyweight: 'body weight', level: 'gripper level', seconds: 'time',
     distance: 'distance', distanceUnit: 'distance unit', side: 'side', rpe: 'RPE', rir: 'RIR', rest: 'rest', tempo: 'tempo',
-    warmup: 'warm-up', failed: 'missed', amrap: 'AMRAP', pr: 'PR' };
+    warmup: 'warm-up', failed: 'missed', amrap: 'AMRAP', pr: 'PR', formBreak: 'form broke' };
+  const DETAIL_LABEL = { title: 'title', date: 'date', rating: 'star rating', chalk: 'chalk', preworkout: 'pre-workout', food: 'food',
+    gear: 'gear', stoppedEarly: 'stopped early', stopReasons: 'why it stopped', dontCount: "don't count for progress", tags: 'tags', hurt: 'what hurt' };
+  const SIDE = { R: 'right', L: 'left' };
+
+  // The workout details as plain text, one line each, so they can be shown and compared.
+  function detailFacts(s = {}) {
+    const o = {};
+    const list = (a) => [...a].map(String).sort().join(', ');
+    if (s.title) o.title = String(s.title).trim();
+    if (s.date) o.date = [s.date.month, s.date.day, s.date.year].filter((x) => x != null).join('/');
+    if (s.rating) o.rating = '★'.repeat(s.rating) + '☆'.repeat(Math.max(0, 5 - s.rating)) + ` (${s.rating} of 5)`;
+    for (const k of ['chalk', 'preworkout', 'stoppedEarly', 'dontCount']) if (s[k]) o[k] = 'yes';
+    if (s.food) o.food = s.food === true ? 'yes' : String(s.food);
+    if (s.gear?.length) o.gear = list(s.gear);
+    if (s.stopReasons?.length) o.stopReasons = list(s.stopReasons);
+    if (s.tags?.length) o.tags = list(s.tags);
+    if (s.hurt?.length) o.hurt = list(s.hurt.map((h) => `${h.side ? SIDE[h.side] + ' ' : ''}${h.part}`));
+    return o;
+  }
 
   // ---------- reading a note ----------
   const parse = (text, unit) => window.WNP.parseNote(text, { unit });
@@ -162,7 +181,7 @@ const TESTS = /*TESTS*/;
     dist: (s) => s.distance != null ? `${s.distance} ${s.distanceUnit}` : '',
     extra: (s) => [s.side && ({ R: 'right', L: 'left', each: 'each side', both: 'both hands' }[s.side] || s.side), s.rpe != null && `RPE ${s.rpe}`,
       s.rir != null && `${s.rir} RIR`, s.rest != null && `rest ${s.rest}s`, s.tempo && `tempo ${s.tempo}`, s.warmup && 'warm-up',
-      s.amrap && 'AMRAP', s.failed && 'missed', s.pr && 'PR'].filter(Boolean).join(', '),
+      s.amrap && 'AMRAP', s.failed && 'missed', s.pr && 'PR', s.formBreak && 'form broke'].filter(Boolean).join(', '),
   };
   const show = (v) => v === true ? 'yes' : v == null ? '(none)' : String(v);
 
@@ -179,6 +198,8 @@ const TESTS = /*TESTS*/;
         ${e.sets.length ? `<table><tr><th>Set</th><th>Load</th><th>Work</th>${hasDist ? '<th>Distance</th>' : ''}<th>Details</th></tr>${rows}</table>` : '<div class="note">No sets found.</div>'}
         ${e.note ? `<div class="note">Note: ${esc(e.note)}</div>` : ''}${e.gear ? `<div class="note">Gear: ${esc(e.gear.join(', '))}</div>` : ''}</div>`;
     });
+    const facts = detailFacts(res.session);
+    if (Object.keys(facts).length) parts.unshift(`<div class="entry" style="border-left-color:var(--gold)"><span class="name">Workout details</span><table>${Object.entries(facts).map(([k, v]) => `<tr><td>${esc(DETAIL_LABEL[k])}</td><td>${esc(v)}</td></tr>`).join('')}</table></div>`);
     if (res.notes.length) parts.push(`<div class="entry" style="border-left-color:var(--line)"><span class="name">Other notes</span><div class="note">${res.notes.map(esc).join('<br>')}</div></div>`);
     return parts.join('') || '<p class="muted" style="margin-top:12px">Nothing to read yet. Try "deadlift 3x5 @ 405".</p>';
   }
@@ -213,6 +234,16 @@ const TESTS = /*TESTS*/;
           else if (sa[j] && sb[j]) diffs.push(`${label}, set ${j + 1}: ${LABEL[f]} should be ${show(x[f])}, it read ${show(y[f])}`);
         }
       }
+    }
+    // Workout details. Food is free text, so only whether some was found is checked.
+    const fa = detailFacts(test.session), fb = detailFacts(res.session);
+    if (fa.food) fa.food = 'yes';
+    if (fb.food) fb.food = 'yes';
+    for (const k of new Set([...Object.keys(fa), ...Object.keys(fb)])) {
+      checks++;
+      const x = k === 'title' ? fa[k]?.toLowerCase() : fa[k], y = k === 'title' ? fb[k]?.toLowerCase() : fb[k];
+      if (x === y) right++;
+      else diffs.push(`Workout details: ${DETAIL_LABEL[k]} should be ${show(fa[k])}, it read ${show(fb[k])}`);
     }
     return { checks, right, exact: checks === right, diffs };
   }
@@ -267,7 +298,8 @@ const TESTS = /*TESTS*/;
     if (!text) return;
     const r = getReports();
     r.unshift({ saved: new Date().toISOString(), note: text, unit: $('kg').checked ? 'kg' : 'lb', shouldBe: $('fbtext').value.trim(),
-      example: current ? current.id : null, parserRead: lastRes ? lastRes.entries.map((e) => ({ exercise: e.exercise, sets: e.sets, note: e.note })) : [] });
+      example: current ? current.id : null, parserRead: lastRes ? lastRes.entries.map((e) => ({ exercise: e.exercise, sets: e.sets, note: e.note })) : [],
+      detailsRead: lastRes ? lastRes.session : {} });
     setReports(r);
     $('fbform').hidden = true;
     $('thanks').textContent = 'Saved. It is in Saved reports below.';

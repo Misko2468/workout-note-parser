@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Workout note parser: test dashboard</title>
-<meta name="description" content="Type gym notes like 'deadlift 3x5 @ 405' and see the sets, reps and weights it reads. Check it against 208 example notes. No AI, runs in your browser.">
+<meta name="description" content="Type gym notes like 'deadlift 3x5 @ 405' and see the sets, reps and weights it reads. Check it against 297 example notes. No AI, runs in your browser.">
 <style>
   :root { --bg:#101215; --panel:#191c21; --panel2:#20242b; --line:#2c313a; --text:#e8eaed; --muted:#9aa0a8;
           --ok:#3fb950; --bad:#f85149; --warn:#e3b341; --blue:#79a6ff; --gold:#d4a84b; }
@@ -81,7 +81,7 @@
         <button class="small" id="clear">Clear</button>
       </div>
     </div>
-    <p class="muted" style="margin:6px 0 8px">Type a workout the way you'd jot it on your phone. One exercise per line, or several on one line.</p>
+    <p class="muted" style="margin:6px 0 8px">Type a workout the way you'd jot it on your phone. One exercise per line, or several on one line. Add how it went too, like "4/5 stars", "used chalk", "took preworkout" or "stopped early, elbow hurt". Typos are fine.</p>
     <textarea id="note" spellcheck="false"></textarea>
     <div id="check"></div>
     <div id="out"></div>
@@ -100,21 +100,21 @@
   </section>
 
   <section>
-    <div class="row spread"><h2 style="margin:0">Example notes (208)</h2>
+    <div class="row spread"><h2 style="margin:0">Example notes (297)</h2>
       <button class="primary" id="runall">Run all example notes</button>
     </div>
     <p class="muted" style="margin:6px 0 10px">Each example has an answer written by hand. Click one to load it and see if the parser matches.</p>
     <div class="summary" id="summary">
       <div class="stat"><b id="s-notes">–</b><span>notes fully right</span></div>
-      <div class="stat"><b id="s-fields">–</b><span>details right</span></div>
+      <div class="stat"><b id="s-fields">–</b><span>fields right</span></div>
       <div class="stat"><b id="s-miss">–</b><span>notes wrong</span></div>
       <div class="stat"><b id="s-time">–</b><span>to read them all</span></div>
     </div>
     <div class="row">
       <select id="filter">
         <option value="all">All examples</option>
-        <option value="main">Main set (154)</option>
-        <option value="holdout">Held-out set (54)</option>
+        <option value="main">Main set (223)</option>
+        <option value="holdout">Held-out set (74)</option>
         <option value="fail">Only the ones it gets wrong</option>
       </select>
       <select id="group"><option value="">Any kind</option></select>
@@ -122,8 +122,8 @@
     </div>
     <div id="list"></div>
     <details class="how"><summary>What the two sets are</summary>
-      <p>The <b>main set</b> (154 notes) was written while the parser was being built, so it was used to find and fix mistakes.
-      The <b>held-out set</b> (54 notes) was written after, to get an honest score: on its first run the parser got 85% of
+      <p>The <b>main set</b> (223 notes) was written while the parser was being built, so it was used to find and fix mistakes.
+      The <b>held-out set</b> (74 notes) was written after, to get an honest score: on its first run the parser got 85% of
       those notes fully right and 97% of the details right. "Fully right" means every exercise, set, rep, weight, time,
       distance and side matches. Leftover words like "felt heavy" are kept as a note and not scored.</p>
     </details>
@@ -248,7 +248,7 @@ const EXERCISES = [
 
   // --- Strongman -------------------------------------------------------
   { name: 'Farmer\'s Walk', category: 'strongman', kind: 'carry', aliases: ['farmers', 'farmer', 'farmers walk', 'farmer walk', 'farmers carry', 'farmer carry', 'farmers walks', 'farmer walks', 'farmers handles', 'farmer handles'] },
-  { name: 'Yoke', category: 'strongman', kind: 'carry', aliases: ['yoke', 'yoke walk', 'yoke carry', 'yoke run', 'yokes'] },
+  { name: 'Yoke', category: 'strongman', kind: 'carry', aliases: ['yoke', 'yoke walk', 'yoke carry', 'yoke run', 'yokes', 'yolk', 'yolk walk'] },
   { name: 'Frame Carry', category: 'strongman', kind: 'carry', aliases: ['frame', 'frame carry', 'frame walk'] },
   { name: 'Sandbag Carry', category: 'strongman', kind: 'carry', aliases: ['sandbag carry', 'sandbag walk', 'bag carry', 'bear hug carry', 'sandbag bear hug carry'] },
   { name: 'Sandbag to Shoulder', category: 'strongman', aliases: ['sandbag to shoulder', 'sandbag shouldering', 'bag to shoulder', 'sandbag shoulder', 'sandbag'] },
@@ -401,6 +401,10 @@ const PHRASES = [
   [/^(?:warm[\s-]?ups?|warmups?|w\/u|wu|ramp(?:ing|ed)?(?:\s+up)?)\b/, 'WARMUP'],
   [/^(?:fail(?:ed|s)?|miss(?:ed|es)?|no\s+(?:lift|close|rep)|(?:didn'?t|did\s+not|couldn'?t|could\s+not)\s+(?:close|lift|get\s+it))\b/, 'FAIL'],
   [/^(?:new\s+(?:pr|pb)|(?:pr|pb)s?|personal\s+(?:record|best))\b/, 'PR'],
+  [/^(?:grip\s+(?:rolled|opened(?:\s+up)?)|(?:form|technique)\s+(?:broke(?:\s+down)?|went|fell\s+apart|got\s+(?:sloppy|ugly|bad)|was\s+(?:off|bad|ugly|sloppy))|back\s+rounded|rounded\s+(?:my\s+)?back|hips?\s+shot\s+up|knees?\s+caved(?:\s+in)?|lost\s+(?:my\s+)?(?:form|position|tightness))\b/, 'FORM'],
+  [/^(?:slow\s+(?:negatives?|eccentrics?|lowers?|lowering)|negatives?|eccentrics?)\b/, 'TEMPOWORD', 'eccentric'],
+  [/^(?:paused|pause|w\/\s*pause|with\s+(?:a\s+)?pause)\b/, 'TEMPOWORD', 'paused'],
+  [/^(?:speed|explosive|dynamic)\b/, 'TEMPOWORD', 'explosive'],
   [/^(?:last|final)\s+(?:set|one|round|rep)\b/, 'LASTSET'],
   [/^(?:singles?)\b/, 'SETSW', 1],
   [/^(?:doubles?)\b/, 'SETSW', 2],
@@ -514,7 +518,7 @@ function tokenize(text) {
         const tok = { type };
         if (type === 'RPE' || type === 'RIR') tok.value = Number(pm[1]);
         else if (type === 'TEMPO') tok.value = pm.slice(1, 5).join('-').toUpperCase();
-        else if (type === 'HAND') tok.value = extra;
+        else if (type === 'HAND' || type === 'TEMPOWORD') tok.value = extra;
         else if (type === 'SETSW') tok.reps = extra ?? null;
         else if (type === 'PLATES') tok.value = plateCount(pm[1]);
         else if (type === 'LEVELWORD') tok.value = pm[0][0].toUpperCase() + pm[0].slice(1);
@@ -542,10 +546,21 @@ const GRIPPER_NUMBERS = LEVELS;
 
 // ---- src/fuzzy.js ----
 /*
- * Typo-tolerant name matching: "deadlfit" -> Deadlift, "sqaut" -> Back Squat.
- * Used only when a line has numbers but no exercise name the parser knows.
- * A guess is made only when exactly one exercise is closest, and the result is
- * marked `guessed: true` so an app can ask "did you mean...?".
+ * Typo-tolerant name matching, for notes typed in a hurry:
+ * "deadlfit" -> Deadlift, "bnech pres" -> Bench Press, "kettlebel swngs" -> Kettlebell Swing.
+ *
+ * Three ways a word can count as close to a word in a name:
+ *   - a few letters added, dropped, changed or swapped ("dedlfit", "squart", "benhc")
+ *   - the same consonants in the same order ("trcep" ~ "tricep", "swngs" ~ "swing")
+ *   - for a name typed as one word or split oddly, the same comparison on the whole name
+ *     with the spaces taken out ("latpulldown", "lat pul down")
+ *
+ * Guards against "correcting" a real lift the list doesn't have:
+ *   - the first letter of every word must match ("hack squat" is not "back squat")
+ *   - every word must be close, not just the whole ("seal row" is not "seated row")
+ *   - when two different exercises are equally close, no guess is made.
+ *
+ * A guess is marked `guessed: true` so an app can ask "did you mean...?".
  */
 
 /** Edit distance that counts a swap of two neighbouring letters as one edit. */
@@ -562,7 +577,57 @@ function editDistance(a, b) {
   return d[a.length][b.length];
 }
 
-const allowed = (len) => (len >= 8 ? 2 : len >= 4 ? 1 : 0);
+/** The first letter, then the consonants, with doubled letters made single: "kettlebell" -> "ktlbl". */
+function skeleton(w) {
+  const s = w.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!s) return '';
+  return (s[0] + s.slice(1).replace(/[aeiouy]/g, '')).replace(/(.)\1+/g, '$1');
+}
+
+// Plural endings people add or drop without meaning a different lift ("curls", "shrugz").
+const plain = (w) => (w.length > 3 ? w.replace(/(?:'s|s|z)$/, '') : w);
+
+const allowed = (len) => (len >= 9 ? 3 : len >= 6 ? 2 : len >= 3 ? 1 : 0);
+
+/**
+ * How far a typed word is from a word in a name, or Infinity if too far.
+ * Exact = 0, a typo costs its edits, a consonant match costs a little more than one edit.
+ */
+function wordCost(typed, name) {
+  if (typed === name) return 0;
+  const a = plain(typed), b = plain(name);
+  if (a === b) return 0.1;
+  if (a[0] !== b[0]) return Infinity;
+  const d = editDistance(a, b);
+  const sa = skeleton(a), sb = skeleton(b);
+  const sameSkeleton = sa.length >= 3 && sa === sb;
+  // Same consonants breaks a tie: "dedlfit" is as many edits from "deficit" as from "deadlift".
+  if (d <= allowed(Math.max(a.length, b.length)) && d < Math.max(a.length, b.length)) return sameSkeleton ? d - 0.3 : d;
+  if (sameSkeleton) return 1.5;
+  if (sa.length >= 4 && editDistance(sa, sb) === 1 && d <= allowed(b.length) + 1) return 2.5;
+  return Infinity;
+}
+
+function phraseCost(typed, name) {
+  // Same number of words: each word must be close.
+  if (typed.length === name.length) {
+    let sum = 0;
+    for (let i = 0; i < typed.length; i++) {
+      const c = wordCost(typed[i], name[i]);
+      if (c === Infinity) return Infinity;
+      sum += c;
+    }
+    return sum;
+  }
+  // Different number of words ("latpulldown", "lat pul down", "benchpres"): compare without spaces, strictly.
+  const a = typed.join(''), b = name.join('');
+  if (a[0] !== b[0] || b.length < 5) return Infinity;
+  const d = editDistance(plain(a), plain(b));
+  const max = b.length >= 10 ? 2 : 1;
+  if (d <= max) return d + 0.5;
+  if (skeleton(a) === skeleton(b)) return 2;
+  return Infinity;
+}
 
 /**
  * @param {string} text  The words in front of the numbers, e.g. "Deadlfit".
@@ -570,22 +635,281 @@ const allowed = (len) => (len >= 8 ? 2 : len >= 4 ? 1 : 0);
  * @returns {{exercise: object, alias: string, distance: number} | null}
  */
 function guessExercise(text, index) {
-  const phrase = words(text).map((w) => w.key).join(' ');
-  const max = allowed(phrase.length);
-  if (!max) return null;
+  const typed = words(text).map((w) => w.raw.toLowerCase().replace(/['’]/g, ''));
+  if (!typed.length || typed.join('').length < 3) return null;
   let best = null;
   let tie = false;
   for (const list of index.byFirst.values()) {
     for (const cand of list) {
-      const key = cand.keys.join(' ');
-      if (key.length < 4 || Math.abs(key.length - phrase.length) > max) continue;
-      const dist = editDistance(phrase, key);
-      if (dist > max) continue;
-      if (!best || dist < best.distance) { best = { exercise: cand.exercise, alias: cand.alias, distance: dist }; tie = false; }
-      else if (dist === best.distance && cand.exercise.name !== best.exercise.name) tie = true;
+      const name = words(cand.alias).map((w) => w.raw.toLowerCase().replace(/['’]/g, ''));
+      if (name.join('').length < 3) continue;
+      const cost = phraseCost(typed, name);
+      if (cost === Infinity) continue;
+      if (!best || cost < best.distance - 1e-9) { best = { exercise: cand.exercise, alias: cand.alias, distance: cost }; tie = false; }
+      else if (Math.abs(cost - best.distance) < 1e-9 && cand.exercise.name !== best.exercise.name) tie = true;
     }
   }
-  return best && !tie ? best : null;
+  return best && !tie && best.distance > 0 ? best : null;
+}
+
+// ---- src/details.js ----
+/**
+ * Reads the details of a workout that aren't sets: how it went out of five
+ * stars, a title and date, chalk, pre-workout, food, gear, stopping early and
+ * why, "don't count this", what hurt, and tags like travel or night shift.
+ *
+ * readDetails(text, hasExercise) returns { session, text }. The returned text
+ * has the rating, pre-workout, food and title taken out, so "4/5 stars" or
+ * "C4 before" or "ate 2 eggs" can't be read as a set. Everything else stays in
+ * the text and ends up in the notes as written.
+ */
+
+const RATING_WORDS = /\b(?:stars?|session|rating|rated|rate|workout|overall|day|training|lift(?:ing)?)\b/i;
+
+// A sentence-ish piece of text. Commas split clauses too, and so do "and", "but", "so".
+const CLAUSE_SPLIT = /[,.;!?\n]+|\s+(?:and|but|so|then|plus|cause|because|bc|since)\s+|\s+[&+]\s+/gi;
+const SENTENCE_SPLIT = /[.;!?\n]+/g;
+
+function pieces(text, re) {
+  const out = [];
+  let start = 0;
+  re.lastIndex = 0;
+  let m;
+  while ((m = re.exec(text))) {
+    if (m.index > start) out.push({ start, end: m.index, text: text.slice(start, m.index) });
+    start = m.index + m[0].length;
+    if (m[0].length === 0) re.lastIndex++;
+  }
+  if (start < text.length) out.push({ start, end: text.length, text: text.slice(start) });
+  return out;
+}
+
+const negated = (text, at) => /\b(?:no|not|without|w\/o|skipped|forgot|didn'?t\s+(?:use|take|have|need)|never)\s+(?:\w+\s+)?$/i.test(text.slice(Math.max(0, at - 24), at));
+
+// ---- rating ----
+function findRating(text, blank) {
+  // Star glyphs: ★★★★☆ or four star emoji.
+  let m = text.match(/[★⭐]{1,5}(?:\s*[☆✩]{0,4})/u);
+  if (m) {
+    blank(m.index, m.index + m[0].length);
+    return [...m[0]].filter((c) => c === '★' || c === '⭐').length;
+  }
+  for (const piece of pieces(text, SENTENCE_SPLIT)) {
+    const t = piece.text;
+    // "4/5 stars", "3/5 session", "rating 4/5", "rated it 3 out of 5"; not a date like 12/5 or 5/3/1.
+    m = t.match(/(?<![\d/.])([1-5])\s*(?:\/|out\s+of)\s*5(?![\d/])(?:\s*stars?)?/i);
+    if (m && RATING_WORDS.test(t)) {
+      const lead = t.slice(0, m.index).match(/\b(?:(?:i\s+)?(?:rated?|rating)(?:\s+(?:it|this|today|the\s+session|the\s+workout))?\s*:?|overall\s*:?)\s*$/i);
+      const from = piece.start + (lead ? m.index - lead[0].length : m.index);
+      const tail = t.slice(m.index + m[0].length).match(/^\s*(?:session|workout|day|overall)\b/i);
+      blank(from, piece.start + m.index + m[0].length + (tail ? tail[0].length : 0));
+      return Number(m[1]);
+    }
+    // "8/10 session" on a ten-point scale: halve it.
+    m = t.match(/(?<![\d/.])(10|[1-9])\s*(?:\/|out\s+of)\s*10(?![\d/])/i);
+    if (m && RATING_WORDS.test(t)) {
+      const tail = t.slice(m.index + m[0].length).match(/^\s*(?:session|workout|day|overall)\b/i);
+      blank(piece.start + m.index, piece.start + m.index + m[0].length + (tail ? tail[0].length : 0));
+      return Math.max(1, Math.round(Number(m[1]) / 2));
+    }
+    // "5 stars", "4 star day"
+    m = t.match(/(?<![\d/.])([1-5])\s*stars?\b/i);
+    if (m) { blank(piece.start + m.index, piece.start + m.index + m[0].length); return Number(m[1]); }
+    // "rated it 4", "rating: 3"
+    m = t.match(/\b(?:rated?|rating)(?:\s+(?:it|this|today|the\s+session|the\s+workout))?\s*:?\s*(?:a\s+)?([1-5])(?![\d/x.])/i);
+    if (m) { blank(piece.start + m.index, piece.start + m.index + m[0].length); return Number(m[1]); }
+  }
+  return null;
+}
+
+// ---- small facts ----
+const PREWORKOUT = /\b(?:pre[\s-]?workout|c4|(?:took|had|take|drank|some|scoop\s+of|my)\s+(?:some\s+|a\s+|my\s+|half\s+a\s+)?(?:scoop\s+of\s+)?pre)\b(?!\s*[-\s]?(?:exhaust|fatigue|set|lift))/gi;
+const CHALK = /\bchalk(?:ed)?(?:\s+up)?\b|\bused\s+chalk\b/gi;
+const GEAR = [
+  [/\bwrist\s+wraps?\b/gi, 'wrist wraps'],
+  [/\b(?:knee|elbow)?\s*sleeves?\b/gi, 'sleeves'],
+  [/\b(?:knee|elbow|joint)\s+wraps?\b/gi, 'joint wraps'],
+];
+const FOOD = /\b(?:ate|eat|eating|eaten|drank|breakfast|lunch|dinner|snack|meal|fasted|eggs?|toast|banana|oats|oatmeal|rice|chicken|steak|beef|bagel|pizza|burger|sandwich|protein\s+(?:shake|bar)|shake|coffee|espresso|monster|red\s*bull|energy\s+drink|celsius|water|gatorade|carbs?|fruit|apple|yogurt|cereal|pasta|potatoes?|candy|donut|pancakes?|waffles?|smoothie)\b/i;
+
+const STOP = /\b(?:stopped|quit|bailed|called\s+it|cut\s+(?:it\s+|the\s+session\s+|the\s+workout\s+)?short|left\s+early|ended\s+early|(?:didn'?t|did\s+not|couldn'?t|could\s+not)\s+finish|had\s+to\s+(?:stop|leave|go|bail)|too\s+\w+\s+to\s+(?:finish|continue|keep\s+going|do\s+(?:the\s+)?rest)|ran\s+out\s+of\s+time|skipped\s+the\s+rest)\b/i;
+const NOT_STOP = /\bdead\s+stop|\bstopped\s+(?:at\s+the\s+bottom|dead)|\bpin\s+stop/i;
+const REASONS = [
+  ['pain', /\b(?:hurt\w*|pain\w*|tweak\w*|injur\w*|pulled|strain\w*|sprain\w*|ach(?:e|es|ing|y)|flared|twinge)\b/i],
+  ['time', /\b(?:time|late|had\s+to\s+(?:leave|go)|work|class|appointment|pick\s+up)\b/i],
+  ['tired', /\b(?:tired|exhausted|gassed|fatigued?|drained|wiped|no\s+energy|sleepy|beat|cooked|fried)\b/i],
+  ['equipment', /\b(?:packed|busy|crowded|rack(?:s)?\s+(?:was|were)\s+taken|no\s+(?:free\s+|open\s+)?(?:racks?|bench(?:es)?|bars?|plates|platforms?|equipment|machines?)|taken|occupied|broken|closed|out\s+of\s+order)\b/i],
+  ['weak', /\b(?:weak|flat|felt\s+(?:off|bad|awful|terrible|heavy)|bad\s+day|off\s+day|everything\s+felt\s+heavy)\b/i],
+  ['motivation', /\b(?:motivation|unmotivated|(?:wasn'?t|not)\s+feeling\s+it|didn'?t\s+feel\s+like|lazy|bored|not\s+into\s+it)\b/i],
+];
+
+const DONT_COUNT = /\b(?:(?:don'?t|dont|do\s+not|doesn'?t|does\s+not|shouldn'?t)\s+count|(?:ignore|exclude|skip)\s+(?:this|it|today)(?:\s+for\s+progress)?|not\s+for\s+progress|off\s+the\s+record|leave\s+(?:this|it)\s+out\s+of\s+(?:my\s+)?progress)\b/i;
+
+const TAGS = [
+  ['travel', /\b(?:hotel|travel(?:l?ing|l?ed)?|vacation|on\s+the\s+road|airport|airbnb|away\s+from\s+home)\b/i],
+  ['night shift', /\b(?:night|overnight|graveyard)\s*shift\b/i],
+  ['comp prep', /\b(?:comp(?:etition)?|meet|contest)\s*prep\b/i],
+];
+
+// ---- what hurt ----
+const PARTS = ['lower back', 'upper back', 'hamstring', 'shoulder', 'forearm', 'fingers', 'finger', 'thumb', 'wrist', 'elbow', 'bicep', 'tricep', 'knee', 'ankle', 'neck', 'back', 'hip', 'hand', 'foot', 'groin', 'glute', 'quad', 'calf', 'chest', 'pec', 'trap', 'lat'];
+const HURT = /^\s*(?:(?:is|was|were|are|kinda|kind\s+of|a\s+bit|a\s+little|got|started|starting\s+to|still|really|feels|felt|been)\s+)*(?:hurt\w*|pain\w*|tweak\w*|injur\w*|pulled|strain\w*|sprain\w*|ach(?:e|es|ing|y)|flared(?:\s+up)?|twinge\w*|banged\s+up|popped|messed\s+up|jacked\s+up)\b/i;
+const HURT_ANY = /\b(?:hurt\w*|pain\w*|tweak\w*|injur\w*|strain\w*|sprain\w*|ach(?:e|es|ing|y)|flared|twinge\w*|banged\s+up|messed\s+up)\b/i;
+const NO_HURT = /\b(?:no\s+pain|pain[\s-]free|(?:didn'?t|doesn'?t|don'?t|did\s+not|does\s+not|not|never)\s+(?:\w+\s+)?(?:hurt|bother)|felt\s+fine|feels\s+fine|all\s+good)\b/i;
+const PART_RE = new RegExp(`\\b(?:(my|the|left|right|l|r|lh|rh|lower|upper)\\s+)?(?:(left|right|l|r)\\s+)?(${PARTS.map((p) => p.replace(' ', '\\s+')).join('|')})s?\\b`, 'gi');
+
+function findHurt(text) {
+  const out = [];
+  for (const piece of pieces(text, /[,.;!?\n]+|\s+(?:but|so|and\s+my)\s+/gi)) {
+    const t = piece.text;
+    if (!HURT_ANY.test(t) || NO_HURT.test(t)) continue;
+    PART_RE.lastIndex = 0;
+    let m;
+    while ((m = PART_RE.exec(t))) {
+      const lead = (m[1] || '').toLowerCase();
+      const sideWord = (m[2] || (/^(?:left|right|l|r|lh|rh)$/.test(lead) ? lead : '')).toLowerCase();
+      let part = m[3].toLowerCase().replace(/\s+/g, ' ');
+      const after = t.slice(m.index + m[0].length);
+      // "my elbow", "left forearm", or a part straight before the hurt word ("thumb hurts").
+      // A bare "back" or "chest" next to a lift name ("back squat") isn't a body part.
+      const owned = lead && lead !== 'the';
+      if (!owned && !HURT.test(after)) continue;
+      if (/^(?:back|chest|hip|hand|calf|lat|trap)$/.test(part) && /^\s*(?:squat|extension|raise|row|press|fly|thrust|pulldown|shrug|walk|gripper|day)/i.test(after)) continue;
+      if (/^(?:r|l)$/.test(lead) && !HURT.test(after)) continue;
+      if (part === 'fingers') part = 'finger';
+      const hurt = { part };
+      if (sideWord) hurt.side = sideWord.startsWith('l') ? 'L' : 'R';
+      if (!out.some((h) => h.part === hurt.part && h.side === hurt.side)) out.push(hurt);
+    }
+  }
+  return out;
+}
+
+// ---- title and date ----
+const TITLE_WORDS = /\b(?:day|session|workout|push|pull|legs?|upper|lower|grip|strongman|event|events|training|block|week|deload|heavy|light|volume|max(?:es)?|test(?:ing)?|comp|prep|arms?|back|chest|shoulders?|full\s+body|conditioning|recovery|accessor(?:y|ies)|power|strength|hypertrophy|squat|bench|deadlift|press|carry|carries|medley|meet|mock|practice|technique|program)\b/i;
+const DATE_NUM = /(?<![\d/.])(0?[1-9]|1[0-2])[/.](0?[1-9]|[12]\d|3[01])(?:[/.](\d{4}|\d{2}))?(?![\d/])/;
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const DATE_WORD = new RegExp(`\\b(${MONTHS.join('|')})[a-z]*\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s+(\\d{4}))?`, 'i');
+
+function readDate(line) {
+  let m = line.match(DATE_NUM);
+  if (m) {
+    const d = { month: Number(m[1]), day: Number(m[2]) };
+    if (m[3]) d.year = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+    return { date: d, rest: line.slice(0, m.index) + ' ' + line.slice(m.index + m[0].length) };
+  }
+  m = line.match(DATE_WORD);
+  if (m && Number(m[2]) <= 31) {
+    const d = { month: MONTHS.indexOf(m[1].toLowerCase().slice(0, 3)) + 1, day: Number(m[2]) };
+    if (m[3]) d.year = Number(m[3]);
+    return { date: d, rest: line.slice(0, m.index) + ' ' + line.slice(m.index + m[0].length) };
+  }
+  return { date: null, rest: line };
+}
+
+const looksLikeSets = (t) => /\d\s*[x×*]\s*\d|\d\s*(?:lbs?|kgs?|#|reps?|sets?|s\b|secs?|ft|m\b)|@\s*\d|#\s*\d/i.test(t);
+
+/**
+ * @param {string} text the whole note
+ * @param {(s: string) => boolean} hasExercise true when a piece of text names an exercise
+ */
+function readDetails(text, hasExercise = () => false) {
+  const session = {};
+  const chars = text.split('');
+  const cut = new Array(text.length).fill(false);
+  const blank = (a, b) => { for (let k = a; k < b; k++) cut[k] = true; };
+  const blankClauseIfBare = (at) => {
+    for (const c of pieces(text, CLAUSE_SPLIT)) {
+      if (at < c.start || at >= c.end) continue;
+      const left = [...c.text].filter((_, k) => !cut[c.start + k]).join('');
+      if (!/\d/.test(left) && !hasExercise(c.text)) blank(c.start, c.end);
+      return;
+    }
+  };
+
+  const rating = findRating(text, blank);
+  if (rating) session.rating = rating;
+
+  // Title and date: a first line that names the day rather than a lift.
+  const lines = text.split('\n');
+  const firstIdx = lines.findIndex((l) => l.trim());
+  if (firstIdx >= 0 && lines.slice(firstIdx + 1).some((l) => l.trim())) {
+    const raw = lines[firstIdx];
+    const at = text.indexOf(raw);
+    const shown = raw.split('').map((c, k) => (cut[at + k] ? ' ' : c)).join('');
+    const { date, rest } = readDate(shown.replace(/^\s*(?:[-*•>#]+\s*)/, ''));
+    const title = rest.replace(/^[\s\-–:|,]+|[\s\-–:|,]+$/g, '').replace(/\s+/g, ' ');
+    const words = title ? title.split(' ').length : 0;
+    const plain = !looksLikeSets(rest) && !/\d/.test(rest.replace(/\b(?:day|week)\s*\d+\b/gi, ''));
+    // "Bench" over "225x5" is the lift, not a title; "bench day" is a title.
+    // "Squat day" over "5x5 275" is the squat's heading, so it stays with the sets.
+    const nextLine = lines.slice(firstIdx + 1).find((l) => l.trim()) || '';
+    const named = hasExercise(title) && (!/\b(?:day|session|workout|week|block|prep|training|focus)\b/i.test(title) || !hasExercise(nextLine));
+    if (plain && (date || (words && words <= 6 && TITLE_WORDS.test(title) && !named))
+        && !STOP.test(title) && !DONT_COUNT.test(title) && !PREWORKOUT.test(title) && !FOOD.test(title)) {
+      PREWORKOUT.lastIndex = 0;
+      // "★★★★☆ session" is a rating, not a title.
+      if (title && words <= 6 && !/^(?:session|workout|training|day|today|lift(?:ing)?)$/i.test(title)) session.title = title;
+      if (date) session.date = date;
+      blank(at, at + raw.length);
+    }
+    PREWORKOUT.lastIndex = 0;
+  }
+
+
+  // Pre-workout: take it out, and the rest of its clause if that has no sets ("C4 before").
+  PREWORKOUT.lastIndex = 0;
+  let m;
+  while ((m = PREWORKOUT.exec(text))) {
+    if (negated(text, m.index)) continue;
+    session.preworkout = true;
+    blank(m.index, m.index + m[0].length);
+    blankClauseIfBare(m.index);
+  }
+
+  CHALK.lastIndex = 0;
+  while ((m = CHALK.exec(text))) if (!negated(text, m.index)) session.chalk = true;
+
+  const gear = new Set();
+  for (const [re, name] of GEAR) {
+    re.lastIndex = 0;
+    while ((m = re.exec(text))) {
+      const lead = m[0].match(/^\s*/)[0].length;
+      if (!negated(text, m.index + lead)) gear.add(name);
+    }
+  }
+  if (gear.size) session.gear = [...gear].sort();
+
+  // Food: a clause about eating or drinking that names no lift.
+  const food = [];
+  for (const c of pieces(text, CLAUSE_SPLIT)) {
+    if (!FOOD.test(c.text) || hasExercise(c.text) || looksLikeSets(c.text.replace(/\d+\s*(?:l|ml|oz|g|cups?|scoops?)\b/gi, ''))) continue;
+    if (/^\s*(?:no|skipped)\b/i.test(c.text) && !/\bfasted\b/i.test(c.text)) continue;
+    const words = c.text.trim();
+    if (!words) continue;
+    food.push(words);
+    blank(c.start, c.end);
+  }
+  if (food.length) session.food = food.join(', ');
+
+  // Stopping early, and why. Reasons come from the same sentence.
+  for (const s of pieces(text, SENTENCE_SPLIT)) {
+    if (!STOP.test(s.text) || NOT_STOP.test(s.text)) continue;
+    session.stoppedEarly = true;
+    const reasons = REASONS.filter(([, re]) => re.test(s.text)).map(([k]) => k);
+    if (reasons.length) session.stopReasons = [...new Set([...(session.stopReasons || []), ...reasons])].slice(0, 3);
+  }
+
+  if (DONT_COUNT.test(text)) session.dontCount = true;
+
+  const tags = TAGS.filter(([, re]) => re.test(text)).map(([k]) => k);
+  if (tags.length) session.tags = tags;
+
+  const hurt = findHurt(text);
+  if (hurt.length) session.hurt = hurt;
+
+  const kept = chars.map((c, k) => (cut[k] && c !== '\n' ? ' ' : c)).join('');
+  return { session, text: kept };
 }
 
 // ---- src/parse.js ----
@@ -944,7 +1268,9 @@ function interpret(tokens, ex, ctx) {
     if (t.type === 'HAND') { mod('hand', t.value); i++; continue; }
     if (t.type === 'RPE') { mod('rpe', t.value); i++; continue; }
     if (t.type === 'RIR') { mod('rir', t.value); i++; continue; }
-    if (t.type === 'TEMPO') { mod('tempo', t.value); i++; continue; }
+    if (t.type === 'TEMPO' || t.type === 'TEMPOWORD') { mod('tempo', t.value); i++; continue; }
+    // "grip rolled", "form broke down": the form went on the last set unless the note says otherwise.
+    if (t.type === 'FORM') { mod('formBreak', true); i++; continue; }
     if (t.type === 'WARMUP') { mod('warmup', true); i++; continue; }
     if (t.type === 'FAIL') {
       // "30 x 1 left, failed right": a missed attempt on the other hand is a set of its own.
@@ -982,6 +1308,15 @@ function hasLoad(s) { return s.weight != null || s.level != null || s.bw || s.we
 
 function finish(items, notes, gear, ex, ctx) {
   const kind = ex?.kind || 'reps';
+
+  // "plate pinch 3x30s 2x25": a load written after the sets on its own belongs to them.
+  for (let p = 1; p < items.length; p++) {
+    const s = items[p];
+    const keys = Object.keys(s).filter((k) => !['type', 'chunk', 'weight', 'unit'].includes(k));
+    if (s.type !== 'scheme' || s.weight == null || keys.length) continue;
+    const prev = items.slice(0, p).reverse().find((x) => x.type === 'scheme');
+    if (prev && prev.chunk === s.chunk && !hasLoad(prev)) items[p] = { type: 'weight', chunk: s.chunk, weight: s.weight, unit: s.unit };
+  }
 
   // 1. Put each weight on the sets it belongs to: "3x5 @ 405" (before) or "405 3x5" (after).
   for (let p = 0; p < items.length; p++) {
@@ -1101,6 +1436,7 @@ function expand(s, kind) {
       case 'rest': for (const o of out) o.rest = m.value; break;
       case 'tempo': for (const o of out) o.tempo = m.value; break;
       case 'failed': if (last) last.failed = true; break;
+      case 'formBreak': if (last) last.formBreak = true; break;
       case 'amrap': if (last) last.amrap = true; break;
       case 'pr': if (last) last.pr = true; break;
       case 'lastReps': if (last) last.reps = m.value; break;
@@ -1162,6 +1498,66 @@ const GRIPPER = buildIndex().exercises.find((e) => e.name === 'Gripper');
 const DATE_ANYWHERE = /\b(?:0?[1-9]|1[0-2])[/.](?:0?[1-9]|[12]\d|3[01])(?:[/.](?:\d{2}|\d{4}))?\b/g;
 
 /**
+ * Adds exercise names typed with typos to the names found in a line:
+ * "squat 3x5 315, bnech 3x5 225" (a misspelled name in front of numbers), and
+ * "barbel rows" / "lgo press" (a misspelled word in front of a name we know,
+ * which would otherwise read as a different lift called "Barbel Row").
+ */
+function withTypos(text, mentions, index, fuzzy) {
+  const tokens = tokenize(text);
+  const out = [...mentions];
+  const inMention = (pos) => mentions.some((m) => pos >= m.start && pos < m.end);
+  // "pulls" and "presses" are also read as counts ("3 pulls"), but in front of numbers they can be part of a name.
+  const isWord = (t) => t && (t.type === 'WORD' || t.type === 'REPSW') && /[a-z]{2,}/i.test(t.raw);
+  const nameWord = (t) => isWord(t) && !NOT_A_NAME.has(t.raw.toLowerCase().replace(/[^a-z']/g, ''));
+
+  // Words that sit right in front of a known name: try them together with it.
+  for (const m of mentions) {
+    const before = tokens.filter((t) => t.end <= m.start);
+    const run = [];
+    for (let k = before.length - 1; k >= 0 && run.length < 2; k--) {
+      const t = before[k];
+      const next = run[0] || { start: m.start };
+      if (!nameWord(t) || !/^\s+$/.test(text.slice(t.end, next.start))) break;
+      run.unshift(t);
+    }
+    for (let n = run.length; n >= 1; n--) {
+      const start = run[run.length - n].start;
+      const guess = fuzzy(text.slice(start, m.end), index);
+      if (guess) {
+        out[out.indexOf(m)] = { exercise: { ...guess.exercise, fuzzy: true }, alias: guess.alias, start, end: m.end, text: text.slice(start, m.end) };
+        break;
+      }
+    }
+  }
+
+  // Unknown words right before numbers, at the start of the line or after a comma: maybe a misspelled name.
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    if (!['NUM', 'LEVEL', 'PLATES'].includes(t.type)) continue;
+    const run = [];
+    for (let k = i - 1; k >= 0 && run.length < 3; k--) {
+      if (!nameWord(tokens[k]) || inMention(tokens[k].start)) break;
+      run.unshift(tokens[k]);
+    }
+    if (!run.length) continue;
+    const before = tokens[tokens.indexOf(run[0]) - 1];
+    if (before && before.type !== 'SEP') continue;
+    if (out.some((m) => m.start < run[run.length - 1].end && m.end > run[0].start)) continue;
+    for (let n = run.length; n >= 1; n--) {
+      const start = run[run.length - n].start;
+      const end = run[run.length - 1].end;
+      const guess = fuzzy(text.slice(start, end), index);
+      if (guess) {
+        out.push({ exercise: { ...guess.exercise, fuzzy: true }, alias: guess.alias, start, end, text: text.slice(start, end) });
+        break;
+      }
+    }
+  }
+  return out.sort((a, b) => a.start - b.start);
+}
+
+/**
  * Parse a typed workout note.
  *
  * @param {string} text   The note, e.g. "deadlift 3x5 @ 405, grip gave out".
@@ -1178,7 +1574,12 @@ function parseNote(text, options = {}) {
   const ctx = { unit: options.unit === 'kg' ? 'kg' : 'lb' };
   const entries = [];
   const notes = [];
-  if (typeof text !== 'string' || !text.trim()) return { entries, notes };
+  if (typeof text !== 'string' || !text.trim()) return { entries, notes, session: {} };
+
+  // Workout details first (stars, title, pre-workout, food...), so "4/5 stars" or "C4" can't become a set.
+  const details = readDetails(text, (s) => findMentions(s, index).length > 0);
+  const session = details.session;
+  text = details.text;
 
   // Once a note says kg (or lb), assume the rest of it does too.
   const firstUnit = text.toLowerCase().match(/\d\s*(kgs?|kilos?|lbs?|pounds?)\b/);
@@ -1224,9 +1625,11 @@ function parseNote(text, options = {}) {
     else notes.push(clean);
   };
 
+  const fuzzy = options.fuzzy === false ? null : typeof options.fuzzy === 'function' ? options.fuzzy : guessExercise;
+
   for (const line of splitLines(text)) {
     const sameLine = line.lineNo === lastLineNo && !line.first;
-    const mentions = findMentions(line.text, index);
+    const mentions = fuzzy ? withTypos(line.text, findMentions(line.text, index), index, fuzzy) : findMentions(line.text, index);
 
     // Only names followed by numbers start a new exercise mid-line; "felt like my squat" stays a note.
     const real = mentions.filter((m, k) => {
@@ -1249,7 +1652,6 @@ function parseNote(text, options = {}) {
       const named = lead.filter((w) => !NOT_A_NAME.has(w.toLowerCase().replace(/[^a-z']/g, '')));
       if (named.length && /[a-z]{3,}/i.test(named.join(' ')) && (line.first || !lastEntry)) {
         const leadText = line.text.slice(0, tokens[firstData]?.start ?? line.text.length);
-        const fuzzy = options.fuzzy === false ? null : typeof options.fuzzy === 'function' ? options.fuzzy : guessExercise;
         const guess = fuzzy ? fuzzy(leadText.trim(), index) : null;
         const ex = guess ? { ...guess.exercise, fuzzy: true } : { name: titleCase(named.join(' ')), category: null, kind: 'reps', unknown: true };
         lastEntry = addEntry(ex, leadText, line.text.slice(leadText.length));
@@ -1275,6 +1677,9 @@ function parseNote(text, options = {}) {
       for (let k = pw.length - 1; k >= 0; k--) {
         const key = pw[k].raw.toLowerCase();
         if (/\d/.test(key) || NOT_A_NAME.has(key) || /^(?:r|l|rh|lh|kb|db|bb)$/.test(key)) break;
+        // "paused bench" is bench done paused; "knee sleeves squat" is a squat in knee sleeves.
+        const lead = tokenize(pw[k].raw)[0];
+        if (lead?.type === 'TEMPOWORD' || (lead?.type === 'GEAR' && lead.value !== 'belt')) break; // a belt squat is its own lift
         if (k < pw.length - 1 && !/^\s+$/.test(prefix.slice(pw[k].end, pw[k + 1].start))) break;
         take.unshift(pw[k]);
       }
@@ -1298,24 +1703,43 @@ function parseNote(text, options = {}) {
     lastLineNo = line.lineNo;
   }
 
-  return { entries, notes };
+  return { entries, notes, session };
 }
 
 window.WNP = { parseNote, EXERCISES };
 })();
 </script>
 <script>
-const TESTS = [{"id":"bb-01","group":"barbell","note":"deadlift 3x5 @ 405, grip gave out","expect":[{"exercise":"Deadlift","sets":[{"n":3,"reps":5,"weight":405,"unit":"lb"}]}],"set":"main"},{"id":"bb-02","group":"barbell","note":"squat 5x5 225","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"bb-03","group":"barbell","note":"bench 225x5, 245x3, 265x1","expect":[{"exercise":"Bench Press","sets":[{"reps":5,"weight":225,"unit":"lb"},{"reps":3,"weight":245,"unit":"lb"},{"reps":1,"weight":265,"unit":"lb"}]}],"set":"main"},{"id":"bb-04","group":"barbell","note":"ohp 3x8 @ 115","expect":[{"exercise":"Overhead Press","sets":[{"n":3,"reps":8,"weight":115,"unit":"lb"}]}],"set":"main"},{"id":"bb-05","group":"barbell","note":"Bench 185 for 3 sets of 8","expect":[{"exercise":"Bench Press","sets":[{"n":3,"reps":8,"weight":185,"unit":"lb"}]}],"set":"main"},{"id":"bb-06","group":"barbell","note":"rdl 3x10 225","expect":[{"exercise":"Romanian Deadlift","sets":[{"n":3,"reps":10,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"bb-07","group":"barbell","note":"Squat 315x5x3","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":5,"weight":315,"unit":"lb"}]}],"set":"main"},{"id":"bb-08","group":"barbell","note":"squat 3x5x315","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":5,"weight":315,"unit":"lb"}]}],"set":"main"},{"id":"bb-09","group":"barbell","note":"bench 5/5/4 @ 100kg","expect":[{"exercise":"Bench Press","sets":[{"n":2,"reps":5,"weight":100,"unit":"kg"},{"reps":4,"weight":100,"unit":"kg"}]}],"set":"main"},{"id":"bb-10","group":"barbell","note":"deadlift 495x1 PR!!","expect":[{"exercise":"Deadlift","sets":[{"reps":1,"weight":495,"unit":"lb","pr":true}]}],"set":"main"},{"id":"bb-11","group":"barbell","note":"bb row 4x10 155","expect":[{"exercise":"Barbell Row","sets":[{"n":4,"reps":10,"weight":155,"unit":"lb"}]}],"set":"main"},{"id":"bb-12","group":"barbell","note":"front squat 3 sets of 5 at 185","expect":[{"exercise":"Front Squat","sets":[{"n":3,"reps":5,"weight":185,"unit":"lb"}]}],"set":"main"},{"id":"bb-13","group":"barbell","note":"incline bench 3x10 @ 135 rpe 8","expect":[{"exercise":"Incline Bench Press","sets":[{"n":3,"reps":10,"weight":135,"unit":"lb","rpe":8}]}],"set":"main"},{"id":"bb-14","group":"barbell","note":"sumo dl 405 x 3","expect":[{"exercise":"Sumo Deadlift","sets":[{"reps":3,"weight":405,"unit":"lb"}]}],"set":"main"},{"id":"bb-15","group":"barbell","note":"trap bar 3x6 365","expect":[{"exercise":"Trap Bar Deadlift","sets":[{"n":3,"reps":6,"weight":365,"unit":"lb"}]}],"set":"main"},{"id":"bb-16","group":"barbell","note":"deads 2 plates x5","expect":[{"exercise":"Deadlift","sets":[{"reps":5,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"bb-17","group":"barbell","note":"squat 4 plates x2","expect":[{"exercise":"Back Squat","sets":[{"reps":2,"weight":405,"unit":"lb"}]}],"set":"main"},{"id":"bb-18","group":"barbell","note":"Bench 135x10 warmup, 185x5, 225 3x5","expect":[{"exercise":"Bench Press","sets":[{"reps":10,"weight":135,"unit":"lb","warmup":true},{"reps":5,"weight":185,"unit":"lb"},{"n":3,"reps":5,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"bb-19","group":"barbell","note":"bench 225 3x8, 3x6","expect":[{"exercise":"Bench Press","sets":[{"n":3,"reps":8,"weight":225,"unit":"lb"},{"n":3,"reps":6,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"bb-20","group":"barbell","note":"deadlift 315 for 8","expect":[{"exercise":"Deadlift","sets":[{"reps":8,"weight":315,"unit":"lb"}]}],"set":"main"},{"id":"bb-21","group":"barbell","note":"squat 100kg 5x5","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":100,"unit":"kg"}]}],"set":"main"},{"id":"bb-22","group":"barbell","note":"bench 80kg x 8, 85kg x 6, 90kg x 4","expect":[{"exercise":"Bench Press","sets":[{"reps":8,"weight":80,"unit":"kg"},{"reps":6,"weight":85,"unit":"kg"},{"reps":4,"weight":90,"unit":"kg"}]}],"set":"main"},{"id":"bb-23","group":"barbell","note":"ohp 60kg 5,5,4","expect":[{"exercise":"Overhead Press","sets":[{"n":2,"reps":5,"weight":60,"unit":"kg"},{"reps":4,"weight":60,"unit":"kg"}]}],"set":"main"},{"id":"bb-24","group":"barbell","note":"deadlift 180kg x5 @8","expect":[{"exercise":"Deadlift","sets":[{"reps":5,"weight":180,"unit":"kg","rpe":8}]}],"set":"main"},{"id":"bb-25","group":"barbell","note":"Squat: 3x5 @ 140kg, felt fast","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":5,"weight":140,"unit":"kg"}]}],"set":"main"},{"id":"bb-26","group":"barbell","note":"pendlay row 3x5 185, straps","expect":[{"exercise":"Barbell Row","sets":[{"n":3,"reps":5,"weight":185,"unit":"lb"}]}],"set":"main"},{"id":"bb-27","group":"barbell","note":"power clean 5x3 135","expect":[{"exercise":"Power Clean","sets":[{"n":5,"reps":3,"weight":135,"unit":"lb"}]}],"set":"main"},{"id":"bb-28","group":"barbell","note":"close grip bench 3x8 185","expect":[{"exercise":"Close-Grip Bench Press","sets":[{"n":3,"reps":8,"weight":185,"unit":"lb"}]}],"set":"main"},{"id":"bb-29","group":"barbell","note":"good mornings 3x10 135","expect":[{"exercise":"Good Morning","sets":[{"n":3,"reps":10,"weight":135,"unit":"lb"}]}],"set":"main"},{"id":"bb-30","group":"barbell","note":"hip thrust 4x12 275","expect":[{"exercise":"Hip Thrust","sets":[{"n":4,"reps":12,"weight":275,"unit":"lb"}]}],"set":"main"},{"id":"bb-31","group":"barbell","note":"push press 225 x3 x3","expect":[{"exercise":"Push Press","sets":[{"n":3,"reps":3,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"bb-32","group":"barbell","note":"deadlift 365x5, x5, x4","expect":[{"exercise":"Deadlift","sets":[{"n":2,"reps":5,"weight":365,"unit":"lb"},{"reps":4,"weight":365,"unit":"lb"}]}],"set":"main"},{"id":"bb-33","group":"barbell","note":"OHP 95x8 x8 x7","expect":[{"exercise":"Overhead Press","sets":[{"n":2,"reps":8,"weight":95,"unit":"lb"},{"reps":7,"weight":95,"unit":"lb"}]}],"set":"main"},{"id":"bb-34","group":"barbell","note":"squat 405 x 3 x 3","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":3,"weight":405,"unit":"lb"}]}],"set":"main"},{"id":"bb-35","group":"barbell","note":"Bench press 4 x 8 @ 155","expect":[{"exercise":"Bench Press","sets":[{"n":4,"reps":8,"weight":155,"unit":"lb"}]}],"set":"main"},{"id":"bb-36","group":"barbell","note":"squat 3x5 225 rest 3 min","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":5,"weight":225,"unit":"lb","rest":180}]}],"set":"main"},{"id":"bb-37","group":"barbell","note":"bench 5x5 @ 185, 90s rest","expect":[{"exercise":"Bench Press","sets":[{"n":5,"reps":5,"weight":185,"unit":"lb","rest":90}]}],"set":"main"},{"id":"bb-38","group":"barbell","note":"deadlift 3x3 @ 455 rpe 9","expect":[{"exercise":"Deadlift","sets":[{"n":3,"reps":3,"weight":455,"unit":"lb","rpe":9}]}],"set":"main"},{"id":"bb-39","group":"barbell","note":"squat 4x6 @ 275 2 rir","expect":[{"exercise":"Back Squat","sets":[{"n":4,"reps":6,"weight":275,"unit":"lb","rir":2}]}],"set":"main"},{"id":"bb-40","group":"barbell","note":"ohp 3x5 115, last set amrap 9","expect":[{"exercise":"Overhead Press","sets":[{"n":2,"reps":5,"weight":115,"unit":"lb"},{"reps":9,"weight":115,"unit":"lb","amrap":true}]}],"set":"main"},{"id":"bb-41","group":"barbell","note":"bench 225 x 5+","expect":[{"exercise":"Bench Press","sets":[{"reps":5,"weight":225,"unit":"lb","amrap":true}]}],"set":"main"},{"id":"bb-42","group":"barbell","note":"squat 315 for 3, failed the 4th","expect":[{"exercise":"Back Squat","sets":[{"reps":3,"weight":315,"unit":"lb","failed":true}]}],"set":"main"},{"id":"bb-43","group":"barbell","note":"deadlift 3x5 315 last set only 4","expect":[{"exercise":"Deadlift","sets":[{"n":2,"reps":5,"weight":315,"unit":"lb"},{"reps":4,"weight":315,"unit":"lb"}]}],"set":"main"},{"id":"bb-44","group":"barbell","note":"Squat 5x5 @ 225 w/ belt","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"bb-45","group":"barbell","note":"deadlifts 3 sets of 5 @ 315, 2 rir","expect":[{"exercise":"Deadlift","sets":[{"n":3,"reps":5,"weight":315,"unit":"lb","rir":2}]}],"set":"main"},{"id":"bb-46","group":"barbell","note":"squats 225 lbs 3 sets 8 reps","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":8,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"bb-47","group":"barbell","note":"bench press: 5 reps x 3 sets at 205","expect":[{"exercise":"Bench Press","sets":[{"n":3,"reps":5,"weight":205,"unit":"lb"}]}],"set":"main"},{"id":"bb-48","group":"barbell","note":"Bench 3 x 10 @ 60 kg","expect":[{"exercise":"Bench Press","sets":[{"n":3,"reps":10,"weight":60,"unit":"kg"}]}],"set":"main"},{"id":"bb-49","group":"barbell","note":"deadlift 3x5 @ 405#","expect":[{"exercise":"Deadlift","sets":[{"n":3,"reps":5,"weight":405,"unit":"lb"}]}],"set":"main"},{"id":"bb-50","group":"barbell","note":"squat 3×5 @ 140","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":5,"weight":140,"unit":"lb"}]}],"set":"main"},{"id":"bb-51","group":"barbell","note":"DL 405x5 (felt heavy) grip went on the last rep","expect":[{"exercise":"Deadlift","sets":[{"reps":5,"weight":405,"unit":"lb"}]}],"set":"main"},{"id":"bb-52","group":"barbell","note":"sq 225 5x5 easy","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"bb-53","group":"barbell","note":"bench - 185 x 8,8,7","expect":[{"exercise":"Bench Press","sets":[{"n":2,"reps":8,"weight":185,"unit":"lb"},{"reps":7,"weight":185,"unit":"lb"}]}],"set":"main"},{"id":"bb-54","group":"barbell","note":"squat 5x5 100","unit":"kg","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":100,"unit":"kg"}]}],"set":"main"},{"id":"bb-55","group":"barbell","note":"deadlift 200x3","unit":"kg","expect":[{"exercise":"Deadlift","sets":[{"reps":3,"weight":200,"unit":"kg"}]}],"set":"main"},{"id":"bb-56","group":"barbell","note":"Deadlfit 3x5 405","expect":[{"exercise":"Deadlift","sets":[{"n":3,"reps":5,"weight":405,"unit":"lb"}]}],"set":"main"},{"id":"bb-57","group":"barbell","note":"sqaut 5x5 225","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"bb-58","group":"barbell","note":"benhc 3x8 185","expect":[{"exercise":"Bench Press","sets":[{"n":3,"reps":8,"weight":185,"unit":"lb"}]}],"set":"main"},{"id":"acc-01","group":"accessories","note":"chins 3x8 +25","expect":[{"exercise":"Chin-Up","sets":[{"n":3,"reps":8,"weight":25,"unit":"lb","bodyweight":true}]}],"set":"main"},{"id":"acc-02","group":"accessories","note":"pull ups bw x 12, 10, 8","expect":[{"exercise":"Pull-Up","sets":[{"reps":12,"bodyweight":true},{"reps":10,"bodyweight":true},{"reps":8,"bodyweight":true}]}],"set":"main"},{"id":"acc-03","group":"accessories","note":"dips 3x15","expect":[{"exercise":"Dip","sets":[{"n":3,"reps":15,"bodyweight":true}]}],"set":"main"},{"id":"acc-04","group":"accessories","note":"push ups 50, 40, 30","expect":[{"exercise":"Push-Up","sets":[{"reps":50,"bodyweight":true},{"reps":40,"bodyweight":true},{"reps":30,"bodyweight":true}]}],"set":"main"},{"id":"acc-05","group":"accessories","note":"lat pulldown 3x12 120","expect":[{"exercise":"Lat Pulldown","sets":[{"n":3,"reps":12,"weight":120,"unit":"lb"}]}],"set":"main"},{"id":"acc-06","group":"accessories","note":"leg press 4x10 @ 450","expect":[{"exercise":"Leg Press","sets":[{"n":4,"reps":10,"weight":450,"unit":"lb"}]}],"set":"main"},{"id":"acc-07","group":"accessories","note":"curls 3x12 65","expect":[{"exercise":"Barbell Curl","sets":[{"n":3,"reps":12,"weight":65,"unit":"lb"}]}],"set":"main"},{"id":"acc-08","group":"accessories","note":"hammer curls 3x10 40s","expect":[{"exercise":"Hammer Curl","sets":[{"n":3,"reps":10,"weight":40,"unit":"lb"}]}],"set":"main"},{"id":"acc-09","group":"accessories","note":"db bench 3x10 80s","expect":[{"exercise":"Dumbbell Bench Press","sets":[{"n":3,"reps":10,"weight":80,"unit":"lb"}]}],"set":"main"},{"id":"acc-10","group":"accessories","note":"lunges 3x12 each leg 50lb","expect":[{"exercise":"Lunge","sets":[{"n":3,"reps":12,"weight":50,"unit":"lb","side":"each"}]}],"set":"main"},{"id":"acc-11","group":"accessories","note":"bulgarian split squat 3x8 per side 40s","expect":[{"exercise":"Bulgarian Split Squat","sets":[{"n":3,"reps":8,"weight":40,"unit":"lb","side":"each"}]}],"set":"main"},{"id":"acc-12","group":"accessories","note":"kb swings 5x20 24kg","expect":[{"exercise":"Kettlebell Swing","sets":[{"n":5,"reps":20,"weight":24,"unit":"kg"}]}],"set":"main"},{"id":"acc-13","group":"accessories","note":"tgu 3x1 each side 2 pood","expect":[{"exercise":"Turkish Get-Up","sets":[{"n":3,"reps":1,"weight":32,"unit":"kg","side":"each"}]}],"set":"main"},{"id":"acc-14","group":"accessories","note":"leg curl 3x12","expect":[{"exercise":"Leg Curl","sets":[{"n":3,"reps":12}]}],"set":"main"},{"id":"acc-15","group":"accessories","note":"plank 3x1 min","expect":[{"exercise":"Plank","sets":[{"n":3,"seconds":60,"bodyweight":true}]}],"set":"main"},{"id":"acc-16","group":"accessories","note":"Wall sit 2:00","expect":[{"exercise":"Wall Sit","sets":[{"seconds":120,"bodyweight":true}]}],"set":"main"},{"id":"acc-17","group":"accessories","note":"face pulls 3x15 50","expect":[{"exercise":"Face Pull","sets":[{"n":3,"reps":15,"weight":50,"unit":"lb"}]}],"set":"main"},{"id":"acc-18","group":"accessories","note":"shrugs 4x12 315 straps","expect":[{"exercise":"Shrug","sets":[{"n":4,"reps":12,"weight":315,"unit":"lb"}]}],"set":"main"},{"id":"grip-01","group":"grip","note":"coc #1 x5 RH, x3 LH","expect":[{"exercise":"Gripper","sets":[{"reps":5,"level":"#1","side":"R"},{"reps":3,"level":"#1","side":"L"}]}],"set":"main"},{"id":"grip-02","group":"grip","note":"coc 1.5 x2 right","expect":[{"exercise":"Gripper","sets":[{"reps":2,"level":"#1.5","side":"R"}]}],"set":"main"},{"id":"grip-03","group":"grip","note":"gripper #2 3x1 each hand","expect":[{"exercise":"Gripper","sets":[{"n":3,"reps":1,"level":"#2","side":"each"}]}],"set":"main"},{"id":"grip-04","group":"grip","note":"gripper trainer 3x10 each hand","expect":[{"exercise":"Gripper","sets":[{"n":3,"reps":10,"level":"Trainer","side":"each"}]}],"set":"main"},{"id":"grip-05","group":"grip","note":"grippers: T x15, #1 x8, #1.5 x3 RH","expect":[{"exercise":"Gripper","sets":[{"reps":15,"level":"Trainer"},{"reps":8,"level":"#1"},{"reps":3,"level":"#1.5","side":"R"}]}],"set":"main"},{"id":"grip-06","group":"grip","note":"coc #2 attempt RH, missed by a hair","expect":[{"exercise":"Gripper","sets":[{"level":"#2","side":"R","failed":true}]}],"set":"main"},{"id":"grip-07","group":"grip","note":"coc #1 RH 5 reps, LH 3 reps","expect":[{"exercise":"Gripper","sets":[{"reps":5,"level":"#1","side":"R"},{"reps":3,"level":"#1","side":"L"}]}],"set":"main"},{"id":"grip-08","group":"grip","note":"grip: CoC #1.5 RH x1, LH x0","expect":[{"exercise":"Gripper","sets":[{"reps":1,"level":"#1.5","side":"R"},{"reps":0,"level":"#1.5","side":"L"}]}],"set":"main"},{"id":"grip-09","group":"grip","note":"gripper sport x20 each hand","expect":[{"exercise":"Gripper","sets":[{"reps":20,"level":"Sport","side":"each"}]}],"set":"main"},{"id":"grip-10","group":"grip","note":"#1 x 6 RH, #1 x 4 LH","expect":[{"exercise":"Gripper","sets":[{"reps":6,"level":"#1","side":"R"},{"reps":4,"level":"#1","side":"L"}]}],"set":"main"},{"id":"grip-11","group":"grip","note":"CoC #2 1 rep RH","expect":[{"exercise":"Gripper","sets":[{"reps":1,"level":"#2","side":"R"}]}],"set":"main"},{"id":"grip-12","group":"grip","note":"gripper #1.5 x 0 lh, x1 rh","expect":[{"exercise":"Gripper","sets":[{"reps":0,"level":"#1.5","side":"L"},{"reps":1,"level":"#1.5","side":"R"}]}],"set":"main"},{"id":"grip-13","group":"grip","note":"coc #1 x5 right x3 left","expect":[{"exercise":"Gripper","sets":[{"reps":5,"level":"#1","side":"R"},{"reps":3,"level":"#1","side":"L"}]}],"set":"main"},{"id":"grip-14","group":"grip","note":"dead hang 2x60s","expect":[{"exercise":"Dead Hang","sets":[{"n":2,"seconds":60,"bodyweight":true}]}],"set":"main"},{"id":"grip-15","group":"grip","note":"dead hang 1:45","expect":[{"exercise":"Dead Hang","sets":[{"seconds":105,"bodyweight":true}]}],"set":"main"},{"id":"grip-16","group":"grip","note":"one arm hang 3x20s per side","expect":[{"exercise":"One-Arm Hang","sets":[{"n":3,"seconds":20,"side":"each","bodyweight":true}]}],"set":"main"},{"id":"grip-17","group":"grip","note":"dead hang 2 min","expect":[{"exercise":"Dead Hang","sets":[{"seconds":120,"bodyweight":true}]}],"set":"main"},{"id":"grip-18","group":"grip","note":"hang 30s, 30s, 25s","expect":[{"exercise":"Dead Hang","sets":[{"n":2,"seconds":30,"bodyweight":true},{"seconds":25,"bodyweight":true}]}],"set":"main"},{"id":"grip-19","group":"grip","note":"towel hang 3x20s","expect":[{"exercise":"Towel Hang","sets":[{"n":3,"seconds":20,"bodyweight":true}]}],"set":"main"},{"id":"grip-20","group":"grip","note":"plate pinch 50lb 3x30s","expect":[{"exercise":"Plate Pinch","sets":[{"n":3,"weight":50,"unit":"lb","seconds":30}]}],"set":"main"},{"id":"grip-21","group":"grip","note":"pinch block 35 x 20s, 40 x 12s","expect":[{"exercise":"Pinch Block","sets":[{"weight":35,"unit":"lb","seconds":20},{"weight":40,"unit":"lb","seconds":12}]}],"set":"main"},{"id":"grip-22","group":"grip","note":"hub 25lb x3 each hand","expect":[{"exercise":"Hub Lift","sets":[{"reps":3,"weight":25,"unit":"lb","side":"each"}]}],"set":"main"},{"id":"grip-23","group":"grip","note":"blob 50 x 5 RH","expect":[{"exercise":"Blob Lift","sets":[{"reps":5,"weight":50,"unit":"lb","side":"R"}]}],"set":"main"},{"id":"grip-24","group":"grip","note":"wrist roller 15lb 3 trips","expect":[{"exercise":"Wrist Roller","sets":[{"n":3,"weight":15,"unit":"lb"}]}],"set":"main"},{"id":"grip-25","group":"grip","note":"rolling thunder 110 x 1 rh, 100 x 3 lh","expect":[{"exercise":"Rolling Thunder","sets":[{"reps":1,"weight":110,"unit":"lb","side":"R"},{"reps":3,"weight":100,"unit":"lb","side":"L"}]}],"set":"main"},{"id":"grip-26","group":"grip","note":"axle deadlift 365x3, 405x1","expect":[{"exercise":"Axle Deadlift","sets":[{"reps":3,"weight":365,"unit":"lb"},{"reps":1,"weight":405,"unit":"lb"}]}],"set":"main"},{"id":"grip-27","group":"grip","note":"double overhand 315 x 5, grip slipped on last rep","expect":[{"exercise":"Double Overhand Deadlift","sets":[{"reps":5,"weight":315,"unit":"lb"}]}],"set":"main"},{"id":"grip-28","group":"grip","note":"thick bar hold 3x30s 225","expect":[{"exercise":"Thick Bar Hold","sets":[{"n":3,"weight":225,"unit":"lb","seconds":30}]}],"set":"main"},{"id":"grip-29","group":"grip","note":"wrist curls 3x20 95","expect":[{"exercise":"Wrist Curl","sets":[{"n":3,"reps":20,"weight":95,"unit":"lb"}]}],"set":"main"},{"id":"grip-30","group":"grip","note":"reverse curls 3x12 65","expect":[{"exercise":"Reverse Curl","sets":[{"n":3,"reps":12,"weight":65,"unit":"lb"}]}],"set":"main"},{"id":"grip-31","group":"grip","note":"towel pull ups 4x6","expect":[{"exercise":"Towel Pull-Up","sets":[{"n":4,"reps":6,"bodyweight":true}]}],"set":"main"},{"id":"grip-32","group":"grip","note":"farmers hold 200/hand 2x30s","expect":[{"exercise":"Farmer's Hold","sets":[{"n":2,"weight":200,"unit":"lb","seconds":30,"side":"each"}]}],"set":"main"},{"id":"grip-33","group":"grip","note":"levering 8lb sledge 3x5 each","expect":[{"exercise":"Sledgehammer Levering","sets":[{"n":3,"reps":5,"weight":8,"unit":"lb","side":"each"}]}],"set":"main"},{"id":"grip-34","group":"grip","note":"euro pinch 45 x 10s","expect":[{"exercise":"Euro Pinch","sets":[{"weight":45,"unit":"lb","seconds":10}]}],"set":"main"},{"id":"grip-35","group":"grip","note":"rice bucket 3 min","expect":[{"exercise":"Rice Bucket","sets":[{"seconds":180}]}],"set":"main"},{"id":"grip-36","group":"grip","note":"finger extensions 3x25","expect":[{"exercise":"Finger Extension","sets":[{"n":3,"reps":25}]}],"set":"main"},{"id":"grip-37","group":"grip","note":"static hold 405 x 20s","expect":[{"exercise":"Static Hold","sets":[{"weight":405,"unit":"lb","seconds":20}]}],"set":"main"},{"id":"grip-38","group":"grip","note":"hangboard 6x10s","expect":[{"exercise":"Hangboard","sets":[{"n":6,"seconds":10,"bodyweight":true}]}],"set":"main"},{"id":"grip-39","group":"grip","note":"pinch 2 plates 25s each 3x40s","expect":[{"exercise":"Plate Pinch","sets":[{"n":3,"weight":50,"unit":"lb","seconds":40}]}],"set":"main"},{"id":"grip-40","group":"grip","note":"hub 30 x 1 left, failed right","expect":[{"exercise":"Hub Lift","sets":[{"reps":1,"weight":30,"unit":"lb","side":"L"},{"weight":30,"unit":"lb","side":"R","failed":true}]}],"set":"main"},{"id":"sm-01","group":"strongman","note":"log press 3x3 @ 220","expect":[{"exercise":"Log Press","sets":[{"n":3,"reps":3,"weight":220,"unit":"lb"}]}],"set":"main"},{"id":"sm-02","group":"strongman","note":"log 200x5, 220x3, 240x1","expect":[{"exercise":"Log Press","sets":[{"reps":5,"weight":200,"unit":"lb"},{"reps":3,"weight":220,"unit":"lb"},{"reps":1,"weight":240,"unit":"lb"}]}],"set":"main"},{"id":"sm-03","group":"strongman","note":"axle press 5x2 @ 100kg","expect":[{"exercise":"Axle Press","sets":[{"n":5,"reps":2,"weight":100,"unit":"kg"}]}],"set":"main"},{"id":"sm-04","group":"strongman","note":"yoke 600 3x50ft","expect":[{"exercise":"Yoke","sets":[{"n":3,"weight":600,"unit":"lb","distance":50,"distanceUnit":"ft"}]}],"set":"main"},{"id":"sm-05","group":"strongman","note":"farmers 225/hand 3x100ft","expect":[{"exercise":"Farmer's Walk","sets":[{"n":3,"weight":225,"unit":"lb","distance":100,"distanceUnit":"ft","side":"each"}]}],"set":"main"},{"id":"sm-06","group":"strongman","note":"farmers walk 100kg per hand 4x20m","expect":[{"exercise":"Farmer's Walk","sets":[{"n":4,"weight":100,"unit":"kg","distance":20,"distanceUnit":"m","side":"each"}]}],"set":"main"},{"id":"sm-07","group":"strongman","note":"atlas stones 4x1 @ 285","expect":[{"exercise":"Atlas Stone","sets":[{"n":4,"reps":1,"weight":285,"unit":"lb"}]}],"set":"main"},{"id":"sm-08","group":"strongman","note":"stones 225 x5, 265 x3, 300 x1","expect":[{"exercise":"Atlas Stone","sets":[{"reps":5,"weight":225,"unit":"lb"},{"reps":3,"weight":265,"unit":"lb"},{"reps":1,"weight":300,"unit":"lb"}]}],"set":"main"},{"id":"sm-09","group":"strongman","note":"stone over bar 200 x 10","expect":[{"exercise":"Stone Over Bar","sets":[{"reps":10,"weight":200,"unit":"lb"}]}],"set":"main"},{"id":"sm-10","group":"strongman","note":"sandbag carry 200lb 2x40m","expect":[{"exercise":"Sandbag Carry","sets":[{"n":2,"weight":200,"unit":"lb","distance":40,"distanceUnit":"m"}]}],"set":"main"},{"id":"sm-11","group":"strongman","note":"sandbag to shoulder 150 x 8","expect":[{"exercise":"Sandbag to Shoulder","sets":[{"reps":8,"weight":150,"unit":"lb"}]}],"set":"main"},{"id":"sm-12","group":"strongman","note":"husafell 3x100ft","expect":[{"exercise":"Husafell Carry","sets":[{"n":3,"distance":100,"distanceUnit":"ft"}]}],"set":"main"},{"id":"sm-13","group":"strongman","note":"sled drag 3x50m 180","expect":[{"exercise":"Sled Drag","sets":[{"n":3,"weight":180,"unit":"lb","distance":50,"distanceUnit":"m"}]}],"set":"main"},{"id":"sm-14","group":"strongman","note":"keg carry 150 x 2 x 100ft","expect":[{"exercise":"Keg Carry","sets":[{"n":2,"weight":150,"unit":"lb","distance":100,"distanceUnit":"ft"}]}],"set":"main"},{"id":"sm-15","group":"strongman","note":"circus db 3x3 RH 100","expect":[{"exercise":"Circus Dumbbell","sets":[{"n":3,"reps":3,"weight":100,"unit":"lb","side":"R"}]}],"set":"main"},{"id":"sm-16","group":"strongman","note":"viking press 5x5 @ 300","expect":[{"exercise":"Viking Press","sets":[{"n":5,"reps":5,"weight":300,"unit":"lb"}]}],"set":"main"},{"id":"sm-17","group":"strongman","note":"tire flip 5x3 600","expect":[{"exercise":"Tire Flip","sets":[{"n":5,"reps":3,"weight":600,"unit":"lb"}]}],"set":"main"},{"id":"sm-18","group":"strongman","note":"car deadlift 10 reps","expect":[{"exercise":"Car Deadlift","sets":[{"reps":10}]}],"set":"main"},{"id":"sm-19","group":"strongman","note":"zercher carry 225 for 50ft x 3","expect":[{"exercise":"Zercher Carry","sets":[{"n":3,"weight":225,"unit":"lb","distance":50,"distanceUnit":"ft"}]}],"set":"main"},{"id":"sm-20","group":"strongman","note":"frame carry 500 x 40ft x 2","expect":[{"exercise":"Frame Carry","sets":[{"n":2,"weight":500,"unit":"lb","distance":40,"distanceUnit":"ft"}]}],"set":"main"},{"id":"sm-21","group":"strongman","note":"log clean and press 3x5 @ 180","expect":[{"exercise":"Log Press","sets":[{"n":3,"reps":5,"weight":180,"unit":"lb"}]}],"set":"main"},{"id":"sm-22","group":"strongman","note":"stone to shoulder 250 x3","expect":[{"exercise":"Atlas Stone","sets":[{"reps":3,"weight":250,"unit":"lb"}]}],"set":"main"},{"id":"sm-23","group":"strongman","note":"sandbag over bar 100 x 10","expect":[{"exercise":"Sandbag Over Bar","sets":[{"reps":10,"weight":100,"unit":"lb"}]}],"set":"main"},{"id":"sm-24","group":"strongman","note":"yoke 3 runs 700lb 50ft","expect":[{"exercise":"Yoke","sets":[{"n":3,"weight":700,"unit":"lb","distance":50,"distanceUnit":"ft"}]}],"set":"main"},{"id":"sm-25","group":"strongman","note":"farmers 2x50ft 100kg/hand","expect":[{"exercise":"Farmer's Walk","sets":[{"n":2,"weight":100,"unit":"kg","distance":50,"distanceUnit":"ft","side":"each"}]}],"set":"main"},{"id":"sm-26","group":"strongman","note":"axle clean and press 225 x 3, 245 x 1, missed 255","expect":[{"exercise":"Axle Press","sets":[{"reps":3,"weight":225,"unit":"lb"},{"reps":1,"weight":245,"unit":"lb"},{"weight":255,"unit":"lb","failed":true}]}],"set":"main"},{"id":"multi-01","group":"full notes","note":"squat 5x5 225 then bench 5x5 185","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":225,"unit":"lb"}]},{"exercise":"Bench Press","sets":[{"n":5,"reps":5,"weight":185,"unit":"lb"}]}],"set":"main"},{"id":"multi-02","group":"full notes","note":"Deadlift 405x5\nBench 225 3x8\nPull ups 3x10","expect":[{"exercise":"Deadlift","sets":[{"reps":5,"weight":405,"unit":"lb"}]},{"exercise":"Bench Press","sets":[{"n":3,"reps":8,"weight":225,"unit":"lb"}]},{"exercise":"Pull-Up","sets":[{"n":3,"reps":10,"bodyweight":true}]}],"set":"main"},{"id":"multi-03","group":"full notes","note":"Grip day\ncoc #1 x5 RH, x4 LH\nplate pinch 45lb 3x30s\nwrist roller 3 trips 15lb","expect":[{"exercise":"Gripper","sets":[{"reps":5,"level":"#1","side":"R"},{"reps":4,"level":"#1","side":"L"}]},{"exercise":"Plate Pinch","sets":[{"n":3,"weight":45,"unit":"lb","seconds":30}]},{"exercise":"Wrist Roller","sets":[{"n":3,"weight":15,"unit":"lb"}]}],"set":"main"},{"id":"multi-04","group":"full notes","note":"Leg day 12/13\nSquat\n135x10\n225x5\n275x3x3\nRDL 3x10 185","expect":[{"exercise":"Back Squat","sets":[{"reps":10,"weight":135,"unit":"lb"},{"reps":5,"weight":225,"unit":"lb"},{"n":3,"reps":3,"weight":275,"unit":"lb"}]},{"exercise":"Romanian Deadlift","sets":[{"n":3,"reps":10,"weight":185,"unit":"lb"}]}],"set":"main"},{"id":"multi-05","group":"full notes","note":"strongman: yoke 700 2x40ft, farmers 250 2x100ft, stones 5x1 300","expect":[{"exercise":"Yoke","sets":[{"n":2,"weight":700,"unit":"lb","distance":40,"distanceUnit":"ft"}]},{"exercise":"Farmer's Walk","sets":[{"n":2,"weight":250,"unit":"lb","distance":100,"distanceUnit":"ft"}]},{"exercise":"Atlas Stone","sets":[{"n":5,"reps":1,"weight":300,"unit":"lb"}]}],"set":"main"},{"id":"multi-06","group":"full notes","note":"bench 3x8 185, rows 3x10 135, curls 3x12 65","expect":[{"exercise":"Bench Press","sets":[{"n":3,"reps":8,"weight":185,"unit":"lb"}]},{"exercise":"Barbell Row","sets":[{"n":3,"reps":10,"weight":135,"unit":"lb"}]},{"exercise":"Barbell Curl","sets":[{"n":3,"reps":12,"weight":65,"unit":"lb"}]}],"set":"main"},{"id":"multi-07","group":"full notes","note":"pull ups 4x8 then dips 3x12","expect":[{"exercise":"Pull-Up","sets":[{"n":4,"reps":8,"bodyweight":true}]},{"exercise":"Dip","sets":[{"n":3,"reps":12,"bodyweight":true}]}],"set":"main"},{"id":"multi-08","group":"full notes","note":"Mon - push\n1. Bench 225 5x5\n2. OHP 135 3x8\n3. Dips bw 3x12","expect":[{"exercise":"Bench Press","sets":[{"n":5,"reps":5,"weight":225,"unit":"lb"}]},{"exercise":"Overhead Press","sets":[{"n":3,"reps":8,"weight":135,"unit":"lb"}]},{"exercise":"Dip","sets":[{"n":3,"reps":12,"bodyweight":true}]}],"set":"main"},{"id":"multi-09","group":"full notes","note":"- deadlift 455x3 belt+straps\n- dead hang 75s\n- coc #1.5 x3 RH","expect":[{"exercise":"Deadlift","sets":[{"reps":3,"weight":455,"unit":"lb"}]},{"exercise":"Dead Hang","sets":[{"seconds":75,"bodyweight":true}]},{"exercise":"Gripper","sets":[{"reps":3,"level":"#1.5","side":"R"}]}],"set":"main"},{"id":"multi-10","group":"full notes","note":"squat 140kg 3x5. bench 100kg 3x5. felt good today","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":5,"weight":140,"unit":"kg"}]},{"exercise":"Bench Press","sets":[{"n":3,"reps":5,"weight":100,"unit":"kg"}]}],"set":"main"},{"id":"multi-11","group":"full notes","note":"Bench\n135 x 10\n185 x 8\n225 x 5, 5, 4","expect":[{"exercise":"Bench Press","sets":[{"reps":10,"weight":135,"unit":"lb"},{"reps":8,"weight":185,"unit":"lb"},{"n":2,"reps":5,"weight":225,"unit":"lb"},{"reps":4,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"multi-12","group":"full notes","note":"Event day: log 3x2 @ 250; frame carry 600 x 60ft x 2; sandbag to shoulder 200 x 6","expect":[{"exercise":"Log Press","sets":[{"n":3,"reps":2,"weight":250,"unit":"lb"}]},{"exercise":"Frame Carry","sets":[{"n":2,"weight":600,"unit":"lb","distance":60,"distanceUnit":"ft"}]},{"exercise":"Sandbag to Shoulder","sets":[{"reps":6,"weight":200,"unit":"lb"}]}],"set":"main"},{"id":"h-01","group":"barbell","note":"Deadlift: 315x5, 365x3, 405x1, 405x1","expect":[{"exercise":"Deadlift","sets":[{"reps":5,"weight":315,"unit":"lb"},{"reps":3,"weight":365,"unit":"lb"},{"n":2,"reps":1,"weight":405,"unit":"lb"}]}],"set":"holdout"},{"id":"h-02","group":"barbell","note":"back squat 4 sets x 6 reps @ 245","expect":[{"exercise":"Back Squat","sets":[{"n":4,"reps":6,"weight":245,"unit":"lb"}]}],"set":"holdout"},{"id":"h-03","group":"barbell","note":"bench 3x5 at 205, rpe 7","expect":[{"exercise":"Bench Press","sets":[{"n":3,"reps":5,"weight":205,"unit":"lb","rpe":7}]}],"set":"holdout"},{"id":"h-04","group":"barbell","note":"Overhead press 135 x 5 x 5","expect":[{"exercise":"Overhead Press","sets":[{"n":5,"reps":5,"weight":135,"unit":"lb"}]}],"set":"holdout"},{"id":"h-05","group":"barbell","note":"deadlift 230kg single","expect":[{"exercise":"Deadlift","sets":[{"reps":1,"weight":230,"unit":"kg"}]}],"set":"holdout"},{"id":"h-06","group":"barbell","note":"squats - 3 plates for 5","expect":[{"exercise":"Back Squat","sets":[{"reps":5,"weight":315,"unit":"lb"}]}],"set":"holdout"},{"id":"h-07","group":"barbell","note":"bench 185x10, 205x8, 225x6, 245x4","expect":[{"exercise":"Bench Press","sets":[{"reps":10,"weight":185,"unit":"lb"},{"reps":8,"weight":205,"unit":"lb"},{"reps":6,"weight":225,"unit":"lb"},{"reps":4,"weight":245,"unit":"lb"}]}],"set":"holdout"},{"id":"h-08","group":"barbell","note":"rows 135 4x12","expect":[{"exercise":"Barbell Row","sets":[{"n":4,"reps":12,"weight":135,"unit":"lb"}]}],"set":"holdout"},{"id":"h-09","group":"barbell","note":"front squats 3x3 @ 100 kg","expect":[{"exercise":"Front Squat","sets":[{"n":3,"reps":3,"weight":100,"unit":"kg"}]}],"set":"holdout"},{"id":"h-10","group":"barbell","note":"deficit deadlift 3x5 315","expect":[{"exercise":"Deficit Deadlift","sets":[{"n":3,"reps":5,"weight":315,"unit":"lb"}]}],"set":"holdout"},{"id":"h-11","group":"barbell","note":"squat 275 x 8, 8, 6","expect":[{"exercise":"Back Squat","sets":[{"n":2,"reps":8,"weight":275,"unit":"lb"},{"reps":6,"weight":275,"unit":"lb"}]}],"set":"holdout"},{"id":"h-12","group":"barbell","note":"bench 5x3 @ 225 rest 2 min","expect":[{"exercise":"Bench Press","sets":[{"n":5,"reps":3,"weight":225,"unit":"lb","rest":120}]}],"set":"holdout"},{"id":"h-13","group":"barbell","note":"deadlift 405 x 2, missed 3rd","expect":[{"exercise":"Deadlift","sets":[{"reps":2,"weight":405,"unit":"lb","failed":true}]}],"set":"holdout"},{"id":"h-14","group":"barbell","note":"Bench PR 275x1!","expect":[{"exercise":"Bench Press","sets":[{"reps":1,"weight":275,"unit":"lb","pr":true}]}],"set":"holdout"},{"id":"h-15","group":"barbell","note":"squat 3 x 10 @ 60kg","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":10,"weight":60,"unit":"kg"}]}],"set":"holdout"},{"id":"h-16","group":"accessories","note":"weighted pull ups +45 3x5","expect":[{"exercise":"Weighted Pull-Up","sets":[{"n":3,"reps":5,"weight":45,"unit":"lb","bodyweight":true}]}],"set":"holdout"},{"id":"h-17","group":"accessories","note":"chin ups 10, 8, 7","expect":[{"exercise":"Chin-Up","sets":[{"reps":10,"bodyweight":true},{"reps":8,"bodyweight":true},{"reps":7,"bodyweight":true}]}],"set":"holdout"},{"id":"h-18","group":"accessories","note":"db rows 3x12 70s each arm","expect":[{"exercise":"Dumbbell Row","sets":[{"n":3,"reps":12,"weight":70,"unit":"lb","side":"each"}]}],"set":"holdout"},{"id":"h-19","group":"accessories","note":"lateral raises 4x15 20s","expect":[{"exercise":"Lateral Raise","sets":[{"n":4,"reps":15,"weight":20,"unit":"lb"}]}],"set":"holdout"},{"id":"h-20","group":"accessories","note":"leg press 6 plates 3x12","expect":[{"exercise":"Leg Press","sets":[{"n":3,"reps":12,"weight":585,"unit":"lb"}]}],"set":"holdout"},{"id":"h-21","group":"accessories","note":"tricep pushdowns 3x15 60","expect":[{"exercise":"Triceps Pushdown","sets":[{"n":3,"reps":15,"weight":60,"unit":"lb"}]}],"set":"holdout"},{"id":"h-22","group":"accessories","note":"side plank 3x45s each side","expect":[{"exercise":"Plank","sets":[{"n":3,"seconds":45,"side":"each","bodyweight":true}]}],"set":"holdout"},{"id":"h-23","group":"accessories","note":"goblet squat 3x10 53lb","expect":[{"exercise":"Goblet Squat","sets":[{"n":3,"reps":10,"weight":53,"unit":"lb"}]}],"set":"holdout"},{"id":"h-24","group":"accessories","note":"kettlebell swings 100 reps 32kg","expect":[{"exercise":"Kettlebell Swing","sets":[{"reps":100,"weight":32,"unit":"kg"}]}],"set":"holdout"},{"id":"h-25","group":"accessories","note":"dips +90 x 5, x5, x4","expect":[{"exercise":"Dip","sets":[{"n":2,"reps":5,"weight":90,"unit":"lb","bodyweight":true},{"reps":4,"weight":90,"unit":"lb","bodyweight":true}]}],"set":"holdout"},{"id":"h-26","group":"grip","note":"CoC #1.5 x4 RH, x2 LH","expect":[{"exercise":"Gripper","sets":[{"reps":4,"level":"#1.5","side":"R"},{"reps":2,"level":"#1.5","side":"L"}]}],"set":"holdout"},{"id":"h-27","group":"grip","note":"gripper #3 attempt left hand, no close","expect":[{"exercise":"Gripper","sets":[{"level":"#3","side":"L","failed":true}]}],"set":"holdout"},{"id":"h-28","group":"grip","note":"coc trainer 2x20 both hands","expect":[{"exercise":"Gripper","sets":[{"n":2,"reps":20,"level":"Trainer","side":"both"}]}],"set":"holdout"},{"id":"h-29","group":"grip","note":"dead hangs 3 x 45 sec","expect":[{"exercise":"Dead Hang","sets":[{"n":3,"seconds":45,"bodyweight":true}]}],"set":"holdout"},{"id":"h-30","group":"grip","note":"one arm hang 25s R, 20s L","expect":[{"exercise":"One-Arm Hang","sets":[{"seconds":25,"side":"R","bodyweight":true},{"seconds":20,"side":"L","bodyweight":true}]}],"set":"holdout"},{"id":"h-31","group":"grip","note":"plate pinch 2x25 for 45s","expect":[{"exercise":"Plate Pinch","sets":[{"weight":50,"unit":"lb","seconds":45}]}],"set":"holdout"},{"id":"h-32","group":"grip","note":"axle hold 315 for 30s","expect":[{"exercise":"Thick Bar Hold","sets":[{"weight":315,"unit":"lb","seconds":30}]}],"set":"holdout"},{"id":"h-33","group":"grip","note":"hub lift 35lb RH x2","expect":[{"exercise":"Hub Lift","sets":[{"reps":2,"weight":35,"unit":"lb","side":"R"}]}],"set":"holdout"},{"id":"h-34","group":"grip","note":"wrist roller 25 lb x 2 trips","expect":[{"exercise":"Wrist Roller","sets":[{"n":2,"weight":25,"unit":"lb"}]}],"set":"holdout"},{"id":"h-35","group":"grip","note":"farmers hold 225 each hand 45 sec","expect":[{"exercise":"Farmer's Hold","sets":[{"weight":225,"unit":"lb","seconds":45,"side":"each"}]}],"set":"holdout"},{"id":"h-36","group":"grip","note":"pinch block 45lb 3 x 15s","expect":[{"exercise":"Pinch Block","sets":[{"n":3,"weight":45,"unit":"lb","seconds":15}]}],"set":"holdout"},{"id":"h-37","group":"grip","note":"fat grip curls 3x10 75","expect":[{"exercise":"Fat Grip Curl","sets":[{"n":3,"reps":10,"weight":75,"unit":"lb"}]}],"set":"holdout"},{"id":"h-38","group":"grip","note":"rolling thunder 120lb x1 right","expect":[{"exercise":"Rolling Thunder","sets":[{"reps":1,"weight":120,"unit":"lb","side":"R"}]}],"set":"holdout"},{"id":"h-39","group":"grip","note":"hangboard 20mm edge 7 x 10s","expect":[{"exercise":"Hangboard","sets":[{"n":7,"seconds":10,"bodyweight":true}]}],"set":"holdout"},{"id":"h-40","group":"grip","note":"blob 40lb x 3 lh","expect":[{"exercise":"Blob Lift","sets":[{"reps":3,"weight":40,"unit":"lb","side":"L"}]}],"set":"holdout"},{"id":"h-41","group":"strongman","note":"log 3x5 @ 160, 2x3 @ 200","expect":[{"exercise":"Log Press","sets":[{"n":3,"reps":5,"weight":160,"unit":"lb"},{"n":2,"reps":3,"weight":200,"unit":"lb"}]}],"set":"holdout"},{"id":"h-42","group":"strongman","note":"yoke 500lb 4 x 60ft","expect":[{"exercise":"Yoke","sets":[{"n":4,"weight":500,"unit":"lb","distance":60,"distanceUnit":"ft"}]}],"set":"holdout"},{"id":"h-43","group":"strongman","note":"farmers walk 2x30m 80kg/hand","expect":[{"exercise":"Farmer's Walk","sets":[{"n":2,"weight":80,"unit":"kg","distance":30,"distanceUnit":"m","side":"each"}]}],"set":"holdout"},{"id":"h-44","group":"strongman","note":"atlas stone 220 x 6","expect":[{"exercise":"Atlas Stone","sets":[{"reps":6,"weight":220,"unit":"lb"}]}],"set":"holdout"},{"id":"h-45","group":"strongman","note":"sandbag carry 150 lb 3 x 50 yd","expect":[{"exercise":"Sandbag Carry","sets":[{"n":3,"weight":150,"unit":"lb","distance":50,"distanceUnit":"yd"}]}],"set":"holdout"},{"id":"h-46","group":"strongman","note":"axle deadlift 405 x 2 straps","expect":[{"exercise":"Axle Deadlift","sets":[{"reps":2,"weight":405,"unit":"lb"}]}],"set":"holdout"},{"id":"h-47","group":"strongman","note":"keg toss 3 x 1 @ 33lb","expect":[{"exercise":"Keg Toss","sets":[{"n":3,"reps":1,"weight":33,"unit":"lb"}]}],"set":"holdout"},{"id":"h-48","group":"strongman","note":"sled push 4x20m 270","expect":[{"exercise":"Sled Push","sets":[{"n":4,"weight":270,"unit":"lb","distance":20,"distanceUnit":"m"}]}],"set":"holdout"},{"id":"h-49","group":"full notes","note":"Pull day\nDeadlift 3x3 455\nPull ups 4x8\nCoC #1 x6 R, x5 L\nDead hang 1:10","expect":[{"exercise":"Deadlift","sets":[{"n":3,"reps":3,"weight":455,"unit":"lb"}]},{"exercise":"Pull-Up","sets":[{"n":4,"reps":8,"bodyweight":true}]},{"exercise":"Gripper","sets":[{"reps":6,"level":"#1","side":"R"},{"reps":5,"level":"#1","side":"L"}]},{"exercise":"Dead Hang","sets":[{"seconds":70,"bodyweight":true}]}],"set":"holdout"},{"id":"h-50","group":"full notes","note":"bench 225 5x5; dips 3x10; curls 3x12 at 70","expect":[{"exercise":"Bench Press","sets":[{"n":5,"reps":5,"weight":225,"unit":"lb"}]},{"exercise":"Dip","sets":[{"n":3,"reps":10,"bodyweight":true}]},{"exercise":"Barbell Curl","sets":[{"n":3,"reps":12,"weight":70,"unit":"lb"}]}],"set":"holdout"},{"id":"h-51","group":"full notes","note":"Squat 140kg 5x3. Then RDL 100kg 3x8.","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":3,"weight":140,"unit":"kg"}]},{"exercise":"Romanian Deadlift","sets":[{"n":3,"reps":8,"weight":100,"unit":"kg"}]}],"set":"holdout"},{"id":"h-52","group":"full notes","note":"medley: yoke 600 50ft then farmers 200/hand 50ft","expect":[{"exercise":"Yoke","sets":[{"weight":600,"unit":"lb","distance":50,"distanceUnit":"ft"}]},{"exercise":"Farmer's Walk","sets":[{"weight":200,"unit":"lb","distance":50,"distanceUnit":"ft","side":"each"}]}],"set":"holdout"},{"id":"h-53","group":"full notes","note":"Bench\n- 135x10\n- 185x5\n- 205x3x3","expect":[{"exercise":"Bench Press","sets":[{"reps":10,"weight":135,"unit":"lb"},{"reps":5,"weight":185,"unit":"lb"},{"n":3,"reps":3,"weight":205,"unit":"lb"}]}],"set":"holdout"},{"id":"h-54","group":"full notes","note":"grip: coc #1 x3 rh. pinch 45 x 20s. hub 25 x 2 lh","expect":[{"exercise":"Gripper","sets":[{"reps":3,"level":"#1","side":"R"}]},{"exercise":"Plate Pinch","sets":[{"weight":45,"unit":"lb","seconds":20}]},{"exercise":"Hub Lift","sets":[{"reps":2,"weight":25,"unit":"lb","side":"L"}]}],"set":"holdout"}];
+const TESTS = [{"id":"bb-01","group":"barbell","note":"deadlift 3x5 @ 405, grip gave out","expect":[{"exercise":"Deadlift","sets":[{"n":3,"reps":5,"weight":405,"unit":"lb"}]}],"set":"main"},{"id":"bb-02","group":"barbell","note":"squat 5x5 225","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"bb-03","group":"barbell","note":"bench 225x5, 245x3, 265x1","expect":[{"exercise":"Bench Press","sets":[{"reps":5,"weight":225,"unit":"lb"},{"reps":3,"weight":245,"unit":"lb"},{"reps":1,"weight":265,"unit":"lb"}]}],"set":"main"},{"id":"bb-04","group":"barbell","note":"ohp 3x8 @ 115","expect":[{"exercise":"Overhead Press","sets":[{"n":3,"reps":8,"weight":115,"unit":"lb"}]}],"set":"main"},{"id":"bb-05","group":"barbell","note":"Bench 185 for 3 sets of 8","expect":[{"exercise":"Bench Press","sets":[{"n":3,"reps":8,"weight":185,"unit":"lb"}]}],"set":"main"},{"id":"bb-06","group":"barbell","note":"rdl 3x10 225","expect":[{"exercise":"Romanian Deadlift","sets":[{"n":3,"reps":10,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"bb-07","group":"barbell","note":"Squat 315x5x3","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":5,"weight":315,"unit":"lb"}]}],"set":"main"},{"id":"bb-08","group":"barbell","note":"squat 3x5x315","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":5,"weight":315,"unit":"lb"}]}],"set":"main"},{"id":"bb-09","group":"barbell","note":"bench 5/5/4 @ 100kg","expect":[{"exercise":"Bench Press","sets":[{"n":2,"reps":5,"weight":100,"unit":"kg"},{"reps":4,"weight":100,"unit":"kg"}]}],"set":"main"},{"id":"bb-10","group":"barbell","note":"deadlift 495x1 PR!!","expect":[{"exercise":"Deadlift","sets":[{"reps":1,"weight":495,"unit":"lb","pr":true}]}],"set":"main"},{"id":"bb-11","group":"barbell","note":"bb row 4x10 155","expect":[{"exercise":"Barbell Row","sets":[{"n":4,"reps":10,"weight":155,"unit":"lb"}]}],"set":"main"},{"id":"bb-12","group":"barbell","note":"front squat 3 sets of 5 at 185","expect":[{"exercise":"Front Squat","sets":[{"n":3,"reps":5,"weight":185,"unit":"lb"}]}],"set":"main"},{"id":"bb-13","group":"barbell","note":"incline bench 3x10 @ 135 rpe 8","expect":[{"exercise":"Incline Bench Press","sets":[{"n":3,"reps":10,"weight":135,"unit":"lb","rpe":8}]}],"set":"main"},{"id":"bb-14","group":"barbell","note":"sumo dl 405 x 3","expect":[{"exercise":"Sumo Deadlift","sets":[{"reps":3,"weight":405,"unit":"lb"}]}],"set":"main"},{"id":"bb-15","group":"barbell","note":"trap bar 3x6 365","expect":[{"exercise":"Trap Bar Deadlift","sets":[{"n":3,"reps":6,"weight":365,"unit":"lb"}]}],"set":"main"},{"id":"bb-16","group":"barbell","note":"deads 2 plates x5","expect":[{"exercise":"Deadlift","sets":[{"reps":5,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"bb-17","group":"barbell","note":"squat 4 plates x2","expect":[{"exercise":"Back Squat","sets":[{"reps":2,"weight":405,"unit":"lb"}]}],"set":"main"},{"id":"bb-18","group":"barbell","note":"Bench 135x10 warmup, 185x5, 225 3x5","expect":[{"exercise":"Bench Press","sets":[{"reps":10,"weight":135,"unit":"lb","warmup":true},{"reps":5,"weight":185,"unit":"lb"},{"n":3,"reps":5,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"bb-19","group":"barbell","note":"bench 225 3x8, 3x6","expect":[{"exercise":"Bench Press","sets":[{"n":3,"reps":8,"weight":225,"unit":"lb"},{"n":3,"reps":6,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"bb-20","group":"barbell","note":"deadlift 315 for 8","expect":[{"exercise":"Deadlift","sets":[{"reps":8,"weight":315,"unit":"lb"}]}],"set":"main"},{"id":"bb-21","group":"barbell","note":"squat 100kg 5x5","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":100,"unit":"kg"}]}],"set":"main"},{"id":"bb-22","group":"barbell","note":"bench 80kg x 8, 85kg x 6, 90kg x 4","expect":[{"exercise":"Bench Press","sets":[{"reps":8,"weight":80,"unit":"kg"},{"reps":6,"weight":85,"unit":"kg"},{"reps":4,"weight":90,"unit":"kg"}]}],"set":"main"},{"id":"bb-23","group":"barbell","note":"ohp 60kg 5,5,4","expect":[{"exercise":"Overhead Press","sets":[{"n":2,"reps":5,"weight":60,"unit":"kg"},{"reps":4,"weight":60,"unit":"kg"}]}],"set":"main"},{"id":"bb-24","group":"barbell","note":"deadlift 180kg x5 @8","expect":[{"exercise":"Deadlift","sets":[{"reps":5,"weight":180,"unit":"kg","rpe":8}]}],"set":"main"},{"id":"bb-25","group":"barbell","note":"Squat: 3x5 @ 140kg, felt fast","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":5,"weight":140,"unit":"kg"}]}],"set":"main"},{"id":"bb-26","group":"barbell","note":"pendlay row 3x5 185, straps","expect":[{"exercise":"Barbell Row","sets":[{"n":3,"reps":5,"weight":185,"unit":"lb"}]}],"set":"main"},{"id":"bb-27","group":"barbell","note":"power clean 5x3 135","expect":[{"exercise":"Power Clean","sets":[{"n":5,"reps":3,"weight":135,"unit":"lb"}]}],"set":"main"},{"id":"bb-28","group":"barbell","note":"close grip bench 3x8 185","expect":[{"exercise":"Close-Grip Bench Press","sets":[{"n":3,"reps":8,"weight":185,"unit":"lb"}]}],"set":"main"},{"id":"bb-29","group":"barbell","note":"good mornings 3x10 135","expect":[{"exercise":"Good Morning","sets":[{"n":3,"reps":10,"weight":135,"unit":"lb"}]}],"set":"main"},{"id":"bb-30","group":"barbell","note":"hip thrust 4x12 275","expect":[{"exercise":"Hip Thrust","sets":[{"n":4,"reps":12,"weight":275,"unit":"lb"}]}],"set":"main"},{"id":"bb-31","group":"barbell","note":"push press 225 x3 x3","expect":[{"exercise":"Push Press","sets":[{"n":3,"reps":3,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"bb-32","group":"barbell","note":"deadlift 365x5, x5, x4","expect":[{"exercise":"Deadlift","sets":[{"n":2,"reps":5,"weight":365,"unit":"lb"},{"reps":4,"weight":365,"unit":"lb"}]}],"set":"main"},{"id":"bb-33","group":"barbell","note":"OHP 95x8 x8 x7","expect":[{"exercise":"Overhead Press","sets":[{"n":2,"reps":8,"weight":95,"unit":"lb"},{"reps":7,"weight":95,"unit":"lb"}]}],"set":"main"},{"id":"bb-34","group":"barbell","note":"squat 405 x 3 x 3","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":3,"weight":405,"unit":"lb"}]}],"set":"main"},{"id":"bb-35","group":"barbell","note":"Bench press 4 x 8 @ 155","expect":[{"exercise":"Bench Press","sets":[{"n":4,"reps":8,"weight":155,"unit":"lb"}]}],"set":"main"},{"id":"bb-36","group":"barbell","note":"squat 3x5 225 rest 3 min","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":5,"weight":225,"unit":"lb","rest":180}]}],"set":"main"},{"id":"bb-37","group":"barbell","note":"bench 5x5 @ 185, 90s rest","expect":[{"exercise":"Bench Press","sets":[{"n":5,"reps":5,"weight":185,"unit":"lb","rest":90}]}],"set":"main"},{"id":"bb-38","group":"barbell","note":"deadlift 3x3 @ 455 rpe 9","expect":[{"exercise":"Deadlift","sets":[{"n":3,"reps":3,"weight":455,"unit":"lb","rpe":9}]}],"set":"main"},{"id":"bb-39","group":"barbell","note":"squat 4x6 @ 275 2 rir","expect":[{"exercise":"Back Squat","sets":[{"n":4,"reps":6,"weight":275,"unit":"lb","rir":2}]}],"set":"main"},{"id":"bb-40","group":"barbell","note":"ohp 3x5 115, last set amrap 9","expect":[{"exercise":"Overhead Press","sets":[{"n":2,"reps":5,"weight":115,"unit":"lb"},{"reps":9,"weight":115,"unit":"lb","amrap":true}]}],"set":"main"},{"id":"bb-41","group":"barbell","note":"bench 225 x 5+","expect":[{"exercise":"Bench Press","sets":[{"reps":5,"weight":225,"unit":"lb","amrap":true}]}],"set":"main"},{"id":"bb-42","group":"barbell","note":"squat 315 for 3, failed the 4th","expect":[{"exercise":"Back Squat","sets":[{"reps":3,"weight":315,"unit":"lb","failed":true}]}],"set":"main"},{"id":"bb-43","group":"barbell","note":"deadlift 3x5 315 last set only 4","expect":[{"exercise":"Deadlift","sets":[{"n":2,"reps":5,"weight":315,"unit":"lb"},{"reps":4,"weight":315,"unit":"lb"}]}],"set":"main"},{"id":"bb-44","group":"barbell","note":"Squat 5x5 @ 225 w/ belt","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"bb-45","group":"barbell","note":"deadlifts 3 sets of 5 @ 315, 2 rir","expect":[{"exercise":"Deadlift","sets":[{"n":3,"reps":5,"weight":315,"unit":"lb","rir":2}]}],"set":"main"},{"id":"bb-46","group":"barbell","note":"squats 225 lbs 3 sets 8 reps","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":8,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"bb-47","group":"barbell","note":"bench press: 5 reps x 3 sets at 205","expect":[{"exercise":"Bench Press","sets":[{"n":3,"reps":5,"weight":205,"unit":"lb"}]}],"set":"main"},{"id":"bb-48","group":"barbell","note":"Bench 3 x 10 @ 60 kg","expect":[{"exercise":"Bench Press","sets":[{"n":3,"reps":10,"weight":60,"unit":"kg"}]}],"set":"main"},{"id":"bb-49","group":"barbell","note":"deadlift 3x5 @ 405#","expect":[{"exercise":"Deadlift","sets":[{"n":3,"reps":5,"weight":405,"unit":"lb"}]}],"set":"main"},{"id":"bb-50","group":"barbell","note":"squat 3×5 @ 140","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":5,"weight":140,"unit":"lb"}]}],"set":"main"},{"id":"bb-51","group":"barbell","note":"DL 405x5 (felt heavy) grip went on the last rep","expect":[{"exercise":"Deadlift","sets":[{"reps":5,"weight":405,"unit":"lb"}]}],"set":"main"},{"id":"bb-52","group":"barbell","note":"sq 225 5x5 easy","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"bb-53","group":"barbell","note":"bench - 185 x 8,8,7","expect":[{"exercise":"Bench Press","sets":[{"n":2,"reps":8,"weight":185,"unit":"lb"},{"reps":7,"weight":185,"unit":"lb"}]}],"set":"main"},{"id":"bb-54","group":"barbell","note":"squat 5x5 100","unit":"kg","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":100,"unit":"kg"}]}],"set":"main"},{"id":"bb-55","group":"barbell","note":"deadlift 200x3","unit":"kg","expect":[{"exercise":"Deadlift","sets":[{"reps":3,"weight":200,"unit":"kg"}]}],"set":"main"},{"id":"bb-56","group":"barbell","note":"Deadlfit 3x5 405","expect":[{"exercise":"Deadlift","sets":[{"n":3,"reps":5,"weight":405,"unit":"lb"}]}],"set":"main"},{"id":"bb-57","group":"barbell","note":"sqaut 5x5 225","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"bb-58","group":"barbell","note":"benhc 3x8 185","expect":[{"exercise":"Bench Press","sets":[{"n":3,"reps":8,"weight":185,"unit":"lb"}]}],"set":"main"},{"id":"acc-01","group":"accessories","note":"chins 3x8 +25","expect":[{"exercise":"Chin-Up","sets":[{"n":3,"reps":8,"weight":25,"unit":"lb","bodyweight":true}]}],"set":"main"},{"id":"acc-02","group":"accessories","note":"pull ups bw x 12, 10, 8","expect":[{"exercise":"Pull-Up","sets":[{"reps":12,"bodyweight":true},{"reps":10,"bodyweight":true},{"reps":8,"bodyweight":true}]}],"set":"main"},{"id":"acc-03","group":"accessories","note":"dips 3x15","expect":[{"exercise":"Dip","sets":[{"n":3,"reps":15,"bodyweight":true}]}],"set":"main"},{"id":"acc-04","group":"accessories","note":"push ups 50, 40, 30","expect":[{"exercise":"Push-Up","sets":[{"reps":50,"bodyweight":true},{"reps":40,"bodyweight":true},{"reps":30,"bodyweight":true}]}],"set":"main"},{"id":"acc-05","group":"accessories","note":"lat pulldown 3x12 120","expect":[{"exercise":"Lat Pulldown","sets":[{"n":3,"reps":12,"weight":120,"unit":"lb"}]}],"set":"main"},{"id":"acc-06","group":"accessories","note":"leg press 4x10 @ 450","expect":[{"exercise":"Leg Press","sets":[{"n":4,"reps":10,"weight":450,"unit":"lb"}]}],"set":"main"},{"id":"acc-07","group":"accessories","note":"curls 3x12 65","expect":[{"exercise":"Barbell Curl","sets":[{"n":3,"reps":12,"weight":65,"unit":"lb"}]}],"set":"main"},{"id":"acc-08","group":"accessories","note":"hammer curls 3x10 40s","expect":[{"exercise":"Hammer Curl","sets":[{"n":3,"reps":10,"weight":40,"unit":"lb"}]}],"set":"main"},{"id":"acc-09","group":"accessories","note":"db bench 3x10 80s","expect":[{"exercise":"Dumbbell Bench Press","sets":[{"n":3,"reps":10,"weight":80,"unit":"lb"}]}],"set":"main"},{"id":"acc-10","group":"accessories","note":"lunges 3x12 each leg 50lb","expect":[{"exercise":"Lunge","sets":[{"n":3,"reps":12,"weight":50,"unit":"lb","side":"each"}]}],"set":"main"},{"id":"acc-11","group":"accessories","note":"bulgarian split squat 3x8 per side 40s","expect":[{"exercise":"Bulgarian Split Squat","sets":[{"n":3,"reps":8,"weight":40,"unit":"lb","side":"each"}]}],"set":"main"},{"id":"acc-12","group":"accessories","note":"kb swings 5x20 24kg","expect":[{"exercise":"Kettlebell Swing","sets":[{"n":5,"reps":20,"weight":24,"unit":"kg"}]}],"set":"main"},{"id":"acc-13","group":"accessories","note":"tgu 3x1 each side 2 pood","expect":[{"exercise":"Turkish Get-Up","sets":[{"n":3,"reps":1,"weight":32,"unit":"kg","side":"each"}]}],"set":"main"},{"id":"acc-14","group":"accessories","note":"leg curl 3x12","expect":[{"exercise":"Leg Curl","sets":[{"n":3,"reps":12}]}],"set":"main"},{"id":"acc-15","group":"accessories","note":"plank 3x1 min","expect":[{"exercise":"Plank","sets":[{"n":3,"seconds":60,"bodyweight":true}]}],"set":"main"},{"id":"acc-16","group":"accessories","note":"Wall sit 2:00","expect":[{"exercise":"Wall Sit","sets":[{"seconds":120,"bodyweight":true}]}],"set":"main"},{"id":"acc-17","group":"accessories","note":"face pulls 3x15 50","expect":[{"exercise":"Face Pull","sets":[{"n":3,"reps":15,"weight":50,"unit":"lb"}]}],"set":"main"},{"id":"acc-18","group":"accessories","note":"shrugs 4x12 315 straps","expect":[{"exercise":"Shrug","sets":[{"n":4,"reps":12,"weight":315,"unit":"lb"}]}],"set":"main"},{"id":"grip-01","group":"grip","note":"coc #1 x5 RH, x3 LH","expect":[{"exercise":"Gripper","sets":[{"reps":5,"level":"#1","side":"R"},{"reps":3,"level":"#1","side":"L"}]}],"set":"main"},{"id":"grip-02","group":"grip","note":"coc 1.5 x2 right","expect":[{"exercise":"Gripper","sets":[{"reps":2,"level":"#1.5","side":"R"}]}],"set":"main"},{"id":"grip-03","group":"grip","note":"gripper #2 3x1 each hand","expect":[{"exercise":"Gripper","sets":[{"n":3,"reps":1,"level":"#2","side":"each"}]}],"set":"main"},{"id":"grip-04","group":"grip","note":"gripper trainer 3x10 each hand","expect":[{"exercise":"Gripper","sets":[{"n":3,"reps":10,"level":"Trainer","side":"each"}]}],"set":"main"},{"id":"grip-05","group":"grip","note":"grippers: T x15, #1 x8, #1.5 x3 RH","expect":[{"exercise":"Gripper","sets":[{"reps":15,"level":"Trainer"},{"reps":8,"level":"#1"},{"reps":3,"level":"#1.5","side":"R"}]}],"set":"main"},{"id":"grip-06","group":"grip","note":"coc #2 attempt RH, missed by a hair","expect":[{"exercise":"Gripper","sets":[{"level":"#2","side":"R","failed":true}]}],"set":"main"},{"id":"grip-07","group":"grip","note":"coc #1 RH 5 reps, LH 3 reps","expect":[{"exercise":"Gripper","sets":[{"reps":5,"level":"#1","side":"R"},{"reps":3,"level":"#1","side":"L"}]}],"set":"main"},{"id":"grip-08","group":"grip","note":"grip: CoC #1.5 RH x1, LH x0","expect":[{"exercise":"Gripper","sets":[{"reps":1,"level":"#1.5","side":"R"},{"reps":0,"level":"#1.5","side":"L"}]}],"set":"main"},{"id":"grip-09","group":"grip","note":"gripper sport x20 each hand","expect":[{"exercise":"Gripper","sets":[{"reps":20,"level":"Sport","side":"each"}]}],"set":"main"},{"id":"grip-10","group":"grip","note":"#1 x 6 RH, #1 x 4 LH","expect":[{"exercise":"Gripper","sets":[{"reps":6,"level":"#1","side":"R"},{"reps":4,"level":"#1","side":"L"}]}],"set":"main"},{"id":"grip-11","group":"grip","note":"CoC #2 1 rep RH","expect":[{"exercise":"Gripper","sets":[{"reps":1,"level":"#2","side":"R"}]}],"set":"main"},{"id":"grip-12","group":"grip","note":"gripper #1.5 x 0 lh, x1 rh","expect":[{"exercise":"Gripper","sets":[{"reps":0,"level":"#1.5","side":"L"},{"reps":1,"level":"#1.5","side":"R"}]}],"set":"main"},{"id":"grip-13","group":"grip","note":"coc #1 x5 right x3 left","expect":[{"exercise":"Gripper","sets":[{"reps":5,"level":"#1","side":"R"},{"reps":3,"level":"#1","side":"L"}]}],"set":"main"},{"id":"grip-14","group":"grip","note":"dead hang 2x60s","expect":[{"exercise":"Dead Hang","sets":[{"n":2,"seconds":60,"bodyweight":true}]}],"set":"main"},{"id":"grip-15","group":"grip","note":"dead hang 1:45","expect":[{"exercise":"Dead Hang","sets":[{"seconds":105,"bodyweight":true}]}],"set":"main"},{"id":"grip-16","group":"grip","note":"one arm hang 3x20s per side","expect":[{"exercise":"One-Arm Hang","sets":[{"n":3,"seconds":20,"side":"each","bodyweight":true}]}],"set":"main"},{"id":"grip-17","group":"grip","note":"dead hang 2 min","expect":[{"exercise":"Dead Hang","sets":[{"seconds":120,"bodyweight":true}]}],"set":"main"},{"id":"grip-18","group":"grip","note":"hang 30s, 30s, 25s","expect":[{"exercise":"Dead Hang","sets":[{"n":2,"seconds":30,"bodyweight":true},{"seconds":25,"bodyweight":true}]}],"set":"main"},{"id":"grip-19","group":"grip","note":"towel hang 3x20s","expect":[{"exercise":"Towel Hang","sets":[{"n":3,"seconds":20,"bodyweight":true}]}],"set":"main"},{"id":"grip-20","group":"grip","note":"plate pinch 50lb 3x30s","expect":[{"exercise":"Plate Pinch","sets":[{"n":3,"weight":50,"unit":"lb","seconds":30}]}],"set":"main"},{"id":"grip-21","group":"grip","note":"pinch block 35 x 20s, 40 x 12s","expect":[{"exercise":"Pinch Block","sets":[{"weight":35,"unit":"lb","seconds":20},{"weight":40,"unit":"lb","seconds":12}]}],"set":"main"},{"id":"grip-22","group":"grip","note":"hub 25lb x3 each hand","expect":[{"exercise":"Hub Lift","sets":[{"reps":3,"weight":25,"unit":"lb","side":"each"}]}],"set":"main"},{"id":"grip-23","group":"grip","note":"blob 50 x 5 RH","expect":[{"exercise":"Blob Lift","sets":[{"reps":5,"weight":50,"unit":"lb","side":"R"}]}],"set":"main"},{"id":"grip-24","group":"grip","note":"wrist roller 15lb 3 trips","expect":[{"exercise":"Wrist Roller","sets":[{"n":3,"weight":15,"unit":"lb"}]}],"set":"main"},{"id":"grip-25","group":"grip","note":"rolling thunder 110 x 1 rh, 100 x 3 lh","expect":[{"exercise":"Rolling Thunder","sets":[{"reps":1,"weight":110,"unit":"lb","side":"R"},{"reps":3,"weight":100,"unit":"lb","side":"L"}]}],"set":"main"},{"id":"grip-26","group":"grip","note":"axle deadlift 365x3, 405x1","expect":[{"exercise":"Axle Deadlift","sets":[{"reps":3,"weight":365,"unit":"lb"},{"reps":1,"weight":405,"unit":"lb"}]}],"set":"main"},{"id":"grip-27","group":"grip","note":"double overhand 315 x 5, grip slipped on last rep","expect":[{"exercise":"Double Overhand Deadlift","sets":[{"reps":5,"weight":315,"unit":"lb"}]}],"set":"main"},{"id":"grip-28","group":"grip","note":"thick bar hold 3x30s 225","expect":[{"exercise":"Thick Bar Hold","sets":[{"n":3,"weight":225,"unit":"lb","seconds":30}]}],"set":"main"},{"id":"grip-29","group":"grip","note":"wrist curls 3x20 95","expect":[{"exercise":"Wrist Curl","sets":[{"n":3,"reps":20,"weight":95,"unit":"lb"}]}],"set":"main"},{"id":"grip-30","group":"grip","note":"reverse curls 3x12 65","expect":[{"exercise":"Reverse Curl","sets":[{"n":3,"reps":12,"weight":65,"unit":"lb"}]}],"set":"main"},{"id":"grip-31","group":"grip","note":"towel pull ups 4x6","expect":[{"exercise":"Towel Pull-Up","sets":[{"n":4,"reps":6,"bodyweight":true}]}],"set":"main"},{"id":"grip-32","group":"grip","note":"farmers hold 200/hand 2x30s","expect":[{"exercise":"Farmer's Hold","sets":[{"n":2,"weight":200,"unit":"lb","seconds":30,"side":"each"}]}],"set":"main"},{"id":"grip-33","group":"grip","note":"levering 8lb sledge 3x5 each","expect":[{"exercise":"Sledgehammer Levering","sets":[{"n":3,"reps":5,"weight":8,"unit":"lb","side":"each"}]}],"set":"main"},{"id":"grip-34","group":"grip","note":"euro pinch 45 x 10s","expect":[{"exercise":"Euro Pinch","sets":[{"weight":45,"unit":"lb","seconds":10}]}],"set":"main"},{"id":"grip-35","group":"grip","note":"rice bucket 3 min","expect":[{"exercise":"Rice Bucket","sets":[{"seconds":180}]}],"set":"main"},{"id":"grip-36","group":"grip","note":"finger extensions 3x25","expect":[{"exercise":"Finger Extension","sets":[{"n":3,"reps":25}]}],"set":"main"},{"id":"grip-37","group":"grip","note":"static hold 405 x 20s","expect":[{"exercise":"Static Hold","sets":[{"weight":405,"unit":"lb","seconds":20}]}],"set":"main"},{"id":"grip-38","group":"grip","note":"hangboard 6x10s","expect":[{"exercise":"Hangboard","sets":[{"n":6,"seconds":10,"bodyweight":true}]}],"set":"main"},{"id":"grip-39","group":"grip","note":"pinch 2 plates 25s each 3x40s","expect":[{"exercise":"Plate Pinch","sets":[{"n":3,"weight":50,"unit":"lb","seconds":40}]}],"set":"main"},{"id":"grip-40","group":"grip","note":"hub 30 x 1 left, failed right","expect":[{"exercise":"Hub Lift","sets":[{"reps":1,"weight":30,"unit":"lb","side":"L"},{"weight":30,"unit":"lb","side":"R","failed":true}]}],"set":"main"},{"id":"sm-01","group":"strongman","note":"log press 3x3 @ 220","expect":[{"exercise":"Log Press","sets":[{"n":3,"reps":3,"weight":220,"unit":"lb"}]}],"set":"main"},{"id":"sm-02","group":"strongman","note":"log 200x5, 220x3, 240x1","expect":[{"exercise":"Log Press","sets":[{"reps":5,"weight":200,"unit":"lb"},{"reps":3,"weight":220,"unit":"lb"},{"reps":1,"weight":240,"unit":"lb"}]}],"set":"main"},{"id":"sm-03","group":"strongman","note":"axle press 5x2 @ 100kg","expect":[{"exercise":"Axle Press","sets":[{"n":5,"reps":2,"weight":100,"unit":"kg"}]}],"set":"main"},{"id":"sm-04","group":"strongman","note":"yoke 600 3x50ft","expect":[{"exercise":"Yoke","sets":[{"n":3,"weight":600,"unit":"lb","distance":50,"distanceUnit":"ft"}]}],"set":"main"},{"id":"sm-05","group":"strongman","note":"farmers 225/hand 3x100ft","expect":[{"exercise":"Farmer's Walk","sets":[{"n":3,"weight":225,"unit":"lb","distance":100,"distanceUnit":"ft","side":"each"}]}],"set":"main"},{"id":"sm-06","group":"strongman","note":"farmers walk 100kg per hand 4x20m","expect":[{"exercise":"Farmer's Walk","sets":[{"n":4,"weight":100,"unit":"kg","distance":20,"distanceUnit":"m","side":"each"}]}],"set":"main"},{"id":"sm-07","group":"strongman","note":"atlas stones 4x1 @ 285","expect":[{"exercise":"Atlas Stone","sets":[{"n":4,"reps":1,"weight":285,"unit":"lb"}]}],"set":"main"},{"id":"sm-08","group":"strongman","note":"stones 225 x5, 265 x3, 300 x1","expect":[{"exercise":"Atlas Stone","sets":[{"reps":5,"weight":225,"unit":"lb"},{"reps":3,"weight":265,"unit":"lb"},{"reps":1,"weight":300,"unit":"lb"}]}],"set":"main"},{"id":"sm-09","group":"strongman","note":"stone over bar 200 x 10","expect":[{"exercise":"Stone Over Bar","sets":[{"reps":10,"weight":200,"unit":"lb"}]}],"set":"main"},{"id":"sm-10","group":"strongman","note":"sandbag carry 200lb 2x40m","expect":[{"exercise":"Sandbag Carry","sets":[{"n":2,"weight":200,"unit":"lb","distance":40,"distanceUnit":"m"}]}],"set":"main"},{"id":"sm-11","group":"strongman","note":"sandbag to shoulder 150 x 8","expect":[{"exercise":"Sandbag to Shoulder","sets":[{"reps":8,"weight":150,"unit":"lb"}]}],"set":"main"},{"id":"sm-12","group":"strongman","note":"husafell 3x100ft","expect":[{"exercise":"Husafell Carry","sets":[{"n":3,"distance":100,"distanceUnit":"ft"}]}],"set":"main"},{"id":"sm-13","group":"strongman","note":"sled drag 3x50m 180","expect":[{"exercise":"Sled Drag","sets":[{"n":3,"weight":180,"unit":"lb","distance":50,"distanceUnit":"m"}]}],"set":"main"},{"id":"sm-14","group":"strongman","note":"keg carry 150 x 2 x 100ft","expect":[{"exercise":"Keg Carry","sets":[{"n":2,"weight":150,"unit":"lb","distance":100,"distanceUnit":"ft"}]}],"set":"main"},{"id":"sm-15","group":"strongman","note":"circus db 3x3 RH 100","expect":[{"exercise":"Circus Dumbbell","sets":[{"n":3,"reps":3,"weight":100,"unit":"lb","side":"R"}]}],"set":"main"},{"id":"sm-16","group":"strongman","note":"viking press 5x5 @ 300","expect":[{"exercise":"Viking Press","sets":[{"n":5,"reps":5,"weight":300,"unit":"lb"}]}],"set":"main"},{"id":"sm-17","group":"strongman","note":"tire flip 5x3 600","expect":[{"exercise":"Tire Flip","sets":[{"n":5,"reps":3,"weight":600,"unit":"lb"}]}],"set":"main"},{"id":"sm-18","group":"strongman","note":"car deadlift 10 reps","expect":[{"exercise":"Car Deadlift","sets":[{"reps":10}]}],"set":"main"},{"id":"sm-19","group":"strongman","note":"zercher carry 225 for 50ft x 3","expect":[{"exercise":"Zercher Carry","sets":[{"n":3,"weight":225,"unit":"lb","distance":50,"distanceUnit":"ft"}]}],"set":"main"},{"id":"sm-20","group":"strongman","note":"frame carry 500 x 40ft x 2","expect":[{"exercise":"Frame Carry","sets":[{"n":2,"weight":500,"unit":"lb","distance":40,"distanceUnit":"ft"}]}],"set":"main"},{"id":"sm-21","group":"strongman","note":"log clean and press 3x5 @ 180","expect":[{"exercise":"Log Press","sets":[{"n":3,"reps":5,"weight":180,"unit":"lb"}]}],"set":"main"},{"id":"sm-22","group":"strongman","note":"stone to shoulder 250 x3","expect":[{"exercise":"Atlas Stone","sets":[{"reps":3,"weight":250,"unit":"lb"}]}],"set":"main"},{"id":"sm-23","group":"strongman","note":"sandbag over bar 100 x 10","expect":[{"exercise":"Sandbag Over Bar","sets":[{"reps":10,"weight":100,"unit":"lb"}]}],"set":"main"},{"id":"sm-24","group":"strongman","note":"yoke 3 runs 700lb 50ft","expect":[{"exercise":"Yoke","sets":[{"n":3,"weight":700,"unit":"lb","distance":50,"distanceUnit":"ft"}]}],"set":"main"},{"id":"sm-25","group":"strongman","note":"farmers 2x50ft 100kg/hand","expect":[{"exercise":"Farmer's Walk","sets":[{"n":2,"weight":100,"unit":"kg","distance":50,"distanceUnit":"ft","side":"each"}]}],"set":"main"},{"id":"sm-26","group":"strongman","note":"axle clean and press 225 x 3, 245 x 1, missed 255","expect":[{"exercise":"Axle Press","sets":[{"reps":3,"weight":225,"unit":"lb"},{"reps":1,"weight":245,"unit":"lb"},{"weight":255,"unit":"lb","failed":true}]}],"set":"main"},{"id":"multi-01","group":"full notes","note":"squat 5x5 225 then bench 5x5 185","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":225,"unit":"lb"}]},{"exercise":"Bench Press","sets":[{"n":5,"reps":5,"weight":185,"unit":"lb"}]}],"set":"main"},{"id":"multi-02","group":"full notes","note":"Deadlift 405x5\nBench 225 3x8\nPull ups 3x10","expect":[{"exercise":"Deadlift","sets":[{"reps":5,"weight":405,"unit":"lb"}]},{"exercise":"Bench Press","sets":[{"n":3,"reps":8,"weight":225,"unit":"lb"}]},{"exercise":"Pull-Up","sets":[{"n":3,"reps":10,"bodyweight":true}]}],"set":"main"},{"id":"multi-03","group":"full notes","note":"Grip day\ncoc #1 x5 RH, x4 LH\nplate pinch 45lb 3x30s\nwrist roller 3 trips 15lb","expect":[{"exercise":"Gripper","sets":[{"reps":5,"level":"#1","side":"R"},{"reps":4,"level":"#1","side":"L"}]},{"exercise":"Plate Pinch","sets":[{"n":3,"weight":45,"unit":"lb","seconds":30}]},{"exercise":"Wrist Roller","sets":[{"n":3,"weight":15,"unit":"lb"}]}],"session":{"title":"Grip day"},"set":"main"},{"id":"multi-04","group":"full notes","note":"Leg day 12/13\nSquat\n135x10\n225x5\n275x3x3\nRDL 3x10 185","expect":[{"exercise":"Back Squat","sets":[{"reps":10,"weight":135,"unit":"lb"},{"reps":5,"weight":225,"unit":"lb"},{"n":3,"reps":3,"weight":275,"unit":"lb"}]},{"exercise":"Romanian Deadlift","sets":[{"n":3,"reps":10,"weight":185,"unit":"lb"}]}],"session":{"title":"Leg day","date":{"month":12,"day":13}},"set":"main"},{"id":"multi-05","group":"full notes","note":"strongman: yoke 700 2x40ft, farmers 250 2x100ft, stones 5x1 300","expect":[{"exercise":"Yoke","sets":[{"n":2,"weight":700,"unit":"lb","distance":40,"distanceUnit":"ft"}]},{"exercise":"Farmer's Walk","sets":[{"n":2,"weight":250,"unit":"lb","distance":100,"distanceUnit":"ft"}]},{"exercise":"Atlas Stone","sets":[{"n":5,"reps":1,"weight":300,"unit":"lb"}]}],"set":"main"},{"id":"multi-06","group":"full notes","note":"bench 3x8 185, rows 3x10 135, curls 3x12 65","expect":[{"exercise":"Bench Press","sets":[{"n":3,"reps":8,"weight":185,"unit":"lb"}]},{"exercise":"Barbell Row","sets":[{"n":3,"reps":10,"weight":135,"unit":"lb"}]},{"exercise":"Barbell Curl","sets":[{"n":3,"reps":12,"weight":65,"unit":"lb"}]}],"set":"main"},{"id":"multi-07","group":"full notes","note":"pull ups 4x8 then dips 3x12","expect":[{"exercise":"Pull-Up","sets":[{"n":4,"reps":8,"bodyweight":true}]},{"exercise":"Dip","sets":[{"n":3,"reps":12,"bodyweight":true}]}],"set":"main"},{"id":"multi-08","group":"full notes","note":"Mon - push\n1. Bench 225 5x5\n2. OHP 135 3x8\n3. Dips bw 3x12","expect":[{"exercise":"Bench Press","sets":[{"n":5,"reps":5,"weight":225,"unit":"lb"}]},{"exercise":"Overhead Press","sets":[{"n":3,"reps":8,"weight":135,"unit":"lb"}]},{"exercise":"Dip","sets":[{"n":3,"reps":12,"bodyweight":true}]}],"session":{"title":"Mon - push"},"set":"main"},{"id":"multi-09","group":"full notes","note":"- deadlift 455x3 belt+straps\n- dead hang 75s\n- coc #1.5 x3 RH","expect":[{"exercise":"Deadlift","sets":[{"reps":3,"weight":455,"unit":"lb"}]},{"exercise":"Dead Hang","sets":[{"seconds":75,"bodyweight":true}]},{"exercise":"Gripper","sets":[{"reps":3,"level":"#1.5","side":"R"}]}],"set":"main"},{"id":"multi-10","group":"full notes","note":"squat 140kg 3x5. bench 100kg 3x5. felt good today","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":5,"weight":140,"unit":"kg"}]},{"exercise":"Bench Press","sets":[{"n":3,"reps":5,"weight":100,"unit":"kg"}]}],"set":"main"},{"id":"multi-11","group":"full notes","note":"Bench\n135 x 10\n185 x 8\n225 x 5, 5, 4","expect":[{"exercise":"Bench Press","sets":[{"reps":10,"weight":135,"unit":"lb"},{"reps":8,"weight":185,"unit":"lb"},{"n":2,"reps":5,"weight":225,"unit":"lb"},{"reps":4,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"multi-12","group":"full notes","note":"Event day: log 3x2 @ 250; frame carry 600 x 60ft x 2; sandbag to shoulder 200 x 6","expect":[{"exercise":"Log Press","sets":[{"n":3,"reps":2,"weight":250,"unit":"lb"}]},{"exercise":"Frame Carry","sets":[{"n":2,"weight":600,"unit":"lb","distance":60,"distanceUnit":"ft"}]},{"exercise":"Sandbag to Shoulder","sets":[{"reps":6,"weight":200,"unit":"lb"}]}],"set":"main"},{"id":"typo-01","group":"misspelled","note":"dedlfit 3x5 405","expect":[{"exercise":"Deadlift","sets":[{"n":3,"reps":5,"weight":405,"unit":"lb"}]}],"set":"main"},{"id":"typo-02","group":"misspelled","note":"sqaut 5x5 225","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"typo-03","group":"misspelled","note":"bnech pres 3x8 185","expect":[{"exercise":"Bench Press","sets":[{"n":3,"reps":8,"weight":185,"unit":"lb"}]}],"set":"main"},{"id":"typo-04","group":"misspelled","note":"benhc 4x6 205","expect":[{"exercise":"Bench Press","sets":[{"n":4,"reps":6,"weight":205,"unit":"lb"}]}],"set":"main"},{"id":"typo-05","group":"misspelled","note":"overhaed pres 5x5 135","expect":[{"exercise":"Overhead Press","sets":[{"n":5,"reps":5,"weight":135,"unit":"lb"}]}],"set":"main"},{"id":"typo-06","group":"misspelled","note":"romainan deadlifts 3x10 225","expect":[{"exercise":"Romanian Deadlift","sets":[{"n":3,"reps":10,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"typo-07","group":"misspelled","note":"barbel rows 4x8 185","expect":[{"exercise":"Barbell Row","sets":[{"n":4,"reps":8,"weight":185,"unit":"lb"}]}],"set":"main"},{"id":"typo-08","group":"misspelled","note":"incline dumbell pres 3x10 60","expect":[{"exercise":"Incline Dumbbell Press","sets":[{"n":3,"reps":10,"weight":60,"unit":"lb"}]}],"set":"main"},{"id":"typo-09","group":"misspelled","note":"hamer curls 3x12 35","expect":[{"exercise":"Hammer Curl","sets":[{"n":3,"reps":12,"weight":35,"unit":"lb"}]}],"set":"main"},{"id":"typo-10","group":"misspelled","note":"kettlebel swngs 3x20 53","expect":[{"exercise":"Kettlebell Swing","sets":[{"n":3,"reps":20,"weight":53,"unit":"lb"}]}],"set":"main"},{"id":"typo-11","group":"misspelled","note":"lat pul down 3x10 120","expect":[{"exercise":"Lat Pulldown","sets":[{"n":3,"reps":10,"weight":120,"unit":"lb"}]}],"set":"main"},{"id":"typo-12","group":"misspelled","note":"trcep pushdwn 3x12 50","expect":[{"exercise":"Triceps Pushdown","sets":[{"n":3,"reps":12,"weight":50,"unit":"lb"}]}],"set":"main"},{"id":"typo-13","group":"misspelled","note":"pulups 3x8","expect":[{"exercise":"Pull-Up","sets":[{"n":3,"reps":8,"bodyweight":true}]}],"set":"main"},{"id":"typo-14","group":"misspelled","note":"chinnups 3x10","expect":[{"exercise":"Chin-Up","sets":[{"n":3,"reps":10,"bodyweight":true}]}],"set":"main"},{"id":"typo-15","group":"misspelled","note":"dipps 3x12","expect":[{"exercise":"Dip","sets":[{"n":3,"reps":12,"bodyweight":true}]}],"set":"main"},{"id":"typo-16","group":"misspelled","note":"gripr #2 x5 RH","expect":[{"exercise":"Gripper","sets":[{"reps":5,"level":"#2","side":"R"}]}],"set":"main"},{"id":"typo-17","group":"misspelled","note":"griper #1.5 x3 LH","expect":[{"exercise":"Gripper","sets":[{"reps":3,"level":"#1.5","side":"L"}]}],"set":"main"},{"id":"typo-18","group":"misspelled","note":"farmers wlak 3x50ft 180","expect":[{"exercise":"Farmer's Walk","sets":[{"n":3,"weight":180,"unit":"lb","distance":50,"distanceUnit":"ft"}]}],"set":"main"},{"id":"typo-19","group":"misspelled","note":"atlas stoens 5x1 250","expect":[{"exercise":"Atlas Stone","sets":[{"n":5,"reps":1,"weight":250,"unit":"lb"}]}],"set":"main"},{"id":"typo-20","group":"misspelled","note":"yolk 3x50ft 600","expect":[{"exercise":"Yoke","sets":[{"n":3,"weight":600,"unit":"lb","distance":50,"distanceUnit":"ft"}]}],"set":"main"},{"id":"typo-21","group":"misspelled","note":"sandbg carry 2x100ft 200","expect":[{"exercise":"Sandbag Carry","sets":[{"n":2,"weight":200,"unit":"lb","distance":100,"distanceUnit":"ft"}]}],"set":"main"},{"id":"typo-22","group":"misspelled","note":"lgo press 5x2 240","expect":[{"exercise":"Log Press","sets":[{"n":5,"reps":2,"weight":240,"unit":"lb"}]}],"set":"main"},{"id":"typo-23","group":"misspelled","note":"plate pinhc 3x30s 2x25","expect":[{"exercise":"Plate Pinch","sets":[{"n":3,"seconds":30,"weight":50,"unit":"lb"}]}],"set":"main"},{"id":"typo-24","group":"misspelled","note":"ded hang 3x45s","expect":[{"exercise":"Dead Hang","sets":[{"n":3,"seconds":45,"bodyweight":true}]}],"set":"main"},{"id":"typo-25","group":"misspelled","note":"skul crushers 3x10 70","expect":[{"exercise":"Skull Crusher","sets":[{"n":3,"reps":10,"weight":70,"unit":"lb"}]}],"set":"main"},{"id":"typo-26","group":"misspelled","note":"latteral raises 3x15 20","expect":[{"exercise":"Lateral Raise","sets":[{"n":3,"reps":15,"weight":20,"unit":"lb"}]}],"set":"main"},{"id":"typo-27","group":"misspelled","note":"shrugz 3x12 315","expect":[{"exercise":"Shrug","sets":[{"n":3,"reps":12,"weight":315,"unit":"lb"}]}],"set":"main"},{"id":"typo-28","group":"misspelled","note":"fase pulls 3x15 40","expect":[{"exercise":"Face Pull","sets":[{"n":3,"reps":15,"weight":40,"unit":"lb"}]}],"set":"main"},{"id":"typo-29","group":"misspelled","note":"bulgarain split squats 3x8 50","expect":[{"exercise":"Bulgarian Split Squat","sets":[{"n":3,"reps":8,"weight":50,"unit":"lb"}]}],"set":"main"},{"id":"typo-30","group":"misspelled","note":"hip thursts 3x10 315","expect":[{"exercise":"Hip Thrust","sets":[{"n":3,"reps":10,"weight":315,"unit":"lb"}]}],"set":"main"},{"id":"typo-31","group":"misspelled","note":"powr clean 5x3 185","expect":[{"exercise":"Power Clean","sets":[{"n":5,"reps":3,"weight":185,"unit":"lb"}]}],"set":"main"},{"id":"typo-32","group":"misspelled","note":"goblit squat 3x12 70","expect":[{"exercise":"Goblet Squat","sets":[{"n":3,"reps":12,"weight":70,"unit":"lb"}]}],"set":"main"},{"id":"typo-33","group":"misspelled","note":"squat 3x5 315, bnech 3x5 225, dedlift 1x5 405","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":5,"weight":315,"unit":"lb"}]},{"exercise":"Bench Press","sets":[{"n":3,"reps":5,"weight":225,"unit":"lb"}]},{"exercise":"Deadlift","sets":[{"reps":5,"weight":405,"unit":"lb"}]}],"set":"main"},{"id":"typo-34","group":"misspelled","note":"deadlifft 1x3 455 then shurgs 3x10 225","expect":[{"exercise":"Deadlift","sets":[{"reps":3,"weight":455,"unit":"lb"}]},{"exercise":"Shrug","sets":[{"n":3,"reps":10,"weight":225,"unit":"lb"}]}],"set":"main"},{"id":"typo-35","group":"misspelled","note":"sqautt 5x5 275\nleg pres 4x12 450\nlegg curls 3x12 90","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":275,"unit":"lb"}]},{"exercise":"Leg Press","sets":[{"n":4,"reps":12,"weight":450,"unit":"lb"}]},{"exercise":"Leg Curl","sets":[{"n":3,"reps":12,"weight":90,"unit":"lb"}]}],"set":"main"},{"id":"typo-36","group":"misspelled","note":"hack squat 3x10 180","expect":[{"exercise":"Hack Squat","sets":[{"n":3,"reps":10,"weight":180,"unit":"lb"}]}],"set":"main"},{"id":"typo-37","group":"misspelled","note":"seal row 3x10 135","expect":[{"exercise":"Seal Row","sets":[{"n":3,"reps":10,"weight":135,"unit":"lb"}]}],"set":"main"},{"id":"typo-38","group":"misspelled","note":"landmine press 3x10 70","expect":[{"exercise":"Landmine Press","sets":[{"n":3,"reps":10,"weight":70,"unit":"lb"}]}],"set":"main"},{"id":"typo-39","group":"misspelled","note":"belt squat 3x10 135","expect":[{"exercise":"Belt Squat","sets":[{"n":3,"reps":10,"weight":135,"unit":"lb"}]}],"set":"main"},{"id":"detail-01","group":"workout details","note":"deadlift 3x5 405. 4/5 stars","expect":[{"exercise":"Deadlift","sets":[{"n":3,"reps":5,"weight":405,"unit":"lb"}]}],"session":{"rating":4},"set":"main"},{"id":"detail-02","group":"workout details","note":"bench 5x5 225\n5 stars","expect":[{"exercise":"Bench Press","sets":[{"n":5,"reps":5,"weight":225,"unit":"lb"}]}],"session":{"rating":5},"set":"main"},{"id":"detail-03","group":"workout details","note":"squat 5x5 275, rated it 3 out of 5","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":275,"unit":"lb"}]}],"session":{"rating":3},"set":"main"},{"id":"detail-04","group":"workout details","note":"★★★★☆ session\nsquat 3x5 315","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":5,"weight":315,"unit":"lb"}]}],"session":{"rating":4},"set":"main"},{"id":"detail-05","group":"workout details","note":"Heavy grip day\ncoc #1 x5 RH, x5 LH\nused chalk\nrating 4/5","expect":[{"exercise":"Gripper","sets":[{"reps":5,"level":"#1","side":"R"},{"reps":5,"level":"#1","side":"L"}]}],"session":{"title":"Heavy grip day","chalk":true,"rating":4},"set":"main"},{"id":"detail-06","group":"workout details","note":"took preworkout. deadlift 5x3 455","expect":[{"exercise":"Deadlift","sets":[{"n":5,"reps":3,"weight":455,"unit":"lb"}]}],"session":{"preworkout":true},"set":"main"},{"id":"detail-07","group":"workout details","note":"had a scoop of pre and a banana before. bench 3x8 185","expect":[{"exercise":"Bench Press","sets":[{"n":3,"reps":8,"weight":185,"unit":"lb"}]}],"session":{"preworkout":true,"food":true},"set":"main"},{"id":"detail-08","group":"workout details","note":"C4 before, squat 3x5 315","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":5,"weight":315,"unit":"lb"}]}],"session":{"preworkout":true},"set":"main"},{"id":"detail-09","group":"workout details","note":"ate 2 eggs and toast before. barbell rows 4x10 135","expect":[{"exercise":"Barbell Row","sets":[{"n":4,"reps":10,"weight":135,"unit":"lb"}]}],"session":{"food":true},"set":"main"},{"id":"detail-10","group":"workout details","note":"drank a monster and 1L water, squat 5x5 275","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":275,"unit":"lb"}]}],"session":{"food":true},"set":"main"},{"id":"detail-11","group":"workout details","note":"bench 3x5 225 with wrist wraps, squat 3x5 315 with knee sleeves","expect":[{"exercise":"Bench Press","sets":[{"n":3,"reps":5,"weight":225,"unit":"lb"}]},{"exercise":"Back Squat","sets":[{"n":3,"reps":5,"weight":315,"unit":"lb"}]}],"session":{"gear":["sleeves","wrist wraps"]},"set":"main"},{"id":"detail-12","group":"workout details","note":"bench 5x5 225, no chalk no straps","expect":[{"exercise":"Bench Press","sets":[{"n":5,"reps":5,"weight":225,"unit":"lb"}]}],"session":{},"set":"main"},{"id":"detail-13","group":"workout details","note":"deadlift 1x5 405, 1x5 425 grip rolled on the last one","expect":[{"exercise":"Deadlift","sets":[{"reps":5,"weight":405,"unit":"lb"},{"reps":5,"weight":425,"unit":"lb","formBreak":true}]}],"session":{},"set":"main"},{"id":"detail-14","group":"workout details","note":"squat 5x3 365 form broke down on the last set","expect":[{"exercise":"Back Squat","sets":[{"n":4,"reps":3,"weight":365,"unit":"lb"},{"reps":3,"weight":365,"unit":"lb","formBreak":true}]}],"session":{},"set":"main"},{"id":"detail-15","group":"workout details","note":"bench 4x6 185 slow negatives","expect":[{"exercise":"Bench Press","sets":[{"n":4,"reps":6,"weight":185,"unit":"lb","tempo":"eccentric"}]}],"session":{},"set":"main"},{"id":"detail-16","group":"workout details","note":"paused bench 3x3 205","expect":[{"exercise":"Bench Press","sets":[{"n":3,"reps":3,"weight":205,"unit":"lb","tempo":"paused"}]}],"session":{},"set":"main"},{"id":"detail-17","group":"workout details","note":"speed deadlift 8x2 315","expect":[{"exercise":"Deadlift","sets":[{"n":8,"reps":2,"weight":315,"unit":"lb","tempo":"explosive"}]}],"session":{},"set":"main"},{"id":"detail-18","group":"workout details","note":"bench 5x5 225, stopped early cause my elbow hurt","expect":[{"exercise":"Bench Press","sets":[{"n":5,"reps":5,"weight":225,"unit":"lb"}]}],"session":{"stoppedEarly":true,"stopReasons":["pain"],"hurt":[{"part":"elbow"}]},"set":"main"},{"id":"detail-19","group":"workout details","note":"squat 3x5 315 then called it, ran out of time","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":5,"weight":315,"unit":"lb"}]}],"session":{"stoppedEarly":true,"stopReasons":["time"]},"set":"main"},{"id":"detail-20","group":"workout details","note":"bench 2x5 225, too tired to finish the rest","expect":[{"exercise":"Bench Press","sets":[{"n":2,"reps":5,"weight":225,"unit":"lb"}]}],"session":{"stoppedEarly":true,"stopReasons":["tired"]},"set":"main"},{"id":"detail-21","group":"workout details","note":"gym was packed and no free racks so I bailed after deadlift 3x5 405","expect":[{"exercise":"Deadlift","sets":[{"n":3,"reps":5,"weight":405,"unit":"lb"}]}],"session":{"stoppedEarly":true,"stopReasons":["equipment"]},"set":"main"},{"id":"detail-22","group":"workout details","note":"hotel gym, different machines, dont count this. leg press 3x12 300","expect":[{"exercise":"Leg Press","sets":[{"n":3,"reps":12,"weight":300,"unit":"lb"}]}],"session":{"dontCount":true,"tags":["travel"]},"set":"main"},{"id":"detail-23","group":"workout details","note":"deload week, don't count for progress. squat 3x5 225","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":5,"weight":225,"unit":"lb"}]}],"session":{"dontCount":true},"set":"main"},{"id":"detail-24","group":"workout details","note":"night shift tonight, tired. bench 3x8 155","expect":[{"exercise":"Bench Press","sets":[{"n":3,"reps":8,"weight":155,"unit":"lb"}]}],"session":{"tags":["night shift"]},"set":"main"},{"id":"detail-25","group":"workout details","note":"comp prep day\nlog press 5x2 240\nyoke 3x50ft 700","expect":[{"exercise":"Log Press","sets":[{"n":5,"reps":2,"weight":240,"unit":"lb"}]},{"exercise":"Yoke","sets":[{"n":3,"weight":700,"unit":"lb","distance":50,"distanceUnit":"ft"}]}],"session":{"title":"comp prep day","tags":["comp prep"]},"set":"main"},{"id":"detail-26","group":"workout details","note":"12/13 push day\nbench 5x5 225\nohp 3x8 115\n4 stars, chalk + wrist wraps","expect":[{"exercise":"Bench Press","sets":[{"n":5,"reps":5,"weight":225,"unit":"lb"}]},{"exercise":"Overhead Press","sets":[{"n":3,"reps":8,"weight":115,"unit":"lb"}]}],"session":{"date":{"month":12,"day":13},"title":"push day","rating":4,"chalk":true,"gear":["wrist wraps"]},"set":"main"},{"id":"detail-27","group":"workout details","note":"farmers 3x50ft 200, left forearm tweaked","expect":[{"exercise":"Farmer's Walk","sets":[{"n":3,"weight":200,"unit":"lb","distance":50,"distanceUnit":"ft"}]}],"session":{"hurt":[{"part":"forearm","side":"L"}]},"set":"main"},{"id":"detail-28","group":"workout details","note":"gripper #2 x1 RH, x1 LH. right thumb hurts","expect":[{"exercise":"Gripper","sets":[{"reps":1,"level":"#2","side":"R"},{"reps":1,"level":"#2","side":"L"}]}],"session":{"hurt":[{"part":"thumb","side":"R"}]},"set":"main"},{"id":"detail-29","group":"workout details","note":"3/5 session, felt flat. bench 3x5 225","expect":[{"exercise":"Bench Press","sets":[{"n":3,"reps":5,"weight":225,"unit":"lb"}]}],"session":{"rating":3},"set":"main"},{"id":"detail-30","group":"workout details","note":"squat 5x5 275 felt sore from yesterday","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":275,"unit":"lb"}]}],"session":{},"set":"main"},{"id":"h-01","group":"barbell","note":"Deadlift: 315x5, 365x3, 405x1, 405x1","expect":[{"exercise":"Deadlift","sets":[{"reps":5,"weight":315,"unit":"lb"},{"reps":3,"weight":365,"unit":"lb"},{"n":2,"reps":1,"weight":405,"unit":"lb"}]}],"set":"holdout"},{"id":"h-02","group":"barbell","note":"back squat 4 sets x 6 reps @ 245","expect":[{"exercise":"Back Squat","sets":[{"n":4,"reps":6,"weight":245,"unit":"lb"}]}],"set":"holdout"},{"id":"h-03","group":"barbell","note":"bench 3x5 at 205, rpe 7","expect":[{"exercise":"Bench Press","sets":[{"n":3,"reps":5,"weight":205,"unit":"lb","rpe":7}]}],"set":"holdout"},{"id":"h-04","group":"barbell","note":"Overhead press 135 x 5 x 5","expect":[{"exercise":"Overhead Press","sets":[{"n":5,"reps":5,"weight":135,"unit":"lb"}]}],"set":"holdout"},{"id":"h-05","group":"barbell","note":"deadlift 230kg single","expect":[{"exercise":"Deadlift","sets":[{"reps":1,"weight":230,"unit":"kg"}]}],"set":"holdout"},{"id":"h-06","group":"barbell","note":"squats - 3 plates for 5","expect":[{"exercise":"Back Squat","sets":[{"reps":5,"weight":315,"unit":"lb"}]}],"set":"holdout"},{"id":"h-07","group":"barbell","note":"bench 185x10, 205x8, 225x6, 245x4","expect":[{"exercise":"Bench Press","sets":[{"reps":10,"weight":185,"unit":"lb"},{"reps":8,"weight":205,"unit":"lb"},{"reps":6,"weight":225,"unit":"lb"},{"reps":4,"weight":245,"unit":"lb"}]}],"set":"holdout"},{"id":"h-08","group":"barbell","note":"rows 135 4x12","expect":[{"exercise":"Barbell Row","sets":[{"n":4,"reps":12,"weight":135,"unit":"lb"}]}],"set":"holdout"},{"id":"h-09","group":"barbell","note":"front squats 3x3 @ 100 kg","expect":[{"exercise":"Front Squat","sets":[{"n":3,"reps":3,"weight":100,"unit":"kg"}]}],"set":"holdout"},{"id":"h-10","group":"barbell","note":"deficit deadlift 3x5 315","expect":[{"exercise":"Deficit Deadlift","sets":[{"n":3,"reps":5,"weight":315,"unit":"lb"}]}],"set":"holdout"},{"id":"h-11","group":"barbell","note":"squat 275 x 8, 8, 6","expect":[{"exercise":"Back Squat","sets":[{"n":2,"reps":8,"weight":275,"unit":"lb"},{"reps":6,"weight":275,"unit":"lb"}]}],"set":"holdout"},{"id":"h-12","group":"barbell","note":"bench 5x3 @ 225 rest 2 min","expect":[{"exercise":"Bench Press","sets":[{"n":5,"reps":3,"weight":225,"unit":"lb","rest":120}]}],"set":"holdout"},{"id":"h-13","group":"barbell","note":"deadlift 405 x 2, missed 3rd","expect":[{"exercise":"Deadlift","sets":[{"reps":2,"weight":405,"unit":"lb","failed":true}]}],"set":"holdout"},{"id":"h-14","group":"barbell","note":"Bench PR 275x1!","expect":[{"exercise":"Bench Press","sets":[{"reps":1,"weight":275,"unit":"lb","pr":true}]}],"set":"holdout"},{"id":"h-15","group":"barbell","note":"squat 3 x 10 @ 60kg","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":10,"weight":60,"unit":"kg"}]}],"set":"holdout"},{"id":"h-16","group":"accessories","note":"weighted pull ups +45 3x5","expect":[{"exercise":"Weighted Pull-Up","sets":[{"n":3,"reps":5,"weight":45,"unit":"lb","bodyweight":true}]}],"set":"holdout"},{"id":"h-17","group":"accessories","note":"chin ups 10, 8, 7","expect":[{"exercise":"Chin-Up","sets":[{"reps":10,"bodyweight":true},{"reps":8,"bodyweight":true},{"reps":7,"bodyweight":true}]}],"set":"holdout"},{"id":"h-18","group":"accessories","note":"db rows 3x12 70s each arm","expect":[{"exercise":"Dumbbell Row","sets":[{"n":3,"reps":12,"weight":70,"unit":"lb","side":"each"}]}],"set":"holdout"},{"id":"h-19","group":"accessories","note":"lateral raises 4x15 20s","expect":[{"exercise":"Lateral Raise","sets":[{"n":4,"reps":15,"weight":20,"unit":"lb"}]}],"set":"holdout"},{"id":"h-20","group":"accessories","note":"leg press 6 plates 3x12","expect":[{"exercise":"Leg Press","sets":[{"n":3,"reps":12,"weight":585,"unit":"lb"}]}],"set":"holdout"},{"id":"h-21","group":"accessories","note":"tricep pushdowns 3x15 60","expect":[{"exercise":"Triceps Pushdown","sets":[{"n":3,"reps":15,"weight":60,"unit":"lb"}]}],"set":"holdout"},{"id":"h-22","group":"accessories","note":"side plank 3x45s each side","expect":[{"exercise":"Plank","sets":[{"n":3,"seconds":45,"side":"each","bodyweight":true}]}],"set":"holdout"},{"id":"h-23","group":"accessories","note":"goblet squat 3x10 53lb","expect":[{"exercise":"Goblet Squat","sets":[{"n":3,"reps":10,"weight":53,"unit":"lb"}]}],"set":"holdout"},{"id":"h-24","group":"accessories","note":"kettlebell swings 100 reps 32kg","expect":[{"exercise":"Kettlebell Swing","sets":[{"reps":100,"weight":32,"unit":"kg"}]}],"set":"holdout"},{"id":"h-25","group":"accessories","note":"dips +90 x 5, x5, x4","expect":[{"exercise":"Dip","sets":[{"n":2,"reps":5,"weight":90,"unit":"lb","bodyweight":true},{"reps":4,"weight":90,"unit":"lb","bodyweight":true}]}],"set":"holdout"},{"id":"h-26","group":"grip","note":"CoC #1.5 x4 RH, x2 LH","expect":[{"exercise":"Gripper","sets":[{"reps":4,"level":"#1.5","side":"R"},{"reps":2,"level":"#1.5","side":"L"}]}],"set":"holdout"},{"id":"h-27","group":"grip","note":"gripper #3 attempt left hand, no close","expect":[{"exercise":"Gripper","sets":[{"level":"#3","side":"L","failed":true}]}],"set":"holdout"},{"id":"h-28","group":"grip","note":"coc trainer 2x20 both hands","expect":[{"exercise":"Gripper","sets":[{"n":2,"reps":20,"level":"Trainer","side":"both"}]}],"set":"holdout"},{"id":"h-29","group":"grip","note":"dead hangs 3 x 45 sec","expect":[{"exercise":"Dead Hang","sets":[{"n":3,"seconds":45,"bodyweight":true}]}],"set":"holdout"},{"id":"h-30","group":"grip","note":"one arm hang 25s R, 20s L","expect":[{"exercise":"One-Arm Hang","sets":[{"seconds":25,"side":"R","bodyweight":true},{"seconds":20,"side":"L","bodyweight":true}]}],"set":"holdout"},{"id":"h-31","group":"grip","note":"plate pinch 2x25 for 45s","expect":[{"exercise":"Plate Pinch","sets":[{"weight":50,"unit":"lb","seconds":45}]}],"set":"holdout"},{"id":"h-32","group":"grip","note":"axle hold 315 for 30s","expect":[{"exercise":"Thick Bar Hold","sets":[{"weight":315,"unit":"lb","seconds":30}]}],"set":"holdout"},{"id":"h-33","group":"grip","note":"hub lift 35lb RH x2","expect":[{"exercise":"Hub Lift","sets":[{"reps":2,"weight":35,"unit":"lb","side":"R"}]}],"set":"holdout"},{"id":"h-34","group":"grip","note":"wrist roller 25 lb x 2 trips","expect":[{"exercise":"Wrist Roller","sets":[{"n":2,"weight":25,"unit":"lb"}]}],"set":"holdout"},{"id":"h-35","group":"grip","note":"farmers hold 225 each hand 45 sec","expect":[{"exercise":"Farmer's Hold","sets":[{"weight":225,"unit":"lb","seconds":45,"side":"each"}]}],"set":"holdout"},{"id":"h-36","group":"grip","note":"pinch block 45lb 3 x 15s","expect":[{"exercise":"Pinch Block","sets":[{"n":3,"weight":45,"unit":"lb","seconds":15}]}],"set":"holdout"},{"id":"h-37","group":"grip","note":"fat grip curls 3x10 75","expect":[{"exercise":"Fat Grip Curl","sets":[{"n":3,"reps":10,"weight":75,"unit":"lb"}]}],"set":"holdout"},{"id":"h-38","group":"grip","note":"rolling thunder 120lb x1 right","expect":[{"exercise":"Rolling Thunder","sets":[{"reps":1,"weight":120,"unit":"lb","side":"R"}]}],"set":"holdout"},{"id":"h-39","group":"grip","note":"hangboard 20mm edge 7 x 10s","expect":[{"exercise":"Hangboard","sets":[{"n":7,"seconds":10,"bodyweight":true}]}],"set":"holdout"},{"id":"h-40","group":"grip","note":"blob 40lb x 3 lh","expect":[{"exercise":"Blob Lift","sets":[{"reps":3,"weight":40,"unit":"lb","side":"L"}]}],"set":"holdout"},{"id":"h-41","group":"strongman","note":"log 3x5 @ 160, 2x3 @ 200","expect":[{"exercise":"Log Press","sets":[{"n":3,"reps":5,"weight":160,"unit":"lb"},{"n":2,"reps":3,"weight":200,"unit":"lb"}]}],"set":"holdout"},{"id":"h-42","group":"strongman","note":"yoke 500lb 4 x 60ft","expect":[{"exercise":"Yoke","sets":[{"n":4,"weight":500,"unit":"lb","distance":60,"distanceUnit":"ft"}]}],"set":"holdout"},{"id":"h-43","group":"strongman","note":"farmers walk 2x30m 80kg/hand","expect":[{"exercise":"Farmer's Walk","sets":[{"n":2,"weight":80,"unit":"kg","distance":30,"distanceUnit":"m","side":"each"}]}],"set":"holdout"},{"id":"h-44","group":"strongman","note":"atlas stone 220 x 6","expect":[{"exercise":"Atlas Stone","sets":[{"reps":6,"weight":220,"unit":"lb"}]}],"set":"holdout"},{"id":"h-45","group":"strongman","note":"sandbag carry 150 lb 3 x 50 yd","expect":[{"exercise":"Sandbag Carry","sets":[{"n":3,"weight":150,"unit":"lb","distance":50,"distanceUnit":"yd"}]}],"set":"holdout"},{"id":"h-46","group":"strongman","note":"axle deadlift 405 x 2 straps","expect":[{"exercise":"Axle Deadlift","sets":[{"reps":2,"weight":405,"unit":"lb"}]}],"set":"holdout"},{"id":"h-47","group":"strongman","note":"keg toss 3 x 1 @ 33lb","expect":[{"exercise":"Keg Toss","sets":[{"n":3,"reps":1,"weight":33,"unit":"lb"}]}],"set":"holdout"},{"id":"h-48","group":"strongman","note":"sled push 4x20m 270","expect":[{"exercise":"Sled Push","sets":[{"n":4,"weight":270,"unit":"lb","distance":20,"distanceUnit":"m"}]}],"set":"holdout"},{"id":"h-49","group":"full notes","note":"Pull day\nDeadlift 3x3 455\nPull ups 4x8\nCoC #1 x6 R, x5 L\nDead hang 1:10","expect":[{"exercise":"Deadlift","sets":[{"n":3,"reps":3,"weight":455,"unit":"lb"}]},{"exercise":"Pull-Up","sets":[{"n":4,"reps":8,"bodyweight":true}]},{"exercise":"Gripper","sets":[{"reps":6,"level":"#1","side":"R"},{"reps":5,"level":"#1","side":"L"}]},{"exercise":"Dead Hang","sets":[{"seconds":70,"bodyweight":true}]}],"session":{"title":"Pull day"},"set":"holdout"},{"id":"h-50","group":"full notes","note":"bench 225 5x5; dips 3x10; curls 3x12 at 70","expect":[{"exercise":"Bench Press","sets":[{"n":5,"reps":5,"weight":225,"unit":"lb"}]},{"exercise":"Dip","sets":[{"n":3,"reps":10,"bodyweight":true}]},{"exercise":"Barbell Curl","sets":[{"n":3,"reps":12,"weight":70,"unit":"lb"}]}],"set":"holdout"},{"id":"h-51","group":"full notes","note":"Squat 140kg 5x3. Then RDL 100kg 3x8.","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":3,"weight":140,"unit":"kg"}]},{"exercise":"Romanian Deadlift","sets":[{"n":3,"reps":8,"weight":100,"unit":"kg"}]}],"set":"holdout"},{"id":"h-52","group":"full notes","note":"medley: yoke 600 50ft then farmers 200/hand 50ft","expect":[{"exercise":"Yoke","sets":[{"weight":600,"unit":"lb","distance":50,"distanceUnit":"ft"}]},{"exercise":"Farmer's Walk","sets":[{"weight":200,"unit":"lb","distance":50,"distanceUnit":"ft","side":"each"}]}],"set":"holdout"},{"id":"h-53","group":"full notes","note":"Bench\n- 135x10\n- 185x5\n- 205x3x3","expect":[{"exercise":"Bench Press","sets":[{"reps":10,"weight":135,"unit":"lb"},{"reps":5,"weight":185,"unit":"lb"},{"n":3,"reps":3,"weight":205,"unit":"lb"}]}],"set":"holdout"},{"id":"h-54","group":"full notes","note":"grip: coc #1 x3 rh. pinch 45 x 20s. hub 25 x 2 lh","expect":[{"exercise":"Gripper","sets":[{"reps":3,"level":"#1","side":"R"}]},{"exercise":"Plate Pinch","sets":[{"weight":45,"unit":"lb","seconds":20}]},{"exercise":"Hub Lift","sets":[{"reps":2,"weight":25,"unit":"lb","side":"L"}]}],"set":"holdout"},{"id":"h-55","group":"misspelled","note":"sqaut 5x5 275","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":275,"unit":"lb"}]}],"set":"holdout"},{"id":"h-56","group":"misspelled","note":"dedlift 3x3 455","expect":[{"exercise":"Deadlift","sets":[{"n":3,"reps":3,"weight":455,"unit":"lb"}]}],"set":"holdout"},{"id":"h-57","group":"misspelled","note":"ovrhead pres 3x8 115","expect":[{"exercise":"Overhead Press","sets":[{"n":3,"reps":8,"weight":115,"unit":"lb"}]}],"set":"holdout"},{"id":"h-58","group":"misspelled","note":"romanain deadlift 3x10 185","expect":[{"exercise":"Romanian Deadlift","sets":[{"n":3,"reps":10,"weight":185,"unit":"lb"}]}],"set":"holdout"},{"id":"h-59","group":"misspelled","note":"lat pulldwn 3x12 140","expect":[{"exercise":"Lat Pulldown","sets":[{"n":3,"reps":12,"weight":140,"unit":"lb"}]}],"set":"holdout"},{"id":"h-60","group":"misspelled","note":"hamer curls 3x10 35","expect":[{"exercise":"Hammer Curl","sets":[{"n":3,"reps":10,"weight":35,"unit":"lb"}]}],"set":"holdout"},{"id":"h-61","group":"misspelled","note":"farmers wlak 3x50ft 225","expect":[{"exercise":"Farmer's Walk","sets":[{"n":3,"weight":225,"unit":"lb","distance":50,"distanceUnit":"ft"}]}],"set":"holdout"},{"id":"h-62","group":"misspelled","note":"atlus stone 5x1 250","expect":[{"exercise":"Atlas Stone","sets":[{"n":5,"reps":1,"weight":250,"unit":"lb"}]}],"set":"holdout"},{"id":"h-63","group":"misspelled","note":"grippr #1.5 x4 rh","expect":[{"exercise":"Gripper","sets":[{"reps":4,"level":"#1.5","side":"R"}]}],"set":"holdout"},{"id":"h-64","group":"misspelled","note":"benhc 5x5 225, squt 5x5 275","expect":[{"exercise":"Bench Press","sets":[{"n":5,"reps":5,"weight":225,"unit":"lb"}]},{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":275,"unit":"lb"}]}],"set":"holdout"},{"id":"h-65","group":"workout details","note":"bench 3x5 225\n4 stars, used chalk","expect":[{"exercise":"Bench Press","sets":[{"n":3,"reps":5,"weight":225,"unit":"lb"}]}],"session":{"rating":4,"chalk":true},"set":"holdout"},{"id":"h-66","group":"workout details","note":"squat 5x5 275. rated it a 2, felt weak","expect":[{"exercise":"Back Squat","sets":[{"n":5,"reps":5,"weight":275,"unit":"lb"}]}],"session":{"rating":2},"set":"holdout"},{"id":"h-67","group":"workout details","note":"had preworkout, deadlift 3x5 405","expect":[{"exercise":"Deadlift","sets":[{"n":3,"reps":5,"weight":405,"unit":"lb"}]}],"session":{"preworkout":true},"set":"holdout"},{"id":"h-68","group":"workout details","note":"ate a bagel before. ohp 3x8 115","expect":[{"exercise":"Overhead Press","sets":[{"n":3,"reps":8,"weight":115,"unit":"lb"}]}],"session":{"food":true},"set":"holdout"},{"id":"h-69","group":"workout details","note":"Upper day\nbench 4x8 185\nrows 4x10 155","expect":[{"exercise":"Bench Press","sets":[{"n":4,"reps":8,"weight":185,"unit":"lb"}]},{"exercise":"Barbell Row","sets":[{"n":4,"reps":10,"weight":155,"unit":"lb"}]}],"session":{"title":"Upper day"},"set":"holdout"},{"id":"h-70","group":"workout details","note":"leg press 3x12 360, left early had to go to work","expect":[{"exercise":"Leg Press","sets":[{"n":3,"reps":12,"weight":360,"unit":"lb"}]}],"session":{"stoppedEarly":true,"stopReasons":["time"]},"set":"holdout"},{"id":"h-71","group":"workout details","note":"pull ups 3x8, right shoulder was aching","expect":[{"exercise":"Pull-Up","sets":[{"n":3,"reps":8,"bodyweight":true}]}],"session":{"hurt":[{"part":"shoulder","side":"R"}]},"set":"holdout"},{"id":"h-72","group":"workout details","note":"deadlift 1x5 455 back rounded on the last one","expect":[{"exercise":"Deadlift","sets":[{"reps":5,"weight":455,"unit":"lb","formBreak":true}]}],"set":"holdout"},{"id":"h-73","group":"workout details","note":"pause squats 3x3 275","expect":[{"exercise":"Back Squat","sets":[{"n":3,"reps":3,"weight":275,"unit":"lb","tempo":"paused"}]}],"set":"holdout"},{"id":"h-74","group":"workout details","note":"traveling, hotel gym. db bench 3x10 70, dont count it","expect":[{"exercise":"Dumbbell Bench Press","sets":[{"n":3,"reps":10,"weight":70,"unit":"lb"}]}],"session":{"dontCount":true,"tags":["travel"]},"set":"holdout"}];
 </script>
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const FIELDS = ['reps', 'weight', 'unit', 'bodyweight', 'level', 'seconds', 'distance', 'distanceUnit',
-    'side', 'rpe', 'rir', 'rest', 'tempo', 'warmup', 'failed', 'amrap', 'pr'];
+    'side', 'rpe', 'rir', 'rest', 'tempo', 'warmup', 'failed', 'amrap', 'pr', 'formBreak'];
   const LABEL = { reps: 'reps', weight: 'weight', unit: 'unit', bodyweight: 'body weight', level: 'gripper level', seconds: 'time',
     distance: 'distance', distanceUnit: 'distance unit', side: 'side', rpe: 'RPE', rir: 'RIR', rest: 'rest', tempo: 'tempo',
-    warmup: 'warm-up', failed: 'missed', amrap: 'AMRAP', pr: 'PR' };
+    warmup: 'warm-up', failed: 'missed', amrap: 'AMRAP', pr: 'PR', formBreak: 'form broke' };
+  const DETAIL_LABEL = { title: 'title', date: 'date', rating: 'star rating', chalk: 'chalk', preworkout: 'pre-workout', food: 'food',
+    gear: 'gear', stoppedEarly: 'stopped early', stopReasons: 'why it stopped', dontCount: "don't count for progress", tags: 'tags', hurt: 'what hurt' };
+  const SIDE = { R: 'right', L: 'left' };
+
+  // The workout details as plain text, one line each, so they can be shown and compared.
+  function detailFacts(s = {}) {
+    const o = {};
+    const list = (a) => [...a].map(String).sort().join(', ');
+    if (s.title) o.title = String(s.title).trim();
+    if (s.date) o.date = [s.date.month, s.date.day, s.date.year].filter((x) => x != null).join('/');
+    if (s.rating) o.rating = '★'.repeat(s.rating) + '☆'.repeat(Math.max(0, 5 - s.rating)) + ` (${s.rating} of 5)`;
+    for (const k of ['chalk', 'preworkout', 'stoppedEarly', 'dontCount']) if (s[k]) o[k] = 'yes';
+    if (s.food) o.food = s.food === true ? 'yes' : String(s.food);
+    if (s.gear?.length) o.gear = list(s.gear);
+    if (s.stopReasons?.length) o.stopReasons = list(s.stopReasons);
+    if (s.tags?.length) o.tags = list(s.tags);
+    if (s.hurt?.length) o.hurt = list(s.hurt.map((h) => `${h.side ? SIDE[h.side] + ' ' : ''}${h.part}`));
+    return o;
+  }
 
   // ---------- reading a note ----------
   const parse = (text, unit) => window.WNP.parseNote(text, { unit });
@@ -1325,7 +1749,7 @@ const TESTS = [{"id":"bb-01","group":"barbell","note":"deadlift 3x5 @ 405, grip 
     dist: (s) => s.distance != null ? `${s.distance} ${s.distanceUnit}` : '',
     extra: (s) => [s.side && ({ R: 'right', L: 'left', each: 'each side', both: 'both hands' }[s.side] || s.side), s.rpe != null && `RPE ${s.rpe}`,
       s.rir != null && `${s.rir} RIR`, s.rest != null && `rest ${s.rest}s`, s.tempo && `tempo ${s.tempo}`, s.warmup && 'warm-up',
-      s.amrap && 'AMRAP', s.failed && 'missed', s.pr && 'PR'].filter(Boolean).join(', '),
+      s.amrap && 'AMRAP', s.failed && 'missed', s.pr && 'PR', s.formBreak && 'form broke'].filter(Boolean).join(', '),
   };
   const show = (v) => v === true ? 'yes' : v == null ? '(none)' : String(v);
 
@@ -1342,6 +1766,8 @@ const TESTS = [{"id":"bb-01","group":"barbell","note":"deadlift 3x5 @ 405, grip 
         ${e.sets.length ? `<table><tr><th>Set</th><th>Load</th><th>Work</th>${hasDist ? '<th>Distance</th>' : ''}<th>Details</th></tr>${rows}</table>` : '<div class="note">No sets found.</div>'}
         ${e.note ? `<div class="note">Note: ${esc(e.note)}</div>` : ''}${e.gear ? `<div class="note">Gear: ${esc(e.gear.join(', '))}</div>` : ''}</div>`;
     });
+    const facts = detailFacts(res.session);
+    if (Object.keys(facts).length) parts.unshift(`<div class="entry" style="border-left-color:var(--gold)"><span class="name">Workout details</span><table>${Object.entries(facts).map(([k, v]) => `<tr><td>${esc(DETAIL_LABEL[k])}</td><td>${esc(v)}</td></tr>`).join('')}</table></div>`);
     if (res.notes.length) parts.push(`<div class="entry" style="border-left-color:var(--line)"><span class="name">Other notes</span><div class="note">${res.notes.map(esc).join('<br>')}</div></div>`);
     return parts.join('') || '<p class="muted" style="margin-top:12px">Nothing to read yet. Try "deadlift 3x5 @ 405".</p>';
   }
@@ -1376,6 +1802,16 @@ const TESTS = [{"id":"bb-01","group":"barbell","note":"deadlift 3x5 @ 405, grip 
           else if (sa[j] && sb[j]) diffs.push(`${label}, set ${j + 1}: ${LABEL[f]} should be ${show(x[f])}, it read ${show(y[f])}`);
         }
       }
+    }
+    // Workout details. Food is free text, so only whether some was found is checked.
+    const fa = detailFacts(test.session), fb = detailFacts(res.session);
+    if (fa.food) fa.food = 'yes';
+    if (fb.food) fb.food = 'yes';
+    for (const k of new Set([...Object.keys(fa), ...Object.keys(fb)])) {
+      checks++;
+      const x = k === 'title' ? fa[k]?.toLowerCase() : fa[k], y = k === 'title' ? fb[k]?.toLowerCase() : fb[k];
+      if (x === y) right++;
+      else diffs.push(`Workout details: ${DETAIL_LABEL[k]} should be ${show(fa[k])}, it read ${show(fb[k])}`);
     }
     return { checks, right, exact: checks === right, diffs };
   }
@@ -1430,7 +1866,8 @@ const TESTS = [{"id":"bb-01","group":"barbell","note":"deadlift 3x5 @ 405, grip 
     if (!text) return;
     const r = getReports();
     r.unshift({ saved: new Date().toISOString(), note: text, unit: $('kg').checked ? 'kg' : 'lb', shouldBe: $('fbtext').value.trim(),
-      example: current ? current.id : null, parserRead: lastRes ? lastRes.entries.map((e) => ({ exercise: e.exercise, sets: e.sets, note: e.note })) : [] });
+      example: current ? current.id : null, parserRead: lastRes ? lastRes.entries.map((e) => ({ exercise: e.exercise, sets: e.sets, note: e.note })) : [],
+      detailsRead: lastRes ? lastRes.session : {} });
     setReports(r);
     $('fbform').hidden = true;
     $('thanks').textContent = 'Saved. It is in Saved reports below.';
