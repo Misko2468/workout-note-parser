@@ -164,5 +164,27 @@
   {"id": "h-151", "group": "gym slang", "note": "deadlift 4 plates for a triple", "expect": [{"exercise": "Deadlift", "sets": [{"weight": 405, "unit": "lb", "reps": 3}]}]},
   {"id": "h-152", "group": "gym slang", "note": "log 2 hundy for 5 doubles", "expect": [{"exercise": "Log Press", "sets": [{"n": 5, "weight": 200, "unit": "lb", "reps": 2}]}]},
   {"id": "h-153", "group": "gym slang", "note": "bench 2 plates + 5 x3", "expect": [{"exercise": "Bench Press", "sets": [{"weight": 235, "unit": "lb", "reps": 3}]}]},
-  {"id": "h-154", "group": "gym slang", "note": "squat 405 double", "expect": [{"exercise": "Back Squat", "sets": [{"weight": 405, "unit": "lb", "reps": 2}]}]}
+  {"id": "h-154", "group": "gym slang", "note": "squat 405 double", "expect": [{"exercise": "Back Squat", "sets": [{"weight": 405, "unit": "lb", "reps": 2}]}]},
+
+  {"id": "h-155", "group": "kilos", "note": "squat 120kg 3x5", "expect": [{"exercise": "Back Squat", "sets": [{"n": 3, "reps": 5, "weight": 120, "unit": "kg"}]}]},
+  {"id": "h-156", "group": "kilos", "note": "bench 85k 4x6", "expect": [{"exercise": "Bench Press", "sets": [{"n": 4, "reps": 6, "weight": 85, "unit": "kg"}]}]},
+  {"id": "h-157", "group": "kilos", "note": "deadlift 5x3 160 kilograms", "expect": [{"exercise": "Deadlift", "sets": [{"n": 5, "reps": 3, "weight": 160, "unit": "kg"}]}]},
+  {"id": "h-158", "group": "kilos", "note": "ohp 40x8 45x6 50x4 kgs", "expect": [{"exercise": "Overhead Press", "sets": [{"reps": 8, "weight": 40, "unit": "kg"}, {"reps": 6, "weight": 45, "unit": "kg"}, {"reps": 4, "weight": 50, "unit": "kg"}]}]},
+  {"id": "h-159", "group": "kilos", "note": "squat plate and a 20 x5", "unit": "kg", "expect": [{"exercise": "Back Squat", "sets": [{"reps": 5, "weight": 100, "unit": "kg"}]}]},
+  {"id": "h-160", "group": "kilos", "note": "bench 1 plate x10", "unit": "kg", "expect": [{"exercise": "Bench Press", "sets": [{"reps": 10, "weight": 60, "unit": "kg"}]}]},
+  {"id": "h-161", "group": "kilos", "note": "pull ups 4x6 +15kg", "expect": [{"exercise": "Pull-Up", "sets": [{"n": 4, "reps": 6, "weight": 15, "bodyweight": true, "unit": "kg"}]}]},
+  {"id": "h-162", "group": "kilos", "note": "kb swing 10x10 32 kilo", "expect": [{"exercise": "Kettlebell Swing", "sets": [{"n": 10, "reps": 10, "weight": 32, "unit": "kg"}]}]},
+  {"id": "h-163", "group": "kilos", "note": "farmers walk 4x25m 90kg each hand", "expect": [{"exercise": "Farmer's Walk", "sets": [{"n": 4, "distance": 25, "distanceUnit": "m", "weight": 90, "side": "each", "unit": "kg"}]}]},
+  {"id": "h-164", "group": "kilos", "note": "rdl 3x10 @ 90 kilos", "expect": [{"exercise": "Romanian Deadlift", "sets": [{"n": 3, "reps": 10, "weight": 90, "unit": "kg"}]}]},
+
+  {"id": "h-165", "group": "spanish", "note": "sentadillas 4 series de 8 con 80 kilos", "expect": [{"exercise": "Back Squat", "sets": [{"n": 4, "reps": 8, "weight": 80, "unit": "kg"}]}]},
+  {"id": "h-166", "group": "spanish", "note": "press banca 5x5 90 kg", "expect": [{"exercise": "Bench Press", "sets": [{"n": 5, "reps": 5, "weight": 90, "unit": "kg"}]}]},
+  {"id": "h-167", "group": "spanish", "note": "peso muerto 3 series de 3 con 170kg", "expect": [{"exercise": "Deadlift", "sets": [{"n": 3, "reps": 3, "weight": 170, "unit": "kg"}]}]},
+  {"id": "h-168", "group": "spanish", "note": "dominadas cuatro series de ocho", "expect": [{"exercise": "Pull-Up", "sets": [{"n": 4, "reps": 8, "bodyweight": true}]}]},
+  {"id": "h-169", "group": "spanish", "note": "remo con mancuerna 3x12 30kg cada brazo", "expect": [{"exercise": "Dumbbell Row", "sets": [{"n": 3, "reps": 12, "weight": 30, "side": "each", "unit": "kg"}]}]},
+  {"id": "h-170", "group": "spanish", "note": "plancha 3 series de 60 segundos", "expect": [{"exercise": "Plank", "sets": [{"n": 3, "seconds": 60, "bodyweight": true}]}]},
+  {"id": "h-171", "group": "spanish", "note": "fondos 3x15", "expect": [{"exercise": "Dip", "sets": [{"n": 3, "reps": 15, "bodyweight": true}]}]},
+  {"id": "h-172", "group": "spanish", "note": "sentadilla frontal 4x5 70kg", "expect": [{"exercise": "Front Squat", "sets": [{"n": 4, "reps": 5, "weight": 70, "unit": "kg"}]}]},
+  {"id": "h-173", "group": "spanish", "note": "Press Militar 3x8 35 kilos", "expect": [{"exercise": "Overhead Press", "sets": [{"n": 3, "reps": 8, "weight": 35, "unit": "kg"}]}]},
+  {"id": "h-174", "group": "spanish", "note": "hip thrust 4x10 100kg\nzancadas 3x10 por pierna 16kg", "expect": [{"exercise": "Hip Thrust", "sets": [{"n": 4, "reps": 10, "weight": 100, "unit": "kg"}]}, {"exercise": "Lunge", "sets": [{"n": 3, "reps": 10, "weight": 16, "side": "each", "unit": "kg"}]}]}
 ]
