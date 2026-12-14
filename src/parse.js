@@ -395,6 +395,15 @@ function hasLoad(s) { return s.weight != null || s.level != null || s.bw || s.we
 function finish(items, notes, gear, ex, ctx) {
   const kind = ex?.kind || 'reps';
 
+  // "plate pinch 3x30s 2x25": a load written after the sets on its own belongs to them.
+  for (let p = 1; p < items.length; p++) {
+    const s = items[p];
+    const keys = Object.keys(s).filter((k) => !['type', 'chunk', 'weight', 'unit'].includes(k));
+    if (s.type !== 'scheme' || s.weight == null || keys.length) continue;
+    const prev = items.slice(0, p).reverse().find((x) => x.type === 'scheme');
+    if (prev && prev.chunk === s.chunk && !hasLoad(prev)) items[p] = { type: 'weight', chunk: s.chunk, weight: s.weight, unit: s.unit };
+  }
+
   // 1. Put each weight on the sets it belongs to: "3x5 @ 405" (before) or "405 3x5" (after).
   for (let p = 0; p < items.length; p++) {
     const w = items[p];
@@ -574,6 +583,66 @@ const GRIPPER = buildIndex().exercises.find((e) => e.name === 'Gripper');
 const DATE_ANYWHERE = /\b(?:0?[1-9]|1[0-2])[/.](?:0?[1-9]|[12]\d|3[01])(?:[/.](?:\d{2}|\d{4}))?\b/g;
 
 /**
+ * Adds exercise names typed with typos to the names found in a line:
+ * "squat 3x5 315, bnech 3x5 225" (a misspelled name in front of numbers), and
+ * "barbel rows" / "lgo press" (a misspelled word in front of a name we know,
+ * which would otherwise read as a different lift called "Barbel Row").
+ */
+function withTypos(text, mentions, index, fuzzy) {
+  const tokens = tokenize(text);
+  const out = [...mentions];
+  const inMention = (pos) => mentions.some((m) => pos >= m.start && pos < m.end);
+  // "pulls" and "presses" are also read as counts ("3 pulls"), but in front of numbers they can be part of a name.
+  const isWord = (t) => t && (t.type === 'WORD' || t.type === 'REPSW') && /[a-z]{2,}/i.test(t.raw);
+  const nameWord = (t) => isWord(t) && !NOT_A_NAME.has(t.raw.toLowerCase().replace(/[^a-z']/g, ''));
+
+  // Words that sit right in front of a known name: try them together with it.
+  for (const m of mentions) {
+    const before = tokens.filter((t) => t.end <= m.start);
+    const run = [];
+    for (let k = before.length - 1; k >= 0 && run.length < 2; k--) {
+      const t = before[k];
+      const next = run[0] || { start: m.start };
+      if (!nameWord(t) || !/^\s+$/.test(text.slice(t.end, next.start))) break;
+      run.unshift(t);
+    }
+    for (let n = run.length; n >= 1; n--) {
+      const start = run[run.length - n].start;
+      const guess = fuzzy(text.slice(start, m.end), index);
+      if (guess) {
+        out[out.indexOf(m)] = { exercise: { ...guess.exercise, fuzzy: true }, alias: guess.alias, start, end: m.end, text: text.slice(start, m.end) };
+        break;
+      }
+    }
+  }
+
+  // Unknown words right before numbers, at the start of the line or after a comma: maybe a misspelled name.
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    if (!['NUM', 'LEVEL', 'PLATES'].includes(t.type)) continue;
+    const run = [];
+    for (let k = i - 1; k >= 0 && run.length < 3; k--) {
+      if (!nameWord(tokens[k]) || inMention(tokens[k].start)) break;
+      run.unshift(tokens[k]);
+    }
+    if (!run.length) continue;
+    const before = tokens[tokens.indexOf(run[0]) - 1];
+    if (before && before.type !== 'SEP') continue;
+    if (out.some((m) => m.start < run[run.length - 1].end && m.end > run[0].start)) continue;
+    for (let n = run.length; n >= 1; n--) {
+      const start = run[run.length - n].start;
+      const end = run[run.length - 1].end;
+      const guess = fuzzy(text.slice(start, end), index);
+      if (guess) {
+        out.push({ exercise: { ...guess.exercise, fuzzy: true }, alias: guess.alias, start, end, text: text.slice(start, end) });
+        break;
+      }
+    }
+  }
+  return out.sort((a, b) => a.start - b.start);
+}
+
+/**
  * Parse a typed workout note.
  *
  * @param {string} text   The note, e.g. "deadlift 3x5 @ 405, grip gave out".
@@ -636,9 +705,11 @@ export function parseNote(text, options = {}) {
     else notes.push(clean);
   };
 
+  const fuzzy = options.fuzzy === false ? null : typeof options.fuzzy === 'function' ? options.fuzzy : guessExercise;
+
   for (const line of splitLines(text)) {
     const sameLine = line.lineNo === lastLineNo && !line.first;
-    const mentions = findMentions(line.text, index);
+    const mentions = fuzzy ? withTypos(line.text, findMentions(line.text, index), index, fuzzy) : findMentions(line.text, index);
 
     // Only names followed by numbers start a new exercise mid-line; "felt like my squat" stays a note.
     const real = mentions.filter((m, k) => {
@@ -661,7 +732,6 @@ export function parseNote(text, options = {}) {
       const named = lead.filter((w) => !NOT_A_NAME.has(w.toLowerCase().replace(/[^a-z']/g, '')));
       if (named.length && /[a-z]{3,}/i.test(named.join(' ')) && (line.first || !lastEntry)) {
         const leadText = line.text.slice(0, tokens[firstData]?.start ?? line.text.length);
-        const fuzzy = options.fuzzy === false ? null : typeof options.fuzzy === 'function' ? options.fuzzy : guessExercise;
         const guess = fuzzy ? fuzzy(leadText.trim(), index) : null;
         const ex = guess ? { ...guess.exercise, fuzzy: true } : { name: titleCase(named.join(' ')), category: null, kind: 'reps', unknown: true };
         lastEntry = addEntry(ex, leadText, line.text.slice(leadText.length));

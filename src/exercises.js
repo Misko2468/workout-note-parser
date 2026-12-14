@@ -105,7 +105,7 @@ export const EXERCISES = [
 
   // --- Strongman -------------------------------------------------------
   { name: 'Farmer\'s Walk', category: 'strongman', kind: 'carry', aliases: ['farmers', 'farmer', 'farmers walk', 'farmer walk', 'farmers carry', 'farmer carry', 'farmers walks', 'farmer walks', 'farmers handles', 'farmer handles'] },
-  { name: 'Yoke', category: 'strongman', kind: 'carry', aliases: ['yoke', 'yoke walk', 'yoke carry', 'yoke run', 'yokes'] },
+  { name: 'Yoke', category: 'strongman', kind: 'carry', aliases: ['yoke', 'yoke walk', 'yoke carry', 'yoke run', 'yokes', 'yolk', 'yolk walk'] },
   { name: 'Frame Carry', category: 'strongman', kind: 'carry', aliases: ['frame', 'frame carry', 'frame walk'] },
   { name: 'Sandbag Carry', category: 'strongman', kind: 'carry', aliases: ['sandbag carry', 'sandbag walk', 'bag carry', 'bear hug carry', 'sandbag bear hug carry'] },
   { name: 'Sandbag to Shoulder', category: 'strongman', aliases: ['sandbag to shoulder', 'sandbag shouldering', 'bag to shoulder', 'sandbag shoulder', 'sandbag'] },
