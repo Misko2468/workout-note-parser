@@ -199,11 +199,13 @@ export function readDetails(text, hasExercise = () => false) {
     // "Squat day" over "5x5 275" is the squat's heading, so it stays with the sets.
     const nextLine = lines.slice(firstIdx + 1).find((l) => l.trim()) || '';
     const named = hasExercise(title) && (!/\b(?:day|session|workout|week|block|prep|training|focus)\b/i.test(title) || !hasExercise(nextLine));
-    if (plain && (date || (words && words <= 6 && TITLE_WORDS.test(title) && !named))
+    // "travel day, hotel gym" only says where; it's kept as a tag, not a title.
+    const onlyPlace = !title.replace(/\b(?:hotel|travel(?:l?ing|l?ed)?|vacation|airport|airbnb|home|garage|work|gym|day|night\s*shift|shift)\b|[,.;&/-]/gi, '').trim();
+    if (plain && (date || (!onlyPlace && words && words <= 6 && TITLE_WORDS.test(title) && !named))
         && !STOP.test(title) && !DONT_COUNT.test(title) && !PREWORKOUT.test(title) && !FOOD.test(title)) {
       PREWORKOUT.lastIndex = 0;
       // "★★★★☆ session" is a rating, not a title.
-      if (title && words <= 6 && !/^(?:session|workout|training|day|today|lift(?:ing)?)$/i.test(title)) session.title = title;
+      if (title && !onlyPlace && words <= 6 && !/^(?:session|workout|training|day|today|lift(?:ing)?)$/i.test(title)) session.title = title;
       if (date) session.date = date;
       blank(at, at + raw.length);
     }
@@ -267,7 +269,17 @@ export function readDetails(text, hasExercise = () => false) {
     blankClauseIfBare(dc.index); // "ignore this one for PRs" must not become a lift called "Ignore This"
   }
 
+  // "6 weeks out from comp" is a countdown to a meet, not 6 more of the last lift.
+  const COUNTDOWN = /\b\d+\s*(?:weeks?|wks?|days?)\s+(?:out\s+)?(?:from|till|until|to|before)\s+(?:the\s+|my\s+)?(?:comp(?:etition)?|meet|contest|show)\b/i;
+  const cd = text.match(COUNTDOWN);
+  if (cd) { blank(cd.index, cd.index + cd[0].length); blankClauseIfBare(cd.index); }
+  // "only had 40 min" is the time there was, not a set.
+  const HAD_TIME = /\b(?:only\s+)?(?:had|got)\s+(?:only\s+)?(?:like\s+|about\s+|maybe\s+)?\d+\s*(?:min(?:ute)?s?|hrs?|hours?)\b/i;
+  const ht = text.match(HAD_TIME);
+  if (ht) { blank(ht.index, ht.index + ht[0].length); blankClauseIfBare(ht.index); }
+
   const tags = TAGS.filter(([, re]) => re.test(text)).map(([k]) => k);
+  if (cd && !tags.includes('comp prep')) tags.push('comp prep');
   if (tags.length) session.tags = tags;
 
   const hurt = findHurt(text);

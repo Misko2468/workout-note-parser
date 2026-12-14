@@ -711,7 +711,7 @@ export function parseNote(text, options = {}) {
 
   const addNote = (s, lineNo, sameLine) => {
     const clean = s.replace(/^[\s,:;-]+|[\s,:;-]+$/g, '');
-    if (!clean) return;
+    if (!clean || !/[a-z0-9]/i.test(clean)) return; // leftover punctuation is not a note
     if (lastEntry && sameLine) lastEntry.note = lastEntry.note ? `${lastEntry.note}, ${clean}` : clean;
     else notes.push(clean);
   };
