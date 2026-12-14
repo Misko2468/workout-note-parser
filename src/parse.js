@@ -601,6 +601,8 @@ function splitLines(text) {
   const physical = text.replace(/\r/g, '').split('\n');
   physical.forEach((line, lineNo) => {
     let l = line.replace(/^\s*(?:[-*•>]+|\d{1,2}[.)])\s+/, '');
+    // Superset and circuit labels: "A1 squat", "B2) rows", "SS curls", "superset: bench", "tri-set:".
+    l = l.replace(/^\s*(?:[a-e][1-9][.):-]?|(?:ss|super\s*-?\s*sets?|giant\s*-?\s*sets?|tri\s*-?\s*sets?|circuit)\s*[:.)-]?)\s+/i, '');
     const parts = l.split(/;|\s+(?:and\s+)?then\s+|[.!?]+\s+(?=\S)/i);
     parts.forEach((p, k) => { if (p.trim()) out.push({ text: p.trim(), lineNo, first: k === 0 }); });
   });
