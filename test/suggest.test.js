@@ -351,3 +351,16 @@ test('a space inside a word plus one more slip: "conveentional dead lift" is Dea
   // Spelled right with the space, it stays sure.
   assert.equal(parseNote('dead lift 3x5 315').check.sure, true);
 });
+
+test('a slipped one-letter short form with a typo in the rest still reads the lift, marked not sure', () => {
+  for (const [note, name] of [
+    ['d bench prss 4x6 60', 'Dumbbell Bench Press'],
+    ['b shoulder oress 4x6 40', 'Dumbbell Shoulder Press'],
+    ['bd cyrls 3x8 25', 'Dumbbell Curl'],
+  ]) {
+    const e = parseNote(note).entries[0];
+    assert.equal(e.exercise, name, note);
+    assert.equal(e.known, true, note);
+    assert.equal(parseNote(note).check.sure, false, note);
+  }
+});

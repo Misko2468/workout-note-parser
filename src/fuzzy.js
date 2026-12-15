@@ -398,3 +398,10 @@ export function twoTypoLift(text, index) {
   const { exercise, cost, alias } = ranked[0];
   return { exercise: { kind: 'reps', bodyweight: false, ...exercise }, alias: exercise.name, matched: alias, distance: cost + 2, loose: true };
 }
+
+/** How far a typed name is from one alias, with one more typo allowed in one long word when slack is 1. */
+export function nameCost(text, alias, slack = 0) {
+  const typed = flat(text), name = flat(alias);
+  if (!typed.length || !name.length) return Infinity;
+  return looseCost(typed, name, slack);
+}

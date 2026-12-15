@@ -3,7 +3,7 @@ import { spanishWords } from './spanish.js';
 import { plateSlang, repeatSlang, roundsSlang, trailingUnit } from './slang.js';
 import { buildIndex, findMentions, words, GRIPPER_LEVELS } from './exercises.js';
 import { tokenize, GRIPPER_NUMBERS } from './lexer.js';
-import { guessExercise, suggestExercises, closestLifts, onlyCloseLift, jumbledLift, twoTypoLift, editDistance, nextTo } from './fuzzy.js';
+import { guessExercise, suggestExercises, closestLifts, onlyCloseLift, jumbledLift, twoTypoLift, nameCost, editDistance, nextTo } from './fuzzy.js';
 import { readDetails } from './details.js';
 import { checkReading } from './check.js';
 
@@ -186,9 +186,25 @@ function shortFormTypo(text, index) {
       if (!hits.has(ex.name)) hits.set(ex.name, alias);
     }
   }
-  if (hits.size !== 1) return { text, loose: false };
-  const [alias] = hits.values();
-  return { text: `${m[1]}${alias.split(' ')[0]}${m[3]}${text.slice(m[0].length)}`, changed: true, loose: true };
+  if (hits.size === 1) {
+    const [alias] = hits.values();
+    return { text: `${m[1]}${alias.split(' ')[0]}${m[3]}${text.slice(m[0].length)}`, changed: true, loose: true };
+  }
+  if (hits.size) return { text, loose: false };
+  // "d bench prss", "b shoulder oress": the short form slipped and so did the rest of the name. Allow one typo in
+  // the rest, and take it only when one lift is clearly the closest. The whole name is written in.
+  const close = new Map();
+  for (const ex of index.exercises) {
+    for (const alias of [ex.name, ...ex.aliases]) {
+      const am = /^([a-z]{2}) (.+)$/i.exec(alias.toLowerCase());
+      if (!am || !fits(am[1])) continue;
+      const c = nameCost(m[3], am[2]);
+      if (c <= 1 && c < (close.get(ex.name)?.c ?? Infinity)) close.set(ex.name, { c, alias });
+    }
+  }
+  const ranked = [...close.values()].sort((a, b) => a.c - b.c);
+  if (!ranked.length || (ranked[1] && ranked[1].c - ranked[0].c < 1 - 1e-9)) return { text, loose: false };
+  return { text: `${m[1]}${ranked[0].alias}${text.slice(m[0].length)}`, changed: true, loose: true };
 }
 
 /**
