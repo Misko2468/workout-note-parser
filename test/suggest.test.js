@@ -233,3 +233,12 @@ test('a long name with one word spelled by sound is read: "aksle clean and press
   assert.equal(res.entries[0].exercise, 'Axle Press');
   assert.equal(res.check.sure, false);
 });
+
+test('"fat" with its first letter left off is not the word "at": "at grip hold" is Thick Bar Hold (marked not sure)', () => {
+  const res = parseNote('at grip hold 5x5 100kg');
+  assert.equal(res.entries[0].exercise, 'Thick Bar Hold');
+  assert.equal(res.entries[0].sets.length, 5);
+  assert.equal(res.check.sure, false);
+  // "at" before a weight is still read as usual.
+  assert.equal(parseNote('at 225 bench 3x5').entries[0].sets[0].weight, 225);
+});

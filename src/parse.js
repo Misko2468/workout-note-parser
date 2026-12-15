@@ -149,6 +149,20 @@ function shortFormTypo(text, index) {
   return { text: `${m[1]}${alias.split(' ')[0]}${m[3]}${text.slice(m[0].length)}`, changed: true, loose: true };
 }
 
+/**
+ * "at grip hold 3x30s": "fat" with its first letter left off reads as the word "at" (as in "at 225"). When the
+ * words before the numbers are a typo of a name that starts with a three-letter word ending in "at", write that
+ * name in. Marked not sure.
+ */
+function atTypo(text, index, fuzzy) {
+  const m = /^(\s*)(at(?:\s+[a-z][a-z'-]*){1,4})(?=\s+\d)/i.exec(text);
+  if (!m) return { text, loose: false };
+  const g = fuzzy(m[2], index);
+  const first = g?.alias?.toLowerCase().split(/\s+/)[0];
+  if (!first || first.length !== 3 || !first.endsWith('at')) return { text, loose: false };
+  return { text: `${m[1]}${g.alias}${text.slice(m[0].length)}`, changed: true, loose: true, distance: g.distance };
+}
+
 /** Every word used in a lift's name or nickname, kept per index. */
 const nameWordsCache = new WeakMap();
 function nameWords(index) {
@@ -987,6 +1001,7 @@ export function parseNote(text, options = {}) {
     let led = numberLedName(joinedLetterName(swappedNames(fuzzy ? joinedPieces(line.text, index) : line.text, index), index, fuzzy), index, fuzzy);
     if (!led.changed) led = longNameTypo(led.text, index, fuzzy);
     if (!led.changed && fuzzy) led = shortFormTypo(led.text, index);
+    if (!led.changed && fuzzy) led = atTypo(led.text, index, fuzzy);
     line.text = led.text;
     const sameLine = line.lineNo === lastLineNo && !line.first;
     const mentions = fuzzy ? withTypos(line.text, findMentions(line.text, index), index, fuzzy) : findMentions(line.text, index);
