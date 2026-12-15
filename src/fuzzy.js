@@ -52,7 +52,12 @@ function wordCost(typed, name) {
   const a = plain(typed), b = plain(name);
   if (a === b) return 0.1;
   // The first letter left off, the rest right: "eg curls" is "leg curls", "ire flip" is "tire flip".
-  if (a[0] !== b[0]) return a.length >= 2 && b.length >= 3 && a === b.slice(1) ? 1.5 : Infinity;
+  if (a[0] !== b[0]) {
+    // "eg" for "leg": the first letter left off. "rtuck" for "truck": the first two letters swapped.
+    if (a.length >= 2 && b.length >= 3 && a === b.slice(1)) return 1.5;
+    if (a.length >= 4 && a.length === b.length && a[0] === b[1] && a[1] === b[0] && a.slice(2) === b.slice(2)) return 1.5;
+    return Infinity;
+  }
   let d = editDistance(a, b);
   const sa = skeleton(a), sb = skeleton(b);
   // A new consonant on a short word is a weak sign: "hamr" is "hammer" with letters left out, not "ham" plus an r.

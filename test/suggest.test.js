@@ -179,3 +179,12 @@ test('a typo in a long name that breaks it into other names is read as the long 
     assert.equal(res.entries.length, 1, note);
   }
 });
+
+test('the first two letters swapped are read, and marked not sure', () => {
+  for (const [note, lift] of Object.entries({ 'ebnch press 3x10': 'Bench Press', 'rtuck pull 3x10': 'Sled Drag', '1 arm ahng 3x8 135': 'One-Arm Hang' })) {
+    const res = parseNote(note);
+    assert.equal(res.entries[0].exercise, lift, note);
+    assert.equal(res.check.sure, false, note);
+  }
+  assert.equal(parseNote('rack pull 3x5 405').entries[0].exercise, 'Rack Pull');
+});
