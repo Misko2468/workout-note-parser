@@ -1177,5 +1177,54 @@ export function parseNote(text, options = {}) {
   const result = { entries, notes, session };
   // The "not sure" flag: signs the reading may be wrong, so an app knows which notes to double-check.
   result.check = checkReading(result, index, original);
+  if (suggest) addAsks(result, index);
   return result;
+}
+
+/**
+ * "Which lift is "nack squat"?": a lift it isn't sure of gets a question an app can show the lifter, with the
+ * closest lifts on the list to pick from (best first) and the name as written, to keep it as a lift of its own.
+ * Anything else can be picked from the full list (EXERCISES) or typed. Even AI can't tell "nack squat" from
+ * "hack squat" or "back squat": only the lifter knows.
+ *
+ *   ask: { question: 'Which lift is "nack squat"?', choices: ['Back Squat'], asWritten: 'Nack Squat' }
+ */
+function addAsks(result, index) {
+  for (const e of result.entries) {
+    const written = (e.written || '').trim();
+    if (!e.exercise || !written || !(e.base || e._loose || !e.known)) continue;
+    const listed = (n) => index.exercises.some((x) => x.name === n);
+    const choices = [];
+    // The closest lifts were already found for a name it didn't know; a guess looks them up here.
+    const near = e.suggestions || (e.known ? suggestExercises(written, index).map((x) => x.name) : []);
+    for (const n of [e._loose && e.known ? e.exercise : null, e.base, ...near]) {
+      if (n && listed(n) && !choices.includes(n) && choices.length < 3) choices.push(n);
+    }
+    const asWritten = e.known ? titleCase(written) : e.exercise;
+    // "hack squat" is read as a kind of squat: ask about the whole name, not just "squat".
+    const typed = e.base ? e.exercise.toLowerCase() : written;
+    e.ask = { question: `Which lift is "${typed}"?`, choices };
+    if (!choices.some((c) => c.toLowerCase() === asWritten.toLowerCase())) e.ask.asWritten = asWritten;
+  }
+}
+
+/**
+ * The lifter's answer to an ask: chooseLift(result, 0, 'Back Squat'). Returns a new result with that lift, marked
+ * `chosen: true`, and the "not sure" reason for it taken off. A name that isn't on the list is kept as written, as
+ * a lift of the lifter's own. The sets stay as they were read.
+ */
+export function chooseLift(result, i, name, options = {}) {
+  const index = options.index || (options.exercises?.length ? buildIndex(options.exercises) : (DEFAULT_INDEX ??= buildIndex()));
+  const old = result?.entries?.[i];
+  const want = String(name || '').trim();
+  if (!old || !want) return result;
+  const low = want.toLowerCase();
+  const ex = index.exercises.find((x) => [x.name, ...x.aliases].some((a) => a.toLowerCase() === low));
+  const entry = { ...old, exercise: ex ? ex.name : titleCase(want), category: ex ? ex.category || null : null, known: !!ex, chosen: true };
+  for (const k of ['guessed', 'base', 'suggestions', 'ask']) delete entry[k];
+  const w = old.written || old.exercise || 'a lift';
+  const aboutThisLift = (r) => r === `guessed "${old.written}" as ${old.exercise}` || r === `read "${old.written}" as a kind of ${old.base}`
+    || r.startsWith(`didn't know the lift "${w}"`);
+  const reasons = (result.check?.reasons || []).filter((r) => !aboutThisLift(r));
+  return { ...result, entries: result.entries.map((e, j) => (j === i ? entry : e)), check: { sure: reasons.length === 0, reasons } };
 }

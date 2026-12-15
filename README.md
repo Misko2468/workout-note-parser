@@ -155,6 +155,29 @@ parseNote('vench 5x5 225').entries[0].exercise   // 'Bench Press'
 parseNote('vench 5x5 225').check.reasons         // ['guessed "vench" as Bench Press']
 ```
 
+### Which one?
+
+Some typos can't be settled by any reader, even AI: `nack squat` is one key off Back Squat, but it could just as well
+be a hack squat. So any lift it isn't sure of comes with a question an app can show the lifter, with the closest
+lifts on the list (best first) and the name as written, to keep it as a lift of their own:
+
+```js
+parseNote('nack squat 3x10 225').entries[0].ask
+// { question: 'Which lift is "nack squat"?', choices: ['Back Squat'], asWritten: 'Nack Squat' }
+parseNote('farmes 135x5').entries[0].ask.choices   // ['Frame Carry', "Farmer's Walk"]
+```
+
+Anything else can be picked from the full list (`EXERCISES`) or typed. `chooseLift` puts the lifter's answer in and
+takes off the "not sure" for that lift:
+
+```js
+const res = chooseLift(parseNote('nack squat 3x10 225'), 0, 'Back Squat');
+res.entries[0]   // { exercise: 'Back Squat', known: true, chosen: true, sets: [...] }
+res.check.sure   // true
+```
+
+A sure reading asks nothing, so the lifter is only asked when it matters.
+
 It's looser than the typo guess: the first letter can be wrong, hitting the key next to the right one counts as half
 a typo, and spelling by sound counts (`skwat`, `kurls`). Each word still has to be close, so a real lift that isn't
 in the list, like `reverse hyper` or `pec deck`, isn't pushed onto another one.
@@ -259,7 +282,7 @@ Built from how people really write in the gym, including the shorthand:
 Needs Node 18 or newer, or any modern browser. No dependencies. It isn't on npm yet, so clone the repo and import it:
 
 ```js
-import { parseNote } from './workout-note-parser/src/index.js';
+import { parseNote, chooseLift } from './workout-note-parser/src/index.js';
 
 const { entries, notes, session } = parseNote('coc #1 x5 RH, x3 LH\nfarmers 225/hand 3x100ft\n4 stars, used chalk');
 // entries[0] -> { exercise: 'Gripper', sets: [{ reps: 5, level: '#1', side: 'R' }, { reps: 3, level: '#1', side: 'L' }] }
@@ -311,8 +334,9 @@ Each entry is one exercise. Each set is listed on its own (`3x5` becomes three s
 
 Each entry also has `exercise`, `written` (the words used), `category`, `known` (false if it wasn't in the list),
 and when present `note` (the leftover words, like "grip gave out"), `gear` (straps, belt, chalk), `base` (closest
-known lift for a variant like "zottman curl"), `guessed` (name guessed from a typo) and `suggestions` (closest
-lifts for a name it couldn't read, best first).
+known lift for a variant like "zottman curl"), `guessed` (name guessed from a typo), `suggestions` (closest
+lifts for a name it couldn't read, best first), `ask` (a "which lift?" question for a lift it isn't sure of, see
+above) and `chosen` (the lifter picked the lift with `chooseLift`).
 
 The result also has `check: { sure, reasons }` (see above).
 
