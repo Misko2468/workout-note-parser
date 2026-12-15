@@ -1036,7 +1036,7 @@ export function parseNote(text, options = {}) {
         const gymWords = tokens.slice(firstData, end).filter((t) => t.type !== 'WORD' && t.type !== 'SEP').map((t) => t.raw.toLowerCase());
         if (end > firstData && end < tokens.length && tokens.slice(0, end).filter((t) => t.type !== 'SEP').length >= 2) {
           const run = line.text.slice(0, tokens[end - 1].end).trim();
-          const g = fuzzy(run, index) || (suggest ? onlyCloseLift(run, index) : null);
+          const g = fuzzy(run, index) || (suggest ? onlyCloseLift(run, index) || twoTypoLift(run, index) : null);
           const ex = g && index.exercises.find((e) => e.name === g.exercise.name);
           const has = ex && new Set([ex.name, ...ex.aliases].flatMap((a) => words(a).map((w) => w.key)));
           if (has && gymWords.every((w) => has.has(w))) { firstData = end; readOn = true; }

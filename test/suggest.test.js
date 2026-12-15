@@ -309,3 +309,9 @@ test('a real kind in front counts when it is in the longer name: "safety squat b
   assert.equal(res.check.sure, false);
   assert.equal(parseNote('hack squat bar 3x5 225').entries[0].exercise, 'Hack Squat');
 });
+
+test('two typos in a name with a gym word in it: "yocee run" is Yoke (marked not sure)', () => {
+  const res = parseNote('yocee run 3x10');
+  assert.equal(res.entries[0].exercise, 'Yoke');
+  assert.equal(res.check.sure, false);
+});
