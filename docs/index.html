@@ -1038,6 +1038,8 @@ function onlyCloseLift(text, index) {
     const tied = sugg.filter((x) => x.cost === sugg[0].cost);
     const everyday = tied.filter((x) => !SPECIALTY.has(x.exercise.category));
     if (tied.length >= 2 && everyday.length === 1) pick = everyday[0];
+    // "bb kurl" is a sound away from Barbell Curl and more than a whole typo from anything else: clearly that one.
+    else if (sugg[1].cost - sugg[0].cost >= 1) pick = sugg[0];
   }
   if (!pick) return null;
   const { exercise, cost } = pick;
@@ -1601,7 +1603,24 @@ function numberLedName(text, index, fuzzy) {
   const alias = g?.alias;
   if (!alias || !alias.startsWith(m[2]) || !/^\d+\D/.test(alias) || alias.match(/^\d+/)[0] !== m[2]) return { text, loose: false };
   if (alias.toLowerCase() === phrase.toLowerCase()) return { text, loose: false };
-  return { text: `${m[1]}${alias}${text.slice(m[0].length)}`, loose: true, distance: g.distance };
+  return { text: `${m[1]}${alias}${text.slice(m[0].length)}`, changed: true, loose: true, distance: g.distance };
+}
+
+/**
+ * "axle clean and presz 4x6", "lo clean and press 3x10": a long name of three or more words with a typo in it reads
+ * as pieces of shorter names ("axle", "clean"). When the words before the numbers are, word for word, a typo of one
+ * lift's long name, write that name in. Marked not sure.
+ */
+function longNameTypo(text, index, fuzzy) {
+  const m = /^(\s*)([a-z][a-z&']*(?:\s+[a-z][a-z&']*){2,5})(?=\s+\d)/i.exec(text);
+  if (!m || !fuzzy) return { text, loose: false };
+  const run = m[2];
+  const found = findMentions(run, index);
+  // Only when the run reads as two or more pieces of other names; a typo next to one name is handled as usual.
+  if (found.length < 2) return { text, loose: false };
+  const g = fuzzy(run, index);
+  if (!g?.alias || words(g.alias).length !== words(run).length || g.alias.toLowerCase() === run.toLowerCase()) return { text, loose: false };
+  return { text: `${m[1]}${g.alias}${text.slice(m[0].length)}`, changed: true, loose: !!g.loose || found.some((f) => f.exercise.name !== g.exercise.name), distance: g.distance };
 }
 
 /** Every word used in a lift's name or nickname, kept per index. */
@@ -2431,12 +2450,13 @@ function parseNote(text, options = {}) {
   };
 
   for (const line of splitLines(text)) {
-    const led = numberLedName(joinedLetterName(swappedNames(fuzzy ? joinedPieces(line.text, index) : line.text, index), index, fuzzy), index, fuzzy);
+    let led = numberLedName(joinedLetterName(swappedNames(fuzzy ? joinedPieces(line.text, index) : line.text, index), index, fuzzy), index, fuzzy);
+    if (!led.changed) led = longNameTypo(led.text, index, fuzzy);
     line.text = led.text;
     const sameLine = line.lineNo === lastLineNo && !line.first;
     const mentions = fuzzy ? withTypos(line.text, findMentions(line.text, index), index, fuzzy) : findMentions(line.text, index);
-    if (led.loose && mentions[0] && /^\s*$/.test(line.text.slice(0, mentions[0].start))) {
-      mentions[0] = { ...mentions[0], exercise: { ...mentions[0].exercise, fuzzy: led.distance || true, loose: true } };
+    if (led.changed && mentions[0] && /^\s*$/.test(line.text.slice(0, mentions[0].start))) {
+      mentions[0] = { ...mentions[0], exercise: { ...mentions[0].exercise, fuzzy: led.distance || true, ...(led.loose ? { loose: true } : {}) } };
     }
 
     // Only names followed by numbers start a new exercise mid-line; "felt like my squat" stays a note.
@@ -2456,10 +2476,25 @@ function parseNote(text, options = {}) {
 
       // Leading words before the first number might be an exercise we don't know ("zottman curl 3x10").
       // "captains of crush": an "of" between words is part of the name, not "3 sets of 8".
-      const firstData = tokens.findIndex((t, k) => t.type !== 'WORD' && t.type !== 'SEP' && !(t.type === 'OF' && k > 0 && tokens[k - 1].type === 'WORD' && tokens[k + 1]?.type === 'WORD'));
+      let firstData = tokens.findIndex((t, k) => t.type !== 'WORD' && t.type !== 'SEP' && !(t.type === 'OF' && k > 0 && tokens[k - 1].type === 'WORD' && tokens[k + 1]?.type === 'WORD'));
+      // "la pull down", "kkeg run", "double ovehrand": a gym word like pull, run or double can be part of a lift's
+      // name. Read on through such words when the whole run is a typo of a lift whose name has those very words.
+      let readOn = false;
+      if (fuzzy && firstData !== -1) {
+        let end = firstData;
+        while (tokens[end] && (tokens[end].type === 'SEP' || /^[a-z]+$/i.test(tokens[end].raw))) end++;
+        const gymWords = tokens.slice(firstData, end).filter((t) => t.type !== 'WORD' && t.type !== 'SEP').map((t) => t.raw.toLowerCase());
+        if (end > firstData && end < tokens.length && tokens.slice(0, end).filter((t) => t.type !== 'SEP').length >= 2) {
+          const run = line.text.slice(0, tokens[end - 1].end).trim();
+          const g = fuzzy(run, index) || (suggest ? onlyCloseLift(run, index) : null);
+          const ex = g && index.exercises.find((e) => e.name === g.exercise.name);
+          const has = ex && new Set([ex.name, ...ex.aliases].flatMap((a) => words(a).map((w) => w.key)));
+          if (has && gymWords.every((w) => has.has(w))) { firstData = end; readOn = true; }
+        }
+      }
       const lead = tokens.slice(0, firstData).filter((t) => t.type === 'WORD').map((t) => t.raw);
       const named = lead.filter((w) => !NOT_A_NAME.has(w.toLowerCase().replace(/[^a-z']/g, '')));
-      if (named.length && /[a-z]{3,}/i.test(named.join(' ')) && (line.first || !lastEntry)) {
+      if ((readOn || (named.length && /[a-z]{3,}/i.test(named.join(' ')))) && (line.first || !lastEntry)) {
         let leadText = line.text.slice(0, tokens[firstData]?.start ?? line.text.length);
         let guess = fuzzy ? fuzzy(leadText.trim(), index) : null;
         // "gripers T x20": the T is the gripper's level, so try the name without short trailing words.

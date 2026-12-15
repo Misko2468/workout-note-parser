@@ -91,6 +91,7 @@ written and scored *before* the parser was changed to handle them, so the first-
 | Round 12: 30 more crazy misspellings on rare lifts (`hand ovr hand pul`, `nale bending`, `l sitt`), first run | 30 | 28 (93%) |
 | Round 13: 20 crazy misspellings (`dedd lifft`, `romainian dl`, `faecpulls`, `weightd pullups`), written first, first run | 20 | 19 (95%) |
 | Big sweep: 6,780 machine-made misspellings of every lift name, first run (see below) | 6,780 | 6,128 lift names right (90.4%) |
+| 1k run: 975 new machine-made misspellings (a new seed), after the big sweep fixes, first run | 975 | 935 lift names right (95.9%) |
 | Main set today (`bench/notes.json`) | 653 | 653 (100%) |
 | Held-out set today (`bench/holdout.json`) | 214 | 214 (100%) |
 
@@ -127,9 +128,9 @@ seen (`node bench/check.js --unseen`):
 
 | | |
 |---|---|
-| Wrong readings it flagged as not sure | 90.2% |
+| Wrong readings it flagged as not sure | 90.1% |
 | Wrong exercises or sets it flagged | 93.1% |
-| Right readings it called sure | 84.7% |
+| Right readings it called sure | 84.5% |
 | Clean example notes called sure | 838 of 867 (97%) |
 
 The typo test is meant to be hard, so about 4 in 10 of those notes get flagged; on the clean notes it's about 3 in
@@ -168,10 +169,10 @@ caps), inside a note like `{name} 3x8 135`. A typo that's as close to another li
 
 | | Before | Now |
 |---|---|---|
-| Read as the right lift | 6,128 (90.4%) | 6,499 (95.9%) |
-| Not read at all | 507 | 257 |
-| Wrong lift, but marked not sure | 110 | 17 |
-| Wrong lift, called sure | 35 | 7 |
+| Read as the right lift | 6,128 (90.4%) | 6,564 (96.8%) |
+| Not read at all | 507 | 198 |
+| Wrong lift, but marked not sure | 110 | 12 |
+| Wrong lift, called sure | 35 | 6 |
 
 What the sweep found, each fixed in its own commit with the new score:
 
@@ -181,6 +182,12 @@ What the sweep found, each fixed in its own commit with the new score:
 - a typo in a name that starts with a number (`18 inch deadlft`), now read and marked not sure
 - a space typed inside a word (`sq uat`, `db ben ch press`): spaces went from 86.8% to 98.2% right
 - names with "of" or "and" in them (`captans of crush`, `axle lcean and press`)
+
+Then a 1k run on typos it had never seen (`node bench/sweep.js --seed 2 --per 2`, 975 of them) got 935 right
+(95.9%) on the first run. Its misses led to three more fixes: taking the lift that's clearly closest (`bb kurl`,
+`lsed`), reading on through gym words that are part of a name (`la pull down`, `kkeg run`, `double ovehrand`), and
+long names that a typo breaks into other names (`axle clean and presz`, `lo clean and press`). It now reads 953 of
+those 975 (97.7%).
 
 What's still hard: two typos at once (84.8% right before, 91.1% now), and two-letter short forms like `bb`, `db` and `ab`
 with a typo (`vb squat`), where one wrong letter is half the word.
