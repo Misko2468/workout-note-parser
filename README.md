@@ -96,6 +96,7 @@ written and scored *before* the parser was changed to handle them, so the first-
 | Second 1k run: 968 more new misspellings (seed 3), first run | 968 | 936 lift names right (96.7%) |
 | Third 1k run: 973 more new misspellings (seed 4), first run | 973 | 936 lift names right (96.2%) |
 | Fourth 1k run: 974 more new misspellings (seed 5), first run | 974 | 953 lift names right (97.8%) |
+| Fifth 1k run: 968 more new misspellings (seed 6), first run | 968 | 939 lift names right (97.0%) |
 | Main set today (`bench/notes.json`) | 653 | 653 (100%) |
 | Held-out set today (`bench/holdout.json`) | 214 | 214 (100%) |
 
@@ -109,7 +110,7 @@ Workout note parser benchmark (notes.json): 653 hand-checked notes
 
   Notes parsed exactly right: 653/653 (100.0%)
   Fields right:               8561/8561 (100.0%)
-  Speed:                      1.74 ms per note, no AI, no network
+  Speed:                      0.79 ms per note, no AI, no network
 ```
 
 ## Does it know when it might be wrong?
@@ -196,10 +197,10 @@ caps), inside a note like `{name} 3x8 135`. A typo that's as close to another li
 
 | | Before | Now |
 |---|---|---|
-| Read as the right lift | 6,128 (90.4%) | 6,601 (97.4%) |
-| Not read at all | 507 | 161 |
+| Read as the right lift | 6,128 (90.4%) | 6,610 (97.5%) |
+| Not read at all | 507 | 153 |
 | Wrong lift, but marked not sure | 110 | 14 |
-| Wrong lift, called sure | 35 | 4 |
+| Wrong lift, called sure | 35 | 3 |
 
 What the sweep found, each fixed in its own commit with the new score:
 
@@ -232,7 +233,12 @@ confidence (`farmes` could be Frame Carry or Farmer's Walk). It now reads 954 (9
 The first letter hit with the key next door (`nent over row`) is still left unread on purpose: reading it would
 turn a real lift the list doesn't have, like `hack squat`, into Back Squat.
 
-What's still hard: two typos at once (84.8% right before, 92.5% now).
+A fifth 1k run (`--seed 6`) got 939 of 968 right (97.0%) on the first run, with none wrong and called sure. Two
+single-typo misses were fixed: a long name with one word spelled by sound (`aksle clean and press`) and "fat" with
+its first letter left off, which read as the word "at" (`at grip hold`). It now reads 941 (97.2%). The same round
+made the close-name search about 5 times faster, so a whole note now takes under a millisecond on average.
+
+What's still hard: two typos at once (84.8% right before, 92.8% now).
 
 ## It doesn't crash
 

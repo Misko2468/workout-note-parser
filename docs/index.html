@@ -1709,7 +1709,18 @@ function longNameTypo(text, index, fuzzy) {
   const found = findMentions(run, index);
   // Only when the run reads as two or more pieces of other names; a typo next to one name is handled as usual.
   if (found.length < 2) return { text, loose: false };
-  const g = fuzzy(run, index);
+  let g = fuzzy(run, index);
+  // A word spelled by sound ("aksle clean and press"): the one lift that comes close, written with its name of the
+  // same words, all but the misspelled one as typed.
+  if (!g) {
+    const o = onlyCloseLift(run, index);
+    const typed = run.toLowerCase().split(/\s+/);
+    const alias = o && [o.exercise.name, ...(o.exercise.aliases || [])].find((a) => {
+      const w = a.toLowerCase().split(/\s+/);
+      return w.length === typed.length && w.filter((x, i) => x !== typed[i]).length === 1;
+    });
+    if (alias) g = { ...o, alias, loose: true };
+  }
   if (!g?.alias || words(g.alias).length !== words(run).length || g.alias.toLowerCase() === run.toLowerCase()) return { text, loose: false };
   return { text: `${m[1]}${g.alias}${text.slice(m[0].length)}`, changed: true, loose: !!g.loose || found.some((f) => f.exercise.name !== g.exercise.name), distance: g.distance };
 }
@@ -1740,6 +1751,20 @@ function shortFormTypo(text, index) {
   if (hits.size !== 1) return { text, loose: false };
   const [alias] = hits.values();
   return { text: `${m[1]}${alias.split(' ')[0]}${m[3]}${text.slice(m[0].length)}`, changed: true, loose: true };
+}
+
+/**
+ * "at grip hold 3x30s": "fat" with its first letter left off reads as the word "at" (as in "at 225"). When the
+ * words before the numbers are a typo of a name that starts with a three-letter word ending in "at", write that
+ * name in. Marked not sure.
+ */
+function atTypo(text, index, fuzzy) {
+  const m = /^(\s*)(at(?:\s+[a-z][a-z'-]*){1,4})(?=\s+\d)/i.exec(text);
+  if (!m) return { text, loose: false };
+  const g = fuzzy(m[2], index);
+  const first = g?.alias?.toLowerCase().split(/\s+/)[0];
+  if (!first || first.length !== 3 || !first.endsWith('at')) return { text, loose: false };
+  return { text: `${m[1]}${g.alias}${text.slice(m[0].length)}`, changed: true, loose: true, distance: g.distance };
 }
 
 /** Every word used in a lift's name or nickname, kept per index. */
@@ -2580,6 +2605,7 @@ function parseNote(text, options = {}) {
     let led = numberLedName(joinedLetterName(swappedNames(fuzzy ? joinedPieces(line.text, index) : line.text, index), index, fuzzy), index, fuzzy);
     if (!led.changed) led = longNameTypo(led.text, index, fuzzy);
     if (!led.changed && fuzzy) led = shortFormTypo(led.text, index);
+    if (!led.changed && fuzzy) led = atTypo(led.text, index, fuzzy);
     line.text = led.text;
     const sameLine = line.lineNo === lastLineNo && !line.first;
     const mentions = fuzzy ? withTypos(line.text, findMentions(line.text, index), index, fuzzy) : findMentions(line.text, index);
