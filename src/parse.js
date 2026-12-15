@@ -1337,7 +1337,7 @@ export function parseNote(text, options = {}) {
   const result = { entries, notes, session };
   // The "not sure" flag: signs the reading may be wrong, so an app knows which notes to double-check.
   result.check = checkReading(result, index, original);
-  if (suggest) addAsks(result, index);
+  if (suggest) addAsks(result, index, result.check.reasons);
   return result;
 }
 
@@ -1349,17 +1349,20 @@ export function parseNote(text, options = {}) {
  *
  *   ask: { question: 'Which lift is "nack squat"?', choices: ['Back Squat'], asWritten: 'Nack Squat' }
  */
-function addAsks(result, index) {
+function addAsks(result, index, reasons = []) {
   for (const e of result.entries) {
-    const written = (e.written || '').trim();
-    if (!e.exercise || !written || !(e.base || e._loose || !e.known)) continue;
+    let written = (e.written || '').trim();
+    // "ALE D PULL": a typo read with words left before the numbers. Ask about the whole name.
+    const leftOver = e.exercise && written && reasons.some((r) => r.startsWith(`guessed "${written}" as ${e.exercise}, with "`));
+    if (leftOver) written = `${written} ${e.note.split(',')[0].trim()}`;
+    if (!e.exercise || !written || !(e.base || e._loose || !e.known || leftOver)) continue;
     const listed = (n) => index.exercises.some((x) => x.name === n);
     const asWritten = e.known ? titleCase(written) : e.exercise;
     // "hack squat" is read as a kind of squat: ask about the whole name, not just "squat".
     const typed = e.base ? e.exercise.toLowerCase() : written;
     // Always the 3 closest lifts: its own reading first, then the close calls, then the next closest on the list.
     const choices = [];
-    for (const n of [e._loose && e.known ? e.exercise : null, e.base, ...(e.suggestions || []), ...closestLifts(typed, index, 6).map((x) => x.name)]) {
+    for (const n of [(e._loose || leftOver) && e.known ? e.exercise : null, e.base, ...(e.suggestions || []), ...closestLifts(typed, index, 6).map((x) => x.name)]) {
       if (n && listed(n) && !choices.includes(n) && choices.length < 3) choices.push(n);
     }
     e.ask = { question: `Which lift is "${typed}"?`, choices };

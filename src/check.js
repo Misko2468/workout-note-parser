@@ -100,6 +100,13 @@ export function checkReading(result, index, text = '') {
     else if (e.base) add(`read "${e.written}" as a kind of ${e.base}`);
     else if (e._loose) add(`guessed "${e.written}" as ${e.exercise}`);
     else if (!e.known) add(`didn't know the lift "${name}"${e.suggestions ? `, did you mean ${e.suggestions[0]}?` : ''}`);
+    // "ALE D PULL 3x8": a typo read of the first word, and more words left between it and the numbers. Those
+    // words may be the rest of another lift's name.
+    const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (e.guessed && !e._loose && e.written && e.note && /^[a-z]/i.test(e.note)
+      && new RegExp(`${esc(e.written)}\\s+${esc(e.note.split(',')[0].trim())}\\s*\\d`, 'i').test(text)) {
+      add(`guessed "${e.written}" as ${e.exercise}, with "${e.note.split(',')[0].trim()}" left before the numbers`);
+    }
     if (!e.sets.length) add(`no sets for ${e.exercise || name}`);
     if (e.note?.includes('more than 100 sets')) add(`too many sets for ${e.exercise}`);
     for (const s of e.sets) {

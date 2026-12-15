@@ -407,3 +407,10 @@ test('a short word a typo away from two lifts is not sure and offers both', () =
   assert.ok(r.entries[0].ask.choices.includes('Log Press'));
   assert.equal(parseNote('squt 5x5 225').check.sure, true);
 });
+
+test('a typo read with words left before the numbers is not sure and asks about the whole name', () => {
+  const r = parseNote('ALE D PULL 3x8 135');
+  assert.equal(r.check.sure, false);
+  assert.ok(r.entries[0].ask.choices.includes('Sled Drag'));
+  assert.equal(parseNote('bnch 3x8 135 felt easy').check.sure, true);
+});
