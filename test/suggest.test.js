@@ -171,3 +171,11 @@ test('gym words that are part of a name (pull, run, double, single) do not cut a
   for (const [note, lift] of Object.entries(cases)) assert.equal(parseNote(note).entries[0].exercise, lift, note);
   assert.equal(parseNote('run 2 miles').entries[0]?.exercise ?? null, null);
 });
+
+test('a typo in a long name that breaks it into other names is read as the long name', () => {
+  for (const [note, lift] of Object.entries({ 'axle clean and presz 4x6 185': 'Axle Press', 'axle clean and pess 4x6 185': 'Axle Press', 'lo clean and press 3x10': 'Log Press' })) {
+    const res = parseNote(note);
+    assert.equal(res.entries[0].exercise, lift, note);
+    assert.equal(res.entries.length, 1, note);
+  }
+});

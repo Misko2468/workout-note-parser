@@ -90,7 +90,24 @@ function numberLedName(text, index, fuzzy) {
   const alias = g?.alias;
   if (!alias || !alias.startsWith(m[2]) || !/^\d+\D/.test(alias) || alias.match(/^\d+/)[0] !== m[2]) return { text, loose: false };
   if (alias.toLowerCase() === phrase.toLowerCase()) return { text, loose: false };
-  return { text: `${m[1]}${alias}${text.slice(m[0].length)}`, loose: true, distance: g.distance };
+  return { text: `${m[1]}${alias}${text.slice(m[0].length)}`, changed: true, loose: true, distance: g.distance };
+}
+
+/**
+ * "axle clean and presz 4x6", "lo clean and press 3x10": a long name of three or more words with a typo in it reads
+ * as pieces of shorter names ("axle", "clean"). When the words before the numbers are, word for word, a typo of one
+ * lift's long name, write that name in. Marked not sure.
+ */
+function longNameTypo(text, index, fuzzy) {
+  const m = /^(\s*)([a-z][a-z&']*(?:\s+[a-z][a-z&']*){2,5})(?=\s+\d)/i.exec(text);
+  if (!m || !fuzzy) return { text, loose: false };
+  const run = m[2];
+  const found = findMentions(run, index);
+  // Only when the run reads as two or more pieces of other names; a typo next to one name is handled as usual.
+  if (found.length < 2) return { text, loose: false };
+  const g = fuzzy(run, index);
+  if (!g?.alias || words(g.alias).length !== words(run).length || g.alias.toLowerCase() === run.toLowerCase()) return { text, loose: false };
+  return { text: `${m[1]}${g.alias}${text.slice(m[0].length)}`, changed: true, loose: !!g.loose || found.some((f) => f.exercise.name !== g.exercise.name), distance: g.distance };
 }
 
 /** Every word used in a lift's name or nickname, kept per index. */
@@ -920,12 +937,13 @@ export function parseNote(text, options = {}) {
   };
 
   for (const line of splitLines(text)) {
-    const led = numberLedName(joinedLetterName(swappedNames(fuzzy ? joinedPieces(line.text, index) : line.text, index), index, fuzzy), index, fuzzy);
+    let led = numberLedName(joinedLetterName(swappedNames(fuzzy ? joinedPieces(line.text, index) : line.text, index), index, fuzzy), index, fuzzy);
+    if (!led.changed) led = longNameTypo(led.text, index, fuzzy);
     line.text = led.text;
     const sameLine = line.lineNo === lastLineNo && !line.first;
     const mentions = fuzzy ? withTypos(line.text, findMentions(line.text, index), index, fuzzy) : findMentions(line.text, index);
-    if (led.loose && mentions[0] && /^\s*$/.test(line.text.slice(0, mentions[0].start))) {
-      mentions[0] = { ...mentions[0], exercise: { ...mentions[0].exercise, fuzzy: led.distance || true, loose: true } };
+    if (led.changed && mentions[0] && /^\s*$/.test(line.text.slice(0, mentions[0].start))) {
+      mentions[0] = { ...mentions[0], exercise: { ...mentions[0].exercise, fuzzy: led.distance || true, ...(led.loose ? { loose: true } : {}) } };
     }
 
     // Only names followed by numbers start a new exercise mid-line; "felt like my squat" stays a note.
