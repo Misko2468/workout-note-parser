@@ -342,3 +342,12 @@ test('a lone letter split off a word, where a shorter lift sits inside: "farme r
     assert.equal(res.check.sure, false, note);
   }
 });
+
+test('a space inside a word plus one more slip: "conveentional dead lift" is Deadlift (marked not sure)', () => {
+  const res = parseNote('conveentional dead lift 135x5');
+  assert.equal(res.entries.length, 1);
+  assert.equal(res.entries[0].exercise, 'Deadlift');
+  assert.equal(res.check.sure, false);
+  // Spelled right with the space, it stays sure.
+  assert.equal(parseNote('dead lift 3x5 315').check.sure, true);
+});

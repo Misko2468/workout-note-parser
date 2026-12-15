@@ -138,8 +138,10 @@ function spacedName(text, index, fuzzy) {
     // "farme r's hold", "dead d hang", "ss b squat": a lone letter split off a word, and the whole run reads as a
     // lift with fewer words. Write that name in, or a shorter lift inside the run ("hold", "squat") would win.
     const alias = g.alias || g.exercise.name;
+    // Or a space typed inside a word with at most one more slip: "conveentional dead lift".
     const lone = ws.slice(1).some((w) => /^[a-z](?:'s)?$/.test(w) && w !== 'x');
-    if (!lone || !g.distance || words(alias).length >= ws.length) return { text, loose: false };
+    const joinedClose = editDistance(ws.join('').replace(/[^a-z]/g, ''), alias.toLowerCase().replace(/[^a-z]/g, '')) === 1 && ws.some((w) => !nameWords(index).has(w.replace(/[^a-z]/g, '')));
+    if (!(lone || joinedClose) || !g.distance || words(alias).length >= ws.length) return { text, loose: false };
     return { text: `${m[1]}${alias}${text.slice(m[0].length)}`, changed: true, loose: true, distance: g.distance };
   }
   // At least one piece has to be no word of any lift's name: "bench squat" is two lifts, not a typo.
