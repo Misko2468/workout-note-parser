@@ -110,3 +110,9 @@ test('a typo in one word of a longer name reads as the longer lift, not the shor
   assert.equal(first('hack squat 3x10 180').exercise, 'Hack Squat');
   assert.equal(first('felt good bench 3x5 225').exercise, 'Bench Press');
 });
+
+test('a typo after real front words reads as the longer lift that has those words', () => {
+  assert.equal(first('close grip bbench press 3x5 185').exercise, 'Close-Grip Bench Press');
+  assert.equal(first('close grip bemch press 3x5 185').exercise, 'Close-Grip Bench Press');
+  assert.equal(first('hack squat 3x10 180').exercise, 'Hack Squat');
+});

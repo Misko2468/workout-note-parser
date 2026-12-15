@@ -949,9 +949,14 @@ export function parseNote(text, options = {}) {
       }
       for (let n = lead.length; n >= 1 && !longer; n--) {
         const ws = lead.slice(lead.length - n);
-        if (ws.every((w) => NOT_A_NAME.has(w.key) || REAL_KINDS.has(w.key))) continue;
         const phrase = `${line.text.slice(ws[0].start, first.start)}${first.text}`;
-        const g = longerLift(phrase, first, first.exercise);
+        let g = longerLift(phrase, first, first.exercise);
+        // Words that are all plain words or real kinds count only when the longer name has those very words:
+        // "close grip bbench press" is Close-Grip Bench Press, but "hack squat" is not Back Squat.
+        if (g && ws.every((w) => NOT_A_NAME.has(w.key) || REAL_KINDS.has(w.key))) {
+          const nameWords = new Set(index.exercises.find((e) => e.name === g.name).aliases.concat(g.name).flatMap((a) => words(a).map((w) => w.key)));
+          if (!ws.every((w) => nameWords.has(w.key))) g = null;
+        }
         if (g) { longer = { ex: g, written: phrase }; prefix = prefix.slice(0, ws[0].start); }
       }
     }
