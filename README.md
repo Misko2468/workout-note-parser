@@ -98,6 +98,7 @@ written and scored *before* the parser was changed to handle them, so the first-
 | Fourth 1k run: 974 more new misspellings (seed 5), first run | 974 | 953 lift names right (97.8%) |
 | Fifth 1k run: 968 more new misspellings (seed 6), first run | 968 | 939 lift names right (97.0%) |
 | Sixth 1k run: 970 more new misspellings (seed 7), first run | 970 | 940 lift names right (96.9%) |
+| Seventh 1k run: 970 more new misspellings (seed 8), first run | 970 | 959 lift names right (98.9%) |
 | Main set today (`bench/notes.json`) | 653 | 653 (100%) |
 | Held-out set today (`bench/holdout.json`) | 214 | 214 (100%) |
 
@@ -198,9 +199,9 @@ caps), inside a note like `{name} 3x8 135`. A typo that's as close to another li
 
 | | Before | Now |
 |---|---|---|
-| Read as the right lift | 6,128 (90.4%) | 6,679 (98.5%) |
-| Not read at all | 507 | 83 |
-| Wrong lift, but marked not sure | 110 | 15 |
+| Read as the right lift | 6,128 (90.4%) | 6,713 (99.0%) |
+| Not read at all | 507 | 55 |
+| Wrong lift, but marked not sure | 110 | 9 |
 | Wrong lift, called sure | 35 | 3 |
 
 What the sweep found, each fixed in its own commit with the new score:
@@ -246,7 +247,16 @@ more typo than usual, two typos in all at most, and the next lift has to be a wh
 doesn't have, like `yates row`, `cable fly` or `waiter walk`, are three typos from anything and stay as written. It
 now reads 952 (98.1%), and the whole sweep 98.5%.
 
-What's still hard: two typos at once (84.8% right before, 96.1% now).
+A seventh 1k run (`--seed 8`) got 959 of 970 right (98.9%) on the first run, with none wrong and called sure. To push
+both it and the whole sweep past 99%, the two-typo reading now works in more places: in the words after a shorter
+lift's name (`sandbag karyr` is Sandbag Carry, not Sandbag to Shoulder), with more of the name after the lift word
+(`sfaety squat bar`, `fat bar dead lift`), with two words in front (`low abr squt`, `parallel abr dip`), with a typo
+in a short form (`dn shru`), and in a name with a gym word in it (`yocee run`). A rounding slip that stopped
+`db kulrs` and `bb krl` was fixed too. A real kind like "low" or "safety" counts only when it's in the lift's own
+name, so `hack squat` and `seal row` still stay as written. It now reads 961 of those 970 (99.1%), and the whole
+sweep 6,713 of 6,780 (99.0%).
+
+What's still hard: two typos at once (84.8% right before, 97.4% now).
 
 ## It doesn't crash
 

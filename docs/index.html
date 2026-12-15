@@ -1107,12 +1107,12 @@ function suggestExercises(text, index, max = 3) {
       const name = flat(alias);
       if (name.join('').length < 3) continue;
       const cost = looseCost(typed, name);
-      if (cost < (best.get(ex.name)?.cost ?? Infinity)) best.set(ex.name, { name: ex.name, cost, order, exercise: ex });
+      if (cost < (best.get(ex.name)?.cost ?? Infinity)) best.set(ex.name, { name: ex.name, cost, order, exercise: ex, alias });
     }
   });
   const ranked = [...best.values()].filter((x) => x.cost !== Infinity).sort((x, y) => x.cost - y.cost || x.order - y.order);
   // Only names about as close as the best one, so a far-off fourth choice doesn't crowd the list.
-  return ranked.filter((x) => x.cost <= ranked[0].cost + 1).slice(0, max).map(({ name, cost, exercise }) => ({ name, cost, exercise }));
+  return ranked.filter((x) => x.cost <= ranked[0].cost + 1).slice(0, max).map(({ name, cost, exercise, alias }) => ({ name, cost, exercise, alias }));
 }
 
 /**
@@ -1140,7 +1140,7 @@ function onlyCloseLift(text, index) {
   if (!pick) return null;
   const { exercise, cost } = pick;
   const others = sugg.filter((x) => x !== pick).map((x) => x.name);
-  return { exercise: { kind: 'reps', bodyweight: false, ...exercise }, alias: exercise.name, distance: cost + 1, loose: true, others };
+  return { exercise: { kind: 'reps', bodyweight: false, ...exercise }, alias: exercise.name, matched: pick.alias, distance: cost + 1, loose: true, others };
 }
 
 /**
@@ -1193,9 +1193,9 @@ function twoTypoLift(text, index) {
   const ranked = [...best.values()].filter((x) => x.cost !== Infinity).sort((x, y) => x.cost - y.cost || x.order - y.order);
   // At most two typos in all ("yates row" is three from "seated row", "waiter walk" three from "farmers walk":
   // real lifts the list doesn't have), and clearly closer than the next lift.
-  if (!ranked.length || ranked[0].cost > 2 || (ranked[1] && ranked[1].cost - ranked[0].cost < 1)) return null;
-  const { exercise, cost } = ranked[0];
-  return { exercise: { kind: 'reps', bodyweight: false, ...exercise }, alias: exercise.name, distance: cost + 2, loose: true };
+  if (!ranked.length || ranked[0].cost > 2 || (ranked[1] && ranked[1].cost - ranked[0].cost < 1 - 1e-9)) return null;
+  const { exercise, cost, alias } = ranked[0];
+  return { exercise: { kind: 'reps', bodyweight: false, ...exercise }, alias: exercise.name, matched: alias, distance: cost + 2, loose: true };
 }
 
 // ---- src/details.js ----
@@ -2624,7 +2624,7 @@ function parseNote(text, options = {}) {
   // A longer lift that a typo-ed phrase reads as, when it's a different lift from the shorter name found in it
   // and has more words than that name ("close grip bench press" around "bench press").
   const longerLift = (phrase, m, ex) => {
-    const g = fuzzy(phrase, index) || (suggest ? onlyCloseLift(phrase, index) : null);
+    const g = fuzzy(phrase, index) || (suggest ? onlyCloseLift(phrase, index) || twoTypoLift(phrase, index) : null);
     if (!g || g.exercise.name === ex.name) return null;
     const aliasWords = words(g.alias || g.exercise.name).length;
     if (aliasWords <= words(m.text).length) return null;
@@ -2670,7 +2670,7 @@ function parseNote(text, options = {}) {
         const gymWords = tokens.slice(firstData, end).filter((t) => t.type !== 'WORD' && t.type !== 'SEP').map((t) => t.raw.toLowerCase());
         if (end > firstData && end < tokens.length && tokens.slice(0, end).filter((t) => t.type !== 'SEP').length >= 2) {
           const run = line.text.slice(0, tokens[end - 1].end).trim();
-          const g = fuzzy(run, index) || (suggest ? onlyCloseLift(run, index) : null);
+          const g = fuzzy(run, index) || (suggest ? onlyCloseLift(run, index) || twoTypoLift(run, index) : null);
           const ex = g && index.exercises.find((e) => e.name === g.exercise.name);
           const has = ex && new Set([ex.name, ...ex.aliases].flatMap((a) => words(a).map((w) => w.key)));
           if (has && gymWords.every((w) => has.has(w))) { firstData = end; readOn = true; }
@@ -2820,13 +2820,37 @@ function parseNote(text, options = {}) {
       // first word. Read it as that lift when it's the only one close, but keep real kinds ("hack squat").
       // "weightd", "wieghted": a typo of weighted is still weighted.
       if (k === 0 && variant && /^w[a-z]{5,}$/i.test(variant) && editDistance(variant.toLowerCase(), 'weighted') <= 2) variant = 'weighted';
-      if (k === 0 && variant && suggest && /^[a-z]{2,}$/i.test(variant) && !REAL_KINDS.has(variant.toLowerCase())) {
+      // "sfaety squat bar": a typo in front of the lift word and more of the name after it. Read the whole run
+      // up to the numbers, and take the longer lift when that reads as one.
+      // A real kind in front counts here only when it is in that longer name ("safety squat bbar").
+      if (k === 0 && variant && fuzzy && /^[a-z]{2,}(?:\s+[a-z]{2,})?$/i.test(variant)) {
+        const segTokens = tokenize(seg);
+        const dataAt = segTokens.findIndex((t) => t.type !== 'WORD');
+        const trail = segTokens.slice(0, dataAt === -1 ? 0 : dataAt);
+        if (trail.length && trail.length <= 2) {
+          const tail = seg.slice(0, trail[trail.length - 1].end);
+          const phrase = `${variant} ${m.text} ${tail.trim()}`;
+          const g = longerLift(phrase, m, ex);
+          const names = [g?.name, ...(g?.aliases || [])].filter(Boolean).map((a) => a.toLowerCase().split(/[\s-]+/));
+          const kindOk = variant.toLowerCase().split(/\s+/).every((w) => !REAL_KINDS.has(w) || names.some((a) => a.includes(w)));
+          if (g && kindOk) { lastEntry = addEntry(g, phrase, seg.slice(tail.length), null); return; }
+        }
+      }
+      // Two words in front work too ("low abr squt", "parallel abr dip"), as long as a real kind among them, like
+      // "low", is in the lift's own name ("low bar squat"), so "hack squat" never turns into Back Squat.
+      const vw = variant ? variant.toLowerCase().split(/\s+/) : [];
+      const kinds = vw.filter((w) => REAL_KINDS.has(w));
+      if (k === 0 && variant && suggest && /^[a-z]{2,}(?:\s+[a-z]{2,})?$/i.test(variant) && kinds.length < vw.length) {
         const whole = `${variant} ${m.text}`;
         // "deadlfit romanian": the same word typed after the lift word instead of before.
         // "pakte pinch", "psu press": two typos in that one word, when one lift is clearly the closest.
         const g = onlyCloseLift(whole, index) || (fuzzy ? fuzzy(`${m.text} ${variant}`, index) : null) || twoTypoLift(whole, index);
-        // A two-letter word like "lg" has to start the lift's name ("lg press" is Leg Press; "ss squat" stays as written).
-        if (g && (variant.length > 2 || g.exercise.name[0].toLowerCase() === variant[0].toLowerCase())) {
+        const names = g ? [g.exercise.name, ...(g.exercise.aliases || [])].map((a) => a.toLowerCase().split(/[\s-]+/)) : [];
+        const kindsOk = kinds.every((w) => names.some((a) => a.includes(w)));
+        // A two-letter word like "lg" has to start the lift's name ("lg press" is Leg Press; "ss squat" stays as
+        // written), or the short form it was matched to ("dn shru" is "db shrug").
+        const start = (g?.matched || g?.exercise.name || '')[0]?.toLowerCase();
+        if (g && kindsOk && (variant.length > 2 || start === variant[0].toLowerCase())) {
           lastEntry = addEntry({ ...g.exercise, fuzzy: g.distance, loose: true, others: g.others }, whole, seg, null);
           return;
         }
