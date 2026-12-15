@@ -1189,7 +1189,8 @@ export function parseNote(text, options = {}) {
       if (k === 0 && variant && suggest && /^[a-z]{2,}$/i.test(variant) && !REAL_KINDS.has(variant.toLowerCase())) {
         const whole = `${variant} ${m.text}`;
         // "deadlfit romanian": the same word typed after the lift word instead of before.
-        const g = onlyCloseLift(whole, index) || (fuzzy ? fuzzy(`${m.text} ${variant}`, index) : null);
+        // "pakte pinch", "psu press": two typos in that one word, when one lift is clearly the closest.
+        const g = onlyCloseLift(whole, index) || (fuzzy ? fuzzy(`${m.text} ${variant}`, index) : null) || twoTypoLift(whole, index);
         // A two-letter word like "lg" has to start the lift's name ("lg press" is Leg Press; "ss squat" stays as written).
         if (g && (variant.length > 2 || g.exercise.name[0].toLowerCase() === variant[0].toLowerCase())) {
           lastEntry = addEntry({ ...g.exercise, fuzzy: g.distance, loose: true, others: g.others }, whole, seg, null);

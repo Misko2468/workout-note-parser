@@ -254,3 +254,14 @@ test('two typos in one name are read when one lift is clearly closest: "bb qsaut
     assert.equal(parseNote(note).entries[0].known, false, note);
   }
 });
+
+test('two typos in the first word before a lift word: "pakte pinch", "psu press", "face pllus" (marked not sure)', () => {
+  for (const [note, lift] of [['pakte pinch 135x5', 'Plate Pinch'], ['psu press 5x5 100kg', 'Push Press'], ['face pllus 135x5', 'Face Pull']]) {
+    const res = parseNote(note);
+    assert.equal(res.entries[0].exercise, lift, note);
+    assert.equal(res.check.sure, false, note);
+  }
+  // Real kinds of a lift stay as written.
+  assert.equal(parseNote('hack squat 3x10 225').entries[0].exercise, 'Hack Squat');
+  assert.equal(parseNote('pendulum squat 3x10 180').entries[0].known, false);
+});
