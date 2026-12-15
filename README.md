@@ -99,6 +99,7 @@ written and scored *before* the parser was changed to handle them, so the first-
 | Fifth 1k run: 968 more new misspellings (seed 6), first run | 968 | 939 lift names right (97.0%) |
 | Sixth 1k run: 970 more new misspellings (seed 7), first run | 970 | 940 lift names right (96.9%) |
 | Seventh 1k run: 970 more new misspellings (seed 8), first run | 970 | 959 lift names right (98.9%) |
+| Eighth 1k run: 963 more new misspellings (seed 9), first run | 963 | 955 lift names right (99.2%) |
 | Main set today (`bench/notes.json`) | 653 | 653 (100%) |
 | Held-out set today (`bench/holdout.json`) | 214 | 214 (100%) |
 
@@ -199,10 +200,10 @@ caps), inside a note like `{name} 3x8 135`. A typo that's as close to another li
 
 | | Before | Now |
 |---|---|---|
-| Read as the right lift | 6,128 (90.4%) | 6,713 (99.0%) |
-| Not read at all | 507 | 55 |
-| Wrong lift, but marked not sure | 110 | 9 |
-| Wrong lift, called sure | 35 | 3 |
+| Read as the right lift | 6,128 (90.4%) | 6,737 (99.4%) |
+| Not read at all | 507 | 37 |
+| Wrong lift, but marked not sure | 110 | 4 |
+| Wrong lift, called sure | 35 | 2 |
 
 What the sweep found, each fixed in its own commit with the new score:
 
@@ -256,7 +257,18 @@ in a short form (`dn shru`), and in a name with a gym word in it (`yocee run`). 
 name, so `hack squat` and `seal row` still stay as written. It now reads 961 of those 970 (99.1%), and the whole
 sweep 6,713 of 6,780 (99.0%).
 
-What's still hard: two typos at once (84.8% right before, 97.4% now).
+An eighth 1k run (`--seed 9`) got 955 of 963 right (99.2%) on the first run, with none wrong and called sure. Four
+fixes, each marked not sure: a space typed inside a word with one more slip (`hamm ercurls`, `conveentional dead lift`),
+a lone letter split off a word (`farme r's hold`, `dead d hang`), a slipped one-letter short form with a typo in the
+rest (`d bench prss`, `bd cyrls`), and letters typed twice with one more slip (`cable rooww`, `loogg c&p`). It now
+reads 959 of those 963 (99.6%), and the whole sweep 6,737 of 6,780 (99.4%).
+
+The last 43 of the sweep are mostly two typos in a very short name (`ccs`, `ows`, `gt up`), names a typo away from
+two lifts (`lobs` is close to both Blobs and Log), and slips in the first letter (`edeadlift`, `ksale deadlift`).
+Reading those would start turning real lifts that aren't in the list into the wrong one, so they stay as written and
+the app asks which lift was meant.
+
+What's still hard: two typos at once (84.8% right before, 98.5% now).
 
 ## It doesn't crash
 

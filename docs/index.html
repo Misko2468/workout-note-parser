@@ -1198,6 +1198,13 @@ function twoTypoLift(text, index) {
   return { exercise: { kind: 'reps', bodyweight: false, ...exercise }, alias: exercise.name, matched: alias, distance: cost + 2, loose: true };
 }
 
+/** How far a typed name is from one alias, with one more typo allowed in one long word when slack is 1. */
+function nameCost(text, alias, slack = 0) {
+  const typed = flat(text), name = flat(alias);
+  if (!typed.length || !name.length) return Infinity;
+  return looseCost(typed, name, slack);
+}
+
 // ---- src/details.js ----
 /**
  * Reads the details of a workout that aren't sets: how it went out of five
@@ -1756,6 +1763,80 @@ function longNameTypo(text, index, fuzzy) {
 }
 
 /**
+ * "pu s h up", "hamm ercurls", "ss b squat", "leg r ase": spaces typed in the wrong places. When the words before the
+ * numbers don't read as a lift as typed, take the spaces out and compare with every lift's name, also without
+ * spaces. Write the name in when exactly one lift is at most one letter off and no other lift is that close.
+ * Marked not sure. A lone l, r, lh or rh in front is a side, so that line is left alone ("l curl").
+ */
+function spacedName(text, index, fuzzy) {
+  const m = /^(\s*)([a-z][a-z&']*(?:\s+[a-z][a-z&']*){1,5})(?=\s+\d)/i.exec(text);
+  if (!m) return { text, loose: false };
+  const run = m[2];
+  const ws = run.toLowerCase().split(/\s+/);
+  if (/^(?:l|r|lh|rh|x)$/.test(ws[0])) return { text, loose: false };
+  const g = fuzzy(run, index);
+  if (g) {
+    // "farme r's hold", "dead d hang", "ss b squat": a lone letter split off a word, and the whole run reads as a
+    // lift with fewer words. Write that name in, or a shorter lift inside the run ("hold", "squat") would win.
+    const alias = g.alias || g.exercise.name;
+    // Or a space typed inside a word with at most one more slip: "conveentional dead lift".
+    const lone = ws.slice(1).some((w) => /^[a-z](?:'s)?$/.test(w) && w !== 'x');
+    const joinedClose = editDistance(ws.join('').replace(/[^a-z]/g, ''), alias.toLowerCase().replace(/[^a-z]/g, '')) === 1 && ws.some((w) => !nameWords(index).has(w.replace(/[^a-z]/g, '')));
+    if (!(lone || joinedClose) || !g.distance || words(alias).length >= ws.length) return { text, loose: false };
+    return { text: `${m[1]}${alias}${text.slice(m[0].length)}`, changed: true, loose: true, distance: g.distance };
+  }
+  // At least one piece has to be no word of any lift's name: "bench squat" is two lifts, not a typo.
+  const vocab = nameWords(index);
+  if (ws.every((w) => vocab.has(w.replace(/[^a-z]/g, '')))) return { text, loose: false };
+  const typed = ws.join('').replace(/[^a-z]/g, '');
+  if (typed.length < 5) return { text, loose: false };
+  const best = new Map();
+  for (const ex of index.exercises) {
+    for (const alias of [ex.name, ...ex.aliases]) {
+      const a = alias.toLowerCase().replace(/[^a-z]/g, '');
+      if (Math.abs(a.length - typed.length) > 1 || a[0] !== typed[0]) continue;
+      const d = editDistance(typed, a);
+      if (d <= 1 && d < (best.get(ex.name)?.d ?? Infinity)) best.set(ex.name, { d, alias });
+    }
+  }
+  const ranked = [...best.values()].sort((x, y) => x.d - y.d);
+  if (!ranked.length || (ranked[1] && ranked[1].d - ranked[0].d < 1)) return { text, loose: false };
+  return { text: `${m[1]}${ranked[0].alias}${text.slice(m[0].length)}`, changed: true, loose: true, distance: ranked[0].d + 1 };
+}
+
+/**
+ * "cable rooww", "loogg c&p", "on arm deaad hang": letters typed twice, and at most one more slip. Squash every
+ * doubled letter in what was typed and in each name, and take the one lift that is then a typo away, by a clear
+ * margin. Only for runs that have a doubled letter in them, and only when the run doesn't already read as a lift.
+ */
+const squash = (s) => s.toLowerCase().replace(/[^a-z&]/g, '').replace(/(.)\1+/g, '$1');
+
+function doubledName(text, index, fuzzy) {
+  const m = /^(\s*)([a-z][a-z&']*(?:\s+[a-z][a-z&']*){0,5})(?=\s+\d)/i.exec(text);
+  if (!m) return { text, loose: false };
+  const run = m[2];
+  const raw = run.toLowerCase().replace(/[^a-z&]/g, '');
+  const typed = squash(run);
+  if (typed === raw || typed.length < 5) return { text, loose: false };
+  // Runs the other readings already have ("eev curl" is Reverse Curl) are left to them.
+  if (fuzzy(run, index) || onlyCloseLift(run, index) || twoTypoLift(run, index)) return { text, loose: false };
+  const best = new Map();
+  for (const ex of index.exercises) {
+    for (const alias of [ex.name, ...ex.aliases]) {
+      const a = squash(alias);
+      if (Math.abs(a.length - typed.length) > 1 || a[0] !== typed[0]) continue;
+      const d = editDistance(typed, a);
+      if (d <= 1 && d < (best.get(ex.name)?.d ?? Infinity)) best.set(ex.name, { d, alias });
+    }
+  }
+  const ranked = [...best.values()].sort((x, y) => x.d - y.d);
+  if (!ranked.length || (ranked[1] && ranked[1].d - ranked[0].d < 1)) return { text, loose: false };
+  // Leave names that are at most one slip from the lift as typed ("pull up", "hack squatt"): the usual reading has them.
+  if (editDistance(raw, ranked[0].alias.toLowerCase().replace(/[^a-z&]/g, '')) < 2) return { text, loose: false };
+  return { text: `${m[1]}${ranked[0].alias}${text.slice(m[0].length)}`, changed: true, loose: true, distance: ranked[0].d + 1 };
+}
+
+/**
  * "ba rollout", "c bench", "bd bench press": a typo in a two-letter short form (ab, cg, db). One letter left off,
  * the two swapped, or c for k. When the rest of the name is right and only one lift fits, write the short form in.
  * Marked not sure. Side markers (l, r, lh, rh) are left alone.
@@ -1778,9 +1859,25 @@ function shortFormTypo(text, index) {
       if (!hits.has(ex.name)) hits.set(ex.name, alias);
     }
   }
-  if (hits.size !== 1) return { text, loose: false };
-  const [alias] = hits.values();
-  return { text: `${m[1]}${alias.split(' ')[0]}${m[3]}${text.slice(m[0].length)}`, changed: true, loose: true };
+  if (hits.size === 1) {
+    const [alias] = hits.values();
+    return { text: `${m[1]}${alias.split(' ')[0]}${m[3]}${text.slice(m[0].length)}`, changed: true, loose: true };
+  }
+  if (hits.size) return { text, loose: false };
+  // "d bench prss", "b shoulder oress": the short form slipped and so did the rest of the name. Allow one typo in
+  // the rest, and take it only when one lift is clearly the closest. The whole name is written in.
+  const close = new Map();
+  for (const ex of index.exercises) {
+    for (const alias of [ex.name, ...ex.aliases]) {
+      const am = /^([a-z]{2}) (.+)$/i.exec(alias.toLowerCase());
+      if (!am || !fits(am[1])) continue;
+      const c = nameCost(m[3], am[2]);
+      if (c <= 1 && c < (close.get(ex.name)?.c ?? Infinity)) close.set(ex.name, { c, alias });
+    }
+  }
+  const ranked = [...close.values()].sort((a, b) => a.c - b.c);
+  if (!ranked.length || (ranked[1] && ranked[1].c - ranked[0].c < 1 - 1e-9)) return { text, loose: false };
+  return { text: `${m[1]}${ranked[0].alias}${text.slice(m[0].length)}`, changed: true, loose: true };
 }
 
 /**
@@ -2636,6 +2733,8 @@ function parseNote(text, options = {}) {
     if (!led.changed) led = longNameTypo(led.text, index, fuzzy);
     if (!led.changed && fuzzy) led = shortFormTypo(led.text, index);
     if (!led.changed && fuzzy) led = atTypo(led.text, index, fuzzy);
+    if (!led.changed && fuzzy) led = spacedName(led.text, index, fuzzy);
+    if (!led.changed && fuzzy) led = doubledName(led.text, index, fuzzy);
     line.text = led.text;
     const sameLine = line.lineNo === lastLineNo && !line.first;
     const mentions = fuzzy ? withTypos(line.text, findMentions(line.text, index), index, fuzzy) : findMentions(line.text, index);
