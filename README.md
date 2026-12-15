@@ -36,7 +36,8 @@ dedlfit 1x5 425, grip rolled on the last one. 4/5 stars, used chalk
 (or download the repo and double-click `docs/index.html`; it works offline).
 It's a test dashboard: type your own notes and see what it reads, load any of the 867 example notes to compare
 against the hand-written answer, run them all for a score, and save a report when it reads something wrong.
-Each reading says whether it's **sure**, and a lift it can't read says **did you mean ...?**
+Each reading says whether it's **sure**, and a lift it isn't sure of asks **which one?**, with the closest lifts
+to pick from, the name as written, or anything else from the list.
 
 ---
 

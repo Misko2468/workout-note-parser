@@ -27,7 +27,7 @@ const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 
 const template = readFileSync(join(root, 'scripts', 'dashboard.html'), 'utf8');
 const page = template
-  .replace('/*PARSER*/', () => `(function () {\n${code}\nwindow.WNP = { parseNote, EXERCISES };\n})();`)
+  .replace('/*PARSER*/', () => `(function () {\n${code}\nwindow.WNP = { parseNote, chooseLift, EXERCISES };\n})();`)
   .replace('/*TESTS*/', () => JSON.stringify(tests).replace(/</g, '\\u003c'))
   .replaceAll('{{MAIN}}', String(main.length))
   .replaceAll('{{HOLDOUT}}', String(holdout.length))

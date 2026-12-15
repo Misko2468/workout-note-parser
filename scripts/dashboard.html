@@ -49,6 +49,11 @@
   .sure.yes { background:#132a1b; border:1px solid #2c5e38; }
   .sure.no { background:#2e2614; border:1px solid #6b5420; }
   .sure ul { margin:4px 0 0 18px; padding:0; }
+  .ask { margin-top:8px; background:#1d2c4a; border:1px solid #34508a; border-radius:10px; padding:8px 10px; font-size:13px; }
+  .ask .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:6px; }
+  .ask input { width:200px; padding:2px 8px; font-size:12px; }
+  .chip.green { background:#132a1b; color:#9fe0b0; }
+  .linkbtn { background:none; border:none; color:#a9c4ff; padding:0 4px; font-size:12px; text-decoration:underline; }
   .fb { margin-top:12px; display:grid; gap:6px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px; }
   .fb textarea { width:100%; min-height:54px; resize:vertical; font-size:13px; }
   .saved { font-size:12px; color:var(--ok); }
@@ -89,6 +94,7 @@
     <textarea id="note" spellcheck="false"></textarea>
     <div id="check"></div>
     <div id="out"></div>
+    <datalist id="liftnames"></datalist>
     <div class="row" style="margin-top:12px">
       <span class="muted">Did it read this right?</span>
       <button class="small" id="right">Looks right</button>
@@ -178,7 +184,15 @@ const TESTS = /*TESTS*/;
   }
 
   // ---------- reading a note ----------
-  const parse = (text, unit) => window.WNP.parseNote(text, { unit });
+  // The lifter's answers to "Which lift is ...?", by entry, for the note as it's typed now.
+  let picks = {};
+  let picksFor = null;
+  const parse = (text, unit) => {
+    if (text !== picksFor) { picks = {}; picksFor = text; }
+    let res = window.WNP.parseNote(text, { unit });
+    for (const [i, name] of Object.entries(picks)) res = window.WNP.chooseLift(res, Number(i), name);
+    return res;
+  };
   const fmt = {
     load: (s) => s.level ? s.level : s.weight != null ? `${s.bodyweight ? 'BW + ' : ''}${s.weight} ${s.unit}` : s.bodyweight ? 'body weight' : '',
     work: (s) => s.reps != null ? `${s.reps} reps` : s.seconds != null ? `${s.seconds} s` : '',
@@ -190,18 +204,25 @@ const TESTS = /*TESTS*/;
   const show = (v) => v === true ? 'yes' : v == null ? '(none)' : String(v);
 
   function renderResult(res) {
-    const parts = res.entries.map((e) => {
+    const parts = res.entries.map((e, i) => {
       const tags = [
         e.category && `<span class="chip">${esc(e.category)}</span>`,
         !e.known && `<span class="chip amber">${esc(e.base ? `not in the list, like ${e.base}` : 'not in the list')}</span>`,
         e.guessed && `<span class="chip blue">${esc(`guessed from "${e.written}"`)}</span>`,
-        e.suggestions && `<span class="chip blue">${esc(`did you mean ${e.suggestions.join(' or ')}?`)}</span>`,
+        e.suggestions && !e.ask && `<span class="chip blue">${esc(`did you mean ${e.suggestions.join(' or ')}?`)}</span>`,
+        e.chosen && `<span class="chip green">picked by you</span><button class="linkbtn" data-unpick="${i}">change</button>`,
       ].filter(Boolean).join('');
+      // "Which lift is "nack squat"?": the closest lifts, the name as written, or anything else from the list.
+      const ask = e.ask ? `<div class="ask"><b>${esc(e.ask.question)}</b>
+        <div class="row">${e.ask.choices.map((c) => `<button class="small" data-pick="${i}" data-name="${esc(c)}">${esc(c)}</button>`).join('')}
+          ${e.ask.asWritten ? `<button class="small" data-pick="${i}" data-name="${esc(e.ask.asWritten)}">Keep "${esc(e.ask.asWritten)}"</button>` : ''}</div>
+        <div class="row"><span class="muted">Something else:</span><input list="liftnames" id="other${i}" placeholder="pick or type a lift">
+          <button class="small" data-other="${i}">Use it</button></div></div>` : '';
       const hasDist = e.sets.some((s) => s.distance != null);
       const rows = e.sets.map((s, k) => `<tr><td>${k + 1}</td><td>${esc(fmt.load(s))}</td><td>${esc(fmt.work(s))}</td>${hasDist ? `<td>${esc(fmt.dist(s))}</td>` : ''}<td>${esc(fmt.extra(s))}</td></tr>`).join('');
       return `<div class="entry${e.known ? '' : ' unknown'}"><span class="name">${esc(e.exercise ?? '(no exercise name)')}</span>${tags}
         ${e.sets.length ? `<table><tr><th>Set</th><th>Load</th><th>Work</th>${hasDist ? '<th>Distance</th>' : ''}<th>Details</th></tr>${rows}</table>` : '<div class="note">No sets found.</div>'}
-        ${e.note ? `<div class="note">Note: ${esc(e.note)}</div>` : ''}${e.gear ? `<div class="note">Gear: ${esc(e.gear.join(', '))}</div>` : ''}</div>`;
+        ${e.note ? `<div class="note">Note: ${esc(e.note)}</div>` : ''}${e.gear ? `<div class="note">Gear: ${esc(e.gear.join(', '))}</div>` : ''}${ask}</div>`;
     });
     const facts = detailFacts(res.session);
     if (Object.keys(facts).length) parts.unshift(`<div class="entry" style="border-left-color:var(--gold)"><span class="name">Workout details</span><table>${Object.entries(facts).map(([k, v]) => `<tr><td>${esc(DETAIL_LABEL[k])}</td><td>${esc(v)}</td></tr>`).join('')}</table></div>`);
@@ -210,7 +231,7 @@ const TESTS = /*TESTS*/;
     const c = res.check || { sure: true, reasons: [] };
     const sure = c.sure
       ? '<div class="sure yes"><b>Sure.</b> <span class="muted">Nothing here looks like a guess, so an app could save this as is.</span></div>'
-      : `<div class="sure no"><b>Not sure.</b> <span class="muted">An app would send this one to AI or ask you to check:</span><ul>${c.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>`;
+      : `<div class="sure no"><b>Not sure.</b> <span class="muted">An app would ask you about it${res.entries.some((e) => e.ask) ? ' (answer below)' : ''}:</span><ul>${c.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>`;
     return sure + parts.join('');
   }
 
@@ -291,6 +312,19 @@ const TESTS = /*TESTS*/;
   }
 
   $('note').addEventListener('input', render);
+  // Answers to "Which lift is ...?".
+  const answer = (i, name) => { if (name && name.trim()) { picks[i] = name.trim(); render(); } };
+  $('out').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button');
+    if (!b) return;
+    if (b.dataset.pick != null) answer(b.dataset.pick, b.dataset.name);
+    else if (b.dataset.other != null) answer(b.dataset.other, $(`other${b.dataset.other}`).value);
+    else if (b.dataset.unpick != null) { delete picks[b.dataset.unpick]; render(); }
+  });
+  $('out').addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' && ev.target.id?.startsWith('other')) answer(ev.target.id.slice(5), ev.target.value);
+  });
+  $('liftnames').innerHTML = window.WNP.EXERCISES.map((x) => x.name).sort().map((n) => `<option value="${esc(n)}">`).join('');
   $('kg').addEventListener('change', () => { current = null; markActive(); render(); });
   $('clear').onclick = () => { current = null; $('note').value = ''; markActive(); render(); $('note').focus(); };
   $('random').onclick = () => load(TESTS[Math.floor(Math.random() * TESTS.length)]);
