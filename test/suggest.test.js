@@ -125,3 +125,8 @@ test('a name with its first letter left off is read, and marked not sure', () =>
     assert.equal(res.check.sure, false, note);
   }
 });
+
+test('names spelled by sound are read: aksle, gud, ekstension', () => {
+  const cases = { 'aksle press 3x8 135': 'Axle Press', 'gud morning 5x5 100kg': 'Good Morning', 'leg ekstension 3x10': 'Leg Extension' };
+  for (const [note, lift] of Object.entries(cases)) assert.equal(parseNote(note).entries[0].exercise, lift, note);
+});

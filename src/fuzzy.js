@@ -169,7 +169,7 @@ function keyDistance(a, b) {
 
 /** Spelling by sound: "squat" and "skwat" both become "skwat", "curls" and "kurls" both "kurls". */
 // A silent e after one consonant sounds like "ai": "nale" is "nail", "trane" is "train".
-const bySound = (w) => w.replace(/a([b-df-hj-np-tv-z])e(?=$|[^a-z])/g, 'ai$1').replace(/qu/g, 'kw').replace(/ck/g, 'k').replace(/c(?=[aoulrkt]|$)/g, 'k').replace(/ph/g, 'f').replace(/z/g, 's').replace(/(.)\1+/g, '$1');
+const bySound = (w) => w.replace(/x/g, 'ks').replace(/oo/g, 'u').replace(/(?:ie|y)(?=s?$)/g, 'i').replace(/a([b-df-hj-np-tv-z])e(?=$|[^a-z])/g, 'ai$1').replace(/qu/g, 'kw').replace(/ck/g, 'k').replace(/c(?=[aoulrkt]|$)/g, 'k').replace(/ph/g, 'f').replace(/z/g, 's').replace(/(.)\1+/g, '$1');
 
 const flat = (s) => words(s).map((w) => w.raw.toLowerCase().replace(/[^a-z]/g, '')).filter(Boolean);
 
