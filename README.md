@@ -92,6 +92,7 @@ written and scored *before* the parser was changed to handle them, so the first-
 | Round 13: 20 crazy misspellings (`dedd lifft`, `romainian dl`, `faecpulls`, `weightd pullups`), written first, first run | 20 | 19 (95%) |
 | Big sweep: 6,780 machine-made misspellings of every lift name, first run (see below) | 6,780 | 6,128 lift names right (90.4%) |
 | 1k run: 975 new machine-made misspellings (a new seed), after the big sweep fixes, first run | 975 | 935 lift names right (95.9%) |
+| Second 1k run: 968 more new misspellings (seed 3), first run | 968 | 936 lift names right (96.7%) |
 | Main set today (`bench/notes.json`) | 653 | 653 (100%) |
 | Held-out set today (`bench/holdout.json`) | 214 | 214 (100%) |
 
@@ -129,8 +130,8 @@ seen (`node bench/check.js --unseen`):
 | | |
 |---|---|
 | Wrong readings it flagged as not sure | 90.1% |
-| Wrong exercises or sets it flagged | 93.1% |
-| Right readings it called sure | 84.5% |
+| Wrong exercises or sets it flagged | 93.0% |
+| Right readings it called sure | 84.4% |
 | Clean example notes called sure | 838 of 867 (97%) |
 
 The typo test is meant to be hard, so about 4 in 10 of those notes get flagged; on the clean notes it's about 3 in
@@ -169,10 +170,10 @@ caps), inside a note like `{name} 3x8 135`. A typo that's as close to another li
 
 | | Before | Now |
 |---|---|---|
-| Read as the right lift | 6,128 (90.4%) | 6,564 (96.8%) |
-| Not read at all | 507 | 198 |
+| Read as the right lift | 6,128 (90.4%) | 6,572 (96.9%) |
+| Not read at all | 507 | 191 |
 | Wrong lift, but marked not sure | 110 | 12 |
-| Wrong lift, called sure | 35 | 6 |
+| Wrong lift, called sure | 35 | 5 |
 
 What the sweep found, each fixed in its own commit with the new score:
 
@@ -188,6 +189,10 @@ Then a 1k run on typos it had never seen (`node bench/sweep.js --seed 2 --per 2`
 `lsed`), reading on through gym words that are part of a name (`la pull down`, `kkeg run`, `double ovehrand`), and
 long names that a typo breaks into other names (`axle clean and presz`, `lo clean and press`). It now reads 953 of
 those 975 (97.7%).
+
+A second 1k run (`--seed 3`) got 936 of 968 right (96.7%) on the first run. Two more fixes, for the first two
+letters swapped (`ebnch press`, `rtuck pull`, which used to read as Rack Pull and be called sure) and a silent gh or
+end e (`block weite`), bring it to 941 (97.2%). Nearly all of what's left has two typos in one name.
 
 What's still hard: two typos at once (84.8% right before, 91.1% now), and two-letter short forms like `bb`, `db` and `ab`
 with a typo (`vb squat`), where one wrong letter is half the word.

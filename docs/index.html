@@ -845,7 +845,12 @@ function wordCost(typed, name) {
   const a = plain(typed), b = plain(name);
   if (a === b) return 0.1;
   // The first letter left off, the rest right: "eg curls" is "leg curls", "ire flip" is "tire flip".
-  if (a[0] !== b[0]) return a.length >= 2 && b.length >= 3 && a === b.slice(1) ? 1.5 : Infinity;
+  if (a[0] !== b[0]) {
+    // "eg" for "leg": the first letter left off. "rtuck" for "truck": the first two letters swapped.
+    if (a.length >= 2 && b.length >= 3 && a === b.slice(1)) return 1.5;
+    if (a.length >= 4 && a.length === b.length && a[0] === b[1] && a[1] === b[0] && a.slice(2) === b.slice(2)) return 1.5;
+    return Infinity;
+  }
   let d = editDistance(a, b);
   const sa = skeleton(a), sb = skeleton(b);
   // A new consonant on a short word is a weak sign: "hamr" is "hammer" with letters left out, not "ham" plus an r.
@@ -962,7 +967,7 @@ function keyDistance(a, b) {
 
 /** Spelling by sound: "squat" and "skwat" both become "skwat", "curls" and "kurls" both "kurls". */
 // A silent e after one consonant sounds like "ai": "nale" is "nail", "trane" is "train".
-const bySound = (w) => w.replace(/x/g, 'ks').replace(/oo/g, 'u').replace(/(?:ie|y)(?=s?$)/g, 'i').replace(/a([b-df-hj-np-tv-z])e(?=$|[^a-z])/g, 'ai$1').replace(/qu/g, 'kw').replace(/ck/g, 'k').replace(/c(?=[aoulrkt]|$)/g, 'k').replace(/ph/g, 'f').replace(/z/g, 's').replace(/(.)\1+/g, '$1');
+const bySound = (w) => w.replace(/gh/g, '').replace(/x/g, 'ks').replace(/oo/g, 'u').replace(/(?:ie|y)(?=s?$)/g, 'i').replace(/a([b-df-hj-np-tv-z])e(?=$|[^a-z])/g, 'ai$1').replace(/([^aeiou])e$/, '$1').replace(/qu/g, 'kw').replace(/ck/g, 'k').replace(/c(?=[aoulrkt]|$)/g, 'k').replace(/ph/g, 'f').replace(/z/g, 's').replace(/(.)\1+/g, '$1');
 
 const flat = (s) => words(s).map((w) => w.raw.toLowerCase().replace(/[^a-z]/g, '')).filter(Boolean);
 
