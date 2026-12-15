@@ -302,3 +302,10 @@ test('two words in front of a lift word, or a short form with a typo: "low abr s
   assert.equal(parseNote('hack squat 3x5 225').entries[0].exercise, 'Hack Squat');
   assert.equal(parseNote('seal row 3x10 100').entries[0].known, false);
 });
+
+test('a real kind in front counts when it is in the longer name: "safety squat bbar" is Safety Bar Squat', () => {
+  const res = parseNote('safety squat bbar 4x6 185');
+  assert.equal(res.entries[0].exercise, 'Safety Bar Squat');
+  assert.equal(res.check.sure, false);
+  assert.equal(parseNote('hack squat bar 3x5 225').entries[0].exercise, 'Hack Squat');
+});

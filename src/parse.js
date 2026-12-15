@@ -1188,7 +1188,8 @@ export function parseNote(text, options = {}) {
       if (k === 0 && variant && /^w[a-z]{5,}$/i.test(variant) && editDistance(variant.toLowerCase(), 'weighted') <= 2) variant = 'weighted';
       // "sfaety squat bar": a typo in front of the lift word and more of the name after it. Read the whole run
       // up to the numbers, and take the longer lift when that reads as one.
-      if (k === 0 && variant && fuzzy && /^[a-z]{2,}$/i.test(variant) && !REAL_KINDS.has(variant.toLowerCase())) {
+      // A real kind in front counts here only when it is in that longer name ("safety squat bbar").
+      if (k === 0 && variant && fuzzy && /^[a-z]{2,}$/i.test(variant)) {
         const segTokens = tokenize(seg);
         const dataAt = segTokens.findIndex((t) => t.type !== 'WORD');
         const trail = segTokens.slice(0, dataAt === -1 ? 0 : dataAt);
@@ -1196,7 +1197,8 @@ export function parseNote(text, options = {}) {
           const tail = seg.slice(0, trail[trail.length - 1].end);
           const phrase = `${variant} ${m.text} ${tail.trim()}`;
           const g = longerLift(phrase, m, ex);
-          if (g) { lastEntry = addEntry(g, phrase, seg.slice(tail.length), null); return; }
+          const kindOk = !REAL_KINDS.has(variant.toLowerCase()) || [g?.name, ...(g?.aliases || [])].some((a) => a?.toLowerCase().split(/[\s-]+/).includes(variant.toLowerCase()));
+          if (g && kindOk) { lastEntry = addEntry(g, phrase, seg.slice(tail.length), null); return; }
         }
       }
       // Two words in front work too ("low abr squt", "parallel abr dip"), as long as a real kind among them, like
