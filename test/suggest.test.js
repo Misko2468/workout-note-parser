@@ -192,3 +192,8 @@ test('the first two letters swapped are read, and marked not sure', () => {
 test('a silent gh or end e is read by sound: "block weite" is "block weight"', () => {
   assert.equal(parseNote('block weite 3x8 135').entries[0].exercise, 'Blob Lift');
 });
+
+test('a space inside a word joins with a small word too: "squ at" is squat', () => {
+  assert.equal(parseNote('safety squ at bar 5x5 100kg').entries[0].exercise, 'Safety Bar Squat');
+  assert.equal(parseNote('bench at 225 3x5').entries[0].exercise, 'Bench Press');
+});

@@ -147,7 +147,15 @@ function joinedPieces(text, index) {
     const a = ws[i], b = ws[i + 1];
     if (text.slice(a.end, b.start) !== ' ') continue;
     if (/[a-z0-9&'-]/i.test(text[a.start - 1] || '') || /[a-z0-9&'-]/i.test(text[b.end] || '')) continue;
-    if (NOT_A_PIECE.has(a.w) || NOT_A_PIECE.has(b.w) || (isWord(a.w) && isWord(b.w))) continue;
+    if (isWord(a.w) && isWord(b.w)) continue;
+    // "squ at" is squat: a small word like "at" joins only when it makes a whole name word with a piece that's no word.
+    if (NOT_A_PIECE.has(a.w) || NOT_A_PIECE.has(b.w)) {
+      const other = NOT_A_PIECE.has(a.w) ? b.w : a.w;
+      if (NOT_A_PIECE.has(other) || isWord(other) || other.length < 2 || !vocab.has(a.w + b.w)) continue;
+      out = out.slice(0, a.end) + out.slice(b.start);
+      i--;
+      continue;
+    }
     const j = a.w + b.w;
     if (vocab.has(j) || (!isWord(a.w) && !isWord(b.w) && near(j))) {
       out = out.slice(0, a.end) + out.slice(b.start);
