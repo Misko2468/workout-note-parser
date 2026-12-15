@@ -94,6 +94,7 @@ written and scored *before* the parser was changed to handle them, so the first-
 | 1k run: 975 new machine-made misspellings (a new seed), after the big sweep fixes, first run | 975 | 935 lift names right (95.9%) |
 | Second 1k run: 968 more new misspellings (seed 3), first run | 968 | 936 lift names right (96.7%) |
 | Third 1k run: 973 more new misspellings (seed 4), first run | 973 | 936 lift names right (96.2%) |
+| Fourth 1k run: 974 more new misspellings (seed 5), first run | 974 | 953 lift names right (97.8%) |
 | Main set today (`bench/notes.json`) | 653 | 653 (100%) |
 | Held-out set today (`bench/holdout.json`) | 214 | 214 (100%) |
 
@@ -171,10 +172,10 @@ caps), inside a note like `{name} 3x8 135`. A typo that's as close to another li
 
 | | Before | Now |
 |---|---|---|
-| Read as the right lift | 6,128 (90.4%) | 6,592 (97.2%) |
-| Not read at all | 507 | 170 |
-| Wrong lift, but marked not sure | 110 | 13 |
-| Wrong lift, called sure | 35 | 5 |
+| Read as the right lift | 6,128 (90.4%) | 6,601 (97.4%) |
+| Not read at all | 507 | 161 |
+| Wrong lift, but marked not sure | 110 | 14 |
+| Wrong lift, called sure | 35 | 4 |
 
 What the sweep found, each fixed in its own commit with the new score:
 
@@ -200,8 +201,14 @@ two-letter short forms, so a typo there is now read when only one lift fits (`ba
 `bd bench press`, `cb swings`, marked not sure), and a stray space next to a small word joins too
 (`safety squ at bar`). It now reads 945 (97.1%). Nearly all of what's left has two typos in one name.
 
-What's still hard: two typos at once (84.8% right before, 91.1% after the big sweep), and a short form with the key
-next door (`vb squat`), where one wrong letter is half the word.
+A fourth 1k run (`--seed 5`) got 953 of 974 right (97.8%) on the first run, the best first run yet. Two fixes came
+out of it: a short form hit with the key next door is now read when only one lift fits (`lv squat`, `vb squat`,
+marked not sure), and a typo that's one letter from two lifts is marked not sure instead of picking one with
+confidence (`farmes` could be Frame Carry or Farmer's Walk). It now reads 954 (97.9%), with none wrong and called sure.
+The first letter hit with the key next door (`nent over row`) is still left unread on purpose: reading it would
+turn a real lift the list doesn't have, like `hack squat`, into Back Squat.
+
+What's still hard: two typos at once (84.8% right before, 92.5% now).
 
 ## It doesn't crash
 
