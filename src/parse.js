@@ -111,10 +111,17 @@ const NOT_A_PIECE = new Set(['a', 'i', 'x', 'per', 'the', 'of', 'to', 'at', 'on'
  * "sq uat", "ben ch", "pr ess": a space typed inside a word. Join two pieces when together they make a word of a
  * lift's name (or one letter off it, for longer words) and at least one piece is no such word by itself.
  */
+const nearCache = new WeakMap();
 function joinedPieces(text, index) {
   const vocab = nameWords(index);
   const isWord = (w) => vocab.has(w);
-  const near = (j) => j.length >= 5 && [...vocab].some((v) => v.length >= 5 && Math.abs(v.length - j.length) <= 1 && editDistance(v, j) <= 1);
+  const near = (j) => {
+    if (j.length < 5) return false;
+    let memo = nearCache.get(index);
+    if (!memo) nearCache.set(index, (memo = { long: [...vocab].filter((v) => v.length >= 5), seen: new Map() }));
+    if (!memo.seen.has(j)) memo.seen.set(j, memo.long.some((v) => Math.abs(v.length - j.length) <= 1 && editDistance(v, j) <= 1));
+    return memo.seen.get(j);
+  };
   const re = /[a-z]+/gi;
   const ws = [];
   for (let m; (m = re.exec(text));) ws.push({ start: m.index, end: m.index + m[0].length, w: m[0].toLowerCase() });
@@ -710,6 +717,7 @@ function splitLines(text) {
 
 const DATE_RE = /^\s*(?:\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?|(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?:day)?\b|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2})/i;
 
+let DEFAULT_INDEX = null;
 const GRIPPER = buildIndex().exercises.find((e) => e.name === 'Gripper');
 const DATE_ANYWHERE = /\b(?:0?[1-9]|1[0-2])[/.](?:0?[1-9]|[12]\d|3[01])(?:[/.](?:\d{2}|\d{4}))?\b/g;
 
@@ -815,7 +823,8 @@ function capSets(entry) {
 }
 
 export function parseNote(text, options = {}) {
-  const index = options.index || buildIndex(options.exercises || []);
+  // The built-in list never changes, so its index is built once and shared.
+  const index = options.index || (options.exercises?.length ? buildIndex(options.exercises) : (DEFAULT_INDEX ??= buildIndex()));
   const ctx = { unit: options.unit === 'kg' ? 'kg' : 'lb' };
   const entries = [];
   const notes = [];
