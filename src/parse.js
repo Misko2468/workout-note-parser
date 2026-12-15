@@ -110,6 +110,31 @@ function longNameTypo(text, index, fuzzy) {
   return { text: `${m[1]}${g.alias}${text.slice(m[0].length)}`, changed: true, loose: !!g.loose || found.some((f) => f.exercise.name !== g.exercise.name), distance: g.distance };
 }
 
+/**
+ * "ba rollout", "c bench", "bd bench press": a typo in a two-letter short form (ab, cg, db). One letter left off,
+ * the two swapped, or c for k. When the rest of the name is right and only one lift fits, write the short form in.
+ * Marked not sure. Side markers (l, r, lh, rh) are left alone.
+ */
+function shortFormTypo(text, index) {
+  const m = /^(\s*)([a-z]{1,2})((?:\s+[a-z][a-z'-]*){1,3})(?=\s+\d)/i.exec(text);
+  if (!m) return { text, loose: false };
+  const typed = m[2].toLowerCase();
+  if (/^(?:l|r|lh|rh|x)$/.test(typed)) return { text, loose: false };
+  const rest = m[3].trim().toLowerCase().replace(/\s+/g, ' ').replace(/s\b/g, '');
+  const fits = (sf) => sf !== typed && ((typed.length === 1 && sf.includes(typed)) || (typed.length === 2 && (typed === sf[1] + sf[0] || typed.replace(/c/g, 'k') === sf.replace(/c/g, 'k'))));
+  const hits = new Map();
+  for (const ex of index.exercises) {
+    for (const alias of [ex.name, ...ex.aliases]) {
+      const am = /^([a-z]{2}) (.+)$/i.exec(alias.toLowerCase());
+      if (!am || am[2].replace(/s\b/g, '') !== rest || !fits(am[1])) continue;
+      if (!hits.has(ex.name)) hits.set(ex.name, alias);
+    }
+  }
+  if (hits.size !== 1) return { text, loose: false };
+  const [alias] = hits.values();
+  return { text: `${m[1]}${alias.split(' ')[0]}${m[3]}${text.slice(m[0].length)}`, changed: true, loose: true };
+}
+
 /** Every word used in a lift's name or nickname, kept per index. */
 const nameWordsCache = new WeakMap();
 function nameWords(index) {
@@ -947,6 +972,7 @@ export function parseNote(text, options = {}) {
   for (const line of splitLines(text)) {
     let led = numberLedName(joinedLetterName(swappedNames(fuzzy ? joinedPieces(line.text, index) : line.text, index), index, fuzzy), index, fuzzy);
     if (!led.changed) led = longNameTypo(led.text, index, fuzzy);
+    if (!led.changed && fuzzy) led = shortFormTypo(led.text, index);
     line.text = led.text;
     const sameLine = line.lineNo === lastLineNo && !line.first;
     const mentions = fuzzy ? withTypos(line.text, findMentions(line.text, index), index, fuzzy) : findMentions(line.text, index);

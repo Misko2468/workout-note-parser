@@ -197,3 +197,14 @@ test('a space inside a word joins with a small word too: "squ at" is squat', () 
   assert.equal(parseNote('safety squ at bar 5x5 100kg').entries[0].exercise, 'Safety Bar Squat');
   assert.equal(parseNote('bench at 225 3x5').entries[0].exercise, 'Bench Press');
 });
+
+test('a typo in a two-letter short form (ab, db, cg) is read, and marked not sure', () => {
+  const cases = { 'ba rollout 4x6 185': 'Ab Wheel', 'c bench 4x6 185': 'Close-Grip Bench Press', 'bd bench press 3x8 135': 'Dumbbell Bench Press', 'cb swings 3x8 135': 'Kettlebell Swing' };
+  for (const [note, lift] of Object.entries(cases)) {
+    const res = parseNote(note);
+    assert.equal(res.entries[0].exercise, lift, note);
+    assert.equal(res.check.sure, false, note);
+  }
+  // A side marker stays a side marker.
+  assert.equal(parseNote('l curl 3x10 30').entries[0].sets[0].side, 'L');
+});
