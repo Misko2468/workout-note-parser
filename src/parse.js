@@ -1177,6 +1177,21 @@ export function parseNote(text, options = {}) {
         lastLineNo = line.lineNo;
         continue;
       }
+      // "lg c&p", "gt up", "grip per", "2 plate oinch": short or odd words the reading above takes for no name at
+      // all. When the words before the numbers are close to one lift and far from every other, read it, marked
+      // not sure, so the lift isn't lost.
+      if (suggest && (line.first || !lastEntry)) {
+        const m = /^\s*((?:\d+\s*(?:in\b)?\s*)?[a-z][a-z&'\s-]*?[a-z&])\s+(?=\d)/i.exec(line.text);
+        if (m && (m[1].match(/[a-z]/gi) || []).length >= 3) {
+          const [a, b] = closestLifts(m[1], index, 2);
+          if (a && a.cost <= 1.5 && (!b || b.cost - a.cost >= 5)) {
+            const ex = index.exercises.find((x) => x.name === a.name);
+            lastEntry = addEntry({ ...ex, fuzzy: a.cost + 1, loose: true }, m[1], line.text.slice(m[1].length));
+            lastLineNo = line.lineNo;
+            continue;
+          }
+        }
+      }
       // Numbers with no name carry on the exercise above ("225x5" under "Squat").
       if (lastEntry) appendTo(lastEntry, line.text);
       // "#1 x 6 RH" with no name: a CoC-style number means a gripper.

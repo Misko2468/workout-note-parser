@@ -382,3 +382,20 @@ test('letters typed twice plus one more slip still read the lift, marked not sur
 test('the letters-typed-twice reading leaves names the other readings already have', () => {
   assert.equal(parseNote('eev curl 3x10 30').entries[0].exercise, 'Reverse Curl');
 });
+
+test('a name the reader took for no name at all is read when one lift is clearly closest, marked not sure', () => {
+  for (const [note, name, sets] of [
+    ['lg c&p 5x5 100kg', 'Log Press', 5],
+    ['gt up 3x8 135', 'Turkish Get-Up', 3],
+    ['grip per 5x5 100kg', 'Gripper', 5],
+    ['2 plate oinch 5x5 100kg', 'Plate Pinch', 5],
+  ]) {
+    const r = parseNote(note);
+    assert.equal(r.entries[0].exercise, name, note);
+    assert.equal(r.entries[0].sets.length, sets, note);
+    assert.equal(r.check.sure, false, note);
+  }
+  // Words that are no lift still give no lift.
+  assert.equal(parseNote('warm up 3x10 135').entries[0].exercise, null);
+  assert.equal(parseNote('felt good 3x5 225').entries[0].exercise, null);
+});
