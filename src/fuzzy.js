@@ -290,7 +290,9 @@ export function closestLifts(text, index, max = 3) {
       let cost = name.join('').length >= 3 ? looseCost(typed, name) : Infinity;
       if (cost === Infinity) {
         const shared = typed.filter((w) => name.some((n) => n === w || plain(n) === plain(w))).length;
-        cost = 10 - 2 * shared + 5 * (1 - pairsAlike(typedPairs, letterPairs(name.join(''))));
+        // Letters jumbled ("btddl" for tbdl, "liwt" for lsit): count the same letters in any order too.
+        const alike = Math.max(pairsAlike(typedPairs, letterPairs(name.join(''))), 0.9 * pairsAlike([...typed.join('')], [...name.join('')]));
+        cost = 10 - 2 * shared + 5 * (1 - alike);
       }
       if (cost < (best.get(ex.name)?.cost ?? Infinity)) best.set(ex.name, { name: ex.name, cost, order });
     }

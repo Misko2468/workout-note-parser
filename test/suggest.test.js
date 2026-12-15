@@ -427,3 +427,9 @@ test('numbers after words with no lift named ask which lift, and picking one mak
   assert.ok(s.entries[0].ask.choices.includes('Sandbag Carry'));
   assert.equal(chooseLift(s, 0, 'Sandbag Carry').check.sure, true);
 });
+
+test('jumbled letters still put the right lift in the 3 choices', () => {
+  for (const [note, name] of [['btddl 5x5 100kg', 'Trap Bar Deadlift'], ['liwt 4x6 185', 'L-Sit'], ['hkes bar 3x10', 'Trap Bar Deadlift']]) {
+    assert.ok(parseNote(note).entries[0].ask.choices.includes(name), note);
+  }
+});
