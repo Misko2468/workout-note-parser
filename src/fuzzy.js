@@ -163,7 +163,7 @@ ROWS.forEach((row, r) => [...row].forEach((ch, i) => {
   const near = [row[i - 1], row[i + 1], ROWS[r - 1]?.[i], ROWS[r - 1]?.[i + 1], ROWS[r + 1]?.[i - 1], ROWS[r + 1]?.[i]];
   NEIGHBOURS.set(ch, new Set(near.filter(Boolean)));
 }));
-const nextTo = (a, b) => NEIGHBOURS.get(a)?.has(b) ?? false;
+export const nextTo = (a, b) => NEIGHBOURS.get(a)?.has(b) ?? false;
 
 /** Edit distance where hitting the key next to the right one costs half. */
 function keyDistance(a, b) {

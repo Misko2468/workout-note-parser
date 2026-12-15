@@ -3,7 +3,7 @@ import { spanishWords } from './spanish.js';
 import { plateSlang, repeatSlang, roundsSlang, trailingUnit } from './slang.js';
 import { buildIndex, findMentions, words, GRIPPER_LEVELS } from './exercises.js';
 import { tokenize, GRIPPER_NUMBERS } from './lexer.js';
-import { guessExercise, suggestExercises, onlyCloseLift, jumbledLift, editDistance } from './fuzzy.js';
+import { guessExercise, suggestExercises, onlyCloseLift, jumbledLift, editDistance, nextTo } from './fuzzy.js';
 import { readDetails } from './details.js';
 import { checkReading } from './check.js';
 
@@ -115,13 +115,16 @@ function longNameTypo(text, index, fuzzy) {
  * the two swapped, or c for k. When the rest of the name is right and only one lift fits, write the short form in.
  * Marked not sure. Side markers (l, r, lh, rh) are left alone.
  */
+// One letter of a two-letter short form hit with the key next to it: "lv" for "lb", "vb" for "bb".
+const keyNextDoor = (a, b) => (a[0] === b[0] && nextTo(a[1], b[1])) || (a[1] === b[1] && nextTo(a[0], b[0]));
+
 function shortFormTypo(text, index) {
   const m = /^(\s*)([a-z]{1,2})((?:\s+[a-z][a-z'-]*){1,3})(?=\s+\d)/i.exec(text);
   if (!m) return { text, loose: false };
   const typed = m[2].toLowerCase();
   if (/^(?:l|r|lh|rh|x)$/.test(typed)) return { text, loose: false };
   const rest = m[3].trim().toLowerCase().replace(/\s+/g, ' ').replace(/s\b/g, '');
-  const fits = (sf) => sf !== typed && ((typed.length === 1 && sf.includes(typed)) || (typed.length === 2 && (typed === sf[1] + sf[0] || typed.replace(/c/g, 'k') === sf.replace(/c/g, 'k'))));
+  const fits = (sf) => sf !== typed && ((typed.length === 1 && sf.includes(typed)) || (typed.length === 2 && (typed === sf[1] + sf[0] || typed.replace(/c/g, 'k') === sf.replace(/c/g, 'k') || keyNextDoor(typed, sf))));
   const hits = new Map();
   for (const ex of index.exercises) {
     for (const alias of [ex.name, ...ex.aliases]) {

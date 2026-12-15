@@ -209,6 +209,15 @@ test('a typo in a two-letter short form (ab, db, cg) is read, and marked not sur
   assert.equal(parseNote('l curl 3x10 30').entries[0].sets[0].side, 'L');
 });
 
+test('a short form hit with the key next door is read, and marked not sure: "lv squat" is lb squat', () => {
+  for (const note of ['lv squat 3x10', 'vb squat 5x5 225']) {
+    const res = parseNote(note);
+    assert.equal(res.entries[0].exercise, 'Back Squat', note);
+    assert.equal(res.check.sure, false, note);
+  }
+  assert.equal(parseNote('lb squat 3x10').check.sure, true);
+});
+
 test('a typo one letter from two lifts is marked not sure: "farmes" (frames jumbled, or farmers)', () => {
   assert.equal(parseNote('farmes 135x5').check.sure, false);
   assert.equal(parseNote('farmers 135x5').check.sure, true);
