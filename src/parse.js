@@ -77,6 +77,22 @@ function joinedLetterName(text, index, fuzzy) {
   return `${m[1]}${m[2]}${m[3]}${text.slice(m[0].length)}`;
 }
 
+/**
+ * "18 inch deadlft 5x5": a name that starts with a number reads as a number, so a typo in it is never tried as a lift.
+ * When the words before the sets read as a lift whose own name starts with that same number, write that name in.
+ * Returns the line and whether it was a typo (so the reading is marked not sure).
+ */
+function numberLedName(text, index, fuzzy) {
+  const m = /^(\s*)(\d+)([a-z]*(?:[\s-]+[a-z][a-z&'-]*)*)(?=\s+\d|\s*$)/i.exec(text);
+  if (!m || !fuzzy || !/[a-z]{3,}/i.test(m[3])) return { text, loose: false };
+  const phrase = m[2] + m[3];
+  const g = fuzzy(phrase, index);
+  const alias = g?.alias;
+  if (!alias || !alias.startsWith(m[2]) || !/^\d+\D/.test(alias) || alias.match(/^\d+/)[0] !== m[2]) return { text, loose: false };
+  if (alias.toLowerCase() === phrase.toLowerCase()) return { text, loose: false };
+  return { text: `${m[1]}${alias}${text.slice(m[0].length)}`, loose: true, distance: g.distance };
+}
+
 /** Real kinds of a lift that look like a typo of another lift's first word ("hack squat" is not "back squat"). */
 const REAL_KINDS = new Set(['hack', 'belt', 'box', 'pin', 'jm', 'tate', 'seal', 'kroc', 'sumo', 'pause', 'paused', 'deck', 'rack', 'safety', 'spoto', 'smith', 'sissy', 'split', 'floor', 'board', 'push', 'pull', 'high', 'low', 'wide', 'close', 'front', 'back', 'side', 'rear', 'neck', 'hip', 'leg', 'arm', 'one', 'two', 'top', 'half', 'full', 'band', 'chain', 'cable', 'bent', 'hang', 'drag', 'reverse', 'incline', 'decline', 'flat', 'seated', 'standing', 'single', 'weighted']);
 
@@ -855,9 +871,13 @@ export function parseNote(text, options = {}) {
   };
 
   for (const line of splitLines(text)) {
-    line.text = joinedLetterName(swappedNames(line.text, index), index, fuzzy);
+    const led = numberLedName(joinedLetterName(swappedNames(line.text, index), index, fuzzy), index, fuzzy);
+    line.text = led.text;
     const sameLine = line.lineNo === lastLineNo && !line.first;
     const mentions = fuzzy ? withTypos(line.text, findMentions(line.text, index), index, fuzzy) : findMentions(line.text, index);
+    if (led.loose && mentions[0] && /^\s*$/.test(line.text.slice(0, mentions[0].start))) {
+      mentions[0] = { ...mentions[0], exercise: { ...mentions[0].exercise, fuzzy: led.distance || true, loose: true } };
+    }
 
     // Only names followed by numbers start a new exercise mid-line; "felt like my squat" stays a note.
     const real = mentions.filter((m, k) => {

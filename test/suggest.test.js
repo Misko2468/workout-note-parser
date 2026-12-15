@@ -130,3 +130,12 @@ test('names spelled by sound are read: aksle, gud, ekstension', () => {
   const cases = { 'aksle press 3x8 135': 'Axle Press', 'gud morning 5x5 100kg': 'Good Morning', 'leg ekstension 3x10': 'Leg Extension' };
   for (const [note, lift] of Object.entries(cases)) assert.equal(parseNote(note).entries[0].exercise, lift, note);
 });
+
+test('a typo in a name that starts with a number is read, and marked not sure', () => {
+  for (const note of ['18 inch deadlft 5x5 100kg', '18in dead lift 4x6 185', '18indeadlift 3x10']) {
+    const res = parseNote(note);
+    assert.equal(res.entries[0].exercise, 'Silver Dollar Deadlift', note);
+    assert.equal(res.check.sure, false, note);
+  }
+  assert.equal(parseNote('18 inch deadlift 3x5 315').check.sure, true);
+});
