@@ -148,3 +148,11 @@ test('a space typed inside a word is joined: "sq uat", "ben ch"', () => {
   assert.equal(parseNote('leg press 3x10 400').entries[0].exercise, 'Leg Press');
   assert.equal(parseNote('hit a pr on bench 225').entries[0].exercise, 'Bench Press');
 });
+
+test('a typo inside a name with "of" or "and" in it is read', () => {
+  assert.equal(parseNote('axle lcean and press 4x6 185').entries[0].exercise, 'Axle Press');
+  assert.equal(parseNote('captans of crush 3x10').entries[0].exercise, 'Gripper');
+  assert.equal(parseNote('captains of crushh 5x5').entries[0].exercise, 'Gripper');
+  // Two lifts named together stay two lifts.
+  assert.equal(parseNote('bench and squat 3x5 225').entries.length, 2);
+});

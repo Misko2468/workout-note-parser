@@ -935,7 +935,8 @@ export function parseNote(text, options = {}) {
       if (!hasData(tokens) || isDate || isBodyweightReading) { addNote(line.text, line.lineNo, sameLine); continue; }
 
       // Leading words before the first number might be an exercise we don't know ("zottman curl 3x10").
-      const firstData = tokens.findIndex((t) => t.type !== 'WORD' && t.type !== 'SEP');
+      // "captains of crush": an "of" between words is part of the name, not "3 sets of 8".
+      const firstData = tokens.findIndex((t, k) => t.type !== 'WORD' && t.type !== 'SEP' && !(t.type === 'OF' && k > 0 && tokens[k - 1].type === 'WORD' && tokens[k + 1]?.type === 'WORD'));
       const lead = tokens.slice(0, firstData).filter((t) => t.type === 'WORD').map((t) => t.raw);
       const named = lead.filter((w) => !NOT_A_NAME.has(w.toLowerCase().replace(/[^a-z']/g, '')));
       if (named.length && /[a-z]{3,}/i.test(named.join(' ')) && (line.first || !lastEntry)) {
@@ -1042,7 +1043,9 @@ export function parseNote(text, options = {}) {
     const prefixUseful = prefixTokens.some((t) => t.type !== 'WORD' && t.type !== 'SEP');
     if (!prefixUseful && prefix.trim()) addNote(prefix, line.lineNo, sameLine);
 
+    const skip = new Set();
     real.forEach((m, k) => {
+      if (skip.has(k)) return;
       const end = real[k + 1]?.start ?? line.text.length;
       let seg = line.text.slice(m.end, end);
       if (k === 0 && prefixUseful) seg = `${prefix} ${seg}`;
@@ -1059,6 +1062,17 @@ export function parseNote(text, options = {}) {
           const tail = seg.slice(0, trail[trail.length - 1].end);
           const g = longerLift(`${m.text} ${tail.trim()}`, m, ex);
           if (g) { lastEntry = addEntry(g, `${m.text} ${tail.trim()}`, seg.slice(tail.length), null); return; }
+        }
+        // "axle lcean and press": the typo sits between two lift names. Read the whole run as one longer lift.
+        const next = real[k + 1];
+        if (next && dataAt === -1 && trail.length && trail.length <= 3 && !(k === 0 && prefixUseful)) {
+          const phrase = line.text.slice(m.start, next.end);
+          const g = longerLift(phrase, m, ex);
+          if (g && g.name !== next.exercise.name && words(phrase).length > words(next.text).length) {
+            skip.add(k + 1);
+            lastEntry = addEntry(g, phrase, line.text.slice(next.end, real[k + 2]?.start ?? line.text.length), null);
+            return;
+          }
         }
       }
       // "nench prss", "eench press": one odd word in front of a lift word is usually a typo of the lift's own
