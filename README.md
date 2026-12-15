@@ -159,13 +159,13 @@ parseNote('vench 5x5 225').check.reasons         // ['guessed "vench" as Bench P
 ### Which one?
 
 Some typos can't be settled by any reader, even AI: `nack squat` is one key off Back Squat, but it could just as well
-be a hack squat. So any lift it isn't sure of comes with a question an app can show the lifter, with the closest
+be a hack squat. So any lift it isn't sure of comes with a question an app can show the lifter, with the 3 closest
 lifts on the list (best first) and the name as written, to keep it as a lift of their own:
 
 ```js
 parseNote('nack squat 3x10 225').entries[0].ask
-// { question: 'Which lift is "nack squat"?', choices: ['Back Squat'], asWritten: 'Nack Squat' }
-parseNote('farmes 135x5').entries[0].ask.choices   // ['Frame Carry', "Farmer's Walk"]
+// { question: 'Which lift is "nack squat"?', choices: ['Back Squat', 'Box Squat', 'Safety Bar Squat'], asWritten: 'Nack Squat' }
+parseNote('farmes 135x5').entries[0].ask.choices   // ['Frame Carry', "Farmer's Walk", 'Calf Raise']
 ```
 
 Anything else can be picked from the full list (`EXERCISES`) or typed. `chooseLift` puts the lifter's answer in and

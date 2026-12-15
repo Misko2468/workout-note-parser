@@ -4,11 +4,21 @@ import { parseNote, chooseLift } from '../src/index.js';
 
 test('a lift it isn\'t sure of asks "which one?" with the closest lifts and the name as written', () => {
   const nack = parseNote('nack squat 3x10 225').entries[0];
-  assert.deepEqual(nack.ask, { question: 'Which lift is "nack squat"?', choices: ['Back Squat'], asWritten: 'Nack Squat' });
-  // A real lift the list doesn't have: Back Squat is offered, and Hack Squat can be kept.
-  assert.deepEqual(parseNote('hack squat 3x10 225').entries[0].ask, { question: 'Which lift is "hack squat"?', choices: ['Back Squat'], asWritten: 'Hack Squat' });
+  assert.equal(nack.ask.question, 'Which lift is "nack squat"?');
+  assert.equal(nack.ask.asWritten, 'Nack Squat');
+  // Always the 3 closest lifts, its own reading first.
+  assert.equal(nack.ask.choices.length, 3);
+  assert.equal(nack.ask.choices[0], 'Back Squat');
+  assert.ok(nack.ask.choices.every((c) => c.endsWith('Squat')), nack.ask.choices.join(', '));
+  // A real lift the list doesn't have: Back Squat is offered first, and Hack Squat can be kept.
+  const hack = parseNote('hack squat 3x10 225').entries[0].ask;
+  assert.equal(hack.question, 'Which lift is "hack squat"?');
+  assert.equal(hack.choices[0], 'Back Squat');
+  assert.equal(hack.asWritten, 'Hack Squat');
   // Close to two lifts: both are offered, the one it read first.
-  assert.deepEqual(parseNote('farmes 135x5').entries[0].ask.choices, ['Frame Carry', "Farmer's Walk"]);
+  assert.deepEqual(parseNote('farmes 135x5').entries[0].ask.choices.slice(0, 2), ['Frame Carry', "Farmer's Walk"]);
+  // Even a name nothing is close to gets 3 to pick from.
+  assert.equal(parseNote('zottman curl 3x10 25').entries[0].ask.choices.length, 3);
   // A sure reading asks nothing.
   assert.equal(parseNote('dedlfit 3x5 405').entries[0].ask, undefined);
   assert.equal(parseNote('bench 3x5 225').entries[0].ask, undefined);

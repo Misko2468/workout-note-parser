@@ -215,6 +215,32 @@ function looseCost(typed, name) {
 }
 
 /**
+ * Always the closest few lifts to a name, best first, however far off: for a "which lift is this?" question, where
+ * the lifter picks. Close ones come first as in suggestExercises; after them, lifts that share a word with the
+ * name ("nack squat": Front Squat, Box Squat), then the rest by how many letters differ.
+ */
+export function closestLifts(text, index, max = 3) {
+  const typed = flat(text);
+  if (!typed.length) return [];
+  const joinedTyped = typed.join('');
+  const best = new Map();
+  index.exercises.forEach((ex, order) => {
+    for (const alias of [ex.name, ...ex.aliases]) {
+      const name = flat(alias);
+      if (!name.length) continue;
+      let cost = name.join('').length >= 3 ? looseCost(typed, name) : Infinity;
+      if (cost === Infinity) {
+        const joined = name.join('');
+        const shared = typed.filter((w) => name.some((n) => n === w || plain(n) === plain(w))).length;
+        cost = 10 - 2 * shared + (5 * keyDistance(joinedTyped, joined)) / Math.max(joinedTyped.length, joined.length);
+      }
+      if (cost < (best.get(ex.name)?.cost ?? Infinity)) best.set(ex.name, { name: ex.name, cost, order });
+    }
+  });
+  return [...best.values()].sort((x, y) => x.cost - y.cost || x.order - y.order).slice(0, max).map(({ name, cost }) => ({ name, cost }));
+}
+
+/**
  * The closest lifts to a name, best first: suggestExercises("vench", index) -> ["Bench Press", ...].
  * @param {string} text  The name as written.
  * @param {object} index From buildIndex().

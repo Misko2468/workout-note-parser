@@ -1014,6 +1014,32 @@ function looseCost(typed, name) {
 }
 
 /**
+ * Always the closest few lifts to a name, best first, however far off: for a "which lift is this?" question, where
+ * the lifter picks. Close ones come first as in suggestExercises; after them, lifts that share a word with the
+ * name ("nack squat": Front Squat, Box Squat), then the rest by how many letters differ.
+ */
+function closestLifts(text, index, max = 3) {
+  const typed = flat(text);
+  if (!typed.length) return [];
+  const joinedTyped = typed.join('');
+  const best = new Map();
+  index.exercises.forEach((ex, order) => {
+    for (const alias of [ex.name, ...ex.aliases]) {
+      const name = flat(alias);
+      if (!name.length) continue;
+      let cost = name.join('').length >= 3 ? looseCost(typed, name) : Infinity;
+      if (cost === Infinity) {
+        const joined = name.join('');
+        const shared = typed.filter((w) => name.some((n) => n === w || plain(n) === plain(w))).length;
+        cost = 10 - 2 * shared + (5 * keyDistance(joinedTyped, joined)) / Math.max(joinedTyped.length, joined.length);
+      }
+      if (cost < (best.get(ex.name)?.cost ?? Infinity)) best.set(ex.name, { name: ex.name, cost, order });
+    }
+  });
+  return [...best.values()].sort((x, y) => x.cost - y.cost || x.order - y.order).slice(0, max).map(({ name, cost }) => ({ name, cost }));
+}
+
+/**
  * The closest lifts to a name, best first: suggestExercises("vench", index) -> ["Bench Press", ...].
  * @param {string} text  The name as written.
  * @param {object} index From buildIndex().
@@ -2725,15 +2751,14 @@ function addAsks(result, index) {
     const written = (e.written || '').trim();
     if (!e.exercise || !written || !(e.base || e._loose || !e.known)) continue;
     const listed = (n) => index.exercises.some((x) => x.name === n);
-    const choices = [];
-    // The closest lifts were already found for a name it didn't know; a guess looks them up here.
-    const near = e.suggestions || (e.known ? suggestExercises(written, index).map((x) => x.name) : []);
-    for (const n of [e._loose && e.known ? e.exercise : null, e.base, ...near]) {
-      if (n && listed(n) && !choices.includes(n) && choices.length < 3) choices.push(n);
-    }
     const asWritten = e.known ? titleCase(written) : e.exercise;
     // "hack squat" is read as a kind of squat: ask about the whole name, not just "squat".
     const typed = e.base ? e.exercise.toLowerCase() : written;
+    // Always the 3 closest lifts: its own reading first, then the close calls, then the next closest on the list.
+    const choices = [];
+    for (const n of [e._loose && e.known ? e.exercise : null, e.base, ...(e.suggestions || []), ...closestLifts(typed, index, 6).map((x) => x.name)]) {
+      if (n && listed(n) && !choices.includes(n) && choices.length < 3) choices.push(n);
+    }
     e.ask = { question: `Which lift is "${typed}"?`, choices };
     if (!choices.some((c) => c.toLowerCase() === asWritten.toLowerCase())) e.ask.asWritten = asWritten;
   }

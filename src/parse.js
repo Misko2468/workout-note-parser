@@ -3,7 +3,7 @@ import { spanishWords } from './spanish.js';
 import { plateSlang, repeatSlang, roundsSlang, trailingUnit } from './slang.js';
 import { buildIndex, findMentions, words, GRIPPER_LEVELS } from './exercises.js';
 import { tokenize, GRIPPER_NUMBERS } from './lexer.js';
-import { guessExercise, suggestExercises, onlyCloseLift, jumbledLift, editDistance, nextTo } from './fuzzy.js';
+import { guessExercise, suggestExercises, closestLifts, onlyCloseLift, jumbledLift, editDistance, nextTo } from './fuzzy.js';
 import { readDetails } from './details.js';
 import { checkReading } from './check.js';
 
@@ -1194,15 +1194,14 @@ function addAsks(result, index) {
     const written = (e.written || '').trim();
     if (!e.exercise || !written || !(e.base || e._loose || !e.known)) continue;
     const listed = (n) => index.exercises.some((x) => x.name === n);
-    const choices = [];
-    // The closest lifts were already found for a name it didn't know; a guess looks them up here.
-    const near = e.suggestions || (e.known ? suggestExercises(written, index).map((x) => x.name) : []);
-    for (const n of [e._loose && e.known ? e.exercise : null, e.base, ...near]) {
-      if (n && listed(n) && !choices.includes(n) && choices.length < 3) choices.push(n);
-    }
     const asWritten = e.known ? titleCase(written) : e.exercise;
     // "hack squat" is read as a kind of squat: ask about the whole name, not just "squat".
     const typed = e.base ? e.exercise.toLowerCase() : written;
+    // Always the 3 closest lifts: its own reading first, then the close calls, then the next closest on the list.
+    const choices = [];
+    for (const n of [e._loose && e.known ? e.exercise : null, e.base, ...(e.suggestions || []), ...closestLifts(typed, index, 6).map((x) => x.name)]) {
+      if (n && listed(n) && !choices.includes(n) && choices.length < 3) choices.push(n);
+    }
     e.ask = { question: `Which lift is "${typed}"?`, choices };
     if (!choices.some((c) => c.toLowerCase() === asWritten.toLowerCase())) e.ask.asWritten = asWritten;
   }
