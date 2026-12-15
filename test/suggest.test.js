@@ -378,3 +378,7 @@ test('letters typed twice plus one more slip still read the lift, marked not sur
   // A clean name with a doubled letter stays sure.
   assert.equal(parseNote('pull up 3x10').check.sure, true);
 });
+
+test('the letters-typed-twice reading leaves names the other readings already have', () => {
+  assert.equal(parseNote('eev curl 3x10 30').entries[0].exercise, 'Reverse Curl');
+});

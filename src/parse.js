@@ -177,7 +177,8 @@ function doubledName(text, index, fuzzy) {
   const raw = run.toLowerCase().replace(/[^a-z&]/g, '');
   const typed = squash(run);
   if (typed === raw || typed.length < 5) return { text, loose: false };
-  if (fuzzy(run, index)) return { text, loose: false };
+  // Runs the other readings already have ("eev curl" is Reverse Curl) are left to them.
+  if (fuzzy(run, index) || onlyCloseLift(run, index) || twoTypoLift(run, index)) return { text, loose: false };
   const best = new Map();
   for (const ex of index.exercises) {
     for (const alias of [ex.name, ...ex.aliases]) {
