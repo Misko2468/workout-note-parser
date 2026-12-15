@@ -3,7 +3,7 @@ import { spanishWords } from './spanish.js';
 import { plateSlang, repeatSlang, roundsSlang, trailingUnit } from './slang.js';
 import { buildIndex, findMentions, words, GRIPPER_LEVELS } from './exercises.js';
 import { tokenize, GRIPPER_NUMBERS } from './lexer.js';
-import { guessExercise, suggestExercises, closestLifts, onlyCloseLift, jumbledLift, editDistance, nextTo } from './fuzzy.js';
+import { guessExercise, suggestExercises, closestLifts, onlyCloseLift, jumbledLift, twoTypoLift, editDistance, nextTo } from './fuzzy.js';
 import { readDetails } from './details.js';
 import { checkReading } from './check.js';
 
@@ -1070,6 +1070,8 @@ export function parseNote(text, options = {}) {
             }
           }
         }
+        // "pakte pinch", "bb qsaut": two typos in one name. The one lift clearly closest, if there is one.
+        if (!guess && suggest) guess = twoTypoLift(leadText.trim(), index);
         // "bnch prs 3x8": "prs" looks like a PR, but here it's the rest of the name. Take the next word into the
         // name when the name with it is still the same lift.
         const nextTok = tokens[firstData];

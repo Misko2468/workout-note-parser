@@ -222,21 +222,26 @@ function wordLoose(a, b, limit = Infinity) {
   return best;
 }
 
-function looseCost(typed, name) {
+function looseCost(typed, name, slack = 0) {
   const joined = name.join('');
   // About one typo for every three letters of the name, and always at least one.
   // Same number of words: each word has to be close on its own ("reverse hyper" is not "reverse lunge").
   // Otherwise compare the whole name with the spaces taken out ("ded lif", "tbarrow").
   let cost = Infinity;
   if (typed.length !== name.length || typed.length === 1) {
-    const limit = typed.length === name.length ? limitFor(joined) : Math.min(2, limitFor(joined));
+    // The extra typo (slack) only for one word against one word: "cable fly" run together is not "calves".
+    const limit = typed.length === name.length ? limitFor(joined) + (joined.length >= 4 ? slack : 0) : Math.min(2, limitFor(joined));
     cost = wordLoose(typed.join(''), joined, limit);
     if (cost > limit) cost = Infinity;
   } else {
-    let sum = 0;
+    let sum = 0, stretched = 0;
     for (let i = 0; i < typed.length && sum !== Infinity; i++) {
-      const c = wordLoose(typed[i], name[i], limitFor(name[i]));
-      sum = c <= limitFor(name[i]) ? sum + c : Infinity;
+      // The extra typo only for words of 4 or more letters ("fly" two letters off "row" is a different word),
+      // and in one word of the name, not every word ("cable fly" is not "calf raises").
+      const lim = limitFor(name[i]) + (name[i].length >= 4 ? slack : 0);
+      const c = wordLoose(typed[i], name[i], lim);
+      if (c > limitFor(name[i])) stretched++;
+      sum = c <= lim && stretched <= 1 ? sum + c : Infinity;
     }
     cost = Math.min(cost, sum);
   }
@@ -367,4 +372,29 @@ export function jumbledLift(text, index) {
   if (hits.size !== 1) return null;
   const exercise = [...hits.values()][0];
   return { exercise: { kind: 'reps', bodyweight: false, ...exercise }, alias: exercise.name, distance: 2, loose: true };
+}
+
+/**
+ * The very last try, for two typos in one name ("pakte pinch", "bb qsaut", "close frpi bench"): allow one more typo
+ * in each word than usual, and take the closest lift only when it is clearly closer than any other. Marked not sure,
+ * so an app asks which lift it is.
+ */
+export function twoTypoLift(text, index) {
+  const typed = flat(text);
+  if (!typed.length || typed.join('').length < 4) return null;
+  const best = new Map();
+  index.exercises.forEach((ex, order) => {
+    for (const alias of [ex.name, ...ex.aliases]) {
+      const name = flat(alias);
+      if (name.join('').length < 4) continue;
+      const cost = looseCost(typed, name, 1);
+      if (cost < (best.get(ex.name)?.cost ?? Infinity)) best.set(ex.name, { cost, order, exercise: ex, alias });
+    }
+  });
+  const ranked = [...best.values()].filter((x) => x.cost !== Infinity).sort((x, y) => x.cost - y.cost || x.order - y.order);
+  // At most two typos in all ("yates row" is three from "seated row", "waiter walk" three from "farmers walk":
+  // real lifts the list doesn't have), and clearly closer than the next lift.
+  if (!ranked.length || ranked[0].cost > 2 || (ranked[1] && ranked[1].cost - ranked[0].cost < 1)) return null;
+  const { exercise, cost } = ranked[0];
+  return { exercise: { kind: 'reps', bodyweight: false, ...exercise }, alias: exercise.name, distance: cost + 2, loose: true };
 }

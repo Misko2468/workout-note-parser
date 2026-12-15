@@ -242,3 +242,15 @@ test('"fat" with its first letter left off is not the word "at": "at grip hold" 
   // "at" before a weight is still read as usual.
   assert.equal(parseNote('at 225 bench 3x5').entries[0].sets[0].weight, 225);
 });
+
+test('two typos in one name are read when one lift is clearly closest: "bb qsaut", "plate ppinc" (marked not sure)', () => {
+  for (const [note, lift] of [['bb qsaut 135x5', 'Back Squat'], ['plate ppinc 3x10', 'Plate Pinch'], ['DUMBBELL EBNCCH 3x10', 'Dumbbell Bench Press'], ['bicep krul 4x6 185', 'Barbell Curl']]) {
+    const res = parseNote(note);
+    assert.equal(res.entries[0].exercise, lift, note);
+    assert.equal(res.check.sure, false, note);
+  }
+  // Real lifts the list doesn't have stay as written: three typos away is a different lift.
+  for (const note of ['cable fly 3x15 30', 'yates row 3x10 135', 'waiter walk 3x40 50', 'thruster 3x10 95', 'inch dumbbell 3x1 170', 'sledge lever 3x3 8']) {
+    assert.equal(parseNote(note).entries[0].known, false, note);
+  }
+});
