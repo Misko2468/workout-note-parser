@@ -1189,7 +1189,7 @@ export function parseNote(text, options = {}) {
       // "sfaety squat bar": a typo in front of the lift word and more of the name after it. Read the whole run
       // up to the numbers, and take the longer lift when that reads as one.
       // A real kind in front counts here only when it is in that longer name ("safety squat bbar").
-      if (k === 0 && variant && fuzzy && /^[a-z]{2,}$/i.test(variant)) {
+      if (k === 0 && variant && fuzzy && /^[a-z]{2,}(?:\s+[a-z]{2,})?$/i.test(variant)) {
         const segTokens = tokenize(seg);
         const dataAt = segTokens.findIndex((t) => t.type !== 'WORD');
         const trail = segTokens.slice(0, dataAt === -1 ? 0 : dataAt);
@@ -1197,7 +1197,8 @@ export function parseNote(text, options = {}) {
           const tail = seg.slice(0, trail[trail.length - 1].end);
           const phrase = `${variant} ${m.text} ${tail.trim()}`;
           const g = longerLift(phrase, m, ex);
-          const kindOk = !REAL_KINDS.has(variant.toLowerCase()) || [g?.name, ...(g?.aliases || [])].some((a) => a?.toLowerCase().split(/[\s-]+/).includes(variant.toLowerCase()));
+          const names = [g?.name, ...(g?.aliases || [])].filter(Boolean).map((a) => a.toLowerCase().split(/[\s-]+/));
+          const kindOk = variant.toLowerCase().split(/\s+/).every((w) => !REAL_KINDS.has(w) || names.some((a) => a.includes(w)));
           if (g && kindOk) { lastEntry = addEntry(g, phrase, seg.slice(tail.length), null); return; }
         }
       }

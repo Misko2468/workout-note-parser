@@ -315,3 +315,10 @@ test('two typos in a name with a gym word in it: "yocee run" is Yoke (marked not
   assert.equal(res.entries[0].exercise, 'Yoke');
   assert.equal(res.check.sure, false);
 });
+
+test('two words in front of a lift word with more of the name after it: "fat bar dead lift" is Axle Deadlift', () => {
+  const res = parseNote('fat bar dead lift 4x6 185');
+  assert.equal(res.entries.length, 1);
+  assert.equal(res.entries[0].exercise, 'Axle Deadlift');
+  assert.equal(res.entries[0].sets.length, 4);
+});
