@@ -105,7 +105,18 @@ function longNameTypo(text, index, fuzzy) {
   const found = findMentions(run, index);
   // Only when the run reads as two or more pieces of other names; a typo next to one name is handled as usual.
   if (found.length < 2) return { text, loose: false };
-  const g = fuzzy(run, index);
+  let g = fuzzy(run, index);
+  // A word spelled by sound ("aksle clean and press"): the one lift that comes close, written with its name of the
+  // same words, all but the misspelled one as typed.
+  if (!g) {
+    const o = onlyCloseLift(run, index);
+    const typed = run.toLowerCase().split(/\s+/);
+    const alias = o && [o.exercise.name, ...(o.exercise.aliases || [])].find((a) => {
+      const w = a.toLowerCase().split(/\s+/);
+      return w.length === typed.length && w.filter((x, i) => x !== typed[i]).length === 1;
+    });
+    if (alias) g = { ...o, alias, loose: true };
+  }
   if (!g?.alias || words(g.alias).length !== words(run).length || g.alias.toLowerCase() === run.toLowerCase()) return { text, loose: false };
   return { text: `${m[1]}${g.alias}${text.slice(m[0].length)}`, changed: true, loose: !!g.loose || found.some((f) => f.exercise.name !== g.exercise.name), distance: g.distance };
 }

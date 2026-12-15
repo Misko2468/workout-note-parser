@@ -226,3 +226,10 @@ test('a typo one letter from two lifts is marked not sure: "farmes" (frames jumb
   assert.equal(res.entries[0].exercise, 'Deadlift');
   assert.equal(res.check.sure, true);
 });
+
+test('a long name with one word spelled by sound is read: "aksle clean and press" (marked not sure)', () => {
+  const res = parseNote('aksle clean and press 135x5');
+  assert.equal(res.entries.length, 1);
+  assert.equal(res.entries[0].exercise, 'Axle Press');
+  assert.equal(res.check.sure, false);
+});
