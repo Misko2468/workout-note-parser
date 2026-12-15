@@ -97,6 +97,7 @@ written and scored *before* the parser was changed to handle them, so the first-
 | Third 1k run: 973 more new misspellings (seed 4), first run | 973 | 936 lift names right (96.2%) |
 | Fourth 1k run: 974 more new misspellings (seed 5), first run | 974 | 953 lift names right (97.8%) |
 | Fifth 1k run: 968 more new misspellings (seed 6), first run | 968 | 939 lift names right (97.0%) |
+| Sixth 1k run: 970 more new misspellings (seed 7), first run | 970 | 940 lift names right (96.9%) |
 | Main set today (`bench/notes.json`) | 653 | 653 (100%) |
 | Held-out set today (`bench/holdout.json`) | 214 | 214 (100%) |
 
@@ -197,9 +198,9 @@ caps), inside a note like `{name} 3x8 135`. A typo that's as close to another li
 
 | | Before | Now |
 |---|---|---|
-| Read as the right lift | 6,128 (90.4%) | 6,610 (97.5%) |
-| Not read at all | 507 | 153 |
-| Wrong lift, but marked not sure | 110 | 14 |
+| Read as the right lift | 6,128 (90.4%) | 6,679 (98.5%) |
+| Not read at all | 507 | 83 |
+| Wrong lift, but marked not sure | 110 | 15 |
 | Wrong lift, called sure | 35 | 3 |
 
 What the sweep found, each fixed in its own commit with the new score:
@@ -238,7 +239,14 @@ single-typo misses were fixed: a long name with one word spelled by sound (`aksl
 its first letter left off, which read as the word "at" (`at grip hold`). It now reads 941 (97.2%). The same round
 made the close-name search about 5 times faster, so a whole note now takes under a millisecond on average.
 
-What's still hard: two typos at once (84.8% right before, 92.8% now).
+A sixth 1k run (`--seed 7`) got 940 of 970 right (96.9%) on the first run, with none wrong and called sure. Most
+misses had two typos in one name, so those are now read when one lift is clearly the closest: one word may have one
+more typo than usual, two typos in all at most, and the next lift has to be a whole typo further off (`bb qsaut`,
+`pakte pinch`, `psu press`, `face pllus`, marked not sure, with a "which lift?" question). Real lifts the list
+doesn't have, like `yates row`, `cable fly` or `waiter walk`, are three typos from anything and stay as written. It
+now reads 952 (98.1%), and the whole sweep 98.5%.
+
+What's still hard: two typos at once (84.8% right before, 96.1% now).
 
 ## It doesn't crash
 
