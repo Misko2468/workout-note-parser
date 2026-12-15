@@ -51,7 +51,8 @@ function wordCost(typed, name) {
   if (typed === name) return 0;
   const a = plain(typed), b = plain(name);
   if (a === b) return 0.1;
-  if (a[0] !== b[0]) return Infinity;
+  // The first letter left off, the rest right: "eg curls" is "leg curls", "ire flip" is "tire flip".
+  if (a[0] !== b[0]) return a.length >= 2 && b.length >= 3 && a === b.slice(1) ? 1.5 : Infinity;
   let d = editDistance(a, b);
   const sa = skeleton(a), sb = skeleton(b);
   // A new consonant on a short word is a weak sign: "hamr" is "hammer" with letters left out, not "ham" plus an r.
@@ -96,6 +97,19 @@ function phraseCost(typed, name) {
  * @returns {{exercise: object, alias: string, distance: number} | null}
  */
 export function guessExercise(text, index) {
+  const g = guessAny(text, index);
+  // A guess that needed a missing first letter ("eadlift") is a weaker one: mark it not sure.
+  if (g && firstLetterOff(text, g.alias)) return { ...g, loose: true };
+  return g;
+}
+
+function firstLetterOff(text, alias) {
+  const a = words(text).map((w) => w.raw.toLowerCase()), b = words(alias).map((w) => w.raw.toLowerCase());
+  if (a.length !== b.length) return a[0]?.[0] !== b[0]?.[0];
+  return a.some((w, i) => w[0] !== b[i][0]);
+}
+
+function guessAny(text, index) {
   const first = guessOnce(text, index);
   if (first) return first;
   // A key held down too long: "sqwaaat", "benchhh". Try again with any letter typed 3 or more times in a row

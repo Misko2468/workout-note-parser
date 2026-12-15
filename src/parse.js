@@ -685,7 +685,7 @@ function withTypos(text, mentions, index, fuzzy) {
       const start = run[run.length - n].start;
       const guess = fuzzy(text.slice(start, m.end), index);
       if (guess) {
-        out[out.indexOf(m)] = { exercise: { ...guess.exercise, fuzzy: guess.distance || true }, alias: guess.alias, start, end: m.end, text: text.slice(start, m.end) };
+        out[out.indexOf(m)] = { exercise: { ...guess.exercise, fuzzy: guess.distance || true, loose: guess.loose }, alias: guess.alias, start, end: m.end, text: text.slice(start, m.end) };
         break;
       }
     }
@@ -705,7 +705,7 @@ function withTypos(text, mentions, index, fuzzy) {
       const end = run[n - 1].end;
       const guess = fuzzy(text.slice(m.start, end), index);
       if (guess && guess.exercise.name !== m.exercise.name && guess.distance <= 1.5) {
-        out[out.indexOf(m)] = { exercise: { ...guess.exercise, fuzzy: guess.distance || true }, alias: guess.alias, start: m.start, end, text: text.slice(m.start, end) };
+        out[out.indexOf(m)] = { exercise: { ...guess.exercise, fuzzy: guess.distance || true, loose: guess.loose }, alias: guess.alias, start: m.start, end, text: text.slice(m.start, end) };
         break;
       }
     }
@@ -729,7 +729,7 @@ function withTypos(text, mentions, index, fuzzy) {
       const end = run[run.length - 1].end;
       const guess = fuzzy(text.slice(start, end), index);
       if (guess) {
-        out.push({ exercise: { ...guess.exercise, fuzzy: guess.distance || true }, alias: guess.alias, start, end, text: text.slice(start, end) });
+        out.push({ exercise: { ...guess.exercise, fuzzy: guess.distance || true, loose: guess.loose }, alias: guess.alias, start, end, text: text.slice(start, end) });
         break;
       }
     }

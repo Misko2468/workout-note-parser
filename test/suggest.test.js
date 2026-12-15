@@ -116,3 +116,12 @@ test('a typo after real front words reads as the longer lift that has those word
   assert.equal(first('close grip bemch press 3x5 185').exercise, 'Close-Grip Bench Press');
   assert.equal(first('hack squat 3x10 180').exercise, 'Hack Squat');
 });
+
+test('a name with its first letter left off is read, and marked not sure', () => {
+  const cases = { 'eg curls 4x12 90': 'Leg Curl', 'ire flip 5x3 600': 'Tire Flip', 'armers 3x40m 200': "Farmer's Walk", 'leg ress 4x10 400': 'Leg Press' };
+  for (const [note, lift] of Object.entries(cases)) {
+    const res = parseNote(note);
+    assert.equal(res.entries[0].exercise, lift, note);
+    assert.equal(res.check.sure, false, note);
+  }
+});
