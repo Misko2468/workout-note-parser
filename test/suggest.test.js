@@ -414,3 +414,16 @@ test('a typo read with words left before the numbers is not sure and asks about 
   assert.ok(r.entries[0].ask.choices.includes('Sled Drag'));
   assert.equal(parseNote('bnch 3x8 135 felt easy').check.sure, true);
 });
+
+test('numbers after words with no lift named ask which lift, and picking one makes it sure', async () => {
+  const { chooseLift } = await import('../src/index.js');
+  const r = parseNote('ET U 3x10');
+  assert.equal(r.entries[0].ask.question, 'Which lift is "ET U"?');
+  assert.equal(r.entries[0].ask.choices[0], 'Turkish Get-Up');
+  const c = chooseLift(r, 0, 'Turkish Get-Up');
+  assert.equal(c.check.sure, true);
+  assert.equal(c.entries[0].written, 'ET U');
+  const s = parseNote('sandbag wa 3x8 135');
+  assert.ok(s.entries[0].ask.choices.includes('Sandbag Carry'));
+  assert.equal(chooseLift(s, 0, 'Sandbag Carry').check.sure, true);
+});

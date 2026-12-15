@@ -1337,7 +1337,7 @@ export function parseNote(text, options = {}) {
   const result = { entries, notes, session };
   // The "not sure" flag: signs the reading may be wrong, so an app knows which notes to double-check.
   result.check = checkReading(result, index, original);
-  if (suggest) addAsks(result, index, result.check.reasons);
+  if (suggest) addAsks(result, index, result.check.reasons, original);
   return result;
 }
 
@@ -1349,12 +1349,21 @@ export function parseNote(text, options = {}) {
  *
  *   ask: { question: 'Which lift is "nack squat"?', choices: ['Back Squat'], asWritten: 'Nack Squat' }
  */
-function addAsks(result, index, reasons = []) {
+function addAsks(result, index, reasons = [], text = '') {
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   for (const e of result.entries) {
     let written = (e.written || '').trim();
-    // "ALE D PULL": a typo read with words left before the numbers. Ask about the whole name.
-    const leftOver = e.exercise && written && reasons.some((r) => r.startsWith(`guessed "${written}" as ${e.exercise}, with "`));
-    if (leftOver) written = `${written} ${e.note.split(',')[0].trim()}`;
+    const rest = (e.note || '').split(',')[0].trim();
+    const before = rest && /^[a-z]/i.test(rest) && new RegExp(`${esc(written)}\\s*${esc(rest)}\\s*\\d`, 'i').test(text);
+    // "ET U 3x10": numbers with no lift named, after words. Ask which lift, with the closest ones to pick.
+    if (!e.exercise && !written && before) {
+      const choices = closestLifts(rest, index, 3).map((x) => x.name);
+      if (choices.length) e.ask = { question: `Which lift is "${rest}"?`, choices, asWritten: titleCase(rest) };
+      continue;
+    }
+    // "ALE D PULL", "sandbag wa": not sure, with words left before the numbers. Ask about the whole name.
+    const leftOver = !!(e.exercise && written && before && !result.check.sure);
+    if (leftOver) written = `${written} ${rest}`;
     if (!e.exercise || !written || !(e.base || e._loose || !e.known || leftOver)) continue;
     const listed = (n) => index.exercises.some((x) => x.name === n);
     const asWritten = e.known ? titleCase(written) : e.exercise;
@@ -1385,8 +1394,20 @@ export function chooseLift(result, i, name, options = {}) {
   const entry = { ...old, exercise: ex ? ex.name : titleCase(want), category: ex ? ex.category || null : null, known: !!ex, chosen: true };
   for (const k of ['guessed', 'base', 'suggestions', 'ask']) delete entry[k];
   const w = old.written || old.exercise || 'a lift';
+  // "ET U 3x10", "sandbag wa 3x8": the ask was about more than the name read. Those words were the name, not a note.
+  const asked = /^Which lift is "(.*)"\?$/.exec(old.ask?.question || '')?.[1] || '';
+  const askedWords = new Set(asked.toLowerCase().match(/[a-z]+/g) || []);
+  const rest = asked && old.written !== asked ? asked.slice(old.written ? old.written.length : 0).trim() : '';
+  if (rest && (old.note || '').split(',')[0].trim() === rest) {
+    const left = old.note.split(',').slice(1).join(',').trim();
+    if (left) entry.note = left; else delete entry.note;
+    entry.written = asked;
+  }
+  const nameless = result.entries.filter((e) => !e.exercise).length === 1 && !old.exercise;
   const aboutThisLift = (r) => r === `guessed "${old.written}" as ${old.exercise}` || r === `read "${old.written}" as a kind of ${old.base}`
-    || r.startsWith(`didn't know the lift "${w}"`);
+    || r.startsWith(`didn't know the lift "${w}"`) || (nameless && r === 'numbers with no lift named')
+    || (rest && r.startsWith(`guessed "${old.written}" as ${old.exercise}, with "`))
+    || (rest && [...askedWords].some((x) => r === `didn't understand "${x}" next to a number` || r.startsWith(`"${x}" might be`)));
   const reasons = (result.check?.reasons || []).filter((r) => !aboutThisLift(r));
   return { ...result, entries: result.entries.map((e, j) => (j === i ? entry : e)), check: { sure: reasons.length === 0, reasons } };
 }
