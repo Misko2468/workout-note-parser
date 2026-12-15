@@ -333,3 +333,12 @@ test('spaces typed in the wrong places: "hamm ercurls", "ston esto shoulder" (ma
   assert.equal(parseNote('l curl 3x10 30').entries[0].exercise, 'Barbell Curl');
   assert.equal(parseNote('z press 3x8 95').entries[0].known, false);
 });
+
+test('a lone letter split off a word, where a shorter lift sits inside: "farme r\'s hold", "dead d hang" (marked not sure)', () => {
+  for (const [note, lift] of [["farme r's hold 4x6 185", "Farmer's Hold"], ['dead d hang 5x5 100kg', 'Dead Hang'], ['leg r ase 3x10', 'Hanging Leg Raise']]) {
+    const res = parseNote(note);
+    assert.equal(res.entries.length, 1, note);
+    assert.equal(res.entries[0].exercise, lift, note);
+    assert.equal(res.check.sure, false, note);
+  }
+});

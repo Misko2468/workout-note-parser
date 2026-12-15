@@ -132,7 +132,16 @@ function spacedName(text, index, fuzzy) {
   if (!m) return { text, loose: false };
   const run = m[2];
   const ws = run.toLowerCase().split(/\s+/);
-  if (/^(?:l|r|lh|rh|x)$/.test(ws[0]) || fuzzy(run, index)) return { text, loose: false };
+  if (/^(?:l|r|lh|rh|x)$/.test(ws[0])) return { text, loose: false };
+  const g = fuzzy(run, index);
+  if (g) {
+    // "farme r's hold", "dead d hang", "ss b squat": a lone letter split off a word, and the whole run reads as a
+    // lift with fewer words. Write that name in, or a shorter lift inside the run ("hold", "squat") would win.
+    const alias = g.alias || g.exercise.name;
+    const lone = ws.slice(1).some((w) => /^[a-z](?:'s)?$/.test(w) && w !== 'x');
+    if (!lone || !g.distance || words(alias).length >= ws.length) return { text, loose: false };
+    return { text: `${m[1]}${alias}${text.slice(m[0].length)}`, changed: true, loose: true, distance: g.distance };
+  }
   // At least one piece has to be no word of any lift's name: "bench squat" is two lifts, not a typo.
   const vocab = nameWords(index);
   if (ws.every((w) => vocab.has(w.replace(/[^a-z]/g, '')))) return { text, loose: false };
