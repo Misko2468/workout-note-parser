@@ -93,6 +93,7 @@ written and scored *before* the parser was changed to handle them, so the first-
 | Big sweep: 6,780 machine-made misspellings of every lift name, first run (see below) | 6,780 | 6,128 lift names right (90.4%) |
 | 1k run: 975 new machine-made misspellings (a new seed), after the big sweep fixes, first run | 975 | 935 lift names right (95.9%) |
 | Second 1k run: 968 more new misspellings (seed 3), first run | 968 | 936 lift names right (96.7%) |
+| Third 1k run: 973 more new misspellings (seed 4), first run | 973 | 936 lift names right (96.2%) |
 | Main set today (`bench/notes.json`) | 653 | 653 (100%) |
 | Held-out set today (`bench/holdout.json`) | 214 | 214 (100%) |
 
@@ -170,9 +171,9 @@ caps), inside a note like `{name} 3x8 135`. A typo that's as close to another li
 
 | | Before | Now |
 |---|---|---|
-| Read as the right lift | 6,128 (90.4%) | 6,572 (96.9%) |
-| Not read at all | 507 | 191 |
-| Wrong lift, but marked not sure | 110 | 12 |
+| Read as the right lift | 6,128 (90.4%) | 6,592 (97.2%) |
+| Not read at all | 507 | 170 |
+| Wrong lift, but marked not sure | 110 | 13 |
 | Wrong lift, called sure | 35 | 5 |
 
 What the sweep found, each fixed in its own commit with the new score:
@@ -192,10 +193,15 @@ those 975 (97.7%).
 
 A second 1k run (`--seed 3`) got 936 of 968 right (96.7%) on the first run. Two more fixes, for the first two
 letters swapped (`ebnch press`, `rtuck pull`, which used to read as Rack Pull and be called sure) and a silent gh or
-end e (`block weite`), bring it to 941 (97.2%). Nearly all of what's left has two typos in one name.
+end e (`block weite`), bring it to 941 (97.2%).
 
-What's still hard: two typos at once (84.8% right before, 91.1% now), and two-letter short forms like `bb`, `db` and `ab`
-with a typo (`vb squat`), where one wrong letter is half the word.
+A third 1k run (`--seed 4`) got 936 of 973 right (96.2%) on the first run. Most of its single-typo misses were in
+two-letter short forms, so a typo there is now read when only one lift fits (`ba rollout`, `c bench`,
+`bd bench press`, `cb swings`, marked not sure), and a stray space next to a small word joins too
+(`safety squ at bar`). It now reads 945 (97.1%). Nearly all of what's left has two typos in one name.
+
+What's still hard: two typos at once (84.8% right before, 91.1% after the big sweep), and a short form with the key
+next door (`vb squat`), where one wrong letter is half the word.
 
 ## It doesn't crash
 
