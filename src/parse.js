@@ -164,6 +164,37 @@ function spacedName(text, index, fuzzy) {
 }
 
 /**
+ * "cable rooww", "loogg c&p", "on arm deaad hang": letters typed twice, and at most one more slip. Squash every
+ * doubled letter in what was typed and in each name, and take the one lift that is then a typo away, by a clear
+ * margin. Only for runs that have a doubled letter in them, and only when the run doesn't already read as a lift.
+ */
+const squash = (s) => s.toLowerCase().replace(/[^a-z&]/g, '').replace(/(.)\1+/g, '$1');
+
+function doubledName(text, index, fuzzy) {
+  const m = /^(\s*)([a-z][a-z&']*(?:\s+[a-z][a-z&']*){0,5})(?=\s+\d)/i.exec(text);
+  if (!m) return { text, loose: false };
+  const run = m[2];
+  const raw = run.toLowerCase().replace(/[^a-z&]/g, '');
+  const typed = squash(run);
+  if (typed === raw || typed.length < 5) return { text, loose: false };
+  if (fuzzy(run, index)) return { text, loose: false };
+  const best = new Map();
+  for (const ex of index.exercises) {
+    for (const alias of [ex.name, ...ex.aliases]) {
+      const a = squash(alias);
+      if (Math.abs(a.length - typed.length) > 1 || a[0] !== typed[0]) continue;
+      const d = editDistance(typed, a);
+      if (d <= 1 && d < (best.get(ex.name)?.d ?? Infinity)) best.set(ex.name, { d, alias });
+    }
+  }
+  const ranked = [...best.values()].sort((x, y) => x.d - y.d);
+  if (!ranked.length || (ranked[1] && ranked[1].d - ranked[0].d < 1)) return { text, loose: false };
+  // Leave names that are at most one slip from the lift as typed ("pull up", "hack squatt"): the usual reading has them.
+  if (editDistance(raw, ranked[0].alias.toLowerCase().replace(/[^a-z&]/g, '')) < 2) return { text, loose: false };
+  return { text: `${m[1]}${ranked[0].alias}${text.slice(m[0].length)}`, changed: true, loose: true, distance: ranked[0].d + 1 };
+}
+
+/**
  * "ba rollout", "c bench", "bd bench press": a typo in a two-letter short form (ab, cg, db). One letter left off,
  * the two swapped, or c for k. When the rest of the name is right and only one lift fits, write the short form in.
  * Marked not sure. Side markers (l, r, lh, rh) are left alone.
@@ -1061,6 +1092,7 @@ export function parseNote(text, options = {}) {
     if (!led.changed && fuzzy) led = shortFormTypo(led.text, index);
     if (!led.changed && fuzzy) led = atTypo(led.text, index, fuzzy);
     if (!led.changed && fuzzy) led = spacedName(led.text, index, fuzzy);
+    if (!led.changed && fuzzy) led = doubledName(led.text, index, fuzzy);
     line.text = led.text;
     const sameLine = line.lineNo === lastLineNo && !line.first;
     const mentions = fuzzy ? withTypos(line.text, findMentions(line.text, index), index, fuzzy) : findMentions(line.text, index);

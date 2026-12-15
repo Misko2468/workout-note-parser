@@ -364,3 +364,17 @@ test('a slipped one-letter short form with a typo in the rest still reads the li
     assert.equal(parseNote(note).check.sure, false, note);
   }
 });
+
+test('letters typed twice plus one more slip still read the lift, marked not sure', () => {
+  for (const [note, name] of [
+    ['cable rooww 3x10 50', 'Seated Cable Row'],
+    ['loogg c&p 5x5 100', 'Log Press'],
+    ['keg otsss 4x6 80', 'Keg Toss'],
+  ]) {
+    const r = parseNote(note);
+    assert.equal(r.entries[0].exercise, name, note);
+    assert.equal(r.check.sure, false, note);
+  }
+  // A clean name with a doubled letter stays sure.
+  assert.equal(parseNote('pull up 3x10').check.sure, true);
+});
