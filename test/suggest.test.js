@@ -208,3 +208,12 @@ test('a typo in a two-letter short form (ab, db, cg) is read, and marked not sur
   // A side marker stays a side marker.
   assert.equal(parseNote('l curl 3x10 30').entries[0].sets[0].side, 'L');
 });
+
+test('a typo one letter from two lifts is marked not sure: "farmes" (frames jumbled, or farmers)', () => {
+  assert.equal(parseNote('farmes 135x5').check.sure, false);
+  assert.equal(parseNote('farmers 135x5').check.sure, true);
+  // Two typos from both: the same consonants still decide it, and it stays sure.
+  const res = parseNote('dedlfit 3x5 405');
+  assert.equal(res.entries[0].exercise, 'Deadlift');
+  assert.equal(res.check.sure, true);
+});

@@ -132,17 +132,24 @@ function guessOnce(text, index) {
   if (!typed.length || typed.join('').length < 3) return null;
   let best = null;
   let tie = false;
+  const costs = new Map();
   for (const list of index.byFirst.values()) {
     for (const cand of list) {
       const name = words(cand.alias).map((w) => w.raw.toLowerCase().replace(/['’]/g, ''));
       if (name.join('').length < 3) continue;
       const cost = phraseCost(typed, name);
       if (cost === Infinity) continue;
+      costs.set(cand.exercise.name, Math.min(costs.get(cand.exercise.name) ?? Infinity, cost));
       if (!best || cost < best.distance - 1e-9) { best = { exercise: cand.exercise, alias: cand.alias, distance: cost }; tie = false; }
       else if (Math.abs(cost - best.distance) < 1e-9 && cand.exercise.name !== best.exercise.name) tie = true;
     }
   }
-  return best && !tie && best.distance > 0 ? best : null;
+  if (!best || tie || best.distance <= 0) return null;
+  // Another lift only one typo away and nearly as close: "farmes" is "frames" jumbled, but also "farmers" with an r
+  // left out. Keep the closer one, but mark it not sure. (Two typos from both, like "dedlfit", the same consonants
+  // still decide it: Deadlift, not Deficit.)
+  for (const [name, cost] of costs) if (name !== best.exercise.name && cost <= 1 && cost - best.distance <= 0.5) return { ...best, loose: true };
+  return best;
 }
 
 // ---------- "Did you mean ...?" ----------
