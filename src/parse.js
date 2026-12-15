@@ -844,6 +844,15 @@ export function parseNote(text, options = {}) {
 
   const fuzzy = options.fuzzy === false ? null : typeof options.fuzzy === 'function' ? options.fuzzy : guessExercise;
   const suggest = options.fuzzy === false ? null : suggestExercises;
+  // A longer lift that a typo-ed phrase reads as, when it's a different lift from the shorter name found in it
+  // and has more words than that name ("close grip bench press" around "bench press").
+  const longerLift = (phrase, m, ex) => {
+    const g = fuzzy(phrase, index) || (suggest ? onlyCloseLift(phrase, index) : null);
+    if (!g || g.exercise.name === ex.name) return null;
+    const aliasWords = words(g.alias || g.exercise.name).length;
+    if (aliasWords <= words(m.text).length) return null;
+    return { ...g.exercise, fuzzy: g.distance || true, loose: true, others: g.others };
+  };
 
   for (const line of splitLines(text)) {
     line.text = joinedLetterName(swappedNames(line.text, index), index, fuzzy);
@@ -926,9 +935,29 @@ export function parseNote(text, options = {}) {
     // Text before the first name: numbers move onto that exercise, words become a note or a variant name.
     const first = real[0];
     let prefix = line.text.slice(0, first.start);
+    // "lcose grip bench press", "one arrm hang": a typo in the front of a longer name leaves a shorter lift's
+    // name standing ("bench press", "hang"). When the words in front and that name read together as a longer
+    // lift, take it. Words that are all plain words or real kinds ("felt good", "hack") are left alone.
+    let longer = null;
+    if (fuzzy) {
+      const pw0 = words(prefix);
+      const lead = [];
+      for (let k = pw0.length - 1; k >= 0 && lead.length < 3; k--) {
+        const gap = prefix.slice(pw0[k].end, k === pw0.length - 1 ? prefix.length : pw0[k + 1].start);
+        if (!/^[a-z']+$/i.test(pw0[k].raw) || !/^\s+$/.test(gap)) break;
+        lead.unshift(pw0[k]);
+      }
+      for (let n = lead.length; n >= 1 && !longer; n--) {
+        const ws = lead.slice(lead.length - n);
+        if (ws.every((w) => NOT_A_NAME.has(w.key) || REAL_KINDS.has(w.key))) continue;
+        const phrase = `${line.text.slice(ws[0].start, first.start)}${first.text}`;
+        const g = longerLift(phrase, first, first.exercise);
+        if (g) { longer = { ex: g, written: phrase }; prefix = prefix.slice(0, ws[0].start); }
+      }
+    }
     let variant = null;
     const pw = words(prefix);
-    if (pw.length && /^\s*$/.test(prefix.slice(pw[pw.length - 1].end))) {
+    if (!longer && pw.length && /^\s*$/.test(prefix.slice(pw[pw.length - 1].end))) {
       const take = [];
       for (let k = pw.length - 1; k >= 0; k--) {
         const key = pw[k].raw.toLowerCase();
@@ -954,6 +983,19 @@ export function parseNote(text, options = {}) {
       if (k === 0 && prefixUseful) seg = `${prefix} ${seg}`;
       const ex = m.exercise;
       if (!hasData(tokenize(seg)) && lastEntry && lastEntry._ex === ex && !seg.trim()) return; // repeated name, nothing new
+      if (k === 0 && longer) { lastEntry = addEntry(longer.ex, longer.written, seg, null); return; }
+      // "sandbag karry", "axle oress": the typo is in the words after a shorter lift's name. Read the name together
+      // with the words up to the numbers, and take the longer lift when that reads as one.
+      if (fuzzy && !(k === 0 && variant)) {
+        const segTokens = tokenize(seg);
+        const dataAt = segTokens.findIndex((t) => t.type !== 'WORD');
+        const trail = segTokens.slice(0, dataAt === -1 ? segTokens.length : dataAt);
+        if (trail.length && trail.length <= 3 && dataAt !== -1) {
+          const tail = seg.slice(0, trail[trail.length - 1].end);
+          const g = longerLift(`${m.text} ${tail.trim()}`, m, ex);
+          if (g) { lastEntry = addEntry(g, `${m.text} ${tail.trim()}`, seg.slice(tail.length), null); return; }
+        }
+      }
       // "nench prss", "eench press": one odd word in front of a lift word is usually a typo of the lift's own
       // first word. Read it as that lift when it's the only one close, but keep real kinds ("hack squat").
       // "weightd", "wieghted": a typo of weighted is still weighted.

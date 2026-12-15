@@ -97,3 +97,16 @@ test('a typo of weighted is weighted, and a bare load after the sets is the adde
   // Without "weighted", a pull-up stays a body-weight lift.
   assert.equal(first('pullups 3x10').sets[0].weight, undefined);
 });
+
+test('a typo in one word of a longer name reads as the longer lift, not the shorter one inside it', () => {
+  const cases = { 'lcose grip bench press 5x5 225': 'Close-Grip Bench Press', 'one arrm hang 3x10s': 'One-Arm Hang',
+    'sandbag karry 3x40m 180': 'Sandbag Carry', 'axle oress 3x5 200': 'Axle Press', 'fta grip curl 3x10 40': 'Fat Grip Curl' };
+  for (const [note, lift] of Object.entries(cases)) {
+    const res = parseNote(note);
+    assert.equal(res.entries[0].exercise, lift, note);
+    assert.equal(res.check.sure, false, note);
+  }
+  // Real kinds and plain words in front stay as they are.
+  assert.equal(first('hack squat 3x10 180').exercise, 'Hack Squat');
+  assert.equal(first('felt good bench 3x5 225').exercise, 'Bench Press');
+});
