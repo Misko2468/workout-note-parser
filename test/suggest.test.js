@@ -156,3 +156,12 @@ test('a typo inside a name with "of" or "and" in it is read', () => {
   // Two lifts named together stay two lifts.
   assert.equal(parseNote('bench and squat 3x5 225').entries.length, 2);
 });
+
+test('a typo read as the lift that is clearly closest, even with another one near', () => {
+  const cases = { 'bb kurl 135x5': 'Barbell Curl', 'DB KURL 5x5 100kg': 'Dumbbell Curl', 'aksle dl 3x8 135': 'Axle Deadlift', 'lsed 5x5 100kg': 'Sled Drag' };
+  for (const [note, lift] of Object.entries(cases)) {
+    const res = parseNote(note);
+    assert.equal(res.entries[0].exercise, lift, note);
+    assert.equal(res.check.sure, false, note);
+  }
+});

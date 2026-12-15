@@ -245,6 +245,8 @@ export function onlyCloseLift(text, index) {
     const tied = sugg.filter((x) => x.cost === sugg[0].cost);
     const everyday = tied.filter((x) => !SPECIALTY.has(x.exercise.category));
     if (tied.length >= 2 && everyday.length === 1) pick = everyday[0];
+    // "bb kurl" is a sound away from Barbell Curl and more than a whole typo from anything else: clearly that one.
+    else if (sugg[1].cost - sugg[0].cost >= 1) pick = sugg[0];
   }
   if (!pick) return null;
   const { exercise, cost } = pick;
