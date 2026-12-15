@@ -105,6 +105,12 @@ export function guessExercise(text, index) {
   const g = guessAny(text, index);
   // A guess that needed a missing first letter ("eadlift") is a weaker one: mark it not sure.
   if (g && firstLetterOff(text, g.alias)) return { ...g, loose: true };
+  // "lobs": one short word that is a typo away from two lifts (Log, Blobs). Read the closer one, but not sure,
+  // and offer the other.
+  if (g && !g.loose && words(text).length === 1 && flat(text).join('').length <= 5) {
+    const close = closestLifts(text, index, 3).filter((x) => x.name !== g.exercise.name && x.cost <= 1.5);
+    if (close.length) return { ...g, loose: true, others: [g.exercise.name, ...close.map((x) => x.name)] };
+  }
   return g;
 }
 

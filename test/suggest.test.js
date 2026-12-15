@@ -399,3 +399,11 @@ test('a name the reader took for no name at all is read when one lift is clearly
   assert.equal(parseNote('warm up 3x10 135').entries[0].exercise, null);
   assert.equal(parseNote('felt good 3x5 225').entries[0].exercise, null);
 });
+
+test('a short word a typo away from two lifts is not sure and offers both', () => {
+  const r = parseNote('lobs 3x8 135');
+  assert.equal(r.check.sure, false);
+  assert.ok(r.entries[0].ask.choices.includes('Blob Lift'));
+  assert.ok(r.entries[0].ask.choices.includes('Log Press'));
+  assert.equal(parseNote('squt 5x5 225').check.sure, true);
+});
