@@ -265,3 +265,11 @@ test('two typos in the first word before a lift word: "pakte pinch", "psu press"
   assert.equal(parseNote('hack squat 3x10 225').entries[0].exercise, 'Hack Squat');
   assert.equal(parseNote('pendulum squat 3x10 180').entries[0].known, false);
 });
+
+test('a short form with two typos after it is read when the next lift is a whole typo further: "db kulrs", "bb krl"', () => {
+  for (const [note, lift] of [['db kulrs 135x5', 'Dumbbell Curl'], ['bb krl 135x5', 'Barbell Curl']]) {
+    const res = parseNote(note);
+    assert.equal(res.entries[0].exercise, lift, note);
+    assert.equal(res.check.sure, false, note);
+  }
+});

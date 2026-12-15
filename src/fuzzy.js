@@ -394,7 +394,7 @@ export function twoTypoLift(text, index) {
   const ranked = [...best.values()].filter((x) => x.cost !== Infinity).sort((x, y) => x.cost - y.cost || x.order - y.order);
   // At most two typos in all ("yates row" is three from "seated row", "waiter walk" three from "farmers walk":
   // real lifts the list doesn't have), and clearly closer than the next lift.
-  if (!ranked.length || ranked[0].cost > 2 || (ranked[1] && ranked[1].cost - ranked[0].cost < 1)) return null;
+  if (!ranked.length || ranked[0].cost > 2 || (ranked[1] && ranked[1].cost - ranked[0].cost < 1 - 1e-9)) return null;
   const { exercise, cost } = ranked[0];
   return { exercise: { kind: 'reps', bodyweight: false, ...exercise }, alias: exercise.name, distance: cost + 2, loose: true };
 }
