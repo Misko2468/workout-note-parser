@@ -11,6 +11,7 @@
 //   node bench/sweep.js            summary
 //   node bench/sweep.js --misses   also list every note it got wrong, grouped by lift
 //   node bench/sweep.js --seed 5   another set of typos (seed 1 is the one fixes were made on)
+//   node bench/sweep.js --seed 2 --per 2   a quick run of about 1,000 new typos
 
 import { parseNote } from '../src/index.js';
 import { EXERCISES } from '../src/exercises.js';
@@ -19,7 +20,9 @@ import { editDistance } from '../src/fuzzy.js';
 const args = process.argv.slice(2);
 const seedAt = args.indexOf('--seed');
 const SEED = seedAt === -1 ? 1 : Number(args[seedAt + 1]);
-const PER_NAME = 14;
+const perAt = args.indexOf('--per');
+// How many typos of each name (14 for the full sweep; 2 makes about 1,000).
+const PER_NAME = perAt === -1 ? 14 : Number(args[perAt + 1]);
 
 function rng(seed) {
   let s = (seed * 2654435761) >>> 0;
