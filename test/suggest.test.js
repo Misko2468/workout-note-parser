@@ -165,3 +165,9 @@ test('a typo read as the lift that is clearly closest, even with another one nea
     assert.equal(res.check.sure, false, note);
   }
 });
+
+test('gym words that are part of a name (pull, run, double, single) do not cut a typo short', () => {
+  const cases = { 'la pull down 3x8 135': 'Lat Pulldown', 'kkeg run 3x8 135': 'Keg Carry', 'double ovehrand 3x8 135': 'Double Overhand Deadlift', 'single arm farmes 135x5': 'Suitcase Carry' };
+  for (const [note, lift] of Object.entries(cases)) assert.equal(parseNote(note).entries[0].exercise, lift, note);
+  assert.equal(parseNote('run 2 miles').entries[0]?.exercise ?? null, null);
+});

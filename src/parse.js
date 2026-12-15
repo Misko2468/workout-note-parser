@@ -945,10 +945,25 @@ export function parseNote(text, options = {}) {
 
       // Leading words before the first number might be an exercise we don't know ("zottman curl 3x10").
       // "captains of crush": an "of" between words is part of the name, not "3 sets of 8".
-      const firstData = tokens.findIndex((t, k) => t.type !== 'WORD' && t.type !== 'SEP' && !(t.type === 'OF' && k > 0 && tokens[k - 1].type === 'WORD' && tokens[k + 1]?.type === 'WORD'));
+      let firstData = tokens.findIndex((t, k) => t.type !== 'WORD' && t.type !== 'SEP' && !(t.type === 'OF' && k > 0 && tokens[k - 1].type === 'WORD' && tokens[k + 1]?.type === 'WORD'));
+      // "la pull down", "kkeg run", "double ovehrand": a gym word like pull, run or double can be part of a lift's
+      // name. Read on through such words when the whole run is a typo of a lift whose name has those very words.
+      let readOn = false;
+      if (fuzzy && firstData !== -1) {
+        let end = firstData;
+        while (tokens[end] && (tokens[end].type === 'SEP' || /^[a-z]+$/i.test(tokens[end].raw))) end++;
+        const gymWords = tokens.slice(firstData, end).filter((t) => t.type !== 'WORD' && t.type !== 'SEP').map((t) => t.raw.toLowerCase());
+        if (end > firstData && end < tokens.length && tokens.slice(0, end).filter((t) => t.type !== 'SEP').length >= 2) {
+          const run = line.text.slice(0, tokens[end - 1].end).trim();
+          const g = fuzzy(run, index) || (suggest ? onlyCloseLift(run, index) : null);
+          const ex = g && index.exercises.find((e) => e.name === g.exercise.name);
+          const has = ex && new Set([ex.name, ...ex.aliases].flatMap((a) => words(a).map((w) => w.key)));
+          if (has && gymWords.every((w) => has.has(w))) { firstData = end; readOn = true; }
+        }
+      }
       const lead = tokens.slice(0, firstData).filter((t) => t.type === 'WORD').map((t) => t.raw);
       const named = lead.filter((w) => !NOT_A_NAME.has(w.toLowerCase().replace(/[^a-z']/g, '')));
-      if (named.length && /[a-z]{3,}/i.test(named.join(' ')) && (line.first || !lastEntry)) {
+      if ((readOn || (named.length && /[a-z]{3,}/i.test(named.join(' ')))) && (line.first || !lastEntry)) {
         let leadText = line.text.slice(0, tokens[firstData]?.start ?? line.text.length);
         let guess = fuzzy ? fuzzy(leadText.trim(), index) : null;
         // "gripers T x20": the T is the gripper's level, so try the name without short trailing words.
