@@ -139,3 +139,12 @@ test('a typo in a name that starts with a number is read, and marked not sure', 
   }
   assert.equal(parseNote('18 inch deadlift 3x5 315').check.sure, true);
 });
+
+test('a space typed inside a word is joined: "sq uat", "ben ch"', () => {
+  assert.equal(parseNote('barbell sq uat 3x10').entries[0].exercise, 'Back Squat');
+  assert.equal(parseNote('db ben ch press 3x8 135').entries[0].exercise, 'Dumbbell Bench Press');
+  assert.equal(parseNote('low b ar squat 3x8 135').entries[0].exercise, 'Back Squat');
+  // Real words stay apart.
+  assert.equal(parseNote('leg press 3x10 400').entries[0].exercise, 'Leg Press');
+  assert.equal(parseNote('hit a pr on bench 225').entries[0].exercise, 'Bench Press');
+});

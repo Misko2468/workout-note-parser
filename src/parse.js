@@ -93,6 +93,46 @@ function numberLedName(text, index, fuzzy) {
   return { text: `${m[1]}${alias}${text.slice(m[0].length)}`, loose: true, distance: g.distance };
 }
 
+/** Every word used in a lift's name or nickname, kept per index. */
+const nameWordsCache = new WeakMap();
+function nameWords(index) {
+  let set = nameWordsCache.get(index);
+  if (!set) {
+    set = new Set(index.exercises.flatMap((e) => [e.name, ...e.aliases]).flatMap((a) => a.toLowerCase().split(/[^a-z]+/)).filter((w) => w.length >= 2));
+    nameWordsCache.set(index, set);
+  }
+  return set;
+}
+
+/** Short words that a stray space can't have come from ("grip per side" stays as it is). */
+const NOT_A_PIECE = new Set(['a', 'i', 'x', 'per', 'the', 'of', 'to', 'at', 'on', 'in', 'is', 'it', 'my', 'me', 'or', 'with', 'for', 'each', 'side', 'set', 'sets', 'rep', 'reps', 'lb', 'lbs', 'kg', 'bw', 'rpe', 'rir', 'amrap', 'emom', 'min', 'sec', 's', 'm']);
+
+/**
+ * "sq uat", "ben ch", "pr ess": a space typed inside a word. Join two pieces when together they make a word of a
+ * lift's name (or one letter off it, for longer words) and at least one piece is no such word by itself.
+ */
+function joinedPieces(text, index) {
+  const vocab = nameWords(index);
+  const isWord = (w) => vocab.has(w);
+  const near = (j) => j.length >= 5 && [...vocab].some((v) => v.length >= 5 && Math.abs(v.length - j.length) <= 1 && editDistance(v, j) <= 1);
+  const re = /[a-z]+/gi;
+  const ws = [];
+  for (let m; (m = re.exec(text));) ws.push({ start: m.index, end: m.index + m[0].length, w: m[0].toLowerCase() });
+  let out = text;
+  for (let i = ws.length - 2; i >= 0; i--) {
+    const a = ws[i], b = ws[i + 1];
+    if (text.slice(a.end, b.start) !== ' ') continue;
+    if (/[a-z0-9&'-]/i.test(text[a.start - 1] || '') || /[a-z0-9&'-]/i.test(text[b.end] || '')) continue;
+    if (NOT_A_PIECE.has(a.w) || NOT_A_PIECE.has(b.w) || (isWord(a.w) && isWord(b.w))) continue;
+    const j = a.w + b.w;
+    if (vocab.has(j) || (!isWord(a.w) && !isWord(b.w) && near(j))) {
+      out = out.slice(0, a.end) + out.slice(b.start);
+      i--; // a piece joins only once
+    }
+  }
+  return out;
+}
+
 /** Real kinds of a lift that look like a typo of another lift's first word ("hack squat" is not "back squat"). */
 const REAL_KINDS = new Set(['hack', 'belt', 'box', 'pin', 'jm', 'tate', 'seal', 'kroc', 'sumo', 'pause', 'paused', 'deck', 'rack', 'safety', 'spoto', 'smith', 'sissy', 'split', 'floor', 'board', 'push', 'pull', 'high', 'low', 'wide', 'close', 'front', 'back', 'side', 'rear', 'neck', 'hip', 'leg', 'arm', 'one', 'two', 'top', 'half', 'full', 'band', 'chain', 'cable', 'bent', 'hang', 'drag', 'reverse', 'incline', 'decline', 'flat', 'seated', 'standing', 'single', 'weighted']);
 
@@ -871,7 +911,7 @@ export function parseNote(text, options = {}) {
   };
 
   for (const line of splitLines(text)) {
-    const led = numberLedName(joinedLetterName(swappedNames(line.text, index), index, fuzzy), index, fuzzy);
+    const led = numberLedName(joinedLetterName(swappedNames(fuzzy ? joinedPieces(line.text, index) : line.text, index), index, fuzzy), index, fuzzy);
     line.text = led.text;
     const sameLine = line.lineNo === lastLineNo && !line.first;
     const mentions = fuzzy ? withTypos(line.text, findMentions(line.text, index), index, fuzzy) : findMentions(line.text, index);
