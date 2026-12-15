@@ -122,6 +122,37 @@ function longNameTypo(text, index, fuzzy) {
 }
 
 /**
+ * "pu s h up", "hamm ercurls", "ss b squat", "leg r ase": spaces typed in the wrong places. When the words before the
+ * numbers don't read as a lift as typed, take the spaces out and compare with every lift's name, also without
+ * spaces. Write the name in when exactly one lift is at most one letter off and no other lift is that close.
+ * Marked not sure. A lone l, r, lh or rh in front is a side, so that line is left alone ("l curl").
+ */
+function spacedName(text, index, fuzzy) {
+  const m = /^(\s*)([a-z][a-z&']*(?:\s+[a-z][a-z&']*){1,5})(?=\s+\d)/i.exec(text);
+  if (!m) return { text, loose: false };
+  const run = m[2];
+  const ws = run.toLowerCase().split(/\s+/);
+  if (/^(?:l|r|lh|rh|x)$/.test(ws[0]) || fuzzy(run, index)) return { text, loose: false };
+  // At least one piece has to be no word of any lift's name: "bench squat" is two lifts, not a typo.
+  const vocab = nameWords(index);
+  if (ws.every((w) => vocab.has(w.replace(/[^a-z]/g, '')))) return { text, loose: false };
+  const typed = ws.join('').replace(/[^a-z]/g, '');
+  if (typed.length < 5) return { text, loose: false };
+  const best = new Map();
+  for (const ex of index.exercises) {
+    for (const alias of [ex.name, ...ex.aliases]) {
+      const a = alias.toLowerCase().replace(/[^a-z]/g, '');
+      if (Math.abs(a.length - typed.length) > 1 || a[0] !== typed[0]) continue;
+      const d = editDistance(typed, a);
+      if (d <= 1 && d < (best.get(ex.name)?.d ?? Infinity)) best.set(ex.name, { d, alias });
+    }
+  }
+  const ranked = [...best.values()].sort((x, y) => x.d - y.d);
+  if (!ranked.length || (ranked[1] && ranked[1].d - ranked[0].d < 1)) return { text, loose: false };
+  return { text: `${m[1]}${ranked[0].alias}${text.slice(m[0].length)}`, changed: true, loose: true, distance: ranked[0].d + 1 };
+}
+
+/**
  * "ba rollout", "c bench", "bd bench press": a typo in a two-letter short form (ab, cg, db). One letter left off,
  * the two swapped, or c for k. When the rest of the name is right and only one lift fits, write the short form in.
  * Marked not sure. Side markers (l, r, lh, rh) are left alone.
@@ -1002,6 +1033,7 @@ export function parseNote(text, options = {}) {
     if (!led.changed) led = longNameTypo(led.text, index, fuzzy);
     if (!led.changed && fuzzy) led = shortFormTypo(led.text, index);
     if (!led.changed && fuzzy) led = atTypo(led.text, index, fuzzy);
+    if (!led.changed && fuzzy) led = spacedName(led.text, index, fuzzy);
     line.text = led.text;
     const sameLine = line.lineNo === lastLineNo && !line.first;
     const mentions = fuzzy ? withTypos(line.text, findMentions(line.text, index), index, fuzzy) : findMentions(line.text, index);

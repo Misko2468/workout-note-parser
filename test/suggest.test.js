@@ -322,3 +322,14 @@ test('two words in front of a lift word with more of the name after it: "fat bar
   assert.equal(res.entries[0].exercise, 'Axle Deadlift');
   assert.equal(res.entries[0].sets.length, 4);
 });
+
+test('spaces typed in the wrong places: "hamm ercurls", "ston esto shoulder" (marked not sure)', () => {
+  for (const [note, lift] of [['hamm ercurls 4x6 185', 'Hammer Curl'], ['ston esto shoulder 4x6 185', 'Atlas Stone']]) {
+    const res = parseNote(note);
+    assert.equal(res.entries[0].exercise, lift, note);
+    assert.equal(res.check.sure, false, note);
+  }
+  // A side in front stays a side, and a short made-up name is not forced onto a lift.
+  assert.equal(parseNote('l curl 3x10 30').entries[0].exercise, 'Barbell Curl');
+  assert.equal(parseNote('z press 3x8 95').entries[0].known, false);
+});
