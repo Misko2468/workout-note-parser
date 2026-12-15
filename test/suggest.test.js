@@ -188,3 +188,7 @@ test('the first two letters swapped are read, and marked not sure', () => {
   }
   assert.equal(parseNote('rack pull 3x5 405').entries[0].exercise, 'Rack Pull');
 });
+
+test('a silent gh or end e is read by sound: "block weite" is "block weight"', () => {
+  assert.equal(parseNote('block weite 3x8 135').entries[0].exercise, 'Blob Lift');
+});
