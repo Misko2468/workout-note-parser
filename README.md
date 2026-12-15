@@ -90,6 +90,7 @@ written and scored *before* the parser was changed to handle them, so the first-
 | Round 12: 20 crazy misspellings (`FRNT SQAUT`, `clsoe grip bnech`, `puuuulups`, `piinch blok`), written first, first run | 20 | 20 (100%) |
 | Round 12: 30 more crazy misspellings on rare lifts (`hand ovr hand pul`, `nale bending`, `l sitt`), first run | 30 | 28 (93%) |
 | Round 13: 20 crazy misspellings (`dedd lifft`, `romainian dl`, `faecpulls`, `weightd pullups`), written first, first run | 20 | 19 (95%) |
+| Big sweep: 6,780 machine-made misspellings of every lift name, first run (see below) | 6,780 | 6,128 lift names right (90.4%) |
 | Main set today (`bench/notes.json`) | 653 | 653 (100%) |
 | Held-out set today (`bench/holdout.json`) | 214 | 214 (100%) |
 
@@ -126,9 +127,9 @@ seen (`node bench/check.js --unseen`):
 
 | | |
 |---|---|
-| Wrong readings it flagged as not sure | 90.3% |
-| Wrong exercises or sets it flagged | 93.2% |
-| Right readings it called sure | 84.9% |
+| Wrong readings it flagged as not sure | 90.2% |
+| Wrong exercises or sets it flagged | 93.1% |
+| Right readings it called sure | 84.7% |
 | Clean example notes called sure | 838 of 867 (97%) |
 
 The typo test is meant to be hard, so about 4 in 10 of those notes get flagged; on the clean notes it's about 3 in
@@ -156,6 +157,33 @@ in the list, like `reverse hyper` or `pec deck`, isn't pushed onto another one.
 
 `bench/suggest.json` has 70 badly typed names and 10 real lifts that aren't in the list, written before the code.
 Before: 53 of the 70 were read right and the other 17 got nothing. Now 69 of 70 are read right straight away, and all 10 real lifts stay "not in the list" (`node bench/suggest.js`).
+
+## The big misspelling sweep
+
+Hand-written typo rounds only test the typos someone thought of. `bench/sweep.js` makes 6,780 by machine instead:
+every name and nickname of all 109 lifts, typed wrong 14 ways each with the common slips of a rushed thumb (a letter
+dropped, doubled or swapped, the key next door, spelled by sound, a space added or lost, two of those at once, or all
+caps), inside a note like `{name} 3x8 135`. A typo that's as close to another lift's name as to its own is left out
+(164 of them), since no one could say which was meant. It scores only whether the right lift was read.
+
+| | Before | Now |
+|---|---|---|
+| Read as the right lift | 6,128 (90.4%) | 6,499 (95.9%) |
+| Not read at all | 507 | 257 |
+| Wrong lift, but marked not sure | 110 | 17 |
+| Wrong lift, called sure | 35 | 7 |
+
+What the sweep found, each fixed in its own commit with the new score:
+
+- a typo in the words after or before a shorter lift name (`lcose grip bench press`, `sandbag karry`) read as the shorter lift
+- a dropped first letter (`eg curls`, `ire flip`), now read and marked not sure
+- names spelled by sound (`aksle press`, `gud morning`, `leg ekstension`)
+- a typo in a name that starts with a number (`18 inch deadlft`), now read and marked not sure
+- a space typed inside a word (`sq uat`, `db ben ch press`): spaces went from 86.8% to 98.2% right
+- names with "of" or "and" in them (`captans of crush`, `axle lcean and press`)
+
+What's still hard: two typos at once (84.8% right before, 91.1% now), and two-letter short forms like `bb`, `db` and `ab`
+with a typo (`vb squat`), where one wrong letter is half the word.
 
 ## It doesn't crash
 
@@ -309,6 +337,7 @@ node bench/run.js --misses     # score the main set and show any misses
 node bench/run.js --holdout    # score the held-out set
 node bench/check.js --unseen   # score the "not sure" flag on typo notes it hasn't seen
 node bench/suggest.js          # score "did you mean" on badly typed names
+node bench/sweep.js            # the big misspelling sweep (add --misses to list what it gets wrong)
 node scripts/build-demo.js     # rebuild the test dashboard after changing src/ or bench/
 ```
 

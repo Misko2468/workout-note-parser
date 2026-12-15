@@ -844,7 +844,8 @@ function wordCost(typed, name) {
   if (typed === name) return 0;
   const a = plain(typed), b = plain(name);
   if (a === b) return 0.1;
-  if (a[0] !== b[0]) return Infinity;
+  // The first letter left off, the rest right: "eg curls" is "leg curls", "ire flip" is "tire flip".
+  if (a[0] !== b[0]) return a.length >= 2 && b.length >= 3 && a === b.slice(1) ? 1.5 : Infinity;
   let d = editDistance(a, b);
   const sa = skeleton(a), sb = skeleton(b);
   // A new consonant on a short word is a weak sign: "hamr" is "hammer" with letters left out, not "ham" plus an r.
@@ -889,6 +890,19 @@ function phraseCost(typed, name) {
  * @returns {{exercise: object, alias: string, distance: number} | null}
  */
 function guessExercise(text, index) {
+  const g = guessAny(text, index);
+  // A guess that needed a missing first letter ("eadlift") is a weaker one: mark it not sure.
+  if (g && firstLetterOff(text, g.alias)) return { ...g, loose: true };
+  return g;
+}
+
+function firstLetterOff(text, alias) {
+  const a = words(text).map((w) => w.raw.toLowerCase()), b = words(alias).map((w) => w.raw.toLowerCase());
+  if (a.length !== b.length) return a[0]?.[0] !== b[0]?.[0];
+  return a.some((w, i) => w[0] !== b[i][0]);
+}
+
+function guessAny(text, index) {
   const first = guessOnce(text, index);
   if (first) return first;
   // A key held down too long: "sqwaaat", "benchhh". Try again with any letter typed 3 or more times in a row
@@ -948,7 +962,7 @@ function keyDistance(a, b) {
 
 /** Spelling by sound: "squat" and "skwat" both become "skwat", "curls" and "kurls" both "kurls". */
 // A silent e after one consonant sounds like "ai": "nale" is "nail", "trane" is "train".
-const bySound = (w) => w.replace(/a([b-df-hj-np-tv-z])e(?=$|[^a-z])/g, 'ai$1').replace(/qu/g, 'kw').replace(/ck/g, 'k').replace(/c(?=[aoulrkt]|$)/g, 'k').replace(/ph/g, 'f').replace(/z/g, 's').replace(/(.)\1+/g, '$1');
+const bySound = (w) => w.replace(/x/g, 'ks').replace(/oo/g, 'u').replace(/(?:ie|y)(?=s?$)/g, 'i').replace(/a([b-df-hj-np-tv-z])e(?=$|[^a-z])/g, 'ai$1').replace(/qu/g, 'kw').replace(/ck/g, 'k').replace(/c(?=[aoulrkt]|$)/g, 'k').replace(/ph/g, 'f').replace(/z/g, 's').replace(/(.)\1+/g, '$1');
 
 const flat = (s) => words(s).map((w) => w.raw.toLowerCase().replace(/[^a-z]/g, '')).filter(Boolean);
 
@@ -1574,6 +1588,69 @@ function joinedLetterName(text, index, fuzzy) {
   return `${m[1]}${m[2]}${m[3]}${text.slice(m[0].length)}`;
 }
 
+/**
+ * "18 inch deadlft 5x5": a name that starts with a number reads as a number, so a typo in it is never tried as a lift.
+ * When the words before the sets read as a lift whose own name starts with that same number, write that name in.
+ * Returns the line and whether it was a typo (so the reading is marked not sure).
+ */
+function numberLedName(text, index, fuzzy) {
+  const m = /^(\s*)(\d+)([a-z]*(?:[\s-]+[a-z][a-z&'-]*)*)(?=\s+\d|\s*$)/i.exec(text);
+  if (!m || !fuzzy || !/[a-z]{3,}/i.test(m[3])) return { text, loose: false };
+  const phrase = m[2] + m[3];
+  const g = fuzzy(phrase, index);
+  const alias = g?.alias;
+  if (!alias || !alias.startsWith(m[2]) || !/^\d+\D/.test(alias) || alias.match(/^\d+/)[0] !== m[2]) return { text, loose: false };
+  if (alias.toLowerCase() === phrase.toLowerCase()) return { text, loose: false };
+  return { text: `${m[1]}${alias}${text.slice(m[0].length)}`, loose: true, distance: g.distance };
+}
+
+/** Every word used in a lift's name or nickname, kept per index. */
+const nameWordsCache = new WeakMap();
+function nameWords(index) {
+  let set = nameWordsCache.get(index);
+  if (!set) {
+    set = new Set(index.exercises.flatMap((e) => [e.name, ...e.aliases]).flatMap((a) => a.toLowerCase().split(/[^a-z]+/)).filter((w) => w.length >= 2));
+    nameWordsCache.set(index, set);
+  }
+  return set;
+}
+
+/** Short words that a stray space can't have come from ("grip per side" stays as it is). */
+const NOT_A_PIECE = new Set(['a', 'i', 'x', 'per', 'the', 'of', 'to', 'at', 'on', 'in', 'is', 'it', 'my', 'me', 'or', 'with', 'for', 'each', 'side', 'set', 'sets', 'rep', 'reps', 'lb', 'lbs', 'kg', 'bw', 'rpe', 'rir', 'amrap', 'emom', 'min', 'sec', 's', 'm']);
+
+/**
+ * "sq uat", "ben ch", "pr ess": a space typed inside a word. Join two pieces when together they make a word of a
+ * lift's name (or one letter off it, for longer words) and at least one piece is no such word by itself.
+ */
+const nearCache = new WeakMap();
+function joinedPieces(text, index) {
+  const vocab = nameWords(index);
+  const isWord = (w) => vocab.has(w);
+  const near = (j) => {
+    if (j.length < 5) return false;
+    let memo = nearCache.get(index);
+    if (!memo) nearCache.set(index, (memo = { long: [...vocab].filter((v) => v.length >= 5), seen: new Map() }));
+    if (!memo.seen.has(j)) memo.seen.set(j, memo.long.some((v) => Math.abs(v.length - j.length) <= 1 && editDistance(v, j) <= 1));
+    return memo.seen.get(j);
+  };
+  const re = /[a-z]+/gi;
+  const ws = [];
+  for (let m; (m = re.exec(text));) ws.push({ start: m.index, end: m.index + m[0].length, w: m[0].toLowerCase() });
+  let out = text;
+  for (let i = ws.length - 2; i >= 0; i--) {
+    const a = ws[i], b = ws[i + 1];
+    if (text.slice(a.end, b.start) !== ' ') continue;
+    if (/[a-z0-9&'-]/i.test(text[a.start - 1] || '') || /[a-z0-9&'-]/i.test(text[b.end] || '')) continue;
+    if (NOT_A_PIECE.has(a.w) || NOT_A_PIECE.has(b.w) || (isWord(a.w) && isWord(b.w))) continue;
+    const j = a.w + b.w;
+    if (vocab.has(j) || (!isWord(a.w) && !isWord(b.w) && near(j))) {
+      out = out.slice(0, a.end) + out.slice(b.start);
+      i--; // a piece joins only once
+    }
+  }
+  return out;
+}
+
 /** Real kinds of a lift that look like a typo of another lift's first word ("hack squat" is not "back squat"). */
 const REAL_KINDS = new Set(['hack', 'belt', 'box', 'pin', 'jm', 'tate', 'seal', 'kroc', 'sumo', 'pause', 'paused', 'deck', 'rack', 'safety', 'spoto', 'smith', 'sissy', 'split', 'floor', 'board', 'push', 'pull', 'high', 'low', 'wide', 'close', 'front', 'back', 'side', 'rear', 'neck', 'hip', 'leg', 'arm', 'one', 'two', 'top', 'half', 'full', 'band', 'chain', 'cable', 'bent', 'hang', 'drag', 'reverse', 'incline', 'decline', 'flat', 'seated', 'standing', 'single', 'weighted']);
 
@@ -2151,6 +2228,7 @@ function splitLines(text) {
 
 const DATE_RE = /^\s*(?:\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?|(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?:day)?\b|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2})/i;
 
+let DEFAULT_INDEX = null;
 const GRIPPER = buildIndex().exercises.find((e) => e.name === 'Gripper');
 const DATE_ANYWHERE = /\b(?:0?[1-9]|1[0-2])[/.](?:0?[1-9]|[12]\d|3[01])(?:[/.](?:\d{2}|\d{4}))?\b/g;
 
@@ -2182,7 +2260,7 @@ function withTypos(text, mentions, index, fuzzy) {
       const start = run[run.length - n].start;
       const guess = fuzzy(text.slice(start, m.end), index);
       if (guess) {
-        out[out.indexOf(m)] = { exercise: { ...guess.exercise, fuzzy: guess.distance || true }, alias: guess.alias, start, end: m.end, text: text.slice(start, m.end) };
+        out[out.indexOf(m)] = { exercise: { ...guess.exercise, fuzzy: guess.distance || true, loose: guess.loose }, alias: guess.alias, start, end: m.end, text: text.slice(start, m.end) };
         break;
       }
     }
@@ -2202,7 +2280,7 @@ function withTypos(text, mentions, index, fuzzy) {
       const end = run[n - 1].end;
       const guess = fuzzy(text.slice(m.start, end), index);
       if (guess && guess.exercise.name !== m.exercise.name && guess.distance <= 1.5) {
-        out[out.indexOf(m)] = { exercise: { ...guess.exercise, fuzzy: guess.distance || true }, alias: guess.alias, start: m.start, end, text: text.slice(m.start, end) };
+        out[out.indexOf(m)] = { exercise: { ...guess.exercise, fuzzy: guess.distance || true, loose: guess.loose }, alias: guess.alias, start: m.start, end, text: text.slice(m.start, end) };
         break;
       }
     }
@@ -2226,7 +2304,7 @@ function withTypos(text, mentions, index, fuzzy) {
       const end = run[run.length - 1].end;
       const guess = fuzzy(text.slice(start, end), index);
       if (guess) {
-        out.push({ exercise: { ...guess.exercise, fuzzy: guess.distance || true }, alias: guess.alias, start, end, text: text.slice(start, end) });
+        out.push({ exercise: { ...guess.exercise, fuzzy: guess.distance || true, loose: guess.loose }, alias: guess.alias, start, end, text: text.slice(start, end) });
         break;
       }
     }
@@ -2256,7 +2334,8 @@ function capSets(entry) {
 }
 
 function parseNote(text, options = {}) {
-  const index = options.index || buildIndex(options.exercises || []);
+  // The built-in list never changes, so its index is built once and shared.
+  const index = options.index || (options.exercises?.length ? buildIndex(options.exercises) : (DEFAULT_INDEX ??= buildIndex()));
   const ctx = { unit: options.unit === 'kg' ? 'kg' : 'lb' };
   const entries = [];
   const notes = [];
@@ -2341,11 +2420,24 @@ function parseNote(text, options = {}) {
 
   const fuzzy = options.fuzzy === false ? null : typeof options.fuzzy === 'function' ? options.fuzzy : guessExercise;
   const suggest = options.fuzzy === false ? null : suggestExercises;
+  // A longer lift that a typo-ed phrase reads as, when it's a different lift from the shorter name found in it
+  // and has more words than that name ("close grip bench press" around "bench press").
+  const longerLift = (phrase, m, ex) => {
+    const g = fuzzy(phrase, index) || (suggest ? onlyCloseLift(phrase, index) : null);
+    if (!g || g.exercise.name === ex.name) return null;
+    const aliasWords = words(g.alias || g.exercise.name).length;
+    if (aliasWords <= words(m.text).length) return null;
+    return { ...g.exercise, fuzzy: g.distance || true, loose: true, others: g.others };
+  };
 
   for (const line of splitLines(text)) {
-    line.text = joinedLetterName(swappedNames(line.text, index), index, fuzzy);
+    const led = numberLedName(joinedLetterName(swappedNames(fuzzy ? joinedPieces(line.text, index) : line.text, index), index, fuzzy), index, fuzzy);
+    line.text = led.text;
     const sameLine = line.lineNo === lastLineNo && !line.first;
     const mentions = fuzzy ? withTypos(line.text, findMentions(line.text, index), index, fuzzy) : findMentions(line.text, index);
+    if (led.loose && mentions[0] && /^\s*$/.test(line.text.slice(0, mentions[0].start))) {
+      mentions[0] = { ...mentions[0], exercise: { ...mentions[0].exercise, fuzzy: led.distance || true, loose: true } };
+    }
 
     // Only names followed by numbers start a new exercise mid-line; "felt like my squat" stays a note.
     const real = mentions.filter((m, k) => {
@@ -2363,7 +2455,8 @@ function parseNote(text, options = {}) {
       if (!hasData(tokens) || isDate || isBodyweightReading) { addNote(line.text, line.lineNo, sameLine); continue; }
 
       // Leading words before the first number might be an exercise we don't know ("zottman curl 3x10").
-      const firstData = tokens.findIndex((t) => t.type !== 'WORD' && t.type !== 'SEP');
+      // "captains of crush": an "of" between words is part of the name, not "3 sets of 8".
+      const firstData = tokens.findIndex((t, k) => t.type !== 'WORD' && t.type !== 'SEP' && !(t.type === 'OF' && k > 0 && tokens[k - 1].type === 'WORD' && tokens[k + 1]?.type === 'WORD'));
       const lead = tokens.slice(0, firstData).filter((t) => t.type === 'WORD').map((t) => t.raw);
       const named = lead.filter((w) => !NOT_A_NAME.has(w.toLowerCase().replace(/[^a-z']/g, '')));
       if (named.length && /[a-z]{3,}/i.test(named.join(' ')) && (line.first || !lastEntry)) {
@@ -2423,9 +2516,34 @@ function parseNote(text, options = {}) {
     // Text before the first name: numbers move onto that exercise, words become a note or a variant name.
     const first = real[0];
     let prefix = line.text.slice(0, first.start);
+    // "lcose grip bench press", "one arrm hang": a typo in the front of a longer name leaves a shorter lift's
+    // name standing ("bench press", "hang"). When the words in front and that name read together as a longer
+    // lift, take it. Words that are all plain words or real kinds ("felt good", "hack") are left alone.
+    let longer = null;
+    if (fuzzy) {
+      const pw0 = words(prefix);
+      const lead = [];
+      for (let k = pw0.length - 1; k >= 0 && lead.length < 3; k--) {
+        const gap = prefix.slice(pw0[k].end, k === pw0.length - 1 ? prefix.length : pw0[k + 1].start);
+        if (!/^[a-z']+$/i.test(pw0[k].raw) || !/^\s+$/.test(gap)) break;
+        lead.unshift(pw0[k]);
+      }
+      for (let n = lead.length; n >= 1 && !longer; n--) {
+        const ws = lead.slice(lead.length - n);
+        const phrase = `${line.text.slice(ws[0].start, first.start)}${first.text}`;
+        let g = longerLift(phrase, first, first.exercise);
+        // Words that are all plain words or real kinds count only when the longer name has those very words:
+        // "close grip bbench press" is Close-Grip Bench Press, but "hack squat" is not Back Squat.
+        if (g && ws.every((w) => NOT_A_NAME.has(w.key) || REAL_KINDS.has(w.key))) {
+          const nameWords = new Set(index.exercises.find((e) => e.name === g.name).aliases.concat(g.name).flatMap((a) => words(a).map((w) => w.key)));
+          if (!ws.every((w) => nameWords.has(w.key))) g = null;
+        }
+        if (g) { longer = { ex: g, written: phrase }; prefix = prefix.slice(0, ws[0].start); }
+      }
+    }
     let variant = null;
     const pw = words(prefix);
-    if (pw.length && /^\s*$/.test(prefix.slice(pw[pw.length - 1].end))) {
+    if (!longer && pw.length && /^\s*$/.test(prefix.slice(pw[pw.length - 1].end))) {
       const take = [];
       for (let k = pw.length - 1; k >= 0; k--) {
         const key = pw[k].raw.toLowerCase();
@@ -2445,12 +2563,38 @@ function parseNote(text, options = {}) {
     const prefixUseful = prefixTokens.some((t) => t.type !== 'WORD' && t.type !== 'SEP');
     if (!prefixUseful && prefix.trim()) addNote(prefix, line.lineNo, sameLine);
 
+    const skip = new Set();
     real.forEach((m, k) => {
+      if (skip.has(k)) return;
       const end = real[k + 1]?.start ?? line.text.length;
       let seg = line.text.slice(m.end, end);
       if (k === 0 && prefixUseful) seg = `${prefix} ${seg}`;
       const ex = m.exercise;
       if (!hasData(tokenize(seg)) && lastEntry && lastEntry._ex === ex && !seg.trim()) return; // repeated name, nothing new
+      if (k === 0 && longer) { lastEntry = addEntry(longer.ex, longer.written, seg, null); return; }
+      // "sandbag karry", "axle oress": the typo is in the words after a shorter lift's name. Read the name together
+      // with the words up to the numbers, and take the longer lift when that reads as one.
+      if (fuzzy && !(k === 0 && variant)) {
+        const segTokens = tokenize(seg);
+        const dataAt = segTokens.findIndex((t) => t.type !== 'WORD');
+        const trail = segTokens.slice(0, dataAt === -1 ? segTokens.length : dataAt);
+        if (trail.length && trail.length <= 3 && dataAt !== -1) {
+          const tail = seg.slice(0, trail[trail.length - 1].end);
+          const g = longerLift(`${m.text} ${tail.trim()}`, m, ex);
+          if (g) { lastEntry = addEntry(g, `${m.text} ${tail.trim()}`, seg.slice(tail.length), null); return; }
+        }
+        // "axle lcean and press": the typo sits between two lift names. Read the whole run as one longer lift.
+        const next = real[k + 1];
+        if (next && dataAt === -1 && trail.length && trail.length <= 3 && !(k === 0 && prefixUseful)) {
+          const phrase = line.text.slice(m.start, next.end);
+          const g = longerLift(phrase, m, ex);
+          if (g && g.name !== next.exercise.name && words(phrase).length > words(next.text).length) {
+            skip.add(k + 1);
+            lastEntry = addEntry(g, phrase, line.text.slice(next.end, real[k + 2]?.start ?? line.text.length), null);
+            return;
+          }
+        }
+      }
       // "nench prss", "eench press": one odd word in front of a lift word is usually a typo of the lift's own
       // first word. Read it as that lift when it's the only one close, but keep real kinds ("hack squat").
       // "weightd", "wieghted": a typo of weighted is still weighted.
