@@ -273,3 +273,11 @@ test('a short form with two typos after it is read when the next lift is a whole
     assert.equal(res.check.sure, false, note);
   }
 });
+
+test('two typos in the words after a shorter lift name: "sandbag karyr" is Sandbag Carry, "axle pers" Axle Press (marked not sure)', () => {
+  for (const [note, lift] of [['sandbag karyr 3x8 135', 'Sandbag Carry'], ['sandbag acrrry 3x8 135', 'Sandbag Carry'], ['axle pers 3x8 135', 'Axle Press'], ['db venh press 4x6 185', 'Dumbbell Bench Press']]) {
+    const res = parseNote(note);
+    assert.equal(res.entries[0].exercise, lift, note);
+    assert.equal(res.check.sure, false, note);
+  }
+});

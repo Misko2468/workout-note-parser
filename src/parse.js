@@ -990,7 +990,7 @@ export function parseNote(text, options = {}) {
   // A longer lift that a typo-ed phrase reads as, when it's a different lift from the shorter name found in it
   // and has more words than that name ("close grip bench press" around "bench press").
   const longerLift = (phrase, m, ex) => {
-    const g = fuzzy(phrase, index) || (suggest ? onlyCloseLift(phrase, index) : null);
+    const g = fuzzy(phrase, index) || (suggest ? onlyCloseLift(phrase, index) || twoTypoLift(phrase, index) : null);
     if (!g || g.exercise.name === ex.name) return null;
     const aliasWords = words(g.alias || g.exercise.name).length;
     if (aliasWords <= words(m.text).length) return null;
