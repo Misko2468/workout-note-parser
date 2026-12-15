@@ -1186,6 +1186,19 @@ export function parseNote(text, options = {}) {
       // first word. Read it as that lift when it's the only one close, but keep real kinds ("hack squat").
       // "weightd", "wieghted": a typo of weighted is still weighted.
       if (k === 0 && variant && /^w[a-z]{5,}$/i.test(variant) && editDistance(variant.toLowerCase(), 'weighted') <= 2) variant = 'weighted';
+      // "sfaety squat bar": a typo in front of the lift word and more of the name after it. Read the whole run
+      // up to the numbers, and take the longer lift when that reads as one.
+      if (k === 0 && variant && fuzzy && /^[a-z]{2,}$/i.test(variant) && !REAL_KINDS.has(variant.toLowerCase())) {
+        const segTokens = tokenize(seg);
+        const dataAt = segTokens.findIndex((t) => t.type !== 'WORD');
+        const trail = segTokens.slice(0, dataAt === -1 ? 0 : dataAt);
+        if (trail.length && trail.length <= 2) {
+          const tail = seg.slice(0, trail[trail.length - 1].end);
+          const phrase = `${variant} ${m.text} ${tail.trim()}`;
+          const g = longerLift(phrase, m, ex);
+          if (g) { lastEntry = addEntry(g, phrase, seg.slice(tail.length), null); return; }
+        }
+      }
       if (k === 0 && variant && suggest && /^[a-z]{2,}$/i.test(variant) && !REAL_KINDS.has(variant.toLowerCase())) {
         const whole = `${variant} ${m.text}`;
         // "deadlfit romanian": the same word typed after the lift word instead of before.

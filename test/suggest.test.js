@@ -281,3 +281,13 @@ test('two typos in the words after a shorter lift name: "sandbag karyr" is Sandb
     assert.equal(res.check.sure, false, note);
   }
 });
+
+test('a typo in front of the lift word with more of the name after it: "sfaety squat bar" is Safety Bar Squat (marked not sure)', () => {
+  for (const note of ['sfaety squat bar 135x5', 'safetie squat bar 4x6 185', 'sfety squat bar 3x8 135']) {
+    const res = parseNote(note);
+    assert.equal(res.entries.length, 1, note);
+    assert.equal(res.entries[0].exercise, 'Safety Bar Squat', note);
+    assert.equal(res.check.sure, false, note);
+  }
+  assert.equal(parseNote('pendulum squat bar 3x10 100').entries[0].known, false);
+});
