@@ -1199,13 +1199,21 @@ export function parseNote(text, options = {}) {
           if (g) { lastEntry = addEntry(g, phrase, seg.slice(tail.length), null); return; }
         }
       }
-      if (k === 0 && variant && suggest && /^[a-z]{2,}$/i.test(variant) && !REAL_KINDS.has(variant.toLowerCase())) {
+      // Two words in front work too ("low abr squt", "parallel abr dip"), as long as a real kind among them, like
+      // "low", is in the lift's own name ("low bar squat"), so "hack squat" never turns into Back Squat.
+      const vw = variant ? variant.toLowerCase().split(/\s+/) : [];
+      const kinds = vw.filter((w) => REAL_KINDS.has(w));
+      if (k === 0 && variant && suggest && /^[a-z]{2,}(?:\s+[a-z]{2,})?$/i.test(variant) && kinds.length < vw.length) {
         const whole = `${variant} ${m.text}`;
         // "deadlfit romanian": the same word typed after the lift word instead of before.
         // "pakte pinch", "psu press": two typos in that one word, when one lift is clearly the closest.
         const g = onlyCloseLift(whole, index) || (fuzzy ? fuzzy(`${m.text} ${variant}`, index) : null) || twoTypoLift(whole, index);
-        // A two-letter word like "lg" has to start the lift's name ("lg press" is Leg Press; "ss squat" stays as written).
-        if (g && (variant.length > 2 || g.exercise.name[0].toLowerCase() === variant[0].toLowerCase())) {
+        const names = g ? [g.exercise.name, ...(g.exercise.aliases || [])].map((a) => a.toLowerCase().split(/[\s-]+/)) : [];
+        const kindsOk = kinds.every((w) => names.some((a) => a.includes(w)));
+        // A two-letter word like "lg" has to start the lift's name ("lg press" is Leg Press; "ss squat" stays as
+        // written), or the short form it was matched to ("dn shru" is "db shrug").
+        const start = (g?.matched || g?.exercise.name || '')[0]?.toLowerCase();
+        if (g && kindsOk && (variant.length > 2 || start === variant[0].toLowerCase())) {
           lastEntry = addEntry({ ...g.exercise, fuzzy: g.distance, loose: true, others: g.others }, whole, seg, null);
           return;
         }

@@ -291,3 +291,14 @@ test('a typo in front of the lift word with more of the name after it: "sfaety s
   }
   assert.equal(parseNote('pendulum squat bar 3x10 100').entries[0].known, false);
 });
+
+test('two words in front of a lift word, or a short form with a typo: "low abr squt", "parallel abr dip", "dn shru" (marked not sure)', () => {
+  for (const [note, lift] of [['low abr squt 3x10', 'Back Squat'], ['parallel abr dip 3x10', 'Dip'], ['dn shru 3x8 135', 'Shrug'], ['bn hrug 3x8 135', 'Shrug']]) {
+    const res = parseNote(note);
+    assert.equal(res.entries[0].exercise, lift, note);
+    assert.equal(res.check.sure, false, note);
+  }
+  // Real kinds stay as written, and "ss squat" is not turned into a new lift.
+  assert.equal(parseNote('hack squat 3x5 225').entries[0].exercise, 'Hack Squat');
+  assert.equal(parseNote('seal row 3x10 100').entries[0].known, false);
+});

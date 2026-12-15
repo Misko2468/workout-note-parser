@@ -308,12 +308,12 @@ export function suggestExercises(text, index, max = 3) {
       const name = flat(alias);
       if (name.join('').length < 3) continue;
       const cost = looseCost(typed, name);
-      if (cost < (best.get(ex.name)?.cost ?? Infinity)) best.set(ex.name, { name: ex.name, cost, order, exercise: ex });
+      if (cost < (best.get(ex.name)?.cost ?? Infinity)) best.set(ex.name, { name: ex.name, cost, order, exercise: ex, alias });
     }
   });
   const ranked = [...best.values()].filter((x) => x.cost !== Infinity).sort((x, y) => x.cost - y.cost || x.order - y.order);
   // Only names about as close as the best one, so a far-off fourth choice doesn't crowd the list.
-  return ranked.filter((x) => x.cost <= ranked[0].cost + 1).slice(0, max).map(({ name, cost, exercise }) => ({ name, cost, exercise }));
+  return ranked.filter((x) => x.cost <= ranked[0].cost + 1).slice(0, max).map(({ name, cost, exercise, alias }) => ({ name, cost, exercise, alias }));
 }
 
 /**
@@ -341,7 +341,7 @@ export function onlyCloseLift(text, index) {
   if (!pick) return null;
   const { exercise, cost } = pick;
   const others = sugg.filter((x) => x !== pick).map((x) => x.name);
-  return { exercise: { kind: 'reps', bodyweight: false, ...exercise }, alias: exercise.name, distance: cost + 1, loose: true, others };
+  return { exercise: { kind: 'reps', bodyweight: false, ...exercise }, alias: exercise.name, matched: pick.alias, distance: cost + 1, loose: true, others };
 }
 
 /**
@@ -395,6 +395,6 @@ export function twoTypoLift(text, index) {
   // At most two typos in all ("yates row" is three from "seated row", "waiter walk" three from "farmers walk":
   // real lifts the list doesn't have), and clearly closer than the next lift.
   if (!ranked.length || ranked[0].cost > 2 || (ranked[1] && ranked[1].cost - ranked[0].cost < 1 - 1e-9)) return null;
-  const { exercise, cost } = ranked[0];
-  return { exercise: { kind: 'reps', bodyweight: false, ...exercise }, alias: exercise.name, distance: cost + 2, loose: true };
+  const { exercise, cost, alias } = ranked[0];
+  return { exercise: { kind: 'reps', bodyweight: false, ...exercise }, alias: exercise.name, matched: alias, distance: cost + 2, loose: true };
 }
