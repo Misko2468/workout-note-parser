@@ -963,33 +963,61 @@ ROWS.forEach((row, r) => [...row].forEach((ch, i) => {
   NEIGHBOURS.set(ch, new Set(near.filter(Boolean)));
 }));
 const nextTo = (a, b) => NEIGHBOURS.get(a)?.has(b) ?? false;
+// The same, as a lookup table by character code, for the hot loop below.
+const NEAR = new Uint8Array(128 * 128);
+for (const [ch, near] of NEIGHBOURS) for (const n of near) NEAR[ch.charCodeAt(0) * 128 + n.charCodeAt(0)] = 1;
 
-/** Edit distance where hitting the key next to the right one costs half. */
+/** Edit distance where hitting the key next to the right one costs half. Kept to three rows, as it runs a lot. */
 function keyDistance(a, b) {
-  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
-  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  if (a === b) return 0;
+  const n = b.length;
+  let prev2 = new Float64Array(n + 1), prev = new Float64Array(n + 1), cur = new Float64Array(n + 1);
+  for (let j = 0; j <= n; j++) prev[j] = j;
   for (let i = 1; i <= a.length; i++) {
-    for (let j = 1; j <= b.length; j++) {
-      const sub = a[i - 1] === b[j - 1] ? 0 : nextTo(a[i - 1], b[j - 1]) ? 0.5 : 1;
-      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + sub);
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    cur[0] = i;
+    const ai = a[i - 1];
+    for (let j = 1; j <= n; j++) {
+      const bj = b[j - 1];
+      const sub = ai === bj ? 0 : NEAR[(a.charCodeAt(i - 1) & 127) * 128 + (b.charCodeAt(j - 1) & 127)] ? 0.5 : 1;
+      let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + sub);
+      if (i > 1 && j > 1 && ai === b[j - 2] && a[i - 2] === bj) v = Math.min(v, prev2[j - 2] + 1);
+      cur[j] = v;
     }
+    [prev2, prev, cur] = [prev, cur, prev2];
   }
-  return d[a.length][b.length];
+  return prev[n];
 }
 
 /** Spelling by sound: "squat" and "skwat" both become "skwat", "curls" and "kurls" both "kurls". */
 // A silent e after one consonant sounds like "ai": "nale" is "nail", "trane" is "train".
 const bySound = (w) => w.replace(/gh/g, '').replace(/x/g, 'ks').replace(/oo/g, 'u').replace(/(?:ie|y)(?=s?$)/g, 'i').replace(/a([b-df-hj-np-tv-z])e(?=$|[^a-z])/g, 'ai$1').replace(/([^aeiou])e$/, '$1').replace(/qu/g, 'kw').replace(/ck/g, 'k').replace(/c(?=[aoulrkt]|$)/g, 'k').replace(/ph/g, 'f').replace(/z/g, 's').replace(/(.)\1+/g, '$1');
 
-const flat = (s) => words(s).map((w) => w.raw.toLowerCase().replace(/[^a-z]/g, '')).filter(Boolean);
+const flatOf = (s) => words(s).map((w) => w.raw.toLowerCase().replace(/[^a-z]/g, '')).filter(Boolean);
+// Lift names are compared again and again, so their words and sounds are worked out once.
+const flatCache = new Map();
+const flat = (s) => {
+  let f = flatCache.get(s);
+  if (!f) { f = flatOf(s); if (flatCache.size < 5000) flatCache.set(s, f); }
+  return f;
+};
+const soundCache = new Map();
+const soundOf = (w) => {
+  let f = soundCache.get(w);
+  if (f === undefined) { f = bySound(w); if (soundCache.size < 20000) soundCache.set(w, f); }
+  return f;
+};
 
 const limitFor = (w) => Math.max(1, Math.floor(w.length * 0.35));
 
 /** How far two words or run-together names are, trying them with and without a plural ending, and by sound. */
-function wordLoose(a, b) {
+// A limit skips pairs that are too far apart in length to come within it (each extra letter costs a whole typo).
+function wordLoose(a, b, limit = Infinity) {
   let best = Infinity;
-  for (const [x, y] of [[a, b], [plain(a), plain(b)]]) best = Math.min(best, keyDistance(x, y), keyDistance(bySound(x), bySound(y)) + 0.3);
+  for (const [x, y] of [[a, b], [plain(a), plain(b)]]) {
+    if (Math.abs(x.length - y.length) <= limit) best = Math.min(best, keyDistance(x, y));
+    const sx = soundOf(x), sy = soundOf(y);
+    if (Math.abs(sx.length - sy.length) + 0.3 <= limit) best = Math.min(best, keyDistance(sx, sy) + 0.3);
+  }
   return best;
 }
 
@@ -1000,17 +1028,37 @@ function looseCost(typed, name) {
   // Otherwise compare the whole name with the spaces taken out ("ded lif", "tbarrow").
   let cost = Infinity;
   if (typed.length !== name.length || typed.length === 1) {
-    cost = wordLoose(typed.join(''), joined);
-    if (cost > (typed.length === name.length ? limitFor(joined) : Math.min(2, limitFor(joined)))) cost = Infinity;
+    const limit = typed.length === name.length ? limitFor(joined) : Math.min(2, limitFor(joined));
+    cost = wordLoose(typed.join(''), joined, limit);
+    if (cost > limit) cost = Infinity;
   } else {
     let sum = 0;
     for (let i = 0; i < typed.length && sum !== Infinity; i++) {
-      const c = wordLoose(typed[i], name[i]);
+      const c = wordLoose(typed[i], name[i], limitFor(name[i]));
       sum = c <= limitFor(name[i]) ? sum + c : Infinity;
     }
     cost = Math.min(cost, sum);
   }
   return cost;
+}
+
+// Pairs of letters next to each other ("squat": sq, qu, ua, at), to say quickly how alike two far-off names are.
+const pairsCache = new Map();
+function letterPairs(w) {
+  let p = pairsCache.get(w);
+  if (!p) {
+    p = [];
+    for (let i = 0; i < w.length - 1; i++) p.push(w.slice(i, i + 2));
+    if (pairsCache.size < 5000) pairsCache.set(w, p);
+  }
+  return p;
+}
+function pairsAlike(a, b) {
+  if (!a.length || !b.length) return 0;
+  const left = [...b];
+  let same = 0;
+  for (const x of a) { const k = left.indexOf(x); if (k >= 0) { same++; left.splice(k, 1); } }
+  return (2 * same) / (a.length + b.length);
 }
 
 /**
@@ -1021,7 +1069,7 @@ function looseCost(typed, name) {
 function closestLifts(text, index, max = 3) {
   const typed = flat(text);
   if (!typed.length) return [];
-  const joinedTyped = typed.join('');
+  const typedPairs = letterPairs(typed.join(''));
   const best = new Map();
   index.exercises.forEach((ex, order) => {
     for (const alias of [ex.name, ...ex.aliases]) {
@@ -1029,9 +1077,8 @@ function closestLifts(text, index, max = 3) {
       if (!name.length) continue;
       let cost = name.join('').length >= 3 ? looseCost(typed, name) : Infinity;
       if (cost === Infinity) {
-        const joined = name.join('');
         const shared = typed.filter((w) => name.some((n) => n === w || plain(n) === plain(w))).length;
-        cost = 10 - 2 * shared + (5 * keyDistance(joinedTyped, joined)) / Math.max(joinedTyped.length, joined.length);
+        cost = 10 - 2 * shared + 5 * (1 - pairsAlike(typedPairs, letterPairs(name.join(''))));
       }
       if (cost < (best.get(ex.name)?.cost ?? Infinity)) best.set(ex.name, { name: ex.name, cost, order });
     }
