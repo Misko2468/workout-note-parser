@@ -155,6 +155,14 @@ export function readScheme(text, { level = '' } = {}) {
 
   // Weight x reps, set by set: "65% x 5, 75% x 5, 85% x 5+" or "225x5, 245x5"
   const pieces = t.split(/,|\bthen\b/).map((s) => s.trim()).filter(Boolean);
+  // Reps x percent, set by set (nSuns): "8x65%, 6x75%, 4x85%"
+  const rxp = /^(\d+)(\+)?\s*x\s*@?\s*(\d+(?:\.\d+)?)\s*%$/;
+  if (pieces.length && pieces.every((p) => rxp.test(p))) {
+    return {
+      entries: pieces.map((p) => p.match(rxp)).map((m) => one(1, m[2] ? `${m[1]}+` : Number(m[1]), { weight: `${m[3]}%` })),
+      rest,
+    };
+  }
   const wxr = /^(?:@\s*)?(\d+(?:\.\d+)?)\s*(%|kgs?|lbs?)?\s*x\s*(\d+)(\+)?$/;
   if (pieces.length && pieces.every((p) => wxr.test(p))) {
     const sets = pieces.map((p) => p.match(wxr));
