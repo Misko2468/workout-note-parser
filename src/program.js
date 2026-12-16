@@ -270,6 +270,7 @@ function stripMarks(line) {
     .replace(/^\s*(?:[-*•·▪►>]\s*)+/, '')
     .replace(/^\s*\d{1,2}[.)]\s+(?=\D)/, '')
     .replace(/^\s*[A-Za-z]\d{1,2}[.):]\s*/, '')
+    .replace(/^\s*[A-Z][.)]\s+(?=[A-Za-z])/, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -724,7 +725,7 @@ function readLines(lines, b, { title }) {
     }
 
     // "Mon: Squat 5x5 @ 120, Leg Press 3x10 @ 200", "A: Squat 3x5; Bench 3x5"
-    const inline = line.match(/^([^:]{1,30}?)\s*:\s*(.+)$/);
+    const inline = line.match(/^([^:]{1,30}?)\s*:\s*(.+)$/) || line.match(/^(\S+(?:\s+\S+)?)\s+-\s+(.+)$/);
     if (inline && isDayLabel(inline[1].trim()) && hasScheme(inline[2])) {
       day = b.useDay(headingText(inline[1]));
       pending = '';
