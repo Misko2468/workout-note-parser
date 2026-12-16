@@ -1,0 +1,126 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { readProgram, importProgram } from '../src/index.js';
+
+const APP = JSON.parse(readFileSync(new URL('../bench/aurochs-exercises.json', import.meta.url), 'utf8'));
+const read = (text) => readProgram(text, { exercises: APP });
+const lines = (week, day = 0) => week.days[day].routine.exercises;
+
+const SAMPLE = `Beginner Strength
+Week 1
+Day 1 - Lower
+Back Squat 3x5 @ 225 lbs
+Plank 3x30s
+Day 2 - Upper
+Bench 4x8-10, rest 90s
+Pull-ups 3xAMRAP
+Gripper (Trainer) 5x5
+Sled push 4x50 ft
+Deadlift 1x5 @ 80%`;
+
+test('a written program comes back in the same shape Aurochs saves', () => {
+  const { program, check, asks } = read(SAMPLE);
+  assert.equal(program.name, 'Beginner Strength');
+  assert.equal(program.weeks.length, 1);
+  assert.equal(program.weeks[0].weekNumber, 1);
+  assert.deepEqual(program.weeks[0].days.map((d) => d.dayName), ['Day 1 - Lower', 'Day 2 - Upper']);
+  for (const day of program.weeks[0].days) {
+    assert.equal(day.routine.name, day.dayName);
+    for (const ex of day.routine.exercises) {
+      assert.match(ex.id, /^[a-z0-9]{8}$/);
+      assert.equal(typeof ex.sets, 'number');
+      assert.equal(typeof ex.rest, 'number');
+    }
+  }
+  assert.equal(check.sure, true);
+  assert.deepEqual(asks, []);
+});
+
+test('sets, reps, weights, holds and distances are read the way the app stores them', () => {
+  const [lower, upper] = read(SAMPLE).program.weeks[0].days.map((d) => d.routine.exercises);
+  assert.deepEqual(
+    { name: lower[0].name, sets: lower[0].sets, reps: lower[0].reps, weight: lower[0].weight, unit: lower[0].unit, rest: lower[0].rest },
+    { name: 'Barbell Back Squat', sets: 3, reps: 5, weight: 225, unit: 'lbs', rest: 120 },
+  );
+  // A hold has seconds and no reps.
+  assert.equal(lower[1].name, 'Planks (Forearm/High)');
+  assert.equal(lower[1].durationSeconds, 30);
+  assert.equal('reps' in lower[1], false);
+  // Ranges, AMRAP, gripper levels, distances and percents stay as written.
+  assert.equal(upper[0].name, 'Barbell Bench Press (Flat)');
+  assert.equal(upper[0].reps, '8-10');
+  assert.equal(upper[0].rest, 90);
+  assert.equal(upper[1].reps, 'AMRAP');
+  assert.equal(upper[2].name, 'Gripper');
+  assert.equal(upper[2].weight, 'Trainer');
+  assert.equal(upper[3].reps, '50 ft');
+  assert.equal(upper[4].weight, '80%');
+  // No unit unless the page gives one.
+  assert.equal('unit' in upper[0], false);
+});
+
+test('a spreadsheet saved as CSV gives each week its own lines', () => {
+  const { program } = read(`Week,Day,Exercise,Sets,Reps,Weight
+1,Day 1,Squat,5,5,100 kg
+1,Day 1,Overhead Press,3,8,40 kg
+2,Day 1,Squat,5,5,105 kg
+2,Day 1,Overhead Press,3,8,42.5 kg`);
+  assert.equal(program.name, '2-Week Program');
+  assert.deepEqual(program.weeks.map((w) => w.weekNumber), [1, 2]);
+  const wk2 = lines(program.weeks[1]);
+  assert.deepEqual(wk2.map((e) => [e.name, e.weight, e.unit]), [
+    ['Barbell Back Squat', 105, 'kg'],
+    ['Barbell Overhead Press', 42.5, 'kg'],
+  ]);
+});
+
+test('"repeat for 4 weeks" copies the days into 4 weeks', () => {
+  const { program } = read('Day 1\nBench 3x5\nDay 2\nSquat 3x5\nRepeat for 4 weeks');
+  assert.equal(program.weeks.length, 4);
+  assert.deepEqual(program.weeks.map((w) => w.weekNumber), [1, 2, 3, 4]);
+  assert.equal(lines(program.weeks[3], 1)[0].name, 'Barbell Back Squat');
+});
+
+test('a misspelled lift is still read, and asks "Which lift is ...?" with 3 choices', () => {
+  const { program, check, asks } = read('Sqaut 3x5 @ 225\nBnech 3x5');
+  const ex = lines(program.weeks[0]);
+  assert.equal(ex[0].name, 'Barbell Back Squat');
+  assert.equal(ex[1].name, 'Barbell Bench Press (Flat)');
+  assert.equal(check.sure, false);
+  assert.ok(asks.length >= 1);
+  for (const ask of asks) {
+    assert.match(ask.question, /^Which lift is ".+"\?$/);
+    assert.equal(ask.choices.length, 3);
+  }
+});
+
+test('without an app list it gives the plain lift names', () => {
+  const ex = lines(readProgram('Squat 3x5\nRDL 3x8').program.weeks[0]);
+  assert.deepEqual(ex.map((e) => e.name), ['Back Squat', 'Romanian Deadlift']);
+  assert.deepEqual(importProgram('Squat 3x5').weeks[0].days[0].routine.exercises[0].sets, 3);
+});
+
+test('the same program always gets the same ids', () => {
+  const a = read(SAMPLE).program.weeks[0].days[1].routine.exercises.map((e) => e.id);
+  const b = read(SAMPLE).program.weeks[0].days[1].routine.exercises.map((e) => e.id);
+  assert.deepEqual(a, b);
+  assert.equal(new Set(a).size, a.length);
+});
+
+test('empty or junk text never crashes and says nothing was found', () => {
+  for (const text of ['', '   ', 'hello there', '🔥🔥🔥', 'x'.repeat(5000), '3x5\n4x4', 'Day 1\n\nDay 2', null, undefined]) {
+    const { program, check } = read(text);
+    assert.deepEqual(program.weeks, []);
+    assert.equal(check.sure, false);
+    assert.ok(check.reasons.length > 0);
+  }
+});
+
+test('every test program and every fresh program is read fully right', () => {
+  const run = (...args) => execFileSync(process.execPath, [fileURLToPath(new URL('../bench/programs.js', import.meta.url)), '--strict', ...args], { encoding: 'utf8' });
+  assert.match(run(), /39\/39 programs fully right/);
+  assert.match(run('--holdout'), /20\/20 programs fully right/);
+});

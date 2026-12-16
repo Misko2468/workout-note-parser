@@ -18,3 +18,5 @@ jobs:
       - run: npm test
       - run: node bench/run.js
       - run: node bench/run.js --holdout
+      - run: node bench/programs.js --strict
+      - run: node bench/programs.js --holdout --strict
