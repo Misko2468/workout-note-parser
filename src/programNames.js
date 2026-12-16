@@ -16,7 +16,7 @@
  *   5. the name is a typo of a lift the parser knows ("Sqaut"): read, but marked not sure, with choices
  *   6. otherwise the page's name, as written
  */
-import { buildIndex, findMentions, words } from './exercises.js';
+import { buildIndex, findMentions, EXERCISES } from './exercises.js';
 import { guessExercise, onlyCloseLift, closestLifts } from './fuzzy.js';
 
 // Where each of the note parser's lifts lives in an app's list, best first. The first name the app has wins.
@@ -119,6 +119,20 @@ const WRITTEN_AS = [
   [/^(paused?|pause)\s+squats?$/i, ['Pause Squat']],
 ];
 
+// Words that only say the usual way of doing a lift, so they never pick a different exercise.
+const USUAL_WAY = new Set(['standing', 'flat', 'conventional', 'competition', 'comp', 'regular', 'standard']);
+
+// "Dumbbell Goblet Squat", "KB Swings": the kit word just repeats the kit the lift is done with.
+const KIT = { dumbbell: 'dumbbell', kettlebell: 'kettlebell', barbell: 'barbell' };
+function sameKit(word, lift) {
+  const kit = KIT[word];
+  if (!kit) return false;
+  const ex = EXERCISES.find((e) => e.name === lift);
+  if (!ex) return false;
+  if (kit === 'barbell') return ex.category === 'barbell';
+  return ex.category === 'dumbbell' || ex.category === 'kettlebell';
+}
+
 // Words that don't change the movement when they sit next to a lift the parser knows ("Competition Squat").
 const SAME_MOVEMENT = new Set(['competition', 'comp', 'heavy', 'light', 'speed', 'barbell', 'standard', 'regular',
   'strict', 'conventional', 'flat', 'standing', 'weighted', 'main', 'lift', 'top', 'set', 'back', 'off', 'backoff',
@@ -155,7 +169,7 @@ const core = (name) => String(name).replace(/\s*\([^)]*\)\s*/g, ' ').trim();
 /** Build once per list of app exercise names; reused for every line of a program. */
 export function buildNameBook(appNames = null) {
   const list = Array.isArray(appNames) && appNames.length ? appNames : null;
-  const book = { list, has: new Set(list || []), byBag: new Map(), byCore: new Map(), entries: [], index: buildIndex() };
+  const book = { list, has: new Set(list || []), byBag: new Map(), byCore: new Map(), byCoreExact: new Map(), entries: [], index: buildIndex() };
   if (!list) return book;
   for (const name of list) {
     const ws = nameWords(name);
@@ -165,6 +179,7 @@ export function buildNameBook(appNames = null) {
     if (!book.byBag.has(k)) book.byBag.set(k, name);
     const c = bagKey(nameWords(core(name)));
     if (c !== k) book.byCore.set(c, [...(book.byCore.get(c) || []), name]);
+    else if (!book.byCoreExact.has(k)) book.byCoreExact.set(k, name);
   }
   return book;
 }
@@ -225,15 +240,29 @@ export function resolveName(written, book) {
     if (hit) return { name: hit, known: true, sure: true };
   }
 
-  const listed = fromList(clean, book);
-  if (listed) return { name: listed, known: true, sure: true };
+  if (book.has.has(clean)) return { name: clean, known: true, sure: true };
+  const lower = clean.toLowerCase();
+  const typed = book.list?.find((n) => n.toLowerCase() === lower);
+  if (typed) return { name: typed, known: true, sure: true };
+
+  // The parser knows this exact lift ("Skull Crushers", "Bulgarian Split Squat", "Calf Raises"), or the lift
+  // with only a word that's the usual way of doing it anyway ("Standing Calf Raise", "Competition Squat").
+  // Its place in the app's list wins over a look-alike bodyweight version ("Skull Crushers (Bar/Floor)").
+  // Every word the same as a name on the list, outside its brackets: "Side Plank" is "Side Planks".
+  if (book.list) {
+    const plain = book.byCoreExact.get(bagKey(nameWords(clean)));
+    if (plain) return { name: plain, known: true, sure: true };
+  }
 
   const p = parserLift(clean, book);
-  if (p && !p.left) {
+  if (p && (!p.left || p.leftWords.every((w) => USUAL_WAY.has(w) || sameKit(w, p.lift)))) {
     const n = appNameFor(p.lift, book);
     if (n) return { name: n, known: true, sure: true };
-    return { name: clean, known: false, sure: true };
+    if (!p.left) return { name: clean, known: false, sure: true };
   }
+
+  const listed = fromList(clean, book);
+  if (listed) return { name: listed, known: true, sure: true };
 
   const all = holdsAll(clean, book);
   if (all) return { name: all, known: true, sure: true };
