@@ -72,6 +72,17 @@
   .report pre { margin:0 0 4px; white-space:pre-wrap; font:12.5px/1.45 ui-monospace,Consolas,monospace; }
   details.how { color:var(--muted); font-size:13px; margin-top:12px; }
   details.how summary { cursor:pointer; color:var(--text); }
+  .tabs { display:flex; gap:6px; margin-left:auto; }
+  .tab { border-radius:999px; padding:4px 14px; }
+  .tab.on { background:#3a2f14; border-color:var(--gold); color:#ffe7ae; }
+  main[hidden] { display:none; }
+  textarea#prog { width:100%; min-height:220px; resize:vertical; background:#14171b; font:13px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace; }
+  .week { margin-top:12px; }
+  .week > h3 { font-size:14px; margin:0 0 4px; color:var(--gold); }
+  .day { background:var(--panel2); border-radius:10px; padding:8px 12px; margin-top:8px; border-left:5px solid var(--gold); }
+  .day .name { font-weight:600; }
+  .pname { font-size:17px; font-weight:600; margin-top:12px; }
+  td.miss { color:var(--bad); }
   pre.json { background:#14171b; border:1px solid var(--line); border-radius:8px; padding:10px; overflow:auto; max-height:360px; font-size:12px; }
 </style>
 </head>
@@ -80,8 +91,9 @@
   <h1>Workout note parser</h1>
   <span class="tag-noai">No AI</span>
   <span class="note">Runs on this page only. Nothing you type is sent anywhere. Version {{VERSION}}.</span>
+  <nav class="tabs"><button class="tab on" data-tab="notesTab">Workout notes</button><button class="tab" data-tab="progTab">Program import</button></nav>
 </header>
-<main>
+<main id="notesTab">
   <section>
     <div class="row spread"><h2 style="margin:0">Your note</h2>
       <div class="row">
@@ -148,11 +160,60 @@
   </section>
 </main>
 
+<main id="progTab" hidden>
+  <section>
+    <div class="row spread"><h2 style="margin:0">Your program</h2>
+      <div class="row">
+        <label class="muted"><input type="checkbox" id="appnames" checked> Use Aurochs exercise names</label>
+        <button class="small" id="prandom">Random example</button>
+        <button class="small" id="pclear">Clear</button>
+      </div>
+    </div>
+    <p class="muted" style="margin:6px 0 8px">Paste a training program: plain text from a website or a note, a table copied from a spreadsheet, or a .txt or .csv file. It reads weeks, days, sets, reps, weights, rest times and timed holds, and gives back the same program shape the Aurochs importer saves. Photos and PDFs need reading the picture first, so they are not covered here.</p>
+    <div class="row" style="margin-bottom:6px"><label class="muted">Open a file: <input type="file" id="pfile" accept=".txt,.csv,.tsv,.md,text/plain,text/csv"></label></div>
+    <textarea id="prog" spellcheck="false"></textarea>
+    <div id="pcheck"></div>
+    <div id="pout"></div>
+    <details class="how"><summary>Show the raw data it returns</summary><pre class="json" id="pjson"></pre></details>
+  </section>
+
+  <section>
+    <div class="row spread"><h2 style="margin:0">Example programs ({{PTOTAL}})</h2>
+      <button class="primary" id="prunall">Run all example programs</button>
+    </div>
+    <p class="muted" style="margin:6px 0 10px">Each example has an answer written by hand, following the rules the Aurochs AI importer was given. Click one to load it.</p>
+    <div class="summary">
+      <div class="stat"><b id="p-progs">–</b><span>programs fully right</span></div>
+      <div class="stat"><b id="p-lines">–</b><span>exercise lines right</span></div>
+      <div class="stat"><b id="p-miss">–</b><span>programs wrong</span></div>
+      <div class="stat"><b id="p-time">–</b><span>to read them all</span></div>
+    </div>
+    <div class="row">
+      <select id="pfilter">
+        <option value="all">All examples</option>
+        <option value="main">First set ({{PMAIN}})</option>
+        <option value="holdout">Fresh set ({{PHOLDOUT}})</option>
+        <option value="fail">Only the ones it gets wrong</option>
+      </select>
+      <input id="psearch" placeholder="Search programs" style="flex:1;min-width:120px">
+    </div>
+    <div id="plist"></div>
+    <details class="how"><summary>What the two sets are, and the first-try scores</summary>
+      <p>The <b>first set</b> ({{PMAIN}} programs) was written before the importer existed. On its first try the importer got 28 of 39 fully right
+      (94% of exercise lines). Each miss was fixed. The <b>fresh set</b> ({{PHOLDOUT}} programs) was written after that and never seen while building:
+      first try 10 of 20 fully right (61% of lines), then each miss was fixed. "Fully right" means the program name, every week, every day and every
+      exercise line (name, sets, reps, weight, unit, rest, hold time) match, in order.</p>
+    </details>
+  </section>
+</main>
+
 <script>
 /*PARSER*/
 </script>
 <script>
 const TESTS = /*TESTS*/;
+const PROGRAMS = /*PROGRAMS*/;
+const APP_NAMES = /*APPNAMES*/;
 </script>
 <script>
 (function () {
@@ -424,6 +485,152 @@ const TESTS = /*TESTS*/;
   renderList();
   renderReports();
   load(TESTS.find((t) => t.id === 'multi-03') || TESTS[0]);
+})();
+</script>
+<script>
+// ---------- tabs ----------
+(function () {
+  const tabs = document.querySelectorAll('.tab');
+  const pick = (id) => {
+    for (const t of tabs) t.classList.toggle('on', t.dataset.tab === id);
+    for (const t of tabs) document.getElementById(t.dataset.tab).hidden = t.dataset.tab !== id;
+    try { history.replaceState(null, '', id === 'progTab' ? '#programs' : '#'); } catch {}
+  };
+  for (const t of tabs) t.onclick = () => pick(t.dataset.tab);
+  if (location.hash === '#programs') pick('progTab');
+})();
+
+// ---------- program import ----------
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const options = () => ($('appnames').checked ? { exercises: APP_NAMES } : {});
+  const read = (text, opts = options()) => window.WNP.readProgram(text, opts);
+
+  // One exercise as one line, the way the hand-written answers are kept.
+  function exerciseLine(e) {
+    let s = `${e.name} | ${e.sets ?? ''} | ${e.reps ?? ''} | ${e.weight ?? ''}`;
+    if (e.unit) s += ` | ${e.unit}`;
+    if (e.rest != null && e.rest !== 120) s += ` | rest ${e.rest}`;
+    if (e.durationSeconds) s += ` | hold ${e.durationSeconds}`;
+    return s;
+  }
+  function expectedLines(expect) {
+    const byWeek = new Map();
+    for (const w of expect.weeks) byWeek.set(w.week, w.same ? byWeek.get(w.same) : w.days);
+    const out = [];
+    for (const [week, days] of byWeek) for (const d of days) for (const ex of d.ex) out.push(`Week ${week} | ${d.day} | ${ex}`);
+    return out;
+  }
+  function actualLines(program) {
+    const out = [];
+    for (const w of program.weeks || []) for (const d of w.days || []) for (const e of d.routine?.exercises || []) out.push(`Week ${w.weekNumber} | ${d.dayName} | ${exerciseLine(e)}`);
+    return out;
+  }
+  function compare(p, program) {
+    const want = expectedLines(p.expect), got = actualLines(program);
+    const left = [...got];
+    let hit = 0;
+    for (const l of want) { const i = left.indexOf(l); if (i >= 0) { hit++; left.splice(i, 1); } }
+    const nameOk = program.name === p.expect.name;
+    const exact = nameOk && got.length === want.length && want.every((l, i) => l === got[i]);
+    const diffs = [];
+    if (!nameOk) diffs.push(`Program name should be "${p.expect.name}", it read "${program.name}"`);
+    for (const l of want.filter((l) => !got.includes(l))) diffs.push(`Missing: ${l}`);
+    for (const l of got.filter((l) => !want.includes(l))) diffs.push(`Extra: ${l}`);
+    if (!exact && !diffs.length) diffs.push('Same lines, in a different order');
+    return { exact, hit, all: Math.max(want.length, got.length), diffs };
+  }
+
+  const fmtWeight = (e) => e.weight === '' || e.weight == null ? '' : `${e.weight}${e.unit ? ' ' + e.unit : ''}`;
+  const fmtWork = (e) => e.durationSeconds ? `${e.durationSeconds} s hold` : e.reps != null ? String(e.reps) : '';
+  function renderProgram(res) {
+    const { program, check, asks } = res;
+    if (!program.weeks.length) return `<div class="sure no"><b>Nothing to import yet.</b> <span class="muted">${esc(check.reasons.join(' '))} Try "Squat 3x5 @ 225".</span></div>`;
+    const sure = check.sure
+      ? '<div class="sure yes"><b>Sure.</b> <span class="muted">Every exercise name was read without guessing, so it could be saved as is.</span></div>'
+      : `<div class="sure no"><b>Not sure.</b> <span class="muted">An app would ask you about it:</span><ul>${check.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>`;
+    const askHtml = asks.map((a) => `<div class="ask"><b>${esc(a.question)}</b><div class="row">${a.choices.map((c) => `<span class="chip blue">${esc(c)}</span>`).join('')}${a.asWritten ? `<span class="chip">or keep "${esc(a.asWritten)}"</span>` : ''}</div></div>`).join('');
+    const weeks = program.weeks.map((w) => `<div class="week"><h3>Week ${w.weekNumber}</h3>${w.days.map((d) => `<div class="day"><span class="name">${esc(d.dayName)}</span>
+      <table><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Weight</th><th>Rest</th></tr>${d.routine.exercises.map((e) => `<tr><td>${esc(e.name)}</td><td>${esc(e.sets ?? '')}</td><td>${esc(fmtWork(e))}</td><td>${esc(fmtWeight(e))}</td><td>${esc(e.rest)} s</td></tr>`).join('')}</table></div>`).join('')}</div>`).join('');
+    return sure + askHtml + `<div class="pname">${esc(program.name)}</div><div class="muted">${program.weeks.length} week${program.weeks.length === 1 ? '' : 's'}</div>` + weeks;
+  }
+
+  let current = null;
+  function render() {
+    const text = $('prog').value;
+    if (current && text !== current.text) { current = null; markActive(); }
+    const res = read(text, current ? { exercises: APP_NAMES } : options());
+    $('pout').innerHTML = renderProgram(res);
+    $('pjson').textContent = JSON.stringify(res.program, null, 2);
+    if (current) {
+      const c = compare(current, res.program);
+      $('pcheck').innerHTML = c.exact
+        ? `<div class="check pass"><b class="ok">✓ Matches the hand-written answer</b> <span class="muted">for example ${esc(current.id)}</span></div>`
+        : `<div class="check fail"><b class="bad">✗ Doesn't match the hand-written answer</b> <span class="muted">for example ${esc(current.id)}</span><ul>${c.diffs.slice(0, 12).map((d) => `<li>${esc(d)}</li>`).join('')}</ul></div>`;
+    } else $('pcheck').innerHTML = '';
+  }
+  function load(p) {
+    current = p;
+    $('prog').value = p.text;
+    $('appnames').checked = true;
+    markActive();
+    render();
+    if (window.innerWidth < 900) $('prog').scrollIntoView({ behavior: 'smooth' });
+  }
+  let timer = 0;
+  $('prog').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(render, 150); });
+  $('appnames').addEventListener('change', () => { current = null; markActive(); render(); });
+  $('pclear').onclick = () => { current = null; $('prog').value = ''; markActive(); render(); $('prog').focus(); };
+  $('prandom').onclick = () => load(PROGRAMS[Math.floor(Math.random() * PROGRAMS.length)]);
+  $('pfile').addEventListener('change', () => {
+    const f = $('pfile').files[0];
+    if (!f) return;
+    f.text().then((t) => { current = null; $('prog').value = t; markActive(); render(); });
+  });
+
+  const results = new Map();
+  function renderList() {
+    const f = $('pfilter').value, q = $('psearch').value.trim().toLowerCase();
+    const shown = PROGRAMS.filter((p) => (f === 'all' || (f === 'fail' ? results.get(p.id) && !results.get(p.id).exact : p.set === f))
+      && (!q || p.text.toLowerCase().includes(q) || p.kind.toLowerCase().includes(q)));
+    $('plist').innerHTML = shown.length ? shown.map((p) => {
+      const r = results.get(p.id);
+      const status = r ? (r.exact ? '<span class="ok">✓ right</span>' : '<span class="bad">✗ wrong</span>') : '';
+      const preview = p.text.split('\n').slice(0, 6).join('\n') + (p.text.split('\n').length > 6 ? '\n…' : '');
+      return `<div class="test ${r ? (r.exact ? 'pass' : 'fail') : ''}" data-id="${esc(p.id)}"><pre>${esc(preview)}</pre>
+        <div class="meta"><span>${esc(p.id)}</span><span>${esc(p.kind)}</span><span>${p.set === 'holdout' ? 'fresh' : 'first set'}</span>${status}</div></div>`;
+    }).join('') : `<p class="muted">${f === 'fail' && !results.size ? 'Press "Run all example programs" first.' : 'No examples match.'}</p>`;
+    markActive();
+  }
+  function markActive() {
+    for (const el of document.querySelectorAll('#plist .test')) el.classList.toggle('active', !!current && el.dataset.id === current.id);
+  }
+  $('plist').addEventListener('click', (ev) => {
+    const el = ev.target.closest('.test');
+    if (el) load(PROGRAMS.find((p) => p.id === el.dataset.id));
+  });
+  $('pfilter').addEventListener('change', renderList);
+  $('psearch').addEventListener('input', renderList);
+  $('prunall').onclick = () => {
+    const t0 = performance.now();
+    let exact = 0, hit = 0, all = 0;
+    for (const p of PROGRAMS) {
+      const c = compare(p, read(p.text, { exercises: APP_NAMES }).program);
+      results.set(p.id, c);
+      if (c.exact) exact++;
+      hit += c.hit; all += c.all;
+    }
+    const ms = performance.now() - t0;
+    $('p-progs').textContent = `${exact}/${PROGRAMS.length}`;
+    $('p-lines').textContent = `${hit}/${all}`;
+    $('p-miss').innerHTML = `<span class="${exact === PROGRAMS.length ? 'ok' : 'bad'}">${PROGRAMS.length - exact}</span>`;
+    $('p-time').textContent = `${Math.round(ms)} ms`;
+    renderList();
+  };
+
+  renderList();
+  load(PROGRAMS.find((p) => p.id === 'p02') || PROGRAMS[0]);
 })();
 </script>
 </body>

@@ -19,20 +19,39 @@ const code = order.map((f) => {
   return `// ---- src/${f} ----\n${src}`;
 }).join('\n');
 
+// The program importer has its own scope inside the parser's, since a few of its helper names match the parser's.
+const programOrder = ['programNames.js', 'program.js'];
+const programCode = programOrder.map((f) => {
+  const src = readFileSync(join(root, 'src', f), 'utf8')
+    .replace(/^import [\s\S]*?;\n/gm, '')
+    .replace(/^export (const|function|let|class) /gm, '$1 ');
+  return `// ---- src/${f} ----\n${src}`;
+}).join('\n');
+
 const load = (f, set) => JSON.parse(readFileSync(join(root, 'bench', f), 'utf8')).map((t) => ({ ...t, set }));
 const main = load('notes.json', 'main');
 const holdout = load('holdout.json', 'holdout');
 const tests = [...main, ...holdout];
+const loadPrograms = (f, set) => JSON.parse(readFileSync(join(root, 'bench', f), 'utf8')).map((p) => ({ ...p, set }));
+const progMain = loadPrograms('programs.json', 'main');
+const progHoldout = loadPrograms('programs-holdout.json', 'holdout');
+const programs = [...progMain, ...progHoldout];
+const appNames = JSON.parse(readFileSync(join(root, 'bench', 'aurochs-exercises.json'), 'utf8'));
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
 const template = readFileSync(join(root, 'scripts', 'dashboard.html'), 'utf8');
 const page = template
-  .replace('/*PARSER*/', () => `(function () {\n${code}\nwindow.WNP = { parseNote, chooseLift, EXERCISES };\n})();`)
+  .replace('/*PARSER*/', () => `(function () {\n${code}\nwindow.WNP = { parseNote, chooseLift, EXERCISES };\n(function () {\n${programCode}\nwindow.WNP.readProgram = readProgram;\n})();\n})();`)
   .replace('/*TESTS*/', () => JSON.stringify(tests).replace(/</g, '\\u003c'))
+  .replace('/*PROGRAMS*/', () => JSON.stringify(programs).replace(/</g, '\\u003c'))
+  .replace('/*APPNAMES*/', () => JSON.stringify(appNames).replace(/</g, '\\u003c'))
+  .replaceAll('{{PTOTAL}}', String(programs.length))
+  .replaceAll('{{PMAIN}}', String(progMain.length))
+  .replaceAll('{{PHOLDOUT}}', String(progHoldout.length))
   .replaceAll('{{MAIN}}', String(main.length))
   .replaceAll('{{HOLDOUT}}', String(holdout.length))
   .replaceAll('{{TOTAL}}', String(tests.length))
   .replaceAll('{{VERSION}}', version);
 
 writeFileSync(join(root, 'docs', 'index.html'), page);
-console.log(`Wrote docs/index.html (${(page.length / 1024).toFixed(0)} KB, ${tests.length} example notes)`);
+console.log(`Wrote docs/index.html (${(page.length / 1024).toFixed(0)} KB, ${tests.length} example notes, ${programs.length} example programs)`);
