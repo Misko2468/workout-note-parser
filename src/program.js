@@ -281,7 +281,13 @@ const headingText = (s) => s.replace(/\s*[:.\-]+\s*$/, '').trim();
 function splitName(piece) {
   let s = piece.replace(FILLER, '');
   let level = '';
-  const lv = s.match(/(?:^|[\s(])#\s?(0\.5|[1-4](?:\.5)?)(?=$|[\s),:\-])/);
+  // "Gripper (Trainer)", "Gripper (#1)"
+  const inBrackets = s.match(/\(\s*(#\s?(?:0\.5|[1-4](?:\.5)?)|guide|sport|trainer)\s*\)/i);
+  if (inBrackets) {
+    level = levelOf(inBrackets[1].replace(/\s+/g, ''));
+    s = (s.slice(0, inBrackets.index) + ' ' + s.slice(inBrackets.index + inBrackets[0].length)).replace(/\s+/g, ' ').trim();
+  }
+  const lv = level ? null : s.match(/(?:^|[\s(])#\s?(0\.5|[1-4](?:\.5)?)(?=$|[\s),:\-])/);
   if (lv) {
     level = `#${lv[1]}`;
     s = (s.slice(0, lv.index) + ' ' + s.slice(lv.index + lv[0].length)).trim();

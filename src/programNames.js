@@ -117,6 +117,7 @@ const WRITTEN_AS = [
   [/^stiff[\s-]*leg(ged)?\s+(deadlifts?|dl)$|^sldl$/i, ['Stiff-Leg Deadlift (Barbell)']],
   [/^seated\s+(dumbbell|db)\s+(shoulder\s+)?press$/i, ['Dumbbell Shoulder Press']],
   [/^(paused?|pause)\s+squats?$/i, ['Pause Squat']],
+  [/^log\s+(?:clean\s*(?:&|and|\+)\s*)?press(?:es)?$/i, ['Log Press']],
 ];
 
 // Words that only say the usual way of doing a lift, so they never pick a different exercise.
@@ -143,7 +144,7 @@ const SAME_MOVEMENT = new Set(['competition', 'comp', 'heavy', 'light', 'speed',
 const SAME_WORD = { db: 'dumbbell', dbs: 'dumbbell', dumbell: 'dumbbell', bb: 'barbell', kb: 'kettlebell',
   single: 'one', '1': 'one', tricep: 'triceps', bicep: 'biceps', paused: 'pause', ohp: 'overhead press',
   rdl: 'romanian deadlift', rdls: 'romanian deadlift', bss: 'bulgarian split squat', pullup: 'pull up',
-  pulldown: 'pulldown', chinup: 'chin up', pushup: 'push up', situp: 'sit up', tyre: 'tire', farmers: 'farmer',
+  pulldown: 'pulldown', chinup: 'chin up', pushup: 'push up', situp: 'sit up', tyre: 'tire', farmers: 'farmer', flyes: 'fly', flies: 'fly', flye: 'fly',
   'farmer’s': 'farmer', "farmer's": 'farmer', crusher: 'crusher', ext: 'extension', ups: 'up', raises: 'raise' };
 
 function wordKey(w) {
@@ -157,7 +158,7 @@ function wordKey(w) {
 /** The words of a name as comparable keys: "Single Arm DB Rows" -> ["one", "arm", "dumbbell", "row"]. */
 export function nameWords(name) {
   const out = [];
-  for (const m of String(name).toLowerCase().matchAll(/[a-z0-9’']+/g)) {
+  for (const m of String(name).toLowerCase().replace(/&|\+/g, ' and ').matchAll(/[a-z0-9’']+/g)) {
     for (const part of wordKey(m[0]).split(' ')) if (part) out.push(part);
   }
   return out;
