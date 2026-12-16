@@ -290,6 +290,8 @@ const isRealName = (name) => name.toLowerCase().split(/[^a-z']+/).some((w) => w 
 
 /** Splits one line into the exercises on it: "Squat 5x5 @ 120, Leg Press 3x10 @ 200". */
 function segments(line, book, lineName = '') {
+  // A decimal comma ("92,5") is part of the number, not a break between exercises.
+  line = line.replace(/(\d{2,}),(\d{1,2})(?![\d,x%])/gi, '$1.$2');
   const pieces = line.split(/\s*;\s*|\s+\/\s+|\s+\|\s+|,\s*/).filter((p) => p.trim());
   const out = [];
   let lastName = lineName;
