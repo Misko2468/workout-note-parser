@@ -1,0 +1,819 @@
+/**
+ * The program importer: turns a training program someone pasted or exported (plain text, a copied web page,
+ * a spreadsheet, a CSV file, a markdown table) into weeks, days and exercises, in exactly the shape the
+ * Aurochs AI program import returns, with no AI:
+ *
+ *   { name, weeks: [{ weekNumber, days: [{ dayName, routine: { name, exercises: [
+ *       { id, name, sets, reps, weight, unit?, rest, durationSeconds? } ] } }] }] }
+ *
+ * The rules are the ones the AI prompt gives the model:
+ *   - names match the app's exercise list on the movement, and stay as written when nothing is the same movement
+ *   - percentages stay percentages ("75%"), gripper levels stay levels ("#1", "Trainer"), body weight is "Bodyweight"
+ *   - a unit is only set when the page gives one (on the number, once for the page, or in a column header)
+ *   - timed holds ("3x30s", "3 x 0:45") have durationSeconds and no reps
+ *   - rest is in seconds, 120 when the page doesn't say
+ */
+import { buildNameBook, resolveName, tidyName } from './programNames.js';
+
+const DEFAULT_REST = 120;
+const LEVEL_WORDS = ['guide', 'sport', 'trainer'];
+
+// ----------------------------------------------------------------------------------------------------------
+// Small readers
+// ----------------------------------------------------------------------------------------------------------
+
+function normalise(text) {
+  return String(text ?? '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[   ]/g, ' ')
+    .replace(/[×✕✖]/g, 'x')
+    .replace(/\s*[–—−]\s*/g, ' - ')
+    .replace(/[“”„]/g, '"')
+    .replace(/[‘’]/g, "'");
+}
+
+const unitWord = (u) => {
+  const w = String(u || '').toLowerCase();
+  if (/^(kg|kgs|kilo|kilos|kilogram|kilograms)$/.test(w)) return 'kg';
+  if (/^(lb|lbs|pound|pounds|#)$/.test(w)) return 'lbs';
+  return '';
+};
+const UNIT = '(kgs?|kilos?|kilograms?|lbs?|pounds?)';
+
+/** The unit the whole page uses, when it says so once: "(all weights in kg)", "Bench Peaking (kg)". */
+function pageUnit(text) {
+  const m = text.match(new RegExp(`(?:all\\s+)?(?:weights?|loads?)\\s+(?:are\\s+)?in\\s+${UNIT}\\b`, 'i'))
+    || text.match(new RegExp(`\\(\\s*${UNIT}\\s*\\)`, 'i'));
+  return m ? unitWord(m[1]) : '';
+}
+
+const num = (s) => Number(String(s).replace(',', '.'));
+const cleanNum = (n) => (Number.isInteger(n) ? n : Math.round(n * 1000) / 1000);
+
+function seconds(n, unit) {
+  const u = String(unit || '').toLowerCase();
+  return /^(m|min|mins|minute|minutes|')$/.test(u) ? Math.round(n * 60) : Math.round(n);
+}
+
+function distance(n, unit) {
+  const u = unit.toLowerCase();
+  const short = /^(ft|feet|foot)$/.test(u) ? 'ft' : /^(yd|yds|yard|yards)$/.test(u) ? 'yd' : 'm';
+  return `${n} ${short}`;
+}
+
+/** A rest time on its own: "90", "90 sec", "2 min", "1:30". */
+function readRest(s, defaultUnit = 's') {
+  const t = String(s || '').toLowerCase();
+  const mmss = t.match(/(\d+):(\d{2})/);
+  if (mmss) return Number(mmss[1]) * 60 + Number(mmss[2]);
+  const m = t.match(/(\d+(?:\.\d+)?)\s*(s|sec|secs|seconds?|m|min|mins|minutes?|')?/);
+  if (!m) return null;
+  return seconds(num(m[1]), m[2] || defaultUnit);
+}
+
+/** A hold time on its own: "45 sec", "0:45", "1:00", "30s". */
+function readHold(s) {
+  const t = String(s || '').toLowerCase();
+  const mmss = t.match(/(\d+):(\d{2})/);
+  if (mmss) return Number(mmss[1]) * 60 + Number(mmss[2]);
+  const m = t.match(/(\d+(?:\.\d+)?)\s*(s|sec|secs|seconds?|m|min|mins|minutes?)?\b/);
+  return m ? seconds(num(m[1]), m[2] || 's') : null;
+}
+
+/** A gripper level written on its own: "#1.5", "# 2", "Trainer". */
+function levelOf(s) {
+  const t = String(s || '').trim();
+  const hash = t.match(/^#\s?(0\.5|[1-4](?:\.5)?)$/);
+  if (hash) return `#${hash[1]}`;
+  const w = t.toLowerCase();
+  if (LEVEL_WORDS.includes(w)) return w[0].toUpperCase() + w.slice(1);
+  return '';
+}
+
+// ----------------------------------------------------------------------------------------------------------
+// The numbers of one exercise: "3x5 @ 75%", "4 sets of 8-10", "65% x 5, 75% x 5, 85% x 5+", "3 x 0:45"
+// ----------------------------------------------------------------------------------------------------------
+
+/** Weight written somewhere in what's left of an exercise once its sets and reps are read. */
+function readWeight(t) {
+  if (/\b(?:bw|bodyweight|body\s*weight)\b/.test(t) && !/\+\s*\d/.test(t)) return { weight: 'Bodyweight' };
+  const pct = t.match(/(\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?)\s*%/);
+  if (pct) return { weight: `${pct[1].replace(/\s+/g, '')}%` };
+  const withUnit = t.match(new RegExp(`\\+?\\s*(\\d+(?:\\.\\d+)?)\\s*${UNIT}(?![a-z])`));
+  if (withUnit) return { weight: cleanNum(num(withUnit[1])), unit: unitWord(withUnit[2]) };
+  const at = t.match(/@\s*\+?\s*(\d+(?:\.\d+)?)/);
+  if (at) return { weight: cleanNum(num(at[1])) };
+  const bare = t.match(/(?:^|[\s,+])(\d+(?:\.\d+)?)s?(?=$|[\s,/]|'s)/);
+  if (bare) return { weight: cleanNum(num(bare[1])) };
+  return {};
+}
+
+const REPS_UNIT = '(s|secs?|seconds?|ft|feet|foot|m|meters?|metres?|yds?|yards?|mins?|minutes?)';
+
+/**
+ * Reads the sets, reps and weight of one exercise from the words after its name.
+ * Returns entries (one per line of the app's program; a pyramid gives one entry per set) and a rest time.
+ */
+export function readScheme(text, { level = '' } = {}) {
+  let t = ` ${String(text).toLowerCase()} `
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2')
+    .replace(/(\d)\s*\*\s*(\d)/g, '$1x$2');
+
+  let rest = null;
+  const restA = t.match(/\brest(?:ing)?\s*[:=-]?\s*(\d+(?:\.\d+)?)(?:\s*-\s*\d+(?:\.\d+)?)?\s*(s|secs?|seconds?|m|mins?|minutes?|')?/);
+  const restB = t.match(/(\d+(?:\.\d+)?)(?:\s*-\s*\d+(?:\.\d+)?)?\s*(s|secs?|seconds?|mins?|minutes?)\s+rest\b/);
+  const restHit = restA || restB;
+  if (restHit) {
+    rest = seconds(num(restHit[1]), restHit[2] || 's');
+    t = t.replace(restHit[0], ' ');
+  }
+
+  t = t.replace(/@?\s*\brpe\s*[:]?\s*\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?/g, ' ')
+    .replace(/\b\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?\s*rir\b/g, ' ')
+    .replace(/\brir\s*\d+/g, ' ')
+    .replace(/\btempo\s*[:]?\s*[\dx]+(?:\s*-\s*[\dx]+)*/g, ' ')
+    .replace(/\bof\s+(?:your\s+|the\s+)?(?:\d+\s*rm|e?1rm|tm|training\s+max|top\s+set|max|[a-z']+'s\s+(?:weight|load))\b/g, ' ')
+    .replace(/\b\d+\s*rm\b/g, ' ');
+
+  const one = (sets, reps, extra = {}) => ({ sets, reps, ...extra });
+  const withWeight = (entry, rw) => {
+    const w = level ? { weight: level } : readWeight(rw);
+    return { ...entry, ...w };
+  };
+
+  // A pyramid: "12, 10, 8, 6 reps @ 135, 155, 175, 195"
+  const pyr = t.match(/((?:\d+\s*,\s*)+\d+)\s*reps?\s*(?:@|at|with)?\s*((?:\d+(?:\.\d+)?\s*,\s*)+\d+(?:\.\d+)?)\s*([a-z#]*)/);
+  if (pyr) {
+    const reps = pyr[1].split(',').map((x) => Number(x));
+    const weights = pyr[2].split(',').map((x) => cleanNum(num(x)));
+    if (reps.length === weights.length) {
+      const unit = unitWord(pyr[3]);
+      return { entries: reps.map((r, i) => one(1, r, { weight: weights[i], ...(unit ? { unit } : {}) })), rest };
+    }
+  }
+
+  // Weight x reps, set by set: "65% x 5, 75% x 5, 85% x 5+" or "225x5, 245x5"
+  const pieces = t.split(/,|\bthen\b/).map((s) => s.trim()).filter(Boolean);
+  const wxr = /^(?:@\s*)?(\d+(?:\.\d+)?)\s*(%|kgs?|lbs?)?\s*x\s*(\d+)(\+)?$/;
+  if (pieces.length && pieces.every((p) => wxr.test(p))) {
+    const sets = pieces.map((p) => p.match(wxr));
+    if (sets.every((m) => m[2] === '%' || num(m[1]) >= 45)) {
+      return {
+        entries: sets.map((m) => {
+          const w = m[2] === '%' ? `${m[1]}%` : cleanNum(num(m[1]));
+          const unit = m[2] && m[2] !== '%' ? unitWord(m[2]) : '';
+          return one(1, m[4] ? `${m[3]}+` : Number(m[3]), { weight: w, ...(unit ? { unit } : {}) });
+        }),
+        rest,
+      };
+    }
+  }
+
+  let m;
+  // Holds written as minutes:seconds: "3 x 0:45", "3 x 1:00"
+  if ((m = t.match(/(\d+)\s*(?:sets?\s*)?(?:x|of)\s*(\d+):(\d{2})\b/))) {
+    const after = t.slice(m.index + m[0].length);
+    return { entries: [withWeight(one(Number(m[1]), undefined, { hold: Number(m[2]) * 60 + Number(m[3]) }), after)], rest };
+  }
+  // "3 x bodyweight max", "3 x max", "3 x to failure", "3xAMRAP"
+  if ((m = t.match(/(\d+)\s*(?:sets?\s*)?(?:x|of)?\s*((?:bw|bodyweight|body\s*weight)\s+)?(?:amrap|max(?:\s*reps)?|to\s+failure|failure)\b/))) {
+    const after = t.slice(m.index + m[0].length);
+    const entry = one(Number(m[1]), 'AMRAP');
+    if (m[2]) return { entries: [{ ...entry, weight: 'Bodyweight' }], rest };
+    return { entries: [withWeight(entry, after)], rest };
+  }
+  // The usual: "3x5", "4 x 6-8", "3 sets of 10", "3 sets x 12 reps", "4 runs x 50 ft", "3x30s", "5x5+"
+  const main = new RegExp(`(\\d+)\\s*(?:sets?|runs?|rounds?|trips?|x)?\\s*(?:x|of)\\s*(\\d+(?:\\.\\d+)?)(?:\\s*(?:-|to)\\s*(\\d+))?\\s*(\\+)?\\s*${REPS_UNIT}?(?![a-z])`);
+  if ((m = t.match(main))) {
+    const before = t.slice(0, m.index);
+    const after = t.slice(m.index + m[0].length);
+    const sets = Number(m[1]);
+    const unit = m[5] || '';
+    let entry;
+    if (/^(s|secs?|seconds?|mins?|minutes?)$/.test(unit)) entry = one(sets, undefined, { hold: seconds(num(m[2]), unit) });
+    else if (unit) entry = one(sets, distance(m[2], unit));
+    else if (m[3]) entry = one(sets, `${m[2]}-${m[3]}`);
+    else if (m[4]) entry = one(sets, `${m[2]}+`);
+    else entry = one(sets, Number(m[2]));
+    return { entries: [withWeight(entry, `${before} ${after}`)], rest };
+  }
+  // "10 singles", "3 attempts"
+  if ((m = t.match(/(\d+)\s*(?:singles?|attempts?)\b/))) {
+    return { entries: [withWeight(one(Number(m[1]), 1), t.slice(m.index + m[0].length))], rest };
+  }
+  // "3 trips", "4 rounds", "3 sets"
+  if ((m = t.match(/(\d+)\s*(?:trips?|runs?|rounds?|sets?)\b/))) {
+    return { entries: [withWeight(one(Number(m[1]), ''), t.slice(m.index + m[0].length))], rest };
+  }
+  // "8 reps" on its own: one set
+  if ((m = t.match(/(\d+)\s*reps?\b/))) {
+    return { entries: [withWeight(one(1, Number(m[1])), t.slice(m.index + m[0].length))], rest };
+  }
+  // A hold on its own: "60s"
+  if ((m = t.match(/(\d+)\s*(s|secs?|seconds?)\b/))) {
+    return { entries: [withWeight(one(1, undefined, { hold: Number(m[1]) }), t.slice(m.index + m[0].length))], rest };
+  }
+  return { entries: [], rest };
+}
+
+/** Is there anything here that reads as sets, reps or a load? */
+const SCHEME = new RegExp([
+  '\\d+(?:[.,]\\d+)?\\s*%',
+  '\\b\\d+\\s*[x*]\\s*(?:\\d|amrap|max|to\\s+failure|failure|bw|bodyweight|body\\s*weight)',
+  '\\b\\d+\\s+(?:sets?|runs?|rounds?|trips?|singles?|attempts?|reps?)\\b',
+  '\\b\\d+\\s*sets?\\s*(?:of|x)',
+  '\\b\\d+\\s*x\\s*\\d+:\\d\\d',
+].join('|'), 'i');
+export const hasScheme = (s) => SCHEME.test(String(s));
+
+// ----------------------------------------------------------------------------------------------------------
+// Lines: headings, days, weeks, notes and exercises
+// ----------------------------------------------------------------------------------------------------------
+
+const WEEKDAY = '(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?:day)?';
+const DAY_LABEL = new RegExp(`^(?:day\\s*\\d+|day\\s+[a-z]|${WEEKDAY}|(?:workout|session|training\\s+day|routine|template)\\s*[a-z0-9]{1,2}|[a-z]|`
+  + '(?:upper|lower|push|pull|legs?|full\\s*body|arms?|chest|back|shoulders?)(?:\\s+(?:body|day))?(?:\\s*[a-z0-9])?)$', 'i');
+const DAY_WORD = new RegExp(`\\b(?:day|${WEEKDAY}|session|workout)\\b`, 'i');
+const SECTION = /^(?:assistance|accessor(?:y|ies)|supplementa(?:l|ry)|main\s+(?:lifts?|work)|finishers?|core\s+work|optional|extras?|circuit|superset)\b/i;
+const WARMUP = /^(?:warm[\s-]*ups?|cool[\s-]*downs?|mobility|stretch(?:ing)?)\b/i;
+const FILLER = /^(?:then|and|do|finish(?:\s+with)?|followed\s+by|plus|also|next|after\s+that|last(?:ly)?|first)\b[\s,:]*/i;
+const NON_NAME = new Set(['tempo', 'rest', 'rir', 'rpe', 'reps', 'rep', 'sets', 'set', 'each', 'per', 'side', 'sides', 'arm', 'arms',
+  'leg', 'legs', 'hand', 'hands', 'of', 'with', 'at', 'the', 'a', 'on', 'x', 'add', 'lb', 'lbs', 'kg', 'kgs', 'then', 'and', 'for',
+  'to', 'up', 'in', 'seconds', 'sec', 'secs', 'min', 'mins', 'minutes', 'between', 'rounds', 'round', 'total', 'or', 'plus',
+  'dumbbells', 'dbs', 'per', 'from', 'by', 'dropping', 'adding']);
+
+function stripMarks(line) {
+  return line
+    .replace(/^\s*#{1,6}\s+/, '')
+    .replace(/\*\*|__/g, '')
+    .replace(/^\s*(?:[-*•·▪►>]\s*)+/, '')
+    .replace(/^\s*\d{1,2}[.)]\s+(?=\D)/, '')
+    .replace(/^\s*[A-Za-z]\d{1,2}[.):]\s*/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const headingText = (s) => s.replace(/\s*[:.\-]+\s*$/, '').trim();
+
+/** Where the numbers start: the name is what comes before. */
+function splitName(piece) {
+  let s = piece.replace(FILLER, '');
+  let level = '';
+  const lv = s.match(/(?:^|[\s(])#\s?(0\.5|[1-4](?:\.5)?)(?=$|[\s),:\-])/);
+  if (lv) {
+    level = `#${lv[1]}`;
+    s = (s.slice(0, lv.index) + ' ' + s.slice(lv.index + lv[0].length)).trim();
+  }
+  const at = s.search(/\d|@/);
+  let name = (at < 0 ? s : s.slice(0, at)).replace(/[\s:,\-=|]+$/, '').trim();
+  const scheme = at < 0 ? '' : s.slice(at);
+  // A level written as a word: "Gripper Trainer 3x20", "Trainer 5x10"
+  const words = name.split(/\s+/);
+  const last = words[words.length - 1]?.toLowerCase();
+  if (!level && LEVEL_WORDS.includes(last) && (words.length === 1 || /gripper|coc|crush/i.test(name))) {
+    level = levelOf(last);
+    name = words.slice(0, -1).join(' ');
+  }
+  if (level && (!name || /^(?:coc|gripper|grippers|captains? of crush|crush)$/i.test(name))) name = 'Gripper';
+  return { name, scheme, level };
+}
+
+const isRealName = (name) => name.toLowerCase().split(/[^a-z']+/).some((w) => w && !NON_NAME.has(w));
+
+/** Splits one line into the exercises on it: "Squat 5x5 @ 120, Leg Press 3x10 @ 200". */
+function segments(line, book, lineName = '') {
+  const pieces = line.split(/\s*;\s*|\s+\/\s+|\s+\|\s+|,\s*/).filter((p) => p.trim());
+  const out = [];
+  let lastName = lineName;
+  for (const raw of pieces) {
+    let piece = raw.trim().replace(/[.!]+$/, '');
+    // "work up to a heavy 3": a warm-up ramp, not a set to log. Keep its lift for what follows.
+    const ramp = piece.match(/\b(?:work(?:ing)?\s+up\s+to|build(?:ing)?\s+(?:up\s+)?to|ramp(?:ing)?\s+(?:up\s+)?to|warm[\s-]*up)\b/i);
+    if (ramp) {
+      const nm = piece.slice(0, ramp.index).replace(FILLER, '').replace(/[\s:,\-]+$/, '').trim();
+      if (nm && isRealName(nm)) lastName = nm;
+      continue;
+    }
+    const startsThen = /^then\b/i.test(piece);
+    const { name, scheme, level } = splitName(piece);
+    if (name && isRealName(name) && (hasScheme(scheme) || level || /\d/.test(scheme))) {
+      out.push({ name, text: scheme, level });
+      lastName = name;
+      continue;
+    }
+    if (!name || !isRealName(name)) {
+      // Name after the numbers: "4 sets of 8 on the squat", "3 sets of 12 hip thrusts"
+      if (hasScheme(scheme)) {
+        const tail = scheme.replace(/^[\d\s.,x*%@+-]*(?:sets?|reps?)?\s*(?:of|x)?\s*[\d\s.,+-]*(?:reps?)?\s*/i, '')
+          .replace(/^(?:on|of|for|with)\s+(?:the\s+)?/i, '').replace(/[.!]+$/, '').trim();
+        if (tail && isRealName(tail)) {
+          const r = resolveName(tail, book);
+          if (r.known && r.sure) {
+            out.push({ name: tail, text: scheme.slice(0, scheme.length - tail.length), level });
+            lastName = tail;
+            continue;
+          }
+        }
+      }
+      if (startsThen || (!out.length && hasScheme(scheme)) || (level && !out.length)) {
+        out.push({ name: level && !lastName ? 'Gripper' : lastName, text: scheme || piece, level });
+        continue;
+      }
+      if (out.length) {
+        out[out.length - 1].text += `, ${piece}`;
+        continue;
+      }
+    }
+    if (name && isRealName(name) && !out.length) {
+      // a name with nothing to read yet (it may be on the next line)
+      lastName = name;
+    }
+  }
+  return { list: out, lastName };
+}
+
+// ----------------------------------------------------------------------------------------------------------
+// Tables: tab-separated spreadsheets, CSV files and markdown tables
+// ----------------------------------------------------------------------------------------------------------
+
+function csvCells(line) {
+  const cells = [];
+  let cur = '';
+  let q = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (q) {
+      if (c === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { cells.push(cur); cur = ''; } else cur += c;
+  }
+  cells.push(cur);
+  return cells.map((c) => c.trim());
+}
+
+function cellsOf(line, kind) {
+  if (kind === 'tab') return line.split('\t').map((c) => c.trim());
+  if (kind === 'pipe') return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+  return csvCells(line);
+}
+
+function columnOf(h) {
+  const t = h.toLowerCase().replace(/\s+/g, ' ').trim();
+  let m;
+  if ((m = t.match(/^(?:week|wk)\.?\s*(\d+)$/))) return { kind: 'weekCol', week: Number(m[1]) };
+  if (/^(?:weeks?|wk)$/.test(t)) return { kind: 'week' };
+  if (/^(?:day|session|workout|day name|training day)$/.test(t)) return { kind: 'day' };
+  if (/sets?\s*(?:x|×|\*)\s*reps?|^scheme$|^prescription$/.test(t)) return { kind: 'scheme' };
+  if (/^sets?$/.test(t)) return { kind: 'sets' };
+  if (/^reps?$|^rep range$/.test(t)) return { kind: 'reps' };
+  if (/^rest/.test(t)) return { kind: 'rest', unit: /min/.test(t) ? 'min' : 's' };
+  if (/^(?:time|duration|hold|seconds)/.test(t)) return { kind: 'time' };
+  if (/weight|load|%|1rm|intensity|^kg|^lbs?\b/.test(t)) return { kind: 'weight', unit: unitWord((t.match(/\b(kgs?|lbs?|pounds|kilos?)\b/) || [])[1]) };
+  if (/exercise|movement|lift|^name$|^exercise name$/.test(t)) return { kind: 'name' };
+  return { kind: 'other' };
+}
+
+/** Finds a table in the text: the header row, its kind of separator and its columns. */
+function findTable(lines) {
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.trim()) continue;
+    const kinds = [];
+    if (line.includes('\t')) kinds.push('tab');
+    if (/^\s*\|.*\|/.test(line)) kinds.push('pipe');
+    if (line.includes(',')) kinds.push('csv');
+    for (const kind of kinds) {
+      const cols = cellsOf(line, kind).map(columnOf);
+      const has = (k) => cols.some((c) => c.kind === k);
+      const known = cols.filter((c) => c.kind !== 'other').length;
+      if (has('name') && known >= 2 && (has('sets') || has('reps') || has('scheme') || has('weekCol') || has('weight'))) {
+        return { start: i, kind, cols };
+      }
+    }
+  }
+  return null;
+}
+
+// ----------------------------------------------------------------------------------------------------------
+// The program being built
+// ----------------------------------------------------------------------------------------------------------
+
+class Builder {
+  constructor(book, unit) {
+    this.book = book;
+    this.unit = unit;
+    this.days = [];          // day names in the order they first appear
+    this.items = [];         // { weeks: number[]|null, day, written, entry }
+    this.weekNumbers = new Set();
+    this.copies = [];        // { week, from, sets }
+    this.dayRest = new Map();
+    this.repeat = 0;
+    this.asks = [];
+    this.unsure = [];
+  }
+
+  useDay(day) {
+    const d = day || 'Day 1';
+    if (!this.days.includes(d)) this.days.push(d);
+    return d;
+  }
+
+  addWeeks(weeks) {
+    for (const w of weeks || []) this.weekNumbers.add(w);
+  }
+
+  add(written, entries, { weeks = null, day = null, rest = null, unit = '' } = {}) {
+    const d = this.useDay(day);
+    this.addWeeks(weeks);
+    for (const e of entries) {
+      const entry = { ...e };
+      if (rest != null && entry.rest == null) entry.rest = rest;
+      if (typeof entry.weight === 'number' && !entry.unit) {
+        const u = unit || this.unit;
+        if (u) entry.unit = u;
+      }
+      this.items.push({ weeks, day: d, written, entry });
+    }
+  }
+
+  build(title) {
+    let weeks = [...this.weekNumbers].sort((a, b) => a - b);
+    for (const c of this.copies) if (!weeks.includes(c.week)) weeks.push(c.week);
+    weeks.sort((a, b) => a - b);
+    if (!weeks.length) weeks = this.repeat > 1 ? Array.from({ length: this.repeat }, (_, i) => i + 1) : [1];
+    else if (this.repeat > weeks[weeks.length - 1]) {
+      for (let w = weeks[weeks.length - 1] + 1; w <= this.repeat; w++) weeks.push(w);
+    }
+
+    const names = new Map();
+    const nameFor = (written) => {
+      if (!names.has(written)) {
+        const r = resolveName(written, this.book);
+        names.set(written, r);
+        if (r.guessed) {
+          this.unsure.push(written);
+          this.asks.push({ question: `Which lift is "${written}"?`, choices: r.choices || [], asWritten: tidyName(written) });
+        }
+      }
+      return names.get(written).name;
+    };
+
+    const copyOf = new Map(this.copies.map((c) => [c.week, c]));
+    const built = new Map();
+    const explicit = this.weekNumbers.size > 0;
+    for (const w of weeks) {
+      const copy = copyOf.get(w);
+      if (copy && built.has(copy.from)) {
+        built.set(w, built.get(copy.from).map((d) => ({
+          dayName: d.dayName,
+          exercises: d.exercises.map((e) => ({ ...e, ...(copy.sets ? { sets: copy.sets } : {}) })),
+        })));
+        continue;
+      }
+      const days = [];
+      for (const day of this.days) {
+        const exercises = [];
+        for (const it of this.items) {
+          if (it.day !== day) continue;
+          if (it.weeks && !it.weeks.includes(w)) continue;
+          if (!it.weeks && explicit && this.repeat <= 1 && !this.hasAllWeekItems) { /* all-week item */ }
+          exercises.push({ written: it.written, ...it.entry });
+        }
+        if (exercises.length) days.push({ dayName: day, exercises });
+      }
+      built.set(w, days);
+    }
+
+    const program = {
+      name: title || (weeks.length > 1 ? `${weeks.length}-Week Program` : 'Imported Program'),
+      weeks: weeks.filter((w) => built.get(w)?.length).map((w) => ({
+        weekNumber: w,
+        days: built.get(w).map((d, di) => ({
+          dayName: d.dayName,
+          routine: {
+            name: d.dayName,
+            exercises: d.exercises.map((e, ei) => {
+              const out = { id: makeId(`${w}|${di}|${ei}|${e.written}`), name: nameFor(e.written), sets: e.sets ?? 1 };
+              if (e.hold == null) out.reps = e.reps ?? '';
+              out.weight = e.weight ?? '';
+              if (e.unit && typeof out.weight === 'number') out.unit = e.unit;
+              out.rest = e.rest ?? this.dayRest.get(d.dayName) ?? DEFAULT_REST;
+              if (e.hold != null) out.durationSeconds = e.hold;
+              return out;
+            }),
+          },
+        })),
+      })),
+    };
+    return program;
+  }
+}
+
+/** Short ids like the AI gives: 8 letters and digits, the same every time for the same program. */
+function makeId(seed) {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+  let x = h >>> 0;
+  const abc = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  let id = '';
+  for (let i = 0; i < 8; i++) {
+    id += abc[x % 36];
+    x = Math.imul(x ^ (x >>> 13), 2654435761) >>> 0;
+    x = (x + i * 7919) >>> 0;
+  }
+  return id;
+}
+
+// ----------------------------------------------------------------------------------------------------------
+// Reading
+// ----------------------------------------------------------------------------------------------------------
+
+function readTable(lines, table, b) {
+  const { start, kind, cols } = table;
+  let week = null;
+  let day = null;
+  for (let i = start + 1; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.trim()) continue;
+    if (kind === 'pipe' && /^[\s|:\-]+$/.test(line)) continue;
+    if (kind === 'tab' && !line.includes('\t')) continue;
+    if (kind === 'pipe' && !line.trim().startsWith('|')) continue;
+    const cells = cellsOf(line, kind);
+    const get = (k) => cols.map((c, j) => (c.kind === k ? cells[j] ?? '' : null)).filter((v) => v != null);
+    const weekCell = get('week')[0];
+    const dayCell = get('day')[0];
+    if (weekCell) { const n = weekCell.match(/\d+/); if (n) week = Number(n[0]); }
+    if (dayCell) day = /^\d+$/.test(dayCell.trim()) ? `Day ${dayCell.trim()}` : headingText(dayCell);
+    const name = (get('name')[0] || '').trim();
+    if (!name) continue;
+    const { name: nm, level } = splitName(name);
+    const written = nm || name;
+
+    const weightCol = cols.find((c) => c.kind === 'weight');
+    const colUnit = weightCol?.unit || '';
+    const restCell = get('rest')[0];
+    const rest = restCell ? readRest(restCell, cols.find((c) => c.kind === 'rest').unit) : null;
+
+    const readCells = (schemeText, weightText) => {
+      let entries;
+      if (schemeText && hasScheme(schemeText)) entries = readScheme(schemeText, { level }).entries;
+      else {
+        const sets = Number((get('sets')[0] || '').match(/\d+/)?.[0] || 0) || 1;
+        const repsCell = (get('reps')[0] || '').trim().toLowerCase();
+        let reps = '';
+        if (/^(?:max|amrap|failure|to failure)/.test(repsCell)) reps = 'AMRAP';
+        else if (/^\d+\s*[-–]\s*\d+$/.test(repsCell)) reps = repsCell.replace(/\s*[-–]\s*/, '-');
+        else if (/^\d+\+$/.test(repsCell)) reps = repsCell;
+        else if (/^\d+$/.test(repsCell)) reps = Number(repsCell);
+        else if (repsCell) {
+          const s = readScheme(`1x${repsCell}`).entries[0];
+          reps = s?.reps ?? '';
+          if (s?.hold) entries = [{ sets, hold: s.hold }];
+        }
+        entries = entries || [{ sets, reps }];
+      }
+      const timeCell = get('time')[0];
+      if (timeCell) entries = entries.map((e) => { const { reps, ...r } = e; return { ...r, hold: readHold(timeCell) }; });
+      if (weightText != null && weightText.trim()) {
+        const lvl = levelOf(weightText);
+        const w = lvl ? { weight: lvl } : readWeight(` ${weightText.toLowerCase().replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2')} `);
+        entries = entries.map((e) => ({ ...e, ...w }));
+      } else if (level) entries = entries.map((e) => ({ ...e, weight: level }));
+      return entries;
+    };
+
+    const weekCols = cols.map((c, j) => (c.kind === 'weekCol' ? { week: c.week, j } : null)).filter(Boolean);
+    if (weekCols.length) {
+      const schemeCell = get('scheme')[0] || '';
+      for (const { week: w, j } of weekCols) {
+        const cell = cells[j] || '';
+        if (!cell.trim()) continue;
+        const entries = hasScheme(cell) ? readScheme(cell, { level }).entries : readCells(schemeCell, cell);
+        b.add(written, entries, { weeks: [w], day, rest, unit: colUnit });
+      }
+      continue;
+    }
+    const entries = readCells(get('scheme')[0] || '', get('weight')[0]);
+    b.add(written, entries, { weeks: week != null ? [week] : null, day, rest, unit: colUnit });
+  }
+}
+
+const WEEK_LINE = /^weeks?\s*(\d+)(?:\s*(?:-|to|through|thru|&|and)\s*(\d+))?\b\s*(.*)$/i;
+
+function readLines(lines, b, { title }) {
+  let day = null;
+  let weekCtx = null;
+  let pending = '';
+  let skipping = false;
+  const next = (i) => {
+    for (let j = i + 1; j < lines.length; j++) if (lines[j].trim()) return stripMarks(lines[j]);
+    return '';
+  };
+  const schemeOnly = (s) => {
+    const t = s.replace(WEEK_LINE, '$3').replace(/^\(?[^)]*\)?\s*:\s*/, (x) => (/\d/.test(x) ? x : ''));
+    if (!hasScheme(t)) return false;
+    const { name } = splitName(t.replace(/^[\s:]+/, ''));
+    return !name || !isRealName(name);
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    if (!raw.trim()) continue;
+    let line = stripMarks(raw);
+    if (!line) continue;
+    if (i === title.line) continue;
+
+    // Weeks: "Week 1", "Weeks 1-4", "Week 1 - Day 2", "Week 2: Same as week 1", "Week 1: 65% x 5, 75% x 5"
+    const wk = line.match(WEEK_LINE);
+    if (wk) {
+      const from = Number(wk[1]);
+      const to = wk[2] ? Number(wk[2]) : from;
+      const weeks = [];
+      for (let w = from; w <= to && w - from < 60; w++) weeks.push(w);
+      let rest = wk[3].replace(/^\s*\([^)]*\)\s*/, '').trim();
+      const same = rest.match(/same\s+as\s+week\s*(\d+)/i);
+      if (same) {
+        const sets = rest.match(/(\d+)\s*sets?\s*(?:each|per|for each|of each|on each|across)/i) || rest.match(/(?:but|with|only)\s+(\d+)\s*sets?\b/i);
+        for (const w of weeks) b.copies.push({ week: w, from: Number(same[1]), sets: sets ? Number(sets[1]) : 0 });
+        continue;
+      }
+      rest = rest.replace(/^[\s:,.\-]+/, '').trim();
+      const dayPart = rest.match(/^(day\s*\d+|day\s+[a-z]\b|[a-z]+day\b)(.*)$/i);
+      if (!rest || (dayPart && !hasScheme(rest))) {
+        weekCtx = weeks;
+        b.addWeeks(weeks);
+        pending = '';
+        skipping = false;
+        if (dayPart) day = b.useDay(headingText(rest));
+        continue;
+      }
+      if (hasScheme(rest)) {
+        const { list } = segments(rest, b.book, pending);
+        for (const s of list) {
+          const nm = /^(?:bbb|boring but big|fsl|first set last|back[\s-]*offs?|backoff|volume|bbs)$/i.test(s.name) ? pending || s.name : s.name;
+          const { entries, rest: r } = readScheme(s.text, { level: s.level });
+          b.add(nm, entries, { weeks, day, rest: r });
+        }
+        continue;
+      }
+    }
+
+    if (WARMUP.test(line)) {
+      skipping = !/[:\-]\s*\S/.test(line) && !hasScheme(line);
+      continue;
+    }
+
+    // "Repeat for 4 weeks", "Run this for 6 weeks"
+    const rep = line.match(/^(?:repeat|run|do|follow|perform)\b.*?\bfor\s+(\d+)\s+weeks?\b/i) || line.match(/^(?:repeat|run)\s+(?:this\s+)?(\d+)\s+(?:times|weeks)/i);
+    if (rep) { b.repeat = Math.max(b.repeat, Number(rep[1])); continue; }
+
+    // "Rest 60-90 seconds between supersets."
+    if (/^rest\b/i.test(line) && !hasScheme(line.replace(/^rest\b/i, ''))) {
+      const r = readRest(line.replace(/^rest\w*\s*[:=-]?\s*/i, ''));
+      if (r != null && /\d/.test(line)) b.dayRest.set(b.useDay(day), r);
+      continue;
+    }
+    if (/^(?:rest|off|recovery)(?:\s+day)?\s*[.!]?$/i.test(line)) continue;
+
+    // "Exercise: Axle Deadlift | Sets: 5 | Reps: 3 | Weight: 405 lb"
+    if (/\b(?:exercise|lift|movement)\s*:/i.test(line) && /\b(?:sets?|reps?)\s*:/i.test(line)) {
+      const fields = {};
+      for (const part of line.split(/\s*[|,;]\s*/)) {
+        const m = part.match(/^([a-z %()]+?)\s*:\s*(.*)$/i);
+        if (m) fields[m[1].toLowerCase().trim()] = m[2].trim();
+      }
+      const nameF = fields.exercise || fields.lift || fields.movement || '';
+      const { name: nm, level } = splitName(nameF);
+      const sets = Number((fields.sets || '1').match(/\d+/)?.[0] || 1);
+      let entry = { sets };
+      const timeF = fields.time || fields.duration || fields.hold;
+      if (timeF) entry.hold = readHold(timeF);
+      else {
+        const r = readScheme(`${sets}x${fields.reps || ''}`).entries[0];
+        entry = r ? { ...r } : { sets, reps: '' };
+      }
+      const wf = fields.weight || fields.load || '';
+      if (wf) Object.assign(entry, levelOf(wf) ? { weight: levelOf(wf) } : readWeight(` ${wf.toLowerCase()} `));
+      else if (level) entry.weight = level;
+      const restF = fields.rest ? readRest(fields.rest) : null;
+      b.add(nm || nameF, [entry], { weeks: weekCtx, day, rest: restF });
+      continue;
+    }
+
+    // "Mon: Squat 5x5 @ 120, Leg Press 3x10 @ 200", "A: Squat 3x5; Bench 3x5"
+    const inline = line.match(/^([^:]{1,30}?)\s*:\s*(.+)$/);
+    if (inline && DAY_LABEL.test(inline[1].trim()) && hasScheme(inline[2])) {
+      day = b.useDay(headingText(inline[1]));
+      pending = '';
+      skipping = false;
+      line = inline[2];
+    } else if (!hasScheme(line)) {
+      // Not an exercise line: a heading, a lift whose sets are on the next line, a section label, or prose.
+      const nxt = next(i);
+      const lift = resolveName(headingText(line), b.book);
+      if (SECTION.test(line)) {
+        if (/all\s+weeks|every\s+week|each\s+week/i.test(line)) weekCtx = null;
+        skipping = false;
+        continue;
+      }
+      const dayColon = line.match(/^(day\s*\d+|day\s+[a-z]\b|[a-z]+day\b)\s*[:\-]\s*(.+)$/i);
+      if (dayColon && DAY_LABEL.test(dayColon[1])) {
+        day = b.useDay(headingText(line));
+        const r = resolveName(headingText(dayColon[2]), b.book);
+        pending = r.known && r.sure ? headingText(dayColon[2]) : '';
+        skipping = false;
+        continue;
+      }
+      if (nxt && schemeOnly(nxt) && line.split(' ').length <= 6 && !DAY_LABEL.test(headingText(line))) {
+        pending = headingText(line);
+        continue;
+      }
+      const short = line.split(' ').length <= 7 && !/[.?!]$/.test(line) && !/[.?!]\s/.test(line);
+      const looksDay = DAY_LABEL.test(headingText(line)) || DAY_WORD.test(line)
+        || /^(?:day\s*\d+|week\s*\d+|session\s*\d+|workout\s*[a-z0-9])\b/i.test(line);
+      const nextIsExercise = nxt && (hasScheme(nxt) || /^warm/i.test(nxt)) && !WEEK_LINE.test(nxt);
+      if (short && (looksDay || (nextIsExercise && !(lift.known && lift.sure && nxt && schemeOnly(nxt))))) {
+        if (looksDay || nextIsExercise) {
+          day = b.useDay(headingText(line));
+          pending = '';
+          skipping = false;
+          continue;
+        }
+      }
+      continue; // prose
+    }
+
+    if (skipping) continue;
+    if (/^(?:warm[\s-]*up|ramp)/i.test(line)) continue;
+
+    const { list } = segments(line, b.book, pending);
+    for (const s of list) {
+      const nm = /^(?:bbb|boring but big|fsl|first set last|back[\s-]*offs?|backoff)$/i.test(s.name) && pending ? pending : s.name;
+      if (!nm) continue;
+      const { entries, rest } = readScheme(s.text, { level: s.level });
+      if (!entries.length) continue;
+      b.add(nm, entries, { weeks: weekCtx, day, rest });
+    }
+  }
+}
+
+/** The program's name: its first line, when that line is a title and not a day, a week or an exercise. */
+function findTitle(lines, book, tableStart = -1) {
+  for (let i = 0; i < lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    if (i === tableStart) return { text: '', line: -1 };
+    const line = stripMarks(lines[i]);
+    const h = headingText(line);
+    if (WEEK_LINE.test(line) || DAY_LABEL.test(h)) return { text: '', line: -1 };
+    const inline = line.match(/^([^:]{1,30}?)\s*:\s*(.+)$/);
+    if (inline && DAY_LABEL.test(inline[1].trim())) return { text: '', line: -1 };
+    if (/^(?:day\s*\d+|session\s*\d+|workout\s*[a-z0-9]\b)/i.test(line)) return { text: '', line: -1 };
+    if (hasScheme(line)) {
+      // "StrongLifts-style 5x5" over a blank line: a title that happens to hold numbers
+      const { name } = splitName(line);
+      const blankAfter = i + 1 < lines.length && !lines[i + 1].trim();
+      if (blankAfter && name && !resolveName(name, book).known && !/[@%]/.test(line)) return { text: h, line: i };
+      return { text: '', line: -1 };
+    }
+    const nxt = lines.slice(i + 1).find((l) => l.trim());
+    if (nxt && !hasScheme(nxt) && resolveName(h, book).known && /^\s*(?:\d+\s*(?:sets?|x))/i.test(stripMarks(nxt))) return { text: '', line: -1 };
+    return { text: h, line: i };
+  }
+  return { text: '', line: -1 };
+}
+
+/**
+ * Reads a program.
+ * @param {string} text  the program as pasted, or the text of a .txt / .csv file
+ * @param {object} [options]
+ * @param {string[]} [options.exercises]  the app's exercise names (Aurochs passes its own list)
+ * @param {string} [options.unit]  a unit to use when the page gives none (left out: no unit, like the AI)
+ * @returns {{ program: object, check: { sure: boolean, reasons: string[] }, asks: object[] }}
+ */
+export function readProgram(text, options = {}) {
+  const clean = normalise(text);
+  const lines = clean.split('\n');
+  const book = options.book || buildNameBook(options.exercises);
+  const b = new Builder(book, pageUnit(clean) || unitWord(options.unit));
+  const table = findTable(lines);
+  const title = findTitle(lines, book, table ? table.start : -1);
+  if (table) {
+    readLines(lines.slice(0, table.start), b, { title });
+    readTable(lines, table, b);
+    const after = lines.slice(table.start + 1).findIndex((l, j) => j > 0 && l.trim() && !cellsOf(l, table.kind).some((c, k) => k > 0 && c));
+    if (after > 0) readLines(lines.slice(table.start + 1 + after), b, { title: { line: -1 } });
+  } else {
+    readLines(lines, b, { title });
+  }
+  const program = b.build(title.text);
+  const reasons = [];
+  if (!program.weeks.length) reasons.push('No exercises with sets and reps were found.');
+  for (const w of b.unsure) reasons.push(`"${w}" looks like a misspelt lift; check which one it is.`);
+  return { program, check: { sure: reasons.length === 0, reasons }, asks: b.asks };
+}
+
+/** Just the program, in the shape the Aurochs AI import returns. */
+export function importProgram(text, options = {}) {
+  return readProgram(text, options).program;
+}
