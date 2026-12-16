@@ -96,7 +96,7 @@ for (const ex of EXERCISES) {
   }
 }
 
-const tally = { right: 0, rightUnsure: 0, wrongUnsure: 0, wrongSure: 0, unread: 0 };
+const tally = { right: 0, rightUnsure: 0, wrongUnsure: 0, wrongSure: 0, unread: 0, asked: 0 };
 const misses = [];
 const byKind = {};
 const t0 = Date.now();
@@ -113,6 +113,8 @@ for (const c of cases) {
   const known = e && e.known;
   const what = !e || !known ? 'unread' : res.check.sure ? 'wrongSure' : 'wrongUnsure';
   tally[what]++;
+  // Not read right, but "Which lift is ...?" offers the right lift in its 3 choices: one tap fixes it.
+  if (e?.ask?.choices?.includes(c.ex)) tally.asked++;
   misses.push({ ...c, got: e ? e.exercise : null, what });
 }
 const n = cases.length;
@@ -123,6 +125,8 @@ console.log(`  Read as the right lift:            ${tally.right + tally.rightUns
 console.log(`  Not read (no lift, or made-up name): ${tally.unread} (${pct(tally.unread)})`);
 console.log(`  Wrong lift, flagged not sure:      ${tally.wrongUnsure} (${pct(tally.wrongUnsure)})`);
 console.log(`  Wrong lift, called sure:           ${tally.wrongSure} (${pct(tally.wrongSure)})`);
+console.log(`  Not read, right lift in its 3 choices: ${tally.asked} (${pct(tally.asked)})`);
+console.log(`  Read right, or one tap away:       ${tally.right + tally.rightUnsure + tally.asked}/${n} (${pct(tally.right + tally.rightUnsure + tally.asked)})`);
 console.log(`  Time: ${((Date.now() - t0) / n).toFixed(2)} ms per note`);
 console.log('');
 console.log('  By kind of typo:');
