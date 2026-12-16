@@ -231,9 +231,16 @@ export const hasScheme = (s) => SCHEME.test(String(s));
 // Lines: headings, days, weeks, notes and exercises
 // ----------------------------------------------------------------------------------------------------------
 
-const WEEKDAY = '(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?:day)?';
+const WEEKDAY = '(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tues?|weds?|thu|thurs?|fri|sat|sun)';
 const DAY_LABEL = new RegExp(`^(?:day\\s*\\d+|day\\s+[a-z]|${WEEKDAY}|(?:workout|session|training\\s+day|routine|template)\\s*[a-z0-9]{1,2}|[a-z]|`
   + '(?:upper|lower|push|pull|legs?|full\\s*body|arms?|chest|back|shoulders?)(?:\\s+(?:body|day))?(?:\\s*[a-z0-9])?)$', 'i');
+/** "Day 1", "Monday", "Upper A", and the same with a note after: "Day 1 (Heavy)", "Day 1 - Squat/Bench". */
+function isDayLabel(s) {
+  const t = String(s).replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+  if (DAY_LABEL.test(t)) return true;
+  const m = t.match(/^(.+?)\s+(?:-|:)\s+.+$/);
+  return !!(m && DAY_LABEL.test(m[1].trim()) && !/^[a-z]$/i.test(m[1].trim()));
+}
 const DAY_WORD = new RegExp(`\\b(?:day|${WEEKDAY}|session|workout)\\b`, 'i');
 const SECTION = /^(?:assistance|accessor(?:y|ies)|supplementa(?:l|ry)|main\s+(?:lifts?|work)|finishers?|core\s+work|optional|extras?|circuit|superset)\b/i;
 const WARMUP = /^(?:warm[\s-]*ups?|cool[\s-]*downs?|mobility|stretch(?:ing)?)\b/i;
@@ -611,7 +618,7 @@ function readLines(lines, b, { title }) {
     return '';
   };
   const schemeOnly = (s) => {
-    const t = s.replace(WEEK_LINE, '$3').replace(/^\(?[^)]*\)?\s*:\s*/, (x) => (/\d/.test(x) ? x : ''));
+    const t = s.replace(WEEK_LINE, '$3').replace(/^\s*\([^)]*\)\s*:?\s*/, '');
     if (!hasScheme(t)) return false;
     const { name } = splitName(t.replace(/^[\s:]+/, ''));
     return !name || !isRealName(name);
@@ -703,7 +710,7 @@ function readLines(lines, b, { title }) {
 
     // "Mon: Squat 5x5 @ 120, Leg Press 3x10 @ 200", "A: Squat 3x5; Bench 3x5"
     const inline = line.match(/^([^:]{1,30}?)\s*:\s*(.+)$/);
-    if (inline && DAY_LABEL.test(inline[1].trim()) && hasScheme(inline[2])) {
+    if (inline && isDayLabel(inline[1].trim()) && hasScheme(inline[2])) {
       day = b.useDay(headingText(inline[1]));
       pending = '';
       skipping = false;
@@ -725,12 +732,12 @@ function readLines(lines, b, { title }) {
         skipping = false;
         continue;
       }
-      if (nxt && schemeOnly(nxt) && line.split(' ').length <= 6 && !DAY_LABEL.test(headingText(line))) {
+      if (nxt && schemeOnly(nxt) && line.split(' ').length <= 6 && !isDayLabel(headingText(line))) {
         pending = headingText(line);
         continue;
       }
       const short = line.split(' ').length <= 7 && !/[.?!]$/.test(line) && !/[.?!]\s/.test(line);
-      const looksDay = DAY_LABEL.test(headingText(line)) || DAY_WORD.test(line)
+      const looksDay = isDayLabel(headingText(line)) || DAY_WORD.test(line)
         || /^(?:day\s*\d+|week\s*\d+|session\s*\d+|workout\s*[a-z0-9])\b/i.test(line);
       const nextIsExercise = nxt && (hasScheme(nxt) || /^warm/i.test(nxt)) && !WEEK_LINE.test(nxt);
       if (short && (looksDay || (nextIsExercise && !(lift.known && lift.sure && nxt && schemeOnly(nxt))))) {
