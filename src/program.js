@@ -700,13 +700,21 @@ function readLines(lines, b, { title }) {
     if (/^(?:rest|off|recovery)(?:\s+day)?\s*[.!]?$/i.test(line)) continue;
 
     // "Exercise: Axle Deadlift | Sets: 5 | Reps: 3 | Weight: 405 lb"
-    if (/\b(?:exercise|lift|movement)\s*:/i.test(line) && /\b(?:sets?|reps?)\s*:/i.test(line)) {
+    // and the same with the name first: "Barbell Squat - Sets: 3, Reps: 8-10", "Plank - Sets: 3, Hold: 30 seconds"
+    const labelled = (/\b(?:exercise|lift|movement)\s*:/i.test(line) && /\b(?:sets?|reps?)\s*:/i.test(line))
+      || (/\bsets?\s*:\s*\d/i.test(line) && /\b(?:reps?|hold|time|duration)\s*:/i.test(line));
+    if (labelled) {
       const fields = {};
-      for (const part of line.split(/\s*[|,;]\s*/)) {
-        const m = part.match(/^([a-z %()]+?)\s*:\s*(.*)$/i);
-        if (m) fields[m[1].toLowerCase().trim()] = m[2].trim();
+      const LABEL = /\b(exercise|lift|movement|sets?|reps?|weight|load|rest|time|duration|hold|tempo|rpe|rir|notes?)\s*:\s*([^,|;]*)/gi;
+      let first = -1;
+      for (const m of line.matchAll(LABEL)) {
+        if (first < 0) first = m.index;
+        fields[m[1].toLowerCase().replace(/s$/, '').replace(/^rep$/, 'reps').replace(/^set$/, 'sets')] = m[2].trim();
       }
-      const nameF = fields.exercise || fields.lift || fields.movement || '';
+      if (fields.reps == null && fields.rep != null) fields.reps = fields.rep;
+      if (fields.sets == null && fields.set != null) fields.sets = fields.set;
+      const before = first > 0 ? line.slice(0, first).replace(/[\s:,\-|]+$/, '').trim() : '';
+      const nameF = fields.exercise || fields.lift || fields.movement || before;
       const { name: nm, level } = splitName(nameF);
       const sets = Number((fields.sets || '1').match(/\d+/)?.[0] || 1);
       let entry = { sets };
