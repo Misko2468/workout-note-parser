@@ -100,6 +100,7 @@ written and scored *before* the parser was changed to handle them, so the first-
 | Sixth 1k run: 970 more new misspellings (seed 7), first run | 970 | 940 lift names right (96.9%) |
 | Seventh 1k run: 970 more new misspellings (seed 8), first run | 970 | 959 lift names right (98.9%) |
 | Eighth 1k run: 963 more new misspellings (seed 9), first run | 963 | 955 lift names right (99.2%) |
+| Ninth 1k run: 958 more new misspellings (seed 10), first run after the push for 100% | 958 | 954 lift names right (99.6%); the other 4 offer the right lift to pick (100%) |
 | Main set today (`bench/notes.json`) | 653 | 653 (100%) |
 | Held-out set today (`bench/holdout.json`) | 214 | 214 (100%) |
 
@@ -200,10 +201,12 @@ caps), inside a note like `{name} 3x8 135`. A typo that's as close to another li
 
 | | Before | Now |
 |---|---|---|
-| Read as the right lift | 6,128 (90.4%) | 6,737 (99.4%) |
-| Not read at all | 507 | 37 |
-| Wrong lift, but marked not sure | 110 | 4 |
-| Wrong lift, called sure | 35 | 2 |
+| Read as the right lift | 6,128 (90.4%) | 6,746 (99.5%) |
+| Not read at all | 507 | 28 |
+| Wrong lift, but marked not sure | 110 | 6 |
+| Wrong lift, called sure | 35 | 0 |
+| Not read right, but the right lift is one of the 3 choices it asks with | | 34 |
+| Read right, or one tap away | | 6,780 (100%) |
 
 What the sweep found, each fixed in its own commit with the new score:
 
@@ -263,12 +266,24 @@ a lone letter split off a word (`farme r's hold`, `dead d hang`), a slipped one-
 rest (`d bench prss`, `bd cyrls`), and letters typed twice with one more slip (`cable rooww`, `loogg c&p`). It now
 reads 959 of those 963 (99.6%), and the whole sweep 6,737 of 6,780 (99.4%).
 
-The last 43 of the sweep are mostly two typos in a very short name (`ccs`, `ows`, `gt up`), names a typo away from
-two lifts (`lobs` is close to both Blobs and Log), and slips in the first letter (`edeadlift`, `ksale deadlift`).
-Reading those would start turning real lifts that aren't in the list into the wrong one, so they stay as written and
-the app asks which lift was meant.
+Then the push for 100%. Some typos can't be read safely by anything, AI included: `lobs` is a typo away from both
+Blobs and Log, and `ccs` could be several things. Guessing those would start turning real lifts that aren't in the list
+into the wrong one. So 100% here means every typo is either read right or one tap away: the parser asks "Which lift is
+...?" and the right lift is one of the 3 it offers. Five fixes got there:
 
-What's still hard: two typos at once (84.8% right before, 98.5% now).
+- a name the reader took for no name at all (`lg c&p`, `gt up`, `grip per`, `2 plate oinch`) is read when one lift is
+  clearly closest, marked not sure
+- a short word a typo away from two lifts (`lobs`) is no longer called sure, and offers both
+- a typo read with words left before the numbers (`ALE D PULL` read as Axle Deadlift) is no longer called sure, and
+  asks about the whole name, with Sled Drag offered
+- numbers after words that name no lift (`ET U 3x10`) now ask which lift, and picking one takes those words as the name
+- jumbled letters count when picking the 3 closest lifts (`btddl` offers Trap Bar Deadlift, `liwt` L-Sit)
+
+The whole sweep now reads 6,746 of 6,780 right (99.5%), and the other 34 all offer the right lift: 6,780 of 6,780
+(100%) read right or one tap away, with none wrong and called sure. A fresh 1k run it had never seen (`--seed 10`)
+read 954 of 958 right (99.6%), and the other 4 offered the right lift (100%).
+
+What's still hard: two typos at once in a very short name. Those get asked, not guessed.
 
 ## It doesn't crash
 

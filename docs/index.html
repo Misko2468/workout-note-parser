@@ -904,6 +904,12 @@ function guessExercise(text, index) {
   const g = guessAny(text, index);
   // A guess that needed a missing first letter ("eadlift") is a weaker one: mark it not sure.
   if (g && firstLetterOff(text, g.alias)) return { ...g, loose: true };
+  // "lobs": one short word that is a typo away from two lifts (Log, Blobs). Read the closer one, but not sure,
+  // and offer the other.
+  if (g && !g.loose && words(text).length === 1 && flat(text).join('').length <= 5) {
+    const close = closestLifts(text, index, 3).filter((x) => x.name !== g.exercise.name && x.cost <= 1.5);
+    if (close.length) return { ...g, loose: true, others: [g.exercise.name, ...close.map((x) => x.name)] };
+  }
   return g;
 }
 
@@ -1083,7 +1089,9 @@ function closestLifts(text, index, max = 3) {
       let cost = name.join('').length >= 3 ? looseCost(typed, name) : Infinity;
       if (cost === Infinity) {
         const shared = typed.filter((w) => name.some((n) => n === w || plain(n) === plain(w))).length;
-        cost = 10 - 2 * shared + 5 * (1 - pairsAlike(typedPairs, letterPairs(name.join(''))));
+        // Letters jumbled ("btddl" for tbdl, "liwt" for lsit): count the same letters in any order too.
+        const alike = Math.max(pairsAlike(typedPairs, letterPairs(name.join(''))), 0.9 * pairsAlike([...typed.join('')], [...name.join('')]));
+        cost = 10 - 2 * shared + 5 * (1 - alike);
       }
       if (cost < (best.get(ex.name)?.cost ?? Infinity)) best.set(ex.name, { name: ex.name, cost, order });
     }
@@ -1603,6 +1611,13 @@ function checkReading(result, index, text = '') {
     else if (e.base) add(`read "${e.written}" as a kind of ${e.base}`);
     else if (e._loose) add(`guessed "${e.written}" as ${e.exercise}`);
     else if (!e.known) add(`didn't know the lift "${name}"${e.suggestions ? `, did you mean ${e.suggestions[0]}?` : ''}`);
+    // "ALE D PULL 3x8": a typo read of the first word, and more words left between it and the numbers. Those
+    // words may be the rest of another lift's name.
+    const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (e.guessed && !e._loose && e.written && e.note && /^[a-z]/i.test(e.note)
+      && new RegExp(`${esc(e.written)}\\s+${esc(e.note.split(',')[0].trim())}\\s*\\d`, 'i').test(text)) {
+      add(`guessed "${e.written}" as ${e.exercise}, with "${e.note.split(',')[0].trim()}" left before the numbers`);
+    }
     if (!e.sets.length) add(`no sets for ${e.exercise || name}`);
     if (e.note?.includes('more than 100 sets')) add(`too many sets for ${e.exercise}`);
     for (const s of e.sets) {
@@ -2818,6 +2833,21 @@ function parseNote(text, options = {}) {
         lastLineNo = line.lineNo;
         continue;
       }
+      // "lg c&p", "gt up", "grip per", "2 plate oinch": short or odd words the reading above takes for no name at
+      // all. When the words before the numbers are close to one lift and far from every other, read it, marked
+      // not sure, so the lift isn't lost.
+      if (suggest && (line.first || !lastEntry)) {
+        const m = /^\s*((?:\d+\s*(?:in\b)?\s*)?[a-z][a-z&'\s-]*?[a-z&])\s+(?=\d)/i.exec(line.text);
+        if (m && (m[1].match(/[a-z]/gi) || []).length >= 3) {
+          const [a, b] = closestLifts(m[1], index, 2);
+          if (a && a.cost <= 1.5 && (!b || b.cost - a.cost >= 5)) {
+            const ex = index.exercises.find((x) => x.name === a.name);
+            lastEntry = addEntry({ ...ex, fuzzy: a.cost + 1, loose: true }, m[1], line.text.slice(m[1].length));
+            lastLineNo = line.lineNo;
+            continue;
+          }
+        }
+      }
       // Numbers with no name carry on the exercise above ("225x5" under "Squat").
       if (lastEntry) appendTo(lastEntry, line.text);
       // "#1 x 6 RH" with no name: a CoC-style number means a gripper.
@@ -2963,7 +2993,7 @@ function parseNote(text, options = {}) {
   const result = { entries, notes, session };
   // The "not sure" flag: signs the reading may be wrong, so an app knows which notes to double-check.
   result.check = checkReading(result, index, original);
-  if (suggest) addAsks(result, index);
+  if (suggest) addAsks(result, index, result.check.reasons, original);
   return result;
 }
 
@@ -2975,17 +3005,29 @@ function parseNote(text, options = {}) {
  *
  *   ask: { question: 'Which lift is "nack squat"?', choices: ['Back Squat'], asWritten: 'Nack Squat' }
  */
-function addAsks(result, index) {
+function addAsks(result, index, reasons = [], text = '') {
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   for (const e of result.entries) {
-    const written = (e.written || '').trim();
-    if (!e.exercise || !written || !(e.base || e._loose || !e.known)) continue;
+    let written = (e.written || '').trim();
+    const rest = (e.note || '').split(',')[0].trim();
+    const before = rest && /^[a-z]/i.test(rest) && new RegExp(`${esc(written)}\\s*${esc(rest)}\\s*\\d`, 'i').test(text);
+    // "ET U 3x10": numbers with no lift named, after words. Ask which lift, with the closest ones to pick.
+    if (!e.exercise && !written && before) {
+      const choices = closestLifts(rest, index, 3).map((x) => x.name);
+      if (choices.length) e.ask = { question: `Which lift is "${rest}"?`, choices, asWritten: titleCase(rest) };
+      continue;
+    }
+    // "ALE D PULL", "sandbag wa": not sure, with words left before the numbers. Ask about the whole name.
+    const leftOver = !!(e.exercise && written && before && !result.check.sure);
+    if (leftOver) written = `${written} ${rest}`;
+    if (!e.exercise || !written || !(e.base || e._loose || !e.known || leftOver)) continue;
     const listed = (n) => index.exercises.some((x) => x.name === n);
     const asWritten = e.known ? titleCase(written) : e.exercise;
     // "hack squat" is read as a kind of squat: ask about the whole name, not just "squat".
     const typed = e.base ? e.exercise.toLowerCase() : written;
     // Always the 3 closest lifts: its own reading first, then the close calls, then the next closest on the list.
     const choices = [];
-    for (const n of [e._loose && e.known ? e.exercise : null, e.base, ...(e.suggestions || []), ...closestLifts(typed, index, 6).map((x) => x.name)]) {
+    for (const n of [(e._loose || leftOver) && e.known ? e.exercise : null, e.base, ...(e.suggestions || []), ...closestLifts(typed, index, 6).map((x) => x.name)]) {
       if (n && listed(n) && !choices.includes(n) && choices.length < 3) choices.push(n);
     }
     e.ask = { question: `Which lift is "${typed}"?`, choices };
@@ -3008,8 +3050,20 @@ function chooseLift(result, i, name, options = {}) {
   const entry = { ...old, exercise: ex ? ex.name : titleCase(want), category: ex ? ex.category || null : null, known: !!ex, chosen: true };
   for (const k of ['guessed', 'base', 'suggestions', 'ask']) delete entry[k];
   const w = old.written || old.exercise || 'a lift';
+  // "ET U 3x10", "sandbag wa 3x8": the ask was about more than the name read. Those words were the name, not a note.
+  const asked = /^Which lift is "(.*)"\?$/.exec(old.ask?.question || '')?.[1] || '';
+  const askedWords = new Set(asked.toLowerCase().match(/[a-z]+/g) || []);
+  const rest = asked && old.written !== asked ? asked.slice(old.written ? old.written.length : 0).trim() : '';
+  if (rest && (old.note || '').split(',')[0].trim() === rest) {
+    const left = old.note.split(',').slice(1).join(',').trim();
+    if (left) entry.note = left; else delete entry.note;
+    entry.written = asked;
+  }
+  const nameless = result.entries.filter((e) => !e.exercise).length === 1 && !old.exercise;
   const aboutThisLift = (r) => r === `guessed "${old.written}" as ${old.exercise}` || r === `read "${old.written}" as a kind of ${old.base}`
-    || r.startsWith(`didn't know the lift "${w}"`);
+    || r.startsWith(`didn't know the lift "${w}"`) || (nameless && r === 'numbers with no lift named')
+    || (rest && r.startsWith(`guessed "${old.written}" as ${old.exercise}, with "`))
+    || (rest && [...askedWords].some((x) => r === `didn't understand "${x}" next to a number` || r.startsWith(`"${x}" might be`)));
   const reasons = (result.check?.reasons || []).filter((r) => !aboutThisLift(r));
   return { ...result, entries: result.entries.map((e, j) => (j === i ? entry : e)), check: { sure: reasons.length === 0, reasons } };
 }
