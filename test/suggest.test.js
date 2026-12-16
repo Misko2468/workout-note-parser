@@ -433,3 +433,13 @@ test('jumbled letters still put the right lift in the 3 choices', () => {
     assert.ok(parseNote(note).entries[0].ask.choices.includes(name), note);
   }
 });
+
+test('the rest of the note puts lifts of the same kind first in the 3 choices', () => {
+  const grip = parseNote('plate pinch 3x30 45\nlobs 3x8 60\ngripper 5x5').entries[1].ask.choices;
+  assert.equal(grip[0], 'Blob Lift');
+  assert.ok(grip.includes('Log Press'));
+  const strong = parseNote('yoke 3x40 500\nlobs 3x5 200\natlas stone 5x1 300').entries[1].ask.choices;
+  assert.equal(strong[0], 'Log Press');
+  // On its own, the order is by how close the name is.
+  assert.equal(parseNote('lobs 3x8 135').entries[0].ask.choices[0], 'Log Press');
+});

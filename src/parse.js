@@ -1351,6 +1351,14 @@ export function parseNote(text, options = {}) {
  */
 function addAsks(result, index, reasons = [], text = '') {
   const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // The rest of the note: in a grip session, "lobs" is more likely Blob Lift than Log Press. Count the kinds of the
+  // lifts it read for sure, and put choices of those kinds first. This only changes the order of the 3 choices.
+  const kinds = new Map();
+  for (const e of result.entries) {
+    if (e.exercise && e.known && e.category && !e._loose && !e.base) kinds.set(e.category, (kinds.get(e.category) || 0) + 1);
+  }
+  const kindOf = (n) => index.exercises.find((x) => x.name === n)?.category;
+  const byNote = (choices) => (kinds.size ? choices.map((c, k) => ({ c, k, n: kinds.get(kindOf(c)) || 0 })).sort((a, b) => b.n - a.n || a.k - b.k).map((x) => x.c) : choices);
   for (const e of result.entries) {
     let written = (e.written || '').trim();
     const rest = (e.note || '').split(',')[0].trim();
@@ -1358,7 +1366,7 @@ function addAsks(result, index, reasons = [], text = '') {
     // "ET U 3x10": numbers with no lift named, after words. Ask which lift, with the closest ones to pick.
     if (!e.exercise && !written && before) {
       const choices = closestLifts(rest, index, 3).map((x) => x.name);
-      if (choices.length) e.ask = { question: `Which lift is "${rest}"?`, choices, asWritten: titleCase(rest) };
+      if (choices.length) e.ask = { question: `Which lift is "${rest}"?`, choices: byNote(choices), asWritten: titleCase(rest) };
       continue;
     }
     // "ALE D PULL", "sandbag wa": not sure, with words left before the numbers. Ask about the whole name.
@@ -1374,7 +1382,7 @@ function addAsks(result, index, reasons = [], text = '') {
     for (const n of [(e._loose || leftOver) && e.known ? e.exercise : null, e.base, ...(e.suggestions || []), ...closestLifts(typed, index, 6).map((x) => x.name)]) {
       if (n && listed(n) && !choices.includes(n) && choices.length < 3) choices.push(n);
     }
-    e.ask = { question: `Which lift is "${typed}"?`, choices };
+    e.ask = { question: `Which lift is "${typed}"?`, choices: byNote(choices) };
     if (!choices.some((c) => c.toLowerCase() === asWritten.toLowerCase())) e.ask.asWritten = asWritten;
   }
 }
