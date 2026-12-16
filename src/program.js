@@ -185,6 +185,11 @@ export function readScheme(text, { level = '' } = {}) {
   }
   // The usual: "3x5", "4 x 6-8", "3 sets of 10", "3 sets x 12 reps", "4 runs x 50 ft", "3x30s", "5x5+"
   const main = new RegExp(`(\\d+)\\s*(?:sets?|runs?|rounds?|trips?|x)?\\s*(?:x|of)\\s*(\\d+(?:\\.\\d+)?)(?:\\s*(?:-|to)\\s*(\\d+))?\\s*(\\+)?\\s*${REPS_UNIT}?(?![a-z])`);
+  // "4 x 8 - 85 lb": a dash with spaces before a much bigger number is a separator, not a rep range ("8 - 12").
+  const spaced = t.match(/(\d+)\s*(?:x|of)\s*(\d+)\s+(?:-|to)\s+(\d+)/);
+  if (spaced && (Number(spaced[3]) > 2.5 * Number(spaced[2]) || Number(spaced[3]) > 60)) {
+    t = t.replace(spaced[0], `${spaced[1]}x${spaced[2]} , ${spaced[3]}`);
+  }
   if ((m = t.match(main))) {
     const before = t.slice(0, m.index);
     const after = t.slice(m.index + m[0].length);
@@ -774,7 +779,8 @@ function findTitle(lines, book, tableStart = -1) {
     if (i === tableStart) return { text: '', line: -1 };
     const line = stripMarks(lines[i]);
     const h = headingText(line);
-    if (WEEK_LINE.test(line) || DAY_LABEL.test(h)) return { text: '', line: -1 };
+    // "Day 1" or "Monday" opens the program with no title; "Arm Day" or "Leg Day" is the program's name.
+    if (WEEK_LINE.test(line) || (isDayLabel(h) && !/^[a-z]+\s+day$/i.test(h))) return { text: '', line: -1 };
     const inline = line.match(/^([^:]{1,30}?)\s*:\s*(.+)$/);
     if (inline && DAY_LABEL.test(inline[1].trim())) return { text: '', line: -1 };
     if (/^(?:day\s*\d+|session\s*\d+|workout\s*[a-z0-9]\b)/i.test(line)) return { text: '', line: -1 };
