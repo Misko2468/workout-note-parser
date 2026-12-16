@@ -184,6 +184,15 @@ res.check.sure   // true
 
 A sure reading asks nothing, so the lifter is only asked when it matters.
 
+The rest of the note sets the order of the choices. `lobs` is one typo away from both Log Press and Blob Lift. In a
+grip session the 3 choices start with Blob Lift; with yoke and stones around it, Log Press comes first. Only the order
+changes: it still asks.
+
+```js
+parseNote('plate pinch 3x30 45\nlobs 3x8 60\ngripper 5x5').entries[1].ask.choices   // ['Blob Lift', 'Log Press', 'Stone Over Bar']
+parseNote('yoke 3x40 500\nlobs 3x5 200\natlas stone 5x1 300').entries[1].ask.choices // ['Log Press', 'Stone Over Bar', 'Blob Lift']
+```
+
 It's looser than the typo guess: the first letter can be wrong, hitting the key next to the right one counts as half
 a typo, and spelling by sound counts (`skwat`, `kurls`). Each word still has to be close, so a real lift that isn't
 in the list, like `reverse hyper` or `pec deck`, isn't pushed onto another one.
