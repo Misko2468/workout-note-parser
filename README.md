@@ -39,6 +39,10 @@ against the hand-written answer, run them all for a score, and save a report whe
 Each reading says whether it's **sure**, and a lift it isn't sure of asks **which one?**, with the closest lifts
 to pick from, the name as written, or anything else from the list.
 
+It also has a **program importer**: paste a whole training program (weeks, days, sets, reps, percents, rest times)
+and it comes back in the same shape the Aurochs app saves. See [Program importer](#program-importer) below, or the
+**Program import** tab on the dashboard.
+
 ---
 
 ## Why I built this
@@ -338,6 +342,71 @@ Built from how people really write in the gym, including the shorthand:
 
 110 exercises are built in (27 grip, 26 strongman), and you can add your own.
 
+## Program importer
+
+Aurochs can also import a whole training program, and that is an AI model's job today too: you paste a program from a
+website, a spreadsheet or a note, and the model turns it into weeks, days and exercises. Programs are usually neater
+than gym notes, so this does the same job with plain code, using the same exercise matcher as the note parser.
+
+```
+Wendler 5/3/1 - Squat Day
+Week 1
+Squat 65% x5, 75% x5, 85% x5+
+Leg Press 5x15
+```
+
+```json
+{
+  "name": "Wendler 5/3/1 - Squat Day",
+  "weeks": [{ "weekNumber": 1, "days": [{ "dayName": "Day 1", "routine": { "name": "Day 1", "exercises": [
+    { "id": "…", "name": "Barbell Back Squat", "sets": 1, "reps": 5, "weight": "65%", "rest": 120 },
+    { "id": "…", "name": "Barbell Back Squat", "sets": 1, "reps": 5, "weight": "75%", "rest": 120 },
+    { "id": "…", "name": "Barbell Back Squat", "sets": 1, "reps": "5+", "weight": "85%", "rest": 120 },
+    { "id": "…", "name": "Leg Press (45 Degree)", "sets": 5, "reps": 15, "weight": "", "rest": 120 }
+  ]}}]}]
+}
+```
+
+The output follows the rules the app's AI importer is given: exercise names are matched to the app's own exercise
+list when one fits and kept as written when none does, rest is in seconds (120 when the page doesn't say), a unit is
+only set when the page gives one, rep ranges, `5+`, `AMRAP` and distances like `50 ft` stay as written, percents
+and gripper levels (`#1`, `Trainer`) stay as the weight, and timed holds get `durationSeconds` with no reps.
+
+What it reads:
+
+- Plain text with week and day headings (`Week 1`, `Day 1 - Lower`, `Monday`, `Workout A`, `Week 1 - Day 1`)
+- Every common way of writing work: `5x5`, `3 x 8-10`, `4×8 @ 185 lb`, `3x30s`, `3 sets of 12`, `65% x5, 75% x5`,
+  `225x5, 245x3, 265x1`, pyramids, singles, `3xAMRAP`, `4 x 50 ft`, `1:00 hold`
+- Tables copied from a spreadsheet or website (tabs, `|` or CSV), including a column per week, merged day cells and
+  a weight column with a unit in its header
+- `Weeks 1-4`, `same as week 1`, `repeat for 6 weeks`, rest lines, warm-up lines (skipped), prose around the program
+- Misspelled lift names, which are read and then asked about: `Which lift is "Sqaut"?` with the 3 closest lifts
+
+How accurate it is. The test programs were written first, with hand-written answers, before any of the importer:
+
+| Set | First try | Now |
+|---|---|---|
+| First set, 39 programs | 28 of 39 fully right (94% of exercise lines) | 39 of 39 |
+| Fresh set, 20 programs it was never built on | 10 of 20 fully right (61% of lines) | 20 of 20 |
+
+"Fully right" means the program name, every week, every day and every exercise line (name, sets, reps, weight,
+unit, rest, hold) match, in order. Each miss on the fresh set was a kind of program the first set didn't have
+(nSuns-style percent lists, "mon - squat" days, website labels like `Sets: 3, Reps: 8-10`), and each one was fixed
+as its own change.
+
+```js
+import { readProgram } from './workout-note-parser/src/index.js';
+
+const appNames = ['Barbell Back Squat', 'Leg Press (45 Degree)', /* … the app's exercise names */];
+const { program, check, asks } = readProgram(text, { exercises: appNames });
+// program -> { name, weeks: [{ weekNumber, days: [{ dayName, routine: { name, exercises: [...] } }] }] }
+// check   -> { sure: true } or { sure: false, reasons: [...] }
+// asks    -> [{ question: 'Which lift is "Sqaut"?', choices: [3 closest lifts], asWritten: 'Sqaut' }]
+```
+
+Without `exercises` it gives the parser's own lift names (`Back Squat`, `Romanian Deadlift`). `importProgram(text)`
+returns just the program.
+
 ## Use it
 
 Needs Node 18 or newer, or any modern browser. No dependencies. It isn't on npm yet, so clone the repo and import it:
@@ -442,12 +511,14 @@ history shows how the rules were found.
 ## Run the tests
 
 ```
-npm test                       # unit tests, 5,000 garbage notes, every note in both test sets
+npm test                       # unit tests, 5,000 garbage notes, every note and every program in the test sets
 node bench/run.js --misses     # score the main set and show any misses
 node bench/run.js --holdout    # score the held-out set
 node bench/check.js --unseen   # score the "not sure" flag on typo notes it hasn't seen
 node bench/suggest.js          # score "did you mean" on badly typed names
 node bench/sweep.js            # the big misspelling sweep (add --misses to list what it gets wrong)
+node bench/programs.js         # score the program importer on the first 39 programs (add --show for misses)
+node bench/programs.js --holdout  # score it on the 20 fresh programs
 node scripts/build-demo.js     # rebuild the test dashboard after changing src/ or bench/
 ```
 
@@ -467,6 +538,10 @@ node scripts/build-demo.js     # rebuild the test dashboard after changing src/ 
   everyday gym lift (`lgpress`: Leg Press or Log Press), it takes that one and offers the other. Real kinds of a lift that look like a typo
   (`hack squat`, `belt squat`, `z press`) are kept as written. A name that's close to two lifts is left for the app
   to ask about.
+- The program importer reads text: pasted programs, `.txt` and `.csv` files, and tables copied from a spreadsheet.
+  Photos and PDFs of a program need the picture read first (OCR or an AI model), so they aren't covered.
+- A program written in a way none of the 59 test programs use may come back with a day or week split wrong. The
+  dashboard's Program import tab shows exactly what it read before anything is saved.
 
 ## License
 
