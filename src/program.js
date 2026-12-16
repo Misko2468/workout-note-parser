@@ -688,6 +688,21 @@ function readLines(lines, b, { title }) {
       }
     }
 
+    // Weeks written along one lift: "Squat: Week 1 3x10 @ 60%, Week 2 3x8 @ 65%, Week 3 3x6 @ 70%"
+    const along = line.match(/^([^\d:]{2,40}?)\s*(?::|\s-\s)\s*((?:wk|week)s?\s*\d+\b.*)$/i);
+    if (along && hasScheme(along[2])) {
+      const lift = along[1].trim();
+      for (const part of along[2].split(/[,;|]\s*(?=(?:wk|week)s?\s*\d)/i)) {
+        const m = part.match(/^(?:wk|week)s?\s*(\d+)(?:\s*(?:-|to)\s*(\d+))?\s*[:\-=]?\s*(.*)$/i);
+        if (!m) continue;
+        const weeks = [];
+        for (let w = Number(m[1]); w <= Number(m[2] || m[1]) && weeks.length < 60; w++) weeks.push(w);
+        const { entries, rest: r } = readScheme(m[3]);
+        if (entries.length) b.add(lift, entries, { weeks, day, rest: r });
+      }
+      continue;
+    }
+
     if (WARMUP.test(line)) {
       skipping = !/[:\-]\s*\S/.test(line) && !hasScheme(line);
       continue;
