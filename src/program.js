@@ -821,6 +821,14 @@ function findTitle(lines, book, tableStart = -1) {
   return { text: '', line: -1 };
 }
 
+/** Finds a name in the original text with its own dashes: " - " here may be "–" or "—" there. */
+function restoreDashes(name, original) {
+  if (!name || !/ - /.test(name) || !/[–—−]/.test(original)) return name;
+  const pattern = name.split(' - ').map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*[-–—−]\\s*');
+  const m = original.match(new RegExp(pattern));
+  return m ? m[0] : name;
+}
+
 /**
  * Reads a program.
  * @param {string} text  the program as pasted, or the text of a .txt / .csv file
@@ -845,6 +853,10 @@ export function readProgram(text, options = {}) {
     readLines(lines, b, { title });
   }
   const program = b.build(title.text);
+  // Names and day headings keep the dashes the page used ("PHASE 1 – STRENGTH", "Day 1 – Lower").
+  const asWritten = (name) => restoreDashes(name, String(text ?? ''));
+  program.name = asWritten(program.name);
+  for (const w of program.weeks) for (const d of w.days) { d.dayName = asWritten(d.dayName); d.routine.name = d.dayName; }
   const reasons = [];
   if (!program.weeks.length) reasons.push('No exercises with sets and reps were found.');
   for (const w of b.unsure) reasons.push(`"${w}" looks like a misspelt lift; check which one it is.`);
