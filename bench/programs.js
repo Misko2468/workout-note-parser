@@ -4,6 +4,7 @@
  *
  *   node bench/programs.js              round 1 (bench/programs.json)
  *   node bench/programs.js --holdout    fresh programs it was never tuned on (bench/programs-holdout.json)
+ *   node bench/programs.js --file programs-round3.json   round 3, the harder set written Dec 17
  *   node bench/programs.js --show       print what it got wrong
  *
  * Each answer was written before the importer existed, following the rules the Aurochs AI prompt gives
@@ -15,7 +16,8 @@ import { readFileSync } from 'node:fs';
 import { importProgram } from '../src/program.js';
 
 const args = process.argv.slice(2);
-const file = args.includes('--holdout') ? 'programs-holdout.json' : 'programs.json';
+const fileArg = args.indexOf('--file');
+const file = fileArg >= 0 ? args[fileArg + 1] : args.includes('--holdout') ? 'programs-holdout.json' : 'programs.json';
 const show = args.includes('--show');
 const programs = JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
 const appNames = JSON.parse(readFileSync(new URL('aurochs-exercises.json', import.meta.url), 'utf8'));
