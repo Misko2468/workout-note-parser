@@ -271,7 +271,9 @@ const DAY_LABEL = new RegExp(`^(?:day\\s*\\d+|day\\s+[a-z]|${WEEKDAY}|(?:workout
   + '(?:upper|lower|push|pull|legs?|full\\s*body|arms?|chest|back|shoulders?)(?:\\s+(?:body|day))?(?:\\s*[a-z0-9])?)$', 'i');
 /** "Day 1", "Monday", "Upper A", and the same with a note after: "Day 1 (Heavy)", "Day 1 - Squat/Bench". */
 function isDayLabel(s) {
-  const t = String(s).replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+  const t = String(s).replace(/\s*\([^)]*\)\s*/g, ' ')
+    .replace(/,?\s+(?:\d{1,2}[/.]\d{1,2}(?:[/.]\d{2,4})?|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?)$/i, '')
+    .trim();
   if (DAY_LABEL.test(t)) return true;
   const m = t.match(/^(.+?)\s+(?:-|:)\s+.+$/);
   return !!(m && DAY_LABEL.test(m[1].trim()) && !/^[a-z]$/i.test(m[1].trim()));
@@ -701,11 +703,50 @@ function tidyLines(lines) {
 
 const WEEK_LINE = /^weeks?\s*(\d+)(?:\s*(?:-|to|through|thru|&|and)\s*(\d+))?\b\s*(.*)$/i;
 
+const TIMED = /^[a-z][a-z' ()/-]{1,40}?\s+\d+(?:\.\d+)?\s*(?:min|mins|minutes|sec|secs|seconds|s)\.?$/i;
+const COUNT_UNIT = /^(m|meters?|metres?|ft|feet|yds?|yards?|cals?|calories|s|secs?|seconds?|mins?|minutes?)\b\s*/i;
+
+/**
+ * An exercise written count first: "10 Burpees", "15 Kettlebell Swings @ 24 kg", "400m Run", "20 Cal Row".
+ * Read only when the name is a lift the app or the parser knows, or inside a circuit or an EMOM.
+ */
+function countName(text, book, anyName) {
+  const m = String(text).trim().match(/^(\d+(?:\s*-\s*\d+)?)\s*(?:x\s+)?(?:reps?\s+(?:of\s+)?)?([a-z][a-z'’ ()/.-]*?)\s*(?:(?:@|with|at)\s*(.+))?[.!]?$/i);
+  if (!m) return null;
+  let name = m[2].trim();
+  let entry;
+  const u = name.match(COUNT_UNIT);
+  if (u) {
+    name = name.slice(u[0].length).trim();
+    const unit = u[1].toLowerCase();
+    if (/^(s|secs?|seconds?|mins?|minutes?)$/.test(unit)) entry = { hold: seconds(num(m[1]), unit) };
+    else if (/^cal/.test(unit)) entry = { reps: `${m[1]} cal` };
+    else entry = { reps: distance(m[1], unit) };
+  } else entry = { reps: /-/.test(m[1]) ? m[1].replace(/\s+/g, '') : Number(m[1]) };
+  if (!name || !isRealName(name) || name.split(/\s+/).length > 5) return null;
+  if (isDayLabel(name) || /\b(?:weeks?|days?|program|plan|split|block|phase)\b/i.test(name)) return null;
+  if (!anyName) {
+    const r = resolveName(name, book);
+    if (!(r.known && r.sure)) return null;
+  }
+  if (m[3]) Object.assign(entry, readWeight(` ${m[3].toLowerCase()} `));
+  return { name, entry };
+}
+
 function readLines(lines, b, { title }) {
   let day = null;
   let weekCtx = null;
   let pending = '';
   let skipping = false;
+  let rounds = 0;
+  // "Smolov Jr - Bench": a lift in the title is the lift of lines that name none ("Monday: 6x6 @ 70%")
+  let titleLift = '';
+  if (title.text) {
+    for (const part of title.text.split(/\s+-\s+|:\s+/).reverse()) {
+      const r = resolveName(part.trim(), b.book);
+      if (r.known && r.sure && !isDayLabel(part.trim())) { titleLift = part.trim(); break; }
+    }
+  }
   const next = (i) => {
     for (let j = i + 1; j < lines.length; j++) if (lines[j].trim()) return stripMarks(lines[j]);
     return '';
@@ -719,10 +760,50 @@ function readLines(lines, b, { title }) {
 
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i];
-    if (!raw.trim()) continue;
+    if (!raw.trim()) { rounds = 0; continue; }
     let line = stripMarks(raw);
     if (!line) continue;
     if (i === title.line) continue;
+
+    // Spanish lift names and words on an exercise line: "Sentadilla 4x8 @ 80 kg", "Plancha 3x45 segundos"
+    const es = spanishWords(line);
+    if (es !== line && hasScheme(es)) line = es;
+    // "Finisher: 100 Kettlebell Swings", "Accessories: Curls 3x12"
+    const sec = line.match(/^(?:finishers?|accessor(?:y|ies)|assistance|conditioning|core(?:\s+work)?|metcon|supplementa(?:l|ry)|optional|extras?|bonus)\s*:\s*(.*\d.*)$/i);
+    if (sec) line = sec[1].trim();
+
+    // "3 rounds:", "4 Rounds For Time", "Circuit x 3": the lines under it are done that many times
+    const rd = line.match(/(\d+)\s*(?:x\s*)?(?:rounds?|circuits?)\b|\b(?:rounds?|circuits?)\s*(?:x|of)?\s*(\d+)\b/i);
+    if (rd) {
+      const others = line.replace(rd[0], ' ').toLowerCase().split(/[^a-z]+/).filter(Boolean)
+        .filter((w) => !['of', 'for', 'time', 'the', 'following', 'circuit', 'rounds', 'round', 'x', 'complete', 'do', 'perform', 'total', 'rest', 'between'].includes(w));
+      if (!others.length && !/\d+\s*(?:x|sets?)\s*\d/i.test(line.replace(rd[0], ' '))) {
+        rounds = Number(rd[1] || rd[2]);
+        continue;
+      }
+    }
+
+    // "EMOM 10 min: 3 Power Cleans @ 135", "E2MOM x 6: 2 Front Squats @ 225"
+    const emom = line.match(/^e(\d*)mom\s*(?:x\s*)?(\d+)\s*(min(?:ute)?s?|rounds?)?\s*[:\-]\s*(.+)$/i);
+    if (emom) {
+      const every = Number(emom[1] || 1);
+      const sets = emom[3] && /^min/i.test(emom[3]) ? Math.max(1, Math.floor(Number(emom[2]) / every)) : Number(emom[2]);
+      const cn = countName(emom[4], b.book, true);
+      if (cn) { b.add(cn.name, [{ ...cn.entry, sets }], { weeks: weekCtx, day }); continue; }
+      const { list } = segments(emom[4], b.book, pending);
+      for (const s of list) {
+        const { entries } = readScheme(s.text, { level: s.level });
+        if (entries.length) b.add(s.name, entries.map((e) => ({ ...e, sets })), { weeks: weekCtx, day });
+      }
+      continue;
+    }
+
+    // "10 Burpees", "15 Kettlebell Swings @ 24 kg", "400m Run": the count comes before the name
+    const cn = countName(line, b.book, rounds > 0);
+    if (cn) {
+      b.add(cn.name, [{ ...cn.entry, sets: rounds || 1 }], { weeks: weekCtx, day });
+      continue;
+    }
 
     // Weeks: "Week 1", "Weeks 1-4", "Week 1 - Day 2", "Week 2: Same as week 1", "Week 1: 65% x 5, 75% x 5"
     const wk = line.match(WEEK_LINE);
@@ -831,7 +912,7 @@ function readLines(lines, b, { title }) {
       pending = '';
       skipping = false;
       line = inline[2];
-    } else if (!hasScheme(line)) {
+    } else if (!hasScheme(line) && !TIMED.test(line)) {
       // Not an exercise line: a heading, a lift whose sets are on the next line, a section label, or prose.
       const nxt = next(i);
       const lift = resolveName(headingText(line), b.book);
@@ -870,12 +951,14 @@ function readLines(lines, b, { title }) {
     if (skipping) continue;
     if (/^(?:warm[\s-]*up|ramp)/i.test(line)) continue;
 
-    const { list } = segments(line, b.book, pending);
+    const { list } = segments(line, b.book, pending || titleLift);
     for (const s of list) {
       const nm = /^(?:bbb|boring but big|fsl|first set last|back[\s-]*offs?|backoff)$/i.test(s.name) && pending ? pending : s.name;
       if (!nm) continue;
-      const { entries, rest } = readScheme(s.text, { level: s.level });
+      let { entries, rest } = readScheme(s.text, { level: s.level });
       if (!entries.length) continue;
+      // inside "3 rounds:", a line with no sets of its own ("Plank 30s") is done each round
+      if (rounds && !/\d\s*(?:x|sets?|rounds?)\b|\bof\b/i.test(s.text)) entries = entries.map((e) => ({ ...e, sets: rounds }));
       b.add(nm, entries, { weeks: weekCtx, day, rest });
     }
   }
