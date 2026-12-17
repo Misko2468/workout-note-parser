@@ -428,7 +428,9 @@ function columnOf(h) {
   if (/^(?:weeks?|wk)$/.test(t)) return { kind: 'week' };
   if (/^(?:day|session|workout|day name|training day)$/.test(t)) return { kind: 'day' };
   if (/sets?\s*(?:x|×|\*)\s*reps?|^scheme$|^prescription$/.test(t)) return { kind: 'scheme' };
-  if (/^sets?$/.test(t)) return { kind: 'sets' };
+  if (/^set\s*(?:#|no\.?|number|order)$/.test(t)) return { kind: 'setNo' };
+  if (/^sets?$/.test(t)) return { kind: 'sets', one: t === 'set' };
+  if (/^units?$/.test(t)) return { kind: 'unit' };
   if (/^reps?$|^rep range$/.test(t)) return { kind: 'reps' };
   if (/^rest/.test(t)) return { kind: 'rest', unit: /min/.test(t) ? 'min' : 's' };
   if (/^(?:time|duration|hold|seconds)/.test(t)) return { kind: 'time' };
@@ -593,9 +595,19 @@ function makeId(seed) {
 // ----------------------------------------------------------------------------------------------------------
 
 function readTable(lines, table, b) {
-  const { start, kind, cols } = table;
+  const { start, kind } = table;
+  let { cols } = table;
   let week = null;
   let day = null;
+  // A "Set" column counting 1, 2, 3 down the rows of one exercise is the set's number: each row is one set.
+  const setJ = cols.findIndex((c) => c.kind === 'sets' && c.one);
+  const nameJ = cols.findIndex((c) => c.kind === 'name');
+  if (setJ >= 0 && nameJ >= 0) {
+    const rows = lines.slice(start + 1).filter((l) => l.trim()).map((l) => cellsOf(l, kind));
+    if (rows.some((r, k) => k > 0 && r[nameJ] && r[nameJ] === rows[k - 1][nameJ] && Number(r[setJ]) === Number(rows[k - 1][setJ]) + 1)) {
+      cols = cols.map((c, j) => (j === setJ ? { kind: 'setNo' } : c));
+    }
+  }
   for (let i = start + 1; i < lines.length; i++) {
     const line = lines[i];
     if (!line.trim()) continue;
@@ -610,11 +622,17 @@ function readTable(lines, table, b) {
     if (dayCell) day = /^\d+$/.test(dayCell.trim()) ? `Day ${dayCell.trim()}` : headingText(dayCell);
     const name = (get('name')[0] || '').trim();
     if (!name) continue;
+    // "DAY 1" or "Week 2" on a row of its own, with the other cells empty
+    if (cells.every((c, j) => j === cols.findIndex((x) => x.kind === 'name') || !c)) {
+      const wl = name.match(WEEK_LINE);
+      if (wl && !wl[3].trim()) { week = Number(wl[1]); continue; }
+      if (isDayLabel(headingText(name)) && !hasScheme(name)) { day = headingText(name); continue; }
+    }
     const { name: nm, level } = splitName(name);
     const written = nm || name;
 
     const weightCol = cols.find((c) => c.kind === 'weight');
-    const colUnit = weightCol?.unit || '';
+    const colUnit = unitWord(get('unit')[0]) || weightCol?.unit || '';
     const restCell = get('rest')[0];
     const rest = restCell ? readRest(restCell, cols.find((c) => c.kind === 'rest').unit) : null;
 
@@ -622,7 +640,7 @@ function readTable(lines, table, b) {
       let entries;
       if (schemeText && hasScheme(schemeText)) entries = readScheme(schemeText, { level }).entries;
       else {
-        const sets = Number((get('sets')[0] || '').match(/\d+/)?.[0] || 0) || 1;
+        const sets = get('setNo').length ? 1 : Number((get('sets')[0] || '').match(/\d+/)?.[0] || 0) || 1;
         const repsCell = (get('reps')[0] || '').trim().toLowerCase();
         let reps = '';
         if (/^(?:max|amrap|failure|to failure)/.test(repsCell)) reps = 'AMRAP';
@@ -1023,7 +1041,8 @@ export function readProgram(text, options = {}) {
   if (table) {
     readLines(lines.slice(0, table.start), b, { title });
     readTable(lines, table, b);
-    const after = lines.slice(table.start + 1).findIndex((l, j) => j > 0 && l.trim() && !cellsOf(l, table.kind).some((c, k) => k > 0 && c));
+    const labelRow = (l) => { const c = cellsOf(l, table.kind); return c.length > 1 && (isDayLabel(headingText(c[0])) || WEEK_LINE.test(c[0])); };
+    const after = lines.slice(table.start + 1).findIndex((l, j) => j > 0 && l.trim() && !cellsOf(l, table.kind).some((c, k) => k > 0 && c) && !labelRow(l));
     if (after > 0) readLines(lines.slice(table.start + 1 + after), b, { title: { line: -1 } });
   } else {
     readLines(lines, b, { title });
