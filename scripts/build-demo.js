@@ -35,7 +35,9 @@ const tests = [...main, ...holdout];
 const loadPrograms = (f, set) => JSON.parse(readFileSync(join(root, 'bench', f), 'utf8')).map((p) => ({ ...p, set }));
 const progMain = loadPrograms('programs.json', 'main');
 const progHoldout = loadPrograms('programs-holdout.json', 'holdout');
-const programs = [...progMain, ...progHoldout];
+const progR3 = loadPrograms('programs-round3.json', 'round3');
+const progR4 = loadPrograms('programs-round4.json', 'round4');
+const programs = [...progMain, ...progHoldout, ...progR3, ...progR4];
 const appNames = JSON.parse(readFileSync(join(root, 'bench', 'aurochs-exercises.json'), 'utf8'));
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
@@ -48,6 +50,8 @@ const page = template
   .replaceAll('{{PTOTAL}}', String(programs.length))
   .replaceAll('{{PMAIN}}', String(progMain.length))
   .replaceAll('{{PHOLDOUT}}', String(progHoldout.length))
+  .replaceAll('{{PR3}}', String(progR3.length))
+  .replaceAll('{{PR4}}', String(progR4.length))
   .replaceAll('{{MAIN}}', String(main.length))
   .replaceAll('{{HOLDOUT}}', String(holdout.length))
   .replaceAll('{{TOTAL}}', String(tests.length))

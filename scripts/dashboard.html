@@ -193,15 +193,20 @@
         <option value="all">All examples</option>
         <option value="main">First set ({{PMAIN}})</option>
         <option value="holdout">Fresh set ({{PHOLDOUT}})</option>
+        <option value="round3">Round 3, harder ({{PR3}})</option>
+        <option value="round4">Round 4, fresh ({{PR4}})</option>
         <option value="fail">Only the ones it gets wrong</option>
       </select>
       <input id="psearch" placeholder="Search programs" style="flex:1;min-width:120px">
     </div>
     <div id="plist"></div>
-    <details class="how"><summary>What the two sets are, and the first-try scores</summary>
+    <details class="how"><summary>What the sets are, and the first-try scores</summary>
       <p>The <b>first set</b> ({{PMAIN}} programs) was written before the importer existed. On its first try the importer got 28 of 39 fully right
       (94% of exercise lines). Each miss was fixed. The <b>fresh set</b> ({{PHOLDOUT}} programs) was written after that and never seen while building:
-      first try 10 of 20 fully right (61% of lines), then each miss was fixed. "Fully right" means the program name, every week, every day and every
+      first try 10 of 20 fully right (61% of lines), then each miss was fixed. <b>Round 3</b> ({{PR3}} programs) went after every other
+      way people write programs (circuits, EMOMs, cardio for time, cards with one field per line, W1D1 headings, Spanish, app exports with
+      one row per set): first try 13 of 40 (52% of lines), then each miss was fixed. <b>Round 4</b> ({{PR4}} programs) was written after
+      that as another unseen check: first try 21 of 25 (91% of lines), then fixed. "Fully right" means the program name, every week, every day and every
       exercise line (name, sets, reps, weight, unit, rest, hold time) match, in order.</p>
     </details>
   </section>
@@ -599,7 +604,7 @@ const APP_NAMES = /*APPNAMES*/;
       const status = r ? (r.exact ? '<span class="ok">✓ right</span>' : '<span class="bad">✗ wrong</span>') : '';
       const preview = p.text.split('\n').slice(0, 6).join('\n') + (p.text.split('\n').length > 6 ? '\n…' : '');
       return `<div class="test ${r ? (r.exact ? 'pass' : 'fail') : ''}" data-id="${esc(p.id)}"><pre>${esc(preview)}</pre>
-        <div class="meta"><span>${esc(p.id)}</span><span>${esc(p.kind)}</span><span>${p.set === 'holdout' ? 'fresh' : 'first set'}</span>${status}</div></div>`;
+        <div class="meta"><span>${esc(p.id)}</span><span>${esc(p.kind)}</span><span>${({ holdout: 'fresh', round3: 'round 3', round4: 'round 4' })[p.set] || 'first set'}</span>${status}</div></div>`;
     }).join('') : `<p class="muted">${f === 'fail' && !results.size ? 'Press "Run all example programs" first.' : 'No examples match.'}</p>`;
     markActive();
   }
