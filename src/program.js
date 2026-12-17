@@ -267,7 +267,7 @@ export const hasScheme = (s) => SCHEME.test(String(s));
 // ----------------------------------------------------------------------------------------------------------
 
 const WEEKDAY = '(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tues?|weds?|thu|thurs?|fri|sat|sun)';
-const DAY_LABEL = new RegExp(`^(?:day\\s*\\d+|day\\s+[a-z]|${WEEKDAY}|(?:workout|session|training\\s+day|routine|template)\\s*[a-z0-9]{1,2}|[a-z]|`
+const DAY_LABEL = new RegExp(`^(?:d[ií]a\\s*\\d+|day\\s*\\d+|day\\s+[a-z]|${WEEKDAY}|(?:workout|session|training\\s+day|routine|template)\\s*[a-z0-9]{1,2}|[a-z]|`
   + '(?:upper|lower|push|pull|legs?|full\\s*body|arms?|chest|back|shoulders?)(?:\\s+(?:body|day))?(?:\\s*[a-z0-9])?)$', 'i');
 /** "Day 1", "Monday", "Upper A", and the same with a note after: "Day 1 (Heavy)", "Day 1 - Squat/Bench". */
 function isDayLabel(s) {
@@ -293,6 +293,8 @@ function stripMarks(line) {
     .replace(/\*\*|__/g, '')
     .replace(/^\s*(?:[-*•·▪►>]\s*)+/, '')
     .replace(/^\s*\[[\sxX✓✔]?\]\s*/, '')
+    .replace(/^[\s\p{Extended_Pictographic}\p{So}\uFE0F\u200D]+/u, '')
+    .replace(/^(?:exercise|ex|movement)\s*#?\s*\d{1,2}\s*[:.)\-]\s*/i, '')
     .replace(/^\s*\d{1,2}[.)]\s+(?=\D)/, '')
     .replace(/^\s*[A-Za-z]\d{1,2}[.):]\s*/, '')
     .replace(/^\s*[A-Z][.)]\s+(?=[A-Za-z])/, '')
@@ -435,7 +437,7 @@ function columnOf(h) {
   if (/^rest/.test(t)) return { kind: 'rest', unit: /min/.test(t) ? 'min' : 's' };
   if (/^(?:time|duration|hold|seconds)/.test(t)) return { kind: 'time' };
   if (/weight|load|%|1rm|intensity|^kg|^lbs?\b/.test(t)) return { kind: 'weight', unit: unitWord((t.match(/\b(kgs?|lbs?|pounds|kilos?)\b/) || [])[1]) };
-  if (/exercise|movement|lift|^name$|^exercise name$/.test(t)) return { kind: 'name' };
+  if (/exercise|movement|\blifts?\b|^name$|^exercise name$/.test(t)) return { kind: 'name' };
   return { kind: 'other' };
 }
 
@@ -444,6 +446,8 @@ function findTable(lines) {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (!line.trim()) continue;
+    // a header row names its columns; "Deadlift 1x3, 3x5 @ 80%" is an exercise with commas in it
+    if (hasScheme(line)) continue;
     const kinds = [];
     if (line.includes('\t')) kinds.push('tab');
     if (/^\s*\|.*\|/.test(line)) kinds.push('pipe');
@@ -999,7 +1003,7 @@ function findTitle(lines, book, tableStart = -1) {
     if (WEEK_LINE.test(line) || (isDayLabel(h) && !/^[a-z]+\s+day$/i.test(h))) return { text: '', line: -1 };
     const inline = line.match(/^([^:]{1,30}?)\s*:\s*(.+)$/);
     if (inline && DAY_LABEL.test(inline[1].trim())) return { text: '', line: -1 };
-    if (/^(?:day\s*\d+|session\s*\d+|workout\s*[a-z0-9]\b)/i.test(line)) return { text: '', line: -1 };
+    if (/^(?:d[ií]a\s*\d+|day\s*\d+|session\s*\d+|workout\s*[a-z0-9]\b)/i.test(line)) return { text: '', line: -1 };
     if (/\bsets?\s*:\s*\d/i.test(line)) return { text: '', line: -1 };
     if (hasScheme(line)) {
       // "StrongLifts-style 5x5" over a blank line: a title that happens to hold numbers
