@@ -14,6 +14,7 @@
  *   - rest is in seconds, 120 when the page doesn't say
  */
 import { buildNameBook, resolveName, tidyName } from './programNames.js';
+import { spanishWords } from './spanish.js';
 
 const DEFAULT_REST = 120;
 const LEVEL_WORDS = ['guide', 'sport', 'trainer'];
@@ -659,6 +660,45 @@ function readTable(lines, table, b) {
   }
 }
 
+const NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11,
+  twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16 };
+const FIELD_LINE = /^(?:sets?|reps?|rest|weight|load|tempo|rpe|rir|time|duration|hold|notes?)\s*:/i;
+
+/**
+ * Lines written in shorthand, put the long way before reading:
+ *   "W1D1 - Squat"  -> "Week 1" + "Day 1 - Squat"
+ *   "Week One", "Wk 3" -> "Week 1", "Week 3"
+ *   a card with one field per line ("Incline Press" / "Sets: 4" / "Reps: 8-10" / "Rest: 90 sec") -> one line
+ */
+function tidyLines(lines) {
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    let line = lines[i];
+    const bare = line.replace(/^\s*#{1,6}\s+|\*\*|__/g, '').trim();
+    const wd = bare.match(/^(?:w|wk)\.?\s*(\d+)\s*[-/,.]?\s*(?:d|day)\s*(\d+)\b\s*[:\-]?\s*(.*)$/i);
+    if (wd) {
+      out.push(`Week ${wd[1]}`);
+      const rest = wd[3].trim();
+      out.push(rest ? `Day ${wd[2]}${hasScheme(rest) ? ':' : ' -'} ${rest}` : `Day ${wd[2]}`);
+      continue;
+    }
+    const ww = bare.match(/^(?:weeks?|wks?)\.?\s+([a-z]+)\b(.*)$/i);
+    if (ww && NUMBER_WORDS[ww[1].toLowerCase()]) line = `Week ${NUMBER_WORDS[ww[1].toLowerCase()]}${ww[2]}`;
+    else if (/^wks?\.?\s*\d/i.test(bare)) line = bare.replace(/^wks?\.?\s*/i, 'Week ');
+    // a card: a name line, then its fields one per line
+    const fields = [];
+    for (let j = i + 1; j < lines.length && FIELD_LINE.test(lines[j].trim()); j++) fields.push(lines[j].trim());
+    if (fields.length && fields.some((f) => /^(?:sets?|reps?)\s*:/i.test(f)) && line.trim() && !FIELD_LINE.test(line.trim())) {
+      out.push(`${line.trim()} | ${fields.join(' | ')}`);
+      for (let k = 0; k < fields.length; k++) out.push('');
+      i += fields.length;
+      continue;
+    }
+    out.push(line);
+  }
+  return out;
+}
+
 const WEEK_LINE = /^weeks?\s*(\d+)(?:\s*(?:-|to|through|thru|&|and)\s*(\d+))?\b\s*(.*)$/i;
 
 function readLines(lines, b, { title }) {
@@ -853,6 +893,7 @@ function findTitle(lines, book, tableStart = -1) {
     const inline = line.match(/^([^:]{1,30}?)\s*:\s*(.+)$/);
     if (inline && DAY_LABEL.test(inline[1].trim())) return { text: '', line: -1 };
     if (/^(?:day\s*\d+|session\s*\d+|workout\s*[a-z0-9]\b)/i.test(line)) return { text: '', line: -1 };
+    if (/\bsets?\s*:\s*\d/i.test(line)) return { text: '', line: -1 };
     if (hasScheme(line)) {
       // "StrongLifts-style 5x5" over a blank line: a title that happens to hold numbers
       const { name } = splitName(line);
@@ -885,7 +926,7 @@ function restoreDashes(name, original) {
  */
 export function readProgram(text, options = {}) {
   const clean = normalise(text);
-  const lines = clean.split('\n');
+  const lines = tidyLines(clean.split('\n'));
   const book = options.book || buildNameBook(options.exercises);
   const b = new Builder(book, pageUnit(clean) || unitWord(options.unit));
   const table = findTable(lines);
