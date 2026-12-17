@@ -123,4 +123,18 @@ test('every test program and every fresh program is read fully right', () => {
   const run = (...args) => execFileSync(process.execPath, [fileURLToPath(new URL('../bench/programs.js', import.meta.url)), '--strict', ...args], { encoding: 'utf8' });
   assert.match(run(), /39\/39 programs fully right/);
   assert.match(run('--holdout'), /20\/20 programs fully right/);
+  assert.match(run('--file', 'programs-round3.json'), /40\/40 programs fully right/);
+  assert.match(run('--file', 'programs-round4.json'), /25\/25 programs fully right/);
+});
+
+test('a line with commas and the word "lift" in it is an exercise, not a spreadsheet header', () => {
+  const p = importProgram('Deadlift 1x3 @ RPE 8, 3x5 @ 80%\nBarbell Row 4x8');
+  const ex = p.weeks[0].days[0].routine.exercises.map((e) => [e.name, e.sets, e.reps, e.weight]);
+  assert.deepEqual(ex, [['Deadlift', 1, 3, ''], ['Deadlift', 3, 5, '80%'], ['Barbell Row', 4, 8, '']]);
+});
+
+test('circuits and EMOMs: the count of rounds is the sets', () => {
+  const p = importProgram('3 rounds:\n10 Burpees\n15 Kettlebell Swings\n\nEMOM 10 min: 3 Power Cleans @ 135');
+  const ex = p.weeks[0].days[0].routine.exercises.map((e) => [e.sets, e.reps]);
+  assert.deepEqual(ex, [[3, 10], [3, 15], [10, 3]]);
 });
