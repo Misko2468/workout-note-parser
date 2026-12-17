@@ -129,11 +129,16 @@ export function readScheme(text, { level = '' } = {}) {
     t = t.replace(restHit[0], ' ');
   }
 
+  // "3-4 sets, 6-10 reps" and "12 reps x 3 sets": sets first, the lower number of a range of sets
+  t = t.replace(/(\d+)\s*(?:-|to)\s*\d+\s*(sets?|rounds?)\b/g, '$1 $2')
+    .replace(/(\d+(?:\s*(?:-|to)\s*\d+)?)\s*reps?\s*(?:x|of|,)?\s*(\d+)\s*(?:sets?|rounds?)\b/g, '$2 sets of $1 reps')
+    .replace(/(\d+)\s*(?:sets?|rounds?)\s*[,:]?\s*(?:of\s+)?(\d+(?:\s*(?:-|to)\s*\d+)?\s*\+?)\s*reps?\b/g, '$1 sets of $2 reps');
+
   t = t.replace(/@?\s*\brpe\s*[:]?\s*\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?/g, ' ')
     .replace(/\b\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?\s*rir\b/g, ' ')
     .replace(/\brir\s*\d+/g, ' ')
     .replace(/\btempo\s*[:]?\s*[\dx]+(?:\s*-\s*[\dx]+)*/g, ' ')
-    .replace(/\bof\s+(?:your\s+|the\s+)?(?:\d+\s*rm|e?1rm|tm|training\s+max|top\s+set|max|[a-z']+'s\s+(?:weight|load))\b/g, ' ')
+    .replace(/\bof\s+(?:your\s+|the\s+)?(?:\d+\s*rm|e?1rm|tm|training\s+max|top\s+set|max(?!\s*reps?\b)|[a-z']+'s\s+(?:weight|load))\b/g, ' ')
     .replace(/\b\d+\s*rm\b/g, ' ');
 
   const one = (sets, reps, extra = {}) => ({ sets, reps, ...extra });
@@ -150,6 +155,22 @@ export function readScheme(text, { level = '' } = {}) {
     if (reps.length === weights.length) {
       const unit = unitWord(pyr[3]);
       return { entries: reps.map((r, i) => one(1, r, { weight: weights[i], ...(unit ? { unit } : {}) })), rest };
+    }
+  }
+
+  // Sets of different reps written with slashes: "5/3/1+ @ 75/85/95%", "5/3/1 @ 225/255/285"
+  const slash = t.match(/(\d+\+?(?:\s*\/\s*\d+\+?)+)\s*(?:reps?)?\s*(?:@|at)\s*(\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)+)\s*(%|kgs?|lbs?)?/);
+  if (slash) {
+    const reps = slash[1].split('/').map((x) => x.trim());
+    const loads = slash[2].split('/').map((x) => x.trim());
+    if (reps.length === loads.length) {
+      const unit = slash[3] && slash[3] !== '%' ? unitWord(slash[3]) : '';
+      return {
+        entries: reps.map((r, i) => one(1, /\+$/.test(r) ? r : Number(r), {
+          weight: slash[3] === '%' ? `${loads[i]}%` : cleanNum(num(loads[i])), ...(unit ? { unit } : {}),
+        })),
+        rest,
+      };
     }
   }
 
@@ -223,9 +244,9 @@ export function readScheme(text, { level = '' } = {}) {
   if ((m = t.match(/(\d+)\s*reps?\b/))) {
     return { entries: [withWeight(one(1, Number(m[1])), t.slice(m.index + m[0].length))], rest };
   }
-  // A hold on its own: "60s"
-  if ((m = t.match(/(\d+)\s*(s|secs?|seconds?)\b/))) {
-    return { entries: [withWeight(one(1, undefined, { hold: Number(m[1]) }), t.slice(m.index + m[0].length))], rest };
+  // A hold or a time on its own: "60s", "20 min"
+  if ((m = t.match(/(\d+(?:\.\d+)?)\s*(s|secs?|seconds?|mins?|minutes?)\b/))) {
+    return { entries: [withWeight(one(1, undefined, { hold: seconds(num(m[1]), m[2]) }), t.slice(m.index + m[0].length))], rest };
   }
   return { entries: [], rest };
 }
@@ -268,6 +289,7 @@ function stripMarks(line) {
     .replace(/^\s*#{1,6}\s+/, '')
     .replace(/\*\*|__/g, '')
     .replace(/^\s*(?:[-*•·▪►>]\s*)+/, '')
+    .replace(/^\s*\[[\sxX✓✔]?\]\s*/, '')
     .replace(/^\s*\d{1,2}[.)]\s+(?=\D)/, '')
     .replace(/^\s*[A-Za-z]\d{1,2}[.):]\s*/, '')
     .replace(/^\s*[A-Z][.)]\s+(?=[A-Za-z])/, '')
@@ -312,7 +334,7 @@ const isRealName = (name) => name.toLowerCase().split(/[^a-z']+/).some((w) => w 
 function segments(line, book, lineName = '') {
   // A decimal comma ("92,5") is part of the number, not a break between exercises.
   line = line.replace(/(\d{2,}),(\d{1,2})(?![\d,x%])/gi, '$1.$2');
-  const pieces = line.split(/\s*;\s*|\s+\/\s+|\s+\|\s+|,\s*/).filter((p) => p.trim());
+  const pieces = line.split(/\s*;\s*|\s+\/\s+|\s+\|\s+|,\s*|\s+(?:super[\s-]*set(?:ted)?|paired|alternat(?:e|ed|ing))\s+with\s+/i).filter((p) => p.trim());
   const out = [];
   let lastName = lineName;
   for (const raw of pieces) {
@@ -325,7 +347,10 @@ function segments(line, book, lineName = '') {
       continue;
     }
     const startsThen = /^then\b/i.test(piece);
-    const { name, scheme, level } = splitName(piece);
+    const split = splitName(piece);
+    const { scheme, level } = split;
+    // "Lat pulldowns OR pullups": the first choice
+    const name = split.name.split(/\s+or\s+/i)[0].trim();
     if (name && isRealName(name) && (hasScheme(scheme) || level || /\d/.test(scheme))) {
       out.push({ name, text: scheme, level });
       lastName = name;
@@ -347,6 +372,12 @@ function segments(line, book, lineName = '') {
       }
       if (startsThen || (!out.length && hasScheme(scheme)) || (level && !out.length)) {
         out.push({ name: level && !lastName ? 'Gripper' : lastName, text: scheme || piece, level });
+        continue;
+      }
+      // "Bench press 4x5, 1x5+": a second group of sets of the same lift
+      const SETS_X = /^\s*(\d{1,2})\s*x\s*\d+(?:\s*-\s*\d+)?\+?(?![\d.%])(?!\s*%)/i;
+      if (out.length && SETS_X.test(scheme) && SETS_X.test(out[out.length - 1].text)) {
+        out.push({ name: lastName, text: scheme, level });
         continue;
       }
       if (out.length) {
