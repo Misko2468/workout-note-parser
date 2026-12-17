@@ -972,6 +972,12 @@ function findTitle(lines, book, tableStart = -1) {
     const line = stripMarks(lines[i]);
     const h = headingText(line);
     // "Day 1" or "Monday" opens the program with no title; "Arm Day" or "Leg Day" is the program's name.
+    // "Full Body A" or "Arms" over a list with no other day in it is the workout's name, not a day of it.
+    if (isDayLabel(h) && /^(?:upper|lower|push|pull|legs?|full\s*body|arms?|chest|back|shoulders?)\b/i.test(h) && !hasScheme(line)
+      && !lines.slice(i + 1).some((l) => { const x = stripMarks(l); return x && !hasScheme(x) && (isDayLabel(headingText(x)) || WEEK_LINE.test(x)); })
+      && !lines.slice(i + 1).some((l) => { const x = stripMarks(l).match(/^([^:]{1,30}?)\s*:\s*(.+)$/); return x && isDayLabel(x[1].trim()); })) {
+      return { text: h, line: i };
+    }
     if (WEEK_LINE.test(line) || (isDayLabel(h) && !/^[a-z]+\s+day$/i.test(h))) return { text: '', line: -1 };
     const inline = line.match(/^([^:]{1,30}?)\s*:\s*(.+)$/);
     if (inline && DAY_LABEL.test(inline[1].trim())) return { text: '', line: -1 };
