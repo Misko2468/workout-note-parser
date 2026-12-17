@@ -380,6 +380,12 @@ What it reads:
 - Tables copied from a spreadsheet or website (tabs, `|` or CSV), including a column per week, merged day cells and
   a weight column with a unit in its header
 - `Weeks 1-4`, `same as week 1`, `repeat for 6 weeks`, rest lines, warm-up lines (skipped), prose around the program
+- Circuits and conditioning: `3 rounds:` then `10 Burpees`, `EMOM 10 min: 3 Power Cleans @ 135`, `E2MOM x 6`,
+  `Treadmill Run 20 min`, `400m Run`, `Finisher: 100 Kettlebell Swings`
+- Other shorthand: `3-4 sets, 6-10 reps`, `12 reps x 3 sets`, `5/3/1+ @ 75/85/95%`, `4x5, 1x5+`, `W1D1 - Squat`,
+  `Week One`, `Wk 3`, `Mon 1/6`, `A superset with B`, `X OR Y`, cards with one field per line, check boxes and
+  emoji bullets, Spanish programs (`Sentadilla 5 series de 5 con 100 kilos`)
+- App exports with one row per set (a `Set` column counting 1, 2, 3) and a `Unit` column
 - Misspelled lift names, which are read and then asked about: `Which lift is "Sqaut"?` with the 3 closest lifts
 
 How accurate it is. The test programs were written first, with hand-written answers, before any of the importer:
@@ -388,11 +394,15 @@ How accurate it is. The test programs were written first, with hand-written answ
 |---|---|---|
 | First set, 39 programs | 28 of 39 fully right (94% of exercise lines) | 39 of 39 |
 | Fresh set, 20 programs it was never built on | 10 of 20 fully right (61% of lines) | 20 of 20 |
+| Round 3, 40 harder programs in every other style | 13 of 40 fully right (52% of lines) | 40 of 40 |
+| Round 4, 25 fresh programs written after round 3 was fixed | 21 of 25 fully right (91% of lines) | 25 of 25 |
 
 "Fully right" means the program name, every week, every day and every exercise line (name, sets, reps, weight,
 unit, rest, hold) match, in order. Each miss on the fresh set was a kind of program the first set didn't have
 (nSuns-style percent lists, "mon - squat" days, website labels like `Sets: 3, Reps: 8-10`), and each one was fixed
-as its own change.
+as its own change. Rounds 3 and 4 went the same way. Two of the round 3 answers were themselves wrong by the
+importer's own rules (the app calls it `Tyre Flip`, and a lift the app doesn't have keeps the page's spelling), so
+those two answers were corrected in the open, in the same change as the fix they came with.
 
 ```js
 import { readProgram } from './workout-note-parser/src/index.js';
@@ -519,6 +529,7 @@ node bench/suggest.js          # score "did you mean" on badly typed names
 node bench/sweep.js            # the big misspelling sweep (add --misses to list what it gets wrong)
 node bench/programs.js         # score the program importer on the first 39 programs (add --show for misses)
 node bench/programs.js --holdout  # score it on the 20 fresh programs
+node bench/programs.js --file programs-round3.json   # round 3 (40 programs); programs-round4.json for round 4
 node scripts/build-demo.js     # rebuild the test dashboard after changing src/ or bench/
 ```
 
@@ -540,7 +551,7 @@ node scripts/build-demo.js     # rebuild the test dashboard after changing src/ 
   to ask about.
 - The program importer reads text: pasted programs, `.txt` and `.csv` files, and tables copied from a spreadsheet.
   Photos and PDFs of a program need the picture read first (OCR or an AI model), so they aren't covered.
-- A program written in a way none of the 59 test programs use may come back with a day or week split wrong. The
+- A program written in a way none of the 124 test programs use may come back with a day or week split wrong. The
   dashboard's Program import tab shows exactly what it read before anything is saved.
 
 ## License
