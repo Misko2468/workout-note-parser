@@ -394,7 +394,7 @@
       {
        "day": "Day 1",
        "ex": [
-        "Tire Flip | 4 | 6 | ",
+        "Tyre Flip | 4 | 6 | ",
         "Atlas Stone to Shoulder | 5 | 3 | 120 | kg",
         "Keg Carry | 3 | 30 m | 90 | kg",
         "Sled Push | 4 | 20 m | "
@@ -558,7 +558,7 @@
       {
        "day": "Day 1",
        "ex": [
-        "Power Clean | 10 | 3 | 135",
+        "Power Cleans | 10 | 3 | 135",
         "Barbell Front Squat | 6 | 2 | 225",
         "Kettlebell Swing (Two-Hand) | 1 | 100 | "
        ]

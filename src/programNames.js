@@ -118,6 +118,9 @@ const WRITTEN_AS = [
   [/^seated\s+(dumbbell|db)\s+(shoulder\s+)?press$/i, ['Dumbbell Shoulder Press']],
   [/^(paused?|pause)\s+squats?$/i, ['Pause Squat']],
   [/^log\s+(?:clean\s*(?:&|and|\+)\s*)?press(?:es)?$/i, ['Log Press']],
+  [/^(?:bodyweight\s+|bw\s+)?(?:forward\s+|reverse\s+|alternating\s+)?lunges?$/i, ['Lunges (Forward/Reverse)']],
+  [/^cable\s+(?:bicep\s+|biceps\s+)?curls?$/i, ['Cable Bicep Curl']],
+  [/^(?:cable\s+)?(?:triceps?\s+)?rope\s+(?:triceps?\s+)?push[\s-]*downs?$/i, ['Cable Triceps Pushdown (Rope)']],
 ];
 
 // Words that only say the usual way of doing a lift, so they never pick a different exercise.
@@ -138,7 +141,7 @@ function sameKit(word, lift) {
 const SAME_MOVEMENT = new Set(['competition', 'comp', 'heavy', 'light', 'speed', 'barbell', 'standard', 'regular',
   'strict', 'conventional', 'flat', 'standing', 'weighted', 'main', 'lift', 'top', 'set', 'back', 'off', 'backoff',
   'work', 'working', 'volume', 'intensity', 'bodyweight', 'bw', 'max', 'technique', 'tempo', 'touch', 'go', 'and',
-  'with', 'the', 'a', 'on', 'of', 'for', 'bar']);
+  'with', 'the', 'a', 'on', 'of', 'for', 'bar', 'negative', 'eccentric']);
 
 // Short forms and spellings that mean the same word, so names compare as the same.
 const SAME_WORD = { db: 'dumbbell', dbs: 'dumbbell', dumbell: 'dumbbell', bb: 'barbell', kb: 'kettlebell',
@@ -186,7 +189,10 @@ export function buildNameBook(appNames = null) {
 }
 
 // When several names share the same core ("Dumbbell Fly (Flat)", "(Incline)", "(Decline)"), the plain one.
-const PLAIN_KIND = /\((flat|standard|conventional|bent-over|two-hand)\)/i;
+const PLAIN_KIND = /\((flat|standard|conventional|bent-over|two-hand|horizontal)\)/i;
+
+// Kit that makes a different exercise: "Straight Arm Pulldown" is done on a cable, not the list's "Band Straight-Arm Pulldown".
+const OTHER_KIT = new Set(['band', 'banded', 'kettlebell', 'smith', 'assisted', 'ring', 'landmine', 'trx', 'suspension', 'resistance']);
 
 function appNameFor(lift, book) {
   const want = LIFT_NAMES[lift];
@@ -211,8 +217,13 @@ function holdsAll(written, book) {
   if (!book.list) return null;
   const ws = nameWords(written).filter((w) => !['the', 'a', 'of', 'with'].includes(w));
   if (!ws.length || (ws.length === 1 && ws[0].length < 6)) return null;
-  const hits = book.entries.filter((e) => ws.every((w) => e.set.has(w)));
-  if (hits.length === 1) return hits[0].name;
+  const asked = new Set(ws);
+  const all = book.entries.filter((e) => ws.every((w) => e.set.has(w)));
+  const hits = all.filter((e) => !e.words.some((w) => OTHER_KIT.has(w) && !asked.has(w)));
+  if (all.length === 1 && hits.length === 1) return hits[0].name;
+  // "Floor Press": with no kit named, a barbell lift (the way "Bench Press" is the barbell one)
+  const barbell = hits.filter((h) => { const extra = nameWords(core(h.name)).filter((w) => !asked.has(w)); return extra.length === 1 && extra[0] === 'barbell'; });
+  if (barbell.length === 1 && hits.length === 1) return barbell[0].name;
   const plain = hits.filter((h) => PLAIN_KIND.test(h.name));
   if (hits.length > 1 && plain.length === 1 && hits.every((h) => core(h.name) === core(plain[0].name))) return plain[0].name;
   return null;
