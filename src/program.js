@@ -119,14 +119,16 @@ const REPS_UNIT = '(s|secs?|seconds?|ft|feet|foot|m|meters?|metres?|yds?|yards?|
  * Returns entries (one per line of the app's program; a pyramid gives one entry per set) and a rest time.
  */
 export function readScheme(text, { level = '' } = {}) {
+  // Brackets hold notes ("(belt)", "(focus on depth)"), but a rest or an added weight in them counts:
+  // "(rest 3 min)", "(+10 lb)", "(bodyweight)"
   let t = ` ${String(text).toLowerCase()} `
-    .replace(/\([^)]*\)/g, ' ')
+    .replace(/\(([^)]*)\)/g, (all, inner) => (/\brest\b|\+\s*\d|\b(?:bw|bodyweight|body\s*weight)\b/.test(inner) ? ` , ${inner} ` : ' '))
     .replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2')
     .replace(/(\d)\s*\*\s*(\d)/g, '$1x$2');
 
   let rest = null;
   const restA = t.match(/(?:\brest(?:ing)?\s*[:=-]?|\br\s*:)\s*(\d+(?:\.\d+)?)(?:\s*-\s*\d+(?:\.\d+)?)?\s*(s|secs?|seconds?|m|mins?|minutes?|')?/);
-  const restB = t.match(/(\d+(?:\.\d+)?)(?:\s*-\s*\d+(?:\.\d+)?)?\s*(s|secs?|seconds?|mins?|minutes?)\s+rest\b/);
+  const restB = t.match(/(\d+(?:\.\d+)?)(?:\s*-\s*\d+(?:\.\d+)?)?\s*(s|secs?|seconds?|mins?|minutes?|'|")\s*rest\b/);
   // "20s on, 40s off": work 20 seconds, rest 40
   const restC = t.match(/(\d+(?:\.\d+)?)\s*(s|secs?|seconds?|mins?|minutes?)?\s+off\b/);
   const restHit = restA || restB || (/\bon\b/.test(t) ? restC : null);
