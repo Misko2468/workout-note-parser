@@ -39,7 +39,8 @@ const progR3 = loadPrograms('programs-round3.json', 'round3');
 const progR4 = loadPrograms('programs-round4.json', 'round4');
 const progR5 = loadPrograms('programs-round5.json', 'round5');
 const progR6 = loadPrograms('programs-round6.json', 'round6');
-const programs = [...progMain, ...progHoldout, ...progR3, ...progR4, ...progR5, ...progR6];
+const progSweep = loadPrograms('programs-sweep-sample.json', 'sweep');
+const programs = [...progMain, ...progHoldout, ...progR3, ...progR4, ...progR5, ...progR6, ...progSweep];
 const appNames = JSON.parse(readFileSync(join(root, 'bench', 'aurochs-exercises.json'), 'utf8'));
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
@@ -56,6 +57,7 @@ const page = template
   .replaceAll('{{PR4}}', String(progR4.length))
   .replaceAll('{{PR5}}', String(progR5.length))
   .replaceAll('{{PR6}}', String(progR6.length))
+  .replaceAll('{{PSWEEP}}', String(progSweep.length))
   .replaceAll('{{MAIN}}', String(main.length))
   .replaceAll('{{HOLDOUT}}', String(holdout.length))
   .replaceAll('{{TOTAL}}', String(tests.length))
