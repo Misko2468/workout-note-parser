@@ -100,6 +100,9 @@ function readWeight(t) {
   if (/\b(?:bw|bodyweight|body\s*weight)\b/.test(t) && !/\+\s*\d/.test(t)) return { weight: 'Bodyweight' };
   const pct = t.match(/(\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?)\s*%/);
   if (pct) return { weight: `${pct[1].replace(/\s+/g, '')}%` };
+  // "315#": pounds
+  const hashLb = t.match(/(\d+(?:\.\d+)?)\s*#(?![\d.])/);
+  if (hashLb) return { weight: cleanNum(num(hashLb[1])), unit: 'lbs' };
   const withUnit = t.match(new RegExp(`\\+?\\s*(\\d+(?:\\.\\d+)?)\\s*${UNIT}(?![a-z])`));
   if (withUnit) return { weight: cleanNum(num(withUnit[1])), unit: unitWord(withUnit[2]) };
   const at = t.match(/@\s*\+?\s*(\d+(?:\.\d+)?)/);
@@ -130,12 +133,18 @@ export function readScheme(text, { level = '' } = {}) {
     t = t.replace(restHit[0], ' ');
   }
 
-  // "3-4 sets, 6-10 reps" and "12 reps x 3 sets": sets first, the lower number of a range of sets
+  // "3 by 10" is "3x10"
+  t = t.replace(/(\d)\s+by\s+(\d)/g, '$1x$2');
+  // "3 - 4 x 6" (from "3–4 × 6"): a range of sets, the lower number
+  t = t.replace(/^(\s*)(\d+)\s*(?:-|to)\s*(\d+)\s*x\s*(?=\d)/, (all, sp, a, z) => (Number(z) > Number(a) && Number(z) - Number(a) <= 3 ? `${sp}${a}x` : all));
+  // "3-4 sets, 6-10 reps", "12 reps x 3 sets", "12 reps for 4 sets": sets first, the lower number of a range of sets
   t = t.replace(/(\d+)\s*(?:-|to)\s*\d+\s*(sets?|rounds?)\b/g, '$1 $2')
-    .replace(/(\d+(?:\s*(?:-|to)\s*\d+)?)\s*reps?\s*(?:x|of|,)?\s*(\d+)\s*(?:sets?|rounds?)\b/g, '$2 sets of $1 reps')
+    .replace(/(\d+(?:\s*(?:-|to)\s*\d+)?)\s*reps?\s*(?:x|of|,|for)?\s*(\d+)\s*(?:sets?|rounds?)\b/g, '$2 sets of $1 reps')
     .replace(/(\d+)\s*(?:sets?|rounds?)\s*[,:]?\s*(?:of\s+)?(\d+(?:\s*(?:-|to)\s*\d+)?\s*\+?)\s*reps?\b/g, '$1 sets of $2 reps');
 
   t = t.replace(/@?\s*\brpe\s*[:]?\s*\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?/g, ' ')
+    // "@8", "@9.5" written right after the sets: an RPE, not 8 lb
+    .replace(/@(?:[6-9](?:\.5)?|10)(?![\d.%#])(?!\s*(?:kgs?|lbs?|kilos?|pounds?)\b)/g, ' ')
     .replace(/\b\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?\s*rir\b/g, ' ')
     .replace(/\brir\s*\d+/g, ' ')
     .replace(/\btempo\s*[:]?\s*[\dx]+(?:\s*-\s*[\dx]+)*/g, ' ')
@@ -202,9 +211,22 @@ export function readScheme(text, { level = '' } = {}) {
 
   let m;
   // Holds written as minutes:seconds: "3 x 0:45", "3 x 1:00"
-  if ((m = t.match(/(\d+)\s*(?:sets?\s*)?(?:x|of)\s*(\d+):(\d{2})\b/))) {
+  if ((m = t.match(/(\d+)\s*(?:sets?\s*)?(?:x|of)\s*(\d*):(\d{2})\b/))) {
     const after = t.slice(m.index + m[0].length);
-    return { entries: [withWeight(one(Number(m[1]), undefined, { hold: Number(m[2]) * 60 + Number(m[3]) }), after)], rest };
+    return { entries: [withWeight(one(Number(m[1]), undefined, { hold: Number(m[2] || 0) * 60 + Number(m[3]) }), after)], rest };
+  }
+  // Weight x reps x sets: "225x5x3", "185 X 8 X 3" (and sets x reps x weight: "3x5x225")
+  if ((m = t.match(/(?:^|\s|@)(\d+(?:\.\d+)?)\s*(kgs?|lbs?|#)?\s*x\s*(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*(kgs?|lbs?|#)?(?![\d.:])/))) {
+    const a = num(m[1]);
+    const z = num(m[4]);
+    const unitA = m[2] ? unitWord(m[2]) : '';
+    const unitZ = m[5] ? unitWord(m[5]) : '';
+    if ((a >= 20 || unitA) && z <= 10 && a > z && Number.isInteger(z)) {
+      return { entries: [{ sets: z, reps: Number(m[3]), weight: cleanNum(a), ...(unitA ? { unit: unitA } : {}) }], rest };
+    }
+    if ((z >= 20 || unitZ) && a <= 10 && z > a && Number.isInteger(a)) {
+      return { entries: [{ sets: a, reps: Number(m[3]), weight: cleanNum(z), ...(unitZ ? { unit: unitZ } : {}) }], rest };
+    }
   }
   // "3 x bodyweight max", "3 x max", "3 x to failure", "3xAMRAP"
   if ((m = t.match(/(\d+)\s*(?:sets?\s*)?(?:x|of)?\s*((?:bw|bodyweight|body\s*weight)\s+)?(?:amrap|max(?:\s*reps)?|to\s+failure|failure)\b/))) {
@@ -214,7 +236,7 @@ export function readScheme(text, { level = '' } = {}) {
     return { entries: [withWeight(entry, after)], rest };
   }
   // The usual: "3x5", "4 x 6-8", "3 sets of 10", "3 sets x 12 reps", "4 runs x 50 ft", "3x30s", "5x5+"
-  const main = new RegExp(`(\\d+)\\s*(?:sets?|runs?|rounds?|trips?|x)?\\s*(?:x|of)\\s*(\\d+(?:\\.\\d+)?)(?:\\s*(?:-|to)\\s*(\\d+))?\\s*(\\+)?\\s*${REPS_UNIT}?(?![a-z])`);
+  const main = new RegExp(`(\\d+)\\s*(?:sets?|runs?|rounds?|trips?|x)?\\s*(?:x|of)\\s*(\\d+(?:\\.\\d+)?)(?:\\s*(?:-|to)\\s*(\\d+))?(\\+(?!\\s*\\d))?\\s*${REPS_UNIT}?(?![a-z])`);
   // "4 x 8 - 85 lb": a dash with spaces before a much bigger number is a separator, not a rep range ("8 - 12").
   const spaced = t.match(/(\d+)\s*(?:x|of)\s*(\d+)\s+(?:-|to)\s+(\d+)/);
   if (spaced && (Number(spaced[3]) > 2.5 * Number(spaced[2]) || Number(spaced[3]) > 60)) {
@@ -241,6 +263,10 @@ export function readScheme(text, { level = '' } = {}) {
   if ((m = t.match(/(\d+)\s*(?:trips?|runs?|rounds?|sets?)\b/))) {
     return { entries: [withWeight(one(Number(m[1]), ''), t.slice(m.index + m[0].length))], rest };
   }
+  // "x 12" with no sets: one set of 12 (a round or a superset gives the sets)
+  if ((m = t.match(/^\s*x\s*(\d+)\b/))) {
+    return { entries: [withWeight(one(1, Number(m[1])), t.slice(m.index + m[0].length))], rest };
+  }
   // "8 reps" on its own: one set
   if ((m = t.match(/(\d+)\s*reps?\b/))) {
     return { entries: [withWeight(one(1, Number(m[1])), t.slice(m.index + m[0].length))], rest };
@@ -258,7 +284,9 @@ const SCHEME = new RegExp([
   '\\b\\d+\\s*[x*]\\s*(?:\\d|amrap|max|to\\s+failure|failure|bw|bodyweight|body\\s*weight)',
   '\\b\\d+\\s+(?:sets?|runs?|rounds?|trips?|singles?|attempts?|reps?)\\b',
   '\\b\\d+\\s*sets?\\s*(?:of|x)',
-  '\\b\\d+\\s*x\\s*\\d+:\\d\\d',
+  '\\b\\d+\\s*x\\s*\\d*:\\d\\d',
+  '(?:^|\\s)x\\s*\\d+\\b',
+  '\\b\\d+\\s+by\\s+\\d+\\b',
 ].join('|'), 'i');
 export const hasScheme = (s) => SCHEME.test(String(s));
 
