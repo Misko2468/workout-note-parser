@@ -246,6 +246,9 @@ function makeProgram() {
     return out;
   });
 
+  // A program with one day either heads it every week or never. One day under no title: "Upper 1" on the first
+  // line would be the workout's name, so it gets no heading.
+  const oneDayHeading = chance(0.4) && (title || nWeeks > 1 || dayStyle !== 'F N');
   const text = [];
   const expect = [];
   if (title) { text.push(pick([title, title, `${title}`, `# ${title}`])); if (blank) text.push(''); }
@@ -255,9 +258,8 @@ function makeProgram() {
         'Wk N': `Wk ${w}`, 'Week N of T': `Week ${w} of ${nWeeks}` })[weekStyle]);
     }
     for (let d = 0; d < nDays; d++) {
-      // one day under no title: "Upper 1" on the first line would be the workout's name, so it gets no heading
-      if (nDays > 1 || (chance(0.4) && (title || nWeeks > 1 || dayStyle !== 'F N'))) text.push(dayNames[d].heading);
-      const dayName = nDays > 1 || text[text.length - 1] === dayNames[d].heading ? dayNames[d].name : 'Day 1';
+      if (nDays > 1 || oneDayHeading) text.push(dayNames[d].heading);
+      const dayName = nDays > 1 || oneDayHeading ? dayNames[d].name : 'Day 1';
       dayLifts[d].forEach((lift, k) => {
         const { text: line, answer: a } = exerciseLine(lift, { rest });
         const lead = ({ num: `${k + 1}. `, paren: `${k + 1}) `, letter: `${'ABCDEFG'[k]}. `, box: '[ ] ' })[prefix] ?? prefix;
@@ -307,7 +309,7 @@ function makeTable() {
 // ---------------------------------------------------------------------------------------------------------
 function readLinesOf(program) {
   const out = [];
-  for (const w of program.weeks || []) for (const d of w.days || []) for (const e of d.routine?.exercises || []) out.push(`W${w.weekNumber} | ${d.dayName} | ${answer(e)}`);
+  for (const w of program.weeks || []) for (const d of w.days || []) for (const e of d.routine?.exercises || []) out.push(`W${w.weekNumber} | ${d.dayName} | ${answer({ ...e, hold: e.durationSeconds })}`);
   return out;
 }
 
