@@ -337,7 +337,7 @@ function stripMarks(line) {
     .replace(/^\s*\d{1,2}[.)]\s+(?=\D)/, '')
     .replace(/^\s*[A-Za-z]\d{1,2}[.):]\s*/, '')
     .replace(/^\s*[A-Z][.)]\s+(?=[A-Za-z])/, '')
-    .replace(/^\s*[a-z]\)\s+(?=[A-Za-z])/, '')
+    .replace(/^\s*(?:[a-z]\)|[a-h]\.)\s+(?=[A-Za-z])/, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
