@@ -1088,6 +1088,14 @@ function restoreDashes(name, original) {
   return m ? m[0] : name;
 }
 
+/** Finds a name in the original text with its own apostrophes: "'" here may be "’" there ("Coach Mike’s Program"). */
+function restoreQuotes(name, original) {
+  if (!name || !/'/.test(name) || !/[‘’]/.test(original)) return name;
+  const pattern = name.split("'").map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join("['‘’]");
+  const m = original.match(new RegExp(pattern));
+  return m ? m[0] : name;
+}
+
 /**
  * Reads a program.
  * @param {string} text  the program as pasted, or the text of a .txt / .csv file
@@ -1117,7 +1125,7 @@ export function readProgram(text, options = {}) {
   }
   const program = b.build(title.text);
   // Names and day headings keep the dashes the page used ("PHASE 1 – STRENGTH", "Day 1 – Lower").
-  const asWritten = (name) => restoreDashes(name, String(text ?? ''));
+  const asWritten = (name) => restoreQuotes(restoreDashes(name, String(text ?? '')), String(text ?? ''));
   program.name = asWritten(program.name);
   for (const w of program.weeks) for (const d of w.days) { d.dayName = asWritten(d.dayName); d.routine.name = d.dayName; }
   const reasons = [];
