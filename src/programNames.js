@@ -120,6 +120,7 @@ const WRITTEN_AS = [
   [/^log\s+(?:clean\s*(?:&|and|\+)\s*)?press(?:es)?$/i, ['Log Press']],
   [/^(?:bodyweight\s+|bw\s+)?(?:forward\s+|reverse\s+|alternating\s+)?lunges?$/i, ['Lunges (Forward/Reverse)']],
   [/^cable\s+(?:bicep\s+|biceps\s+)?curls?$/i, ['Cable Bicep Curl']],
+  [/^air\s+squats?$/i, ['Bodyweight Squats']],
   [/^(?:cable\s+)?(?:triceps?\s+)?rope\s+(?:triceps?\s+)?push[\s-]*downs?$/i, ['Cable Triceps Pushdown (Rope)']],
 ];
 
