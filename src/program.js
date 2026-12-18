@@ -319,6 +319,9 @@ function stripMarks(line) {
   return line
     .replace(/^\s*#{1,6}\s+/, '')
     .replace(/\*\*|__/g, '')
+    // "=== WEEK 1 ===", "--- Day 1 ---", "~~ Day 2 ~~"
+    .replace(/^\s*[=~]{2,}\s*/, '')
+    .replace(/\s*[=~-]{2,}\s*$/, '')
     .replace(/^\s*(?:[-*•·▪►>]\s*)+/, '')
     .replace(/^\s*\[[\sxX✓✔]?\]\s*/, '')
     .replace(/^[\s\p{Extended_Pictographic}\p{So}\uFE0F\u200D]+/u, '')
@@ -347,7 +350,9 @@ function splitName(piece) {
     level = `#${lv[1]}`;
     s = (s.slice(0, lv.index) + ' ' + s.slice(lv.index + lv[0].length)).trim();
   }
-  const at = s.search(/\d|@/);
+  // "Barbell Curl x 12": the x belongs to the numbers
+  let at = s.search(/\d|@/);
+  if (at > 0 && /\sx\s*$/i.test(s.slice(0, at))) at = s.slice(0, at).search(/x\s*$/i);
   let name = (at < 0 ? s : s.slice(0, at)).replace(/[\s:,\-=|]+$/, '').trim();
   const scheme = at < 0 ? '' : s.slice(at);
   // A level written as a word: "Gripper Trainer 3x20", "Trainer 5x10"
@@ -737,6 +742,15 @@ function tidyLines(lines) {
     const ww = bare.match(/^(?:weeks?|wks?)\.?\s+([a-z]+)\b(.*)$/i);
     if (ww && NUMBER_WORDS[ww[1].toLowerCase()]) line = `Week ${NUMBER_WORDS[ww[1].toLowerCase()]}${ww[2]}`;
     else if (/^wks?\.?\s*\d/i.test(bare)) line = bare.replace(/^wks?\.?\s*/i, 'Week ');
+    // "d1", "D2:" on its own: a day
+    const dn = bare.match(/^d\s?(\d{1,2})\s*:?$/i);
+    if (dn) line = `Day ${dn[1]}`;
+    // "Warm-up: bar x 10, 135 x 5" then "Working: 3x5 @ 225" under a lift's name: the working sets are the lift's
+    const work = bare.match(/^(?:working|work)(?:\s*sets?)?\s*:\s*(.+)$/i);
+    if (work && hasScheme(work[1])) {
+      if (out.length && /^\s*warm[\s-]*ups?(?:\s*sets?)?\s*:/i.test(out[out.length - 1])) out.pop();
+      line = work[1].trim();
+    }
     // a card: a name line, then its fields one per line
     const fields = [];
     for (let j = i + 1; j < lines.length && FIELD_LINE.test(lines[j].trim()); j++) fields.push(lines[j].trim());
@@ -822,6 +836,9 @@ function readLines(lines, b, { title }) {
     const sec = line.match(/^(?:finishers?|accessor(?:y|ies)|assistance|conditioning|core(?:\s+work)?|metcon|supplementa(?:l|ry)|optional|extras?|bonus)\s*:\s*(.*\d.*)$/i);
     if (sec) line = sec[1].trim();
 
+    // "Superset (3 rounds):", "Giant set x 3:", "Tri-set of 4": the lines under it are done that many times
+    const grp = line.match(/^(?:super\s*-?\s*set|giant\s*-?\s*set|tri\s*-?\s*set|circuit)\s*(?:x\s*|of\s*|[(:]\s*)?(\d+)\s*(?:rounds?|sets?|times)?\s*\)?\s*:?$/i);
+    if (grp) { rounds = Number(grp[1]); continue; }
     // "3 rounds:", "4 Rounds For Time", "Circuit x 3": the lines under it are done that many times
     const rd = line.match(/(\d+)\s*(?:x\s*)?(?:rounds?|circuits?)\b|\b(?:rounds?|circuits?)\s*(?:x|of)?\s*(\d+)\b/i);
     if (rd) {
@@ -862,7 +879,7 @@ function readLines(lines, b, { title }) {
       const to = wk[2] ? Number(wk[2]) : from;
       const weeks = [];
       for (let w = from; w <= to && w - from < 60; w++) weeks.push(w);
-      let rest = wk[3].replace(/^\s*\([^)]*\)\s*/, '').trim();
+      let rest = wk[3].replace(/^\s*\([^)]*\)\s*/, '').replace(/^(?:of\s+|\/\s*)\d+\b\s*/i, '').trim();
       const same = rest.match(/same\s+as\s+week\s*(\d+)/i);
       if (same) {
         const sets = rest.match(/(\d+)\s*sets?\s*(?:each|per|for each|of each|on each|across)/i) || rest.match(/(?:but|with|only)\s+(\d+)\s*sets?\b/i);
@@ -1070,6 +1087,9 @@ export function readProgram(text, options = {}) {
   const b = new Builder(book, pageUnit(clean) || unitWord(options.unit));
   const table = findTable(lines);
   const title = findTitle(lines, book, table ? table.start : -1);
+  // "PROGRAM: Off-Season Strength", "🔥 Strength A/B 🔥"
+  title.text = title.text.replace(/[\s\p{Extended_Pictographic}\p{So}\uFE0F\u200D]+$/u, '')
+    .replace(/^(?:program(?:me)?|plan|title|name|routine)\s*:\s*(?=\S)/i, '').trim();
   if (table) {
     readLines(lines.slice(0, table.start), b, { title });
     readTable(lines, table, b);
