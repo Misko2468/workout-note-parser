@@ -10,6 +10,9 @@
  *   node bench/program-sweep.js --count 5000    more programs
  *   node bench/program-sweep.js --show 5        print 5 programs it got wrong, with what it read
  *   node bench/program-sweep.js --strict        exit 1 if any program is wrong
+ *   node bench/program-sweep.js --mix 2         messier programs: coach notes, warm-ups, rest days, supersets and
+ *                                               circuits, notes in brackets, indents, all lowercase or all capitals,
+ *                                               "Repeat for 4 weeks", tables with a Week column
  *
  * Answers use the same line format as bench/programs.json: "Name | sets | reps | weight", then "| kg" or "| lbs",
  * "| rest N" when the rest isn't 120 seconds, "| hold N" for timed holds.
@@ -23,6 +26,7 @@ const SEED = opt('--seed', 1);
 const COUNT = opt('--count', 2000);
 const SHOW = opt('--show', 0);
 const STRICT = args.includes('--strict');
+const MIX = opt('--mix', 1);
 const appNames = JSON.parse(readFileSync(new URL('aurochs-exercises.json', import.meta.url), 'utf8'));
 
 // ---------------------------------------------------------------------------------------------------------
@@ -107,6 +111,13 @@ const TITLES = ['Summer Strength', 'Hypertrophy Block', 'Beginner Plan', 'Off-Se
   'Get Strong', 'Fall Training', 'Upper Lower Plan', 'Athlete Program'];
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const FOCUS = ['Upper', 'Lower', 'Push', 'Pull', 'Legs', 'Full Body', 'Heavy', 'Light'];
+// Mix 2: lines a coach writes between the lifts. None of them is an exercise.
+const NOTES = ['Focus on form today.', 'Go 2 reps short of failure on the last set.', 'Add 5 lb next week if every rep is clean.',
+  'Film your top set.', 'Keep the bar close to your body.', 'Use straps if your grip gives out.', 'Stop 1 rep before failure on the last set.',
+  'Move fast on the way up.', 'Breathe and brace before every rep.', 'If your back rounds, lower the weight.'];
+const TAILS = [' (focus on depth)', ' (slow negatives)', ' (belt)', ' (straps ok)', ' // go slow', ' (felt easy last time)'];
+const WARMUPS = ['Warm-up: 5 min bike', 'Warm up: 2 sets with the empty bar', 'Warm-up: hip circles and leg swings', 'Warm-up: 10 min easy row'];
+const COOLDOWNS = ['Cool down: stretch 10 min', 'Cooldown: easy walk'];
 
 // ---------------------------------------------------------------------------------------------------------
 // One exercise line: the words, and the answer
@@ -251,6 +262,33 @@ function makeProgram() {
   const oneDayHeading = chance(0.4) && (title || nWeeks > 1 || dayStyle !== 'F N');
   const text = [];
   const expect = [];
+  const indent = MIX >= 2 && chance(0.1) ? pick(['  ', '    ', '\t']) : '';
+  // supersets: the same lifts every week of a day, with their own rounds
+  const superset = [];
+  if (MIX >= 2) {
+    const plan = dayNames.map((_, d) => {
+      if (!chance(0.25)) return null;
+      const taken = new Set(dayLifts[d].map((l) => l.app));
+      const pool = LIFTS.filter((l) => ['bodyweight', 'dumbbell', 'machine', 'arm'].includes(l.kind) && !taken.has(l.app));
+      const lifts = [...pool].sort(() => rnd() - 0.5).slice(0, between(2, 3));
+      return { lifts, headerKind: pick(['superset', 'supersetx', 'circuit', 'rounds', 'giant']) };
+    });
+    for (let w = 1; w <= nWeeks; w++) {
+      superset.push(plan.map((pl) => {
+        if (!pl) return null;
+        const r = between(2, 4);
+        const header = ({ superset: `Superset (${r} rounds):`, supersetx: `Superset x ${r}:`, circuit: `Circuit x ${r}:`, rounds: `${r} rounds:`, giant: `Giant set x ${r}:` })[pl.headerKind];
+        const lines = pl.lifts.map((lift) => {
+          const reps = pick([8, 10, 12, 15, 20]);
+          const written = pick(lift.written);
+          const weight = lift.kind === 'bodyweight' || chance(0.6) ? '' : pick([20, 25, 30, 40]);
+          const textLine = pick([`${written} x ${reps}`, `${reps} ${written}`, `${written} x ${reps}`]) + (weight ? ` @ ${weight}` : '');
+          return { text: textLine, answer: answer({ name: lift.app, sets: r, reps, weight }) };
+        });
+        return { header, lines };
+      }));
+    }
+  }
   if (title) { text.push(pick([title, title, `${title}`, `# ${title}`])); if (blank) text.push(''); }
   for (let w = 1; w <= nWeeks; w++) {
     if (nWeeks > 1 || chance(0.3)) {
@@ -260,17 +298,50 @@ function makeProgram() {
     for (let d = 0; d < nDays; d++) {
       if (nDays > 1 || oneDayHeading) text.push(dayNames[d].heading);
       const dayName = nDays > 1 || oneDayHeading ? dayNames[d].name : 'Day 1';
+      if (MIX >= 2 && chance(0.2)) text.push(pick(WARMUPS));
       dayLifts[d].forEach((lift, k) => {
-        const { text: line, answer: a } = exerciseLine(lift, { rest });
+        let { text: line, answer: a } = exerciseLine(lift, { rest });
+        if (MIX >= 2 && chance(0.1)) line += pick(TAILS);
         const lead = ({ num: `${k + 1}. `, paren: `${k + 1}) `, letter: `${'ABCDEFG'[k]}. `, box: '[ ] ' })[prefix] ?? prefix;
-        text.push(lead + line);
+        text.push((MIX >= 2 && indent ? indent : '') + lead + line);
         expect.push(`W${w} | ${dayName} | ${a}`);
+        if (MIX >= 2 && chance(0.1)) text.push(pick(NOTES));
       });
+      // a superset or circuit at the end of the day: "Superset (3 rounds):" then "Barbell Curl x 12"
+      const block = superset[w - 1]?.[d];
+      if (block) {
+        text.push('');
+        text.push(block.header);
+        for (const b of block.lines) { text.push(b.text); expect.push(`W${w} | ${dayName} | ${b.answer}`); }
+        text.push('');
+      }
+      if (MIX >= 2 && chance(0.1)) text.push(pick(COOLDOWNS));
       if (blank) text.push('');
+      if (MIX >= 2 && d < nDays - 1 && chance(0.15)) { text.push(dayStyle === 'weekday' ? `${WEEKDAYS[(WEEKDAYS.indexOf(dayNames[d].name) + 1) % 6]}: Rest` : 'Rest Day'); if (blank) text.push(''); }
     }
   }
-  const name = title || (nWeeks > 1 ? `${nWeeks}-Week Program` : 'Imported Program');
-  return { text: text.join('\n').trim(), name, expect };
+  let weeksOut = nWeeks;
+  if (MIX >= 2 && nWeeks === 1 && chance(0.1)) {
+    const n = between(2, 4);
+    text.push(pick([`Repeat for ${n} weeks.`, `Run this for ${n} weeks`, `Repeat this week for ${n} weeks.`]));
+    const one = [...expect];
+    for (let w = 2; w <= n; w++) for (const l of one) expect.push(l.replace(/^W1 /, `W${w} `));
+    weeksOut = n;
+  }
+  let name = title || (weeksOut > 1 ? `${weeksOut}-Week Program` : 'Imported Program');
+  let out = text.join('\n').trim();
+  // the whole program typed in lowercase, or in capitals: names and days come back as typed
+  const caseKind = MIX >= 2 ? pick(['', '', '', '', '', '', '', '', '', '', 'lower', 'upper']) : '';
+  if (caseKind) {
+    const f = caseKind === 'lower' ? (x) => x.toLowerCase() : (x) => x.toUpperCase();
+    out = f(out);
+    if (title) name = f(name);
+    for (let i = 0; i < expect.length; i++) {
+      const [wk, dn, ...restParts] = expect[i].split(' | ');
+      expect[i] = [wk, dn === 'Day 1' && !(nDays > 1 || oneDayHeading) ? dn : f(dn), ...restParts].join(' | ');
+    }
+  }
+  return { text: out, name, expect };
 }
 
 /** A table: CSV, tabs or markdown, with a unit in the weight header or not. */
@@ -278,12 +349,14 @@ function makeTable() {
   const kind = pick(['csv', 'tab', 'pipe']);
   const unitHead = pick(['', '', ' (lbs)', ' (kg)']);
   const unit = unitHead.includes('kg') ? 'kg' : unitHead.includes('lbs') ? 'lbs' : '';
-  const withDays = chance(0.5);
-  const head = [...(withDays ? ['Day'] : []), 'Exercise', 'Sets', 'Reps', `Weight${unitHead}`];
+  const withWeeks = MIX >= 2 && chance(0.4);
+  const withDays = withWeeks || chance(0.5);
+  const head = [...(withWeeks ? ['Week'] : []), ...(withDays ? ['Day'] : []), 'Exercise', 'Sets', 'Reps', `Weight${unitHead}`];
   const rows = [];
   const expect = [];
   const nDays = withDays ? between(2, 3) : 1;
-  for (let d = 1; d <= nDays; d++) {
+  const nWeeks = withWeeks ? between(2, 3) : 1;
+  for (let w = 1; w <= nWeeks; w++) for (let d = 1; d <= nDays; d++) {
     const used = new Set();
     for (let k = 0; k < between(2, 5); k++) {
       const lift = pick(LIFTS.filter((l) => ['barbell', 'dumbbell', 'machine', 'arm'].includes(l.kind)));
@@ -292,8 +365,8 @@ function makeTable() {
       const sets = between(2, 5);
       const reps = chance(0.2) ? pick(['8-10', '10-12']) : pick([3, 5, 8, 10, 12]);
       const weight = chance(0.85) ? pick([45, 60, 95, 135, 185, 225]) : '';
-      rows.push([...(withDays ? [`Day ${d}`] : []), pick(lift.written), String(sets), String(reps), String(weight)]);
-      expect.push(`W1 | Day ${withDays ? d : 1} | ${answer({ name: lift.app, sets, reps, weight, unit: weight === '' ? '' : unit })}`);
+      rows.push([...(withWeeks ? [String(w)] : []), ...(withDays ? [withWeeks ? String(d) : `Day ${d}`] : []), pick(lift.written), String(sets), String(reps), String(weight)]);
+      expect.push(`W${w} | Day ${withDays ? d : 1} | ${answer({ name: lift.app, sets, reps, weight, unit: weight === '' ? '' : unit })}`);
     }
   }
   const join = (cells) => (kind === 'csv' ? cells.join(',') : kind === 'tab' ? cells.join('\t') : `| ${cells.join(' | ')} |`);
@@ -301,7 +374,7 @@ function makeTable() {
   if (kind === 'pipe') lines.push(`|${head.map(() => '---').join('|')}|`);
   for (const r of rows) lines.push(join(r));
   const title = chance(0.4) ? pick(TITLES) : '';
-  return { text: (title ? `${title}\n\n` : '') + lines.join('\n'), name: title || 'Imported Program', expect };
+  return { text: (title ? `${title}\n\n` : '') + lines.join('\n'), name: title || (nWeeks > 1 ? `${nWeeks}-Week Program` : 'Imported Program'), expect };
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -335,7 +408,7 @@ for (let i = 0; i < COUNT; i++) {
 }
 
 const pct = (a, b) => (100 * a / b).toFixed(1);
-console.log(`program sweep seed ${SEED}: ${right}/${COUNT} programs fully right (${pct(right, COUNT)}%), exercise lines right ${linesRight}/${linesAll} (${pct(linesRight, linesAll)}%)`);
+console.log(`program sweep${MIX > 1 ? ` (mix ${MIX})` : ''} seed ${SEED}: ${right}/${COUNT} programs fully right (${pct(right, COUNT)}%), exercise lines right ${linesRight}/${linesAll} (${pct(linesRight, linesAll)}%)`);
 for (const { i, p, got, lines } of wrong.slice(0, SHOW)) {
   console.log(`\n--- #${i}\n${p.text}\n`);
   if (got.name !== p.name) console.log(`  name: want "${p.name}" got "${got.name}"`);
