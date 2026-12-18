@@ -391,6 +391,9 @@ What it reads:
 - More headings: `=== WEEK 1 ===`, `Week 1 of 8`, `d1`, `PUSH`, `Superset (3 rounds):` and `Giant set x 3:` over
   `Barbell Curl x 12` lines, a lift name with `Warm-up:` and `Working:` lines under it, `a)` `b)` lists, table columns
   headed `W1 W2 W3`, and a title with a `PROGRAM:` label or emoji around it
+- Coach sentences between the lifts (`Go 2 reps short of failure on the last set.`) are skipped, `5 x 8 RIR 2` keeps
+  its 8, `2 sets of 8 - 225` is 225 lb, `Week 1` then `Repeat for 3 weeks` gives 3 weeks, and `Coach Mike’s Program`
+  keeps its apostrophe
 - App exports with one row per set (a `Set` column counting 1, 2, 3) and a `Unit` column
 - Misspelled lift names, which are read and then asked about: `Which lift is "Sqaut"?` with the 3 closest lifts
 
@@ -404,6 +407,10 @@ How accurate it is. The test programs were written first, with hand-written answ
 | Round 4, 25 fresh programs written after round 3 was fixed | 21 of 25 fully right (91% of lines) | 25 of 25 |
 | Round 5, 45 programs in more ways of writing sets and headings | 26 of 45 fully right (74% of lines) | 45 of 45 |
 | Round 6, 28 fresh programs written after round 5 was fixed | 19 of 28 fully right (77% of lines) | 28 of 28 |
+| Machine-made sweep, 2,000 programs in random mixes of every style | 1,773 of 2,000 fully right (88.7%) | 2,000 of 2,000 |
+| Machine-made sweep, 2,000 messy ones (coach notes, supersets, all caps, rest days) | 1,211 of 2,000 (60.5%) | 2,000 of 2,000 |
+| Machine-made sweep, 40,000 fresh ones run after every fix | 40,000 of 40,000 | 40,000 of 40,000 |
+| Machine-made sweep, all 64,000 (seeds 1 to 16, plain and messy, 1,239,323 exercise lines) | | 64,000 of 64,000 |
 
 "Fully right" means the program name, every week, every day and every exercise line (name, sets, reps, weight,
 unit, rest, hold) match, in order. Each miss on the fresh set was a kind of program the first set didn't have
@@ -413,6 +420,12 @@ importer's own rules (the app calls it `Tyre Flip`, and a lift the app doesn't h
 those two answers were corrected in the open, in the same change as the fix they came with. Rounds 5 and 6 went the
 same way; one round 5 answer (plain `Calf Raises`) disagreed with three earlier hand-written answers that call it the
 `Standing Calf Raise Machine`, so it was corrected to match them, in the open.
+
+The machine-made sweep (`bench/program-sweep.js`) writes programs by picking at random from every style above (titles,
+week and day headings, bullets and numbering, each way of writing sets, reps, weight, rest, holds and carries, and
+tables) and writes the right answer at the same time, so it never looks at what the importer does. `--mix 2` makes them
+messier: coach notes, warm-ups, rest days, supersets and circuits, notes in brackets, indents, all lowercase or all
+capitals, `Repeat for 4 weeks`. Two mistakes in the sweep itself were fixed before scoring, and that's in the history.
 
 ```js
 import { readProgram } from './workout-note-parser/src/index.js';
@@ -540,6 +553,7 @@ node bench/sweep.js            # the big misspelling sweep (add --misses to list
 node bench/programs.js         # score the program importer on the first 39 programs (add --show for misses)
 node bench/programs.js --holdout  # score it on the 20 fresh programs
 node bench/programs.js --file programs-round3.json   # round 3 (40 programs); programs-round4.json to -round6.json for rounds 4 to 6
+node bench/program-sweep.js --seed 7 --mix 2 --show 3  # 2,000 machine-made programs; --show prints what it got wrong
 node scripts/build-demo.js     # rebuild the test dashboard after changing src/ or bench/
 ```
 
@@ -561,7 +575,7 @@ node scripts/build-demo.js     # rebuild the test dashboard after changing src/ 
   to ask about.
 - The program importer reads text: pasted programs, `.txt` and `.csv` files, and tables copied from a spreadsheet.
   Photos and PDFs of a program need the picture read first (OCR or an AI model), so they aren't covered.
-- A program written in a way none of the 197 test programs use may come back with a day or week split wrong. The
+- A program written in a way none of the test programs or the sweep use may come back with a day or week split wrong. The
   dashboard's Program import tab shows exactly what it read before anything is saved.
 
 ## License
