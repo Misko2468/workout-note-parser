@@ -557,7 +557,12 @@ class Builder {
     weeks.sort((a, b) => a - b);
     if (!weeks.length) weeks = this.repeat > 1 ? Array.from({ length: this.repeat }, (_, i) => i + 1) : [1];
     else if (this.repeat > weeks[weeks.length - 1]) {
-      for (let w = weeks[weeks.length - 1] + 1; w <= this.repeat; w++) weeks.push(w);
+      // "Week 1" then "Repeat for 3 weeks": weeks 2 and 3 are copies of week 1
+      const only = weeks.length === 1 ? weeks[0] : 0;
+      for (let w = weeks[weeks.length - 1] + 1; w <= this.repeat; w++) {
+        weeks.push(w);
+        if (only && !this.copies.some((c) => c.week === w)) this.copies.push({ week: w, from: only, sets: 0 });
+      }
     }
 
     const names = new Map();
