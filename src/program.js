@@ -787,7 +787,7 @@ const COUNT_UNIT = /^(m|meters?|metres?|ft|feet|yds?|yards?|cals?|calories|s|sec
  * Read only when the name is a lift the app or the parser knows, or inside a circuit or an EMOM.
  */
 function countName(text, book, anyName) {
-  const m = String(text).trim().match(/^(\d+(?:\s*-\s*\d+)?)\s*(?:x\s+)?(?:reps?\s+(?:of\s+)?)?([a-z][a-z'’ ()/.-]*?)\s*(?:(?:@|with|at)\s*(.+))?[.!]?$/i);
+  const m = String(text).trim().match(/^(\d+(?:\s*-\s*\d+)?)\s*(?:x\s+)?(?:reps?\s+(?:of\s+)?)?([a-z][a-z'’ ()/.-]*?)\s*(?:(?:@|\bwith\b|\bat\b)\s*(.+))?[.!]?$/i);
   if (!m) return null;
   let name = m[2].trim();
   let entry;
