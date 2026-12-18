@@ -1030,10 +1030,13 @@ function readLines(lines, b, { title }) {
     if (skipping) continue;
     if (/^(?:warm[\s-]*up|ramp)/i.test(line)) continue;
 
+    // A coach's sentence ("Go 2 reps short of failure on the last set.") is not an exercise unless it names a lift
+    const sentence = /[.!]$/.test(line) && line.split(/\s+/).length >= 5;
     const { list } = segments(line, b.book, pending || titleLift);
     for (const s of list) {
       const nm = /^(?:bbb|boring but big|fsl|first set last|back[\s-]*offs?|backoff)$/i.test(s.name) && pending ? pending : s.name;
       if (!nm) continue;
+      if (sentence && nm !== pending) { const r = resolveName(nm, b.book); if (!(r.known && r.sure)) continue; }
       let { entries, rest } = readScheme(s.text, { level: s.level });
       if (!entries.length) continue;
       // inside "3 rounds:", a line with no sets of its own ("Plank 30s") is done each round
