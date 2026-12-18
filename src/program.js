@@ -335,6 +335,7 @@ function stripMarks(line) {
     .replace(/^\s*\d{1,2}[.)]\s+(?=\D)/, '')
     .replace(/^\s*[A-Za-z]\d{1,2}[.):]\s*/, '')
     .replace(/^\s*[A-Z][.)]\s+(?=[A-Za-z])/, '')
+    .replace(/^\s*[a-z]\)\s+(?=[A-Za-z])/, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -357,7 +358,10 @@ function splitName(piece) {
     s = (s.slice(0, lv.index) + ' ' + s.slice(lv.index + lv[0].length)).trim();
   }
   // "Barbell Curl x 12": the x belongs to the numbers
-  let at = s.search(/\d|@/);
+  // "1-Arm DB Row", "2 Hand Pinch": a number at the start that is part of the name
+  const lead = s.match(/^(?:1|2)[\s-]*(?:arm|hand|leg)(?:ed)?\b/i);
+  let at = lead ? s.slice(lead[0].length).search(/\d|@/) : s.search(/\d|@/);
+  if (lead && at >= 0) at += lead[0].length;
   if (at > 0 && /\sx\s*$/i.test(s.slice(0, at))) at = s.slice(0, at).search(/x\s*$/i);
   let name = (at < 0 ? s : s.slice(0, at)).replace(/[\s:,\-=|]+$/, '').trim();
   const scheme = at < 0 ? '' : s.slice(at);
@@ -465,7 +469,7 @@ function cellsOf(line, kind) {
 function columnOf(h) {
   const t = h.toLowerCase().replace(/\s+/g, ' ').trim();
   let m;
-  if ((m = t.match(/^(?:week|wk)\.?\s*(\d+)$/))) return { kind: 'weekCol', week: Number(m[1]) };
+  if ((m = t.match(/^(?:week|wk|w)\.?\s*(\d+)$/))) return { kind: 'weekCol', week: Number(m[1]) };
   if (/^(?:weeks?|wk)$/.test(t)) return { kind: 'week' };
   if (/^(?:day|session|workout|day name|training day)$/.test(t)) return { kind: 'day' };
   if (/sets?\s*(?:x|×|\*)\s*reps?|^scheme$|^prescription$/.test(t)) return { kind: 'scheme' };
@@ -1061,6 +1065,10 @@ function findTitle(lines, book, tableStart = -1) {
       const { name } = splitName(line);
       const blankAfter = i + 1 < lines.length && !lines[i + 1].trim();
       if (blankAfter && name && !resolveName(name, book).known && !/[@%]/.test(line)) return { text: h, line: i };
+      // "Upper/Lower x2": a title that ends in a count, not a lift done twice
+      if (/\sx\s*\d+$/i.test(line) && !hasScheme(line.replace(/\sx\s*\d+$/i, '')) && !resolveName(line.replace(/\sx\s*\d+$/i, ''), book).known) {
+        return { text: h, line: i };
+      }
       return { text: '', line: -1 };
     }
     const nxt = lines.slice(i + 1).find((l) => l.trim());
