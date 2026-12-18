@@ -143,7 +143,7 @@ export function readScheme(text, { level = '' } = {}) {
   t = t.replace(/^(\s*)(\d+)\s*(?:-|to)\s*(\d+)\s*x\s*(?=\d)/, (all, sp, a, z) => (Number(z) > Number(a) && Number(z) - Number(a) <= 3 ? `${sp}${a}x` : all));
   // "3-4 sets, 6-10 reps", "12 reps x 3 sets", "12 reps for 4 sets": sets first, the lower number of a range of sets
   t = t.replace(/(\d+)\s*(?:-|to)\s*\d+\s*(sets?|rounds?)\b/g, '$1 $2')
-    .replace(/(\d+(?:\s*(?:-|to)\s*\d+)?)\s*reps?\s*(?:x|of|,|for)?\s*(\d+)\s*(?:sets?|rounds?)\b/g, '$2 sets of $1 reps')
+    .replace(/(\d+(?:\s*(?:-|to)\s*\d+)?\+?)\s*reps?\s*(?:x|of|,|for)?\s*(\d+)\s*(?:sets?|rounds?)\b/g, '$2 sets of $1 reps')
     .replace(/(\d+)\s*(?:sets?|rounds?)\s*[,:-]?\s*(?:of\s+)?(\d+(?:\s*(?:-|to)\s*\d+)?\s*\+?)\s*reps?\b/g, '$1 sets of $2 reps')
     // "5 reps x3": the sets come after
     .replace(/(\d+(?:\s*-\s*\d+)?)\s*reps?\s*x\s*(\d+)\b(?!\s*(?:reps?|sets?|[%@]|kgs?|lbs?))/g, '$2 sets of $1 reps');
@@ -151,8 +151,9 @@ export function readScheme(text, { level = '' } = {}) {
   t = t.replace(/@?\s*\brpe\s*[:]?\s*\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?/g, ' ')
     // "@8", "@9.5" written right after the sets: an RPE, not 8 lb
     .replace(/@(?:[6-9](?:\.5)?|10)(?![\d.%#])(?!\s*(?:kgs?|lbs?|kilos?|pounds?)\b)/g, ' ')
+    // "rir 2" first, so "5 x 8 rir 2" keeps its 8; then "2 rir"
+    .replace(/\brir\s*\d+(?:\s*-\s*\d+)?/g, ' ')
     .replace(/\b\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?\s*rir\b/g, ' ')
-    .replace(/\brir\s*\d+/g, ' ')
     .replace(/\btempo\s*[:]?\s*[\dx]+(?:\s*-\s*[\dx]+)*/g, ' ')
     .replace(/\bof\s+(?:your\s+|the\s+)?(?:\d+\s*rm|e?1rm|tm|training\s+max|top\s+set|max(?!\s*reps?\b)|[a-z']+'s\s+(?:weight|load))\b/g, ' ')
     .replace(/\b\d+\s*rm\b/g, ' ');
@@ -244,7 +245,7 @@ export function readScheme(text, { level = '' } = {}) {
   // The usual: "3x5", "4 x 6-8", "3 sets of 10", "3 sets x 12 reps", "4 runs x 50 ft", "3x30s", "5x5+"
   const main = new RegExp(`(\\d+)\\s*(?:sets?|runs?|rounds?|trips?|x)?\\s*(?:x|of)\\s*(\\d+(?:\\.\\d+)?)(?:\\s*(?:-|to)\\s*(\\d+))?(\\+(?!\\s*\\d))?\\s*${REPS_UNIT}?(?![a-z])`);
   // "4 x 8 - 85 lb": a dash with spaces before a much bigger number is a separator, not a rep range ("8 - 12").
-  const spaced = t.match(/(\d+)\s*(?:x|of)\s*(\d+)\s+(?:-|to)\s+(\d+)/);
+  const spaced = t.match(/(\d+)\s*(?:sets?\s*)?(?:x|of)\s*(\d+)\s+(?:-|to)\s+(\d+)/);
   if (spaced && (Number(spaced[3]) > 2.5 * Number(spaced[2]) || Number(spaced[3]) > 60)) {
     t = t.replace(spaced[0], `${spaced[1]}x${spaced[2]} , ${spaced[3]}`);
   }
