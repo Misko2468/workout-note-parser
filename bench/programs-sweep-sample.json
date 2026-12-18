@@ -1,0 +1,3041 @@
+[
+ {
+  "id": "s1-1-1",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "Garage Gym Plan\n\nExercise,Sets,Reps,Weight (kg)\nT-Bar Row,2,5,60\nBulgarian Split Squat,3,12,95\nDumbbell Row,3,10,",
+  "expect": {
+   "name": "Garage Gym Plan",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "T-Bar Row Machine | 2 | 5 | 60 | kg",
+        "Dumbbell Bulgarian Split Squat | 3 | 12 | 95 | kg",
+        "One-Arm Dumbbell Row | 3 | 10 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-2",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "Get Strong\n## Week 1\nSession 1\n* Hack Squat: 15 reps x 2 sets @ 12.5kg\n* Front Squat 5 x 8-12 at 60%\n* Lateral Raise: 3 x 12-15 40 lbs\n* Skull Crushers 3 x 6-8\nSession 2\n* Sumo Deadlift 3x8\n* Dips — 2 sets to failure\n* Good Mornings 2 × 12 - 135\n* Hanging Leg Raises 5 × 8 @ +10 lbs\nSession 3\n* Barbell Row - 5 sets of 6-8 RPE 7\n* Deadlift 5 × 3 - 365\n* Log Press 5X8 @ RPE 8",
+  "expect": {
+   "name": "Get Strong",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Session 1",
+       "ex": [
+        "Hack Squat Machine | 2 | 15 | 12.5 | kg",
+        "Barbell Front Squat | 5 | 8-12 | 60%",
+        "Dumbbell Lateral Raise | 3 | 12-15 | 40 | lbs",
+        "EZ-Bar Skull Crushers | 3 | 6-8 | "
+       ]
+      },
+      {
+       "day": "Session 2",
+       "ex": [
+        "Deadlift (Sumo) | 3 | 8 | ",
+        "Dips (Parallel Bars) | 2 | AMRAP | ",
+        "Good Mornings (Lower Back) | 2 | 12 | 135",
+        "Hanging Leg Raises | 5 | 8 | 10 | lbs"
+       ]
+      },
+      {
+       "day": "Session 3",
+       "ex": [
+        "Barbell Row (Bent-over) | 5 | 6-8 | ",
+        "Deadlift (Conventional) | 5 | 3 | 365",
+        "Log Press | 5 | 8 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-3",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "Strength Phase\nWeek 1\nDay 1 - Full Body\nBarbell Row: 4X6-8, rest 60 seconds\nHip Thrusts — 4 × 3 @ 185lb\nFront Squats — 8 reps x 3 sets @ 140 kilos\nWeek 2\nDay 1 - Full Body\nBarbell Row — 2 sets, 12-15 reps @ 135#\nHip Thrust 3 reps for 4 sets at 225 pounds\nFront Squat - 4 × 15 @ 120 kilos\nWeek 3\nDay 1 - Full Body\nBarbell Rows: 3x8-12 at 405\nHip Thrust — 4 sets, 3+ reps @ 80% (rest 4 min)\nFront Squat 5 reps for 4 sets @ 75%\nWeek 4\nDay 1 - Full Body\nBarbell Row — 5 reps for 2 sets at 70%\nHip Thrust - 5 sets x 12 reps at 75%\nFront Squat 4 sets of 8-10 (rest 90 sec)",
+  "expect": {
+   "name": "Strength Phase",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1 - Full Body",
+       "ex": [
+        "Barbell Row (Bent-over) | 4 | 6-8 |  | rest 60",
+        "Barbell Hip Thrust | 4 | 3 | 185 | lbs",
+        "Barbell Front Squat | 3 | 8 | 140 | kg"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "Day 1 - Full Body",
+       "ex": [
+        "Barbell Row (Bent-over) | 2 | 12-15 | 135 | lbs",
+        "Barbell Hip Thrust | 4 | 3 | 225 | lbs",
+        "Barbell Front Squat | 4 | 15 | 120 | kg"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 3,
+     "days": [
+      {
+       "day": "Day 1 - Full Body",
+       "ex": [
+        "Barbell Row (Bent-over) | 3 | 8-12 | 405",
+        "Barbell Hip Thrust | 4 | 3+ | 80% | rest 240",
+        "Barbell Front Squat | 4 | 5 | 75%"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 4,
+     "days": [
+      {
+       "day": "Day 1 - Full Body",
+       "ex": [
+        "Barbell Row (Bent-over) | 2 | 5 | 70%",
+        "Barbell Hip Thrust | 5 | 12 | 75%",
+        "Barbell Front Squat | 4 | 8-10 |  | rest 90"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-4",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "Beginner Plan\nWorkout A\n• Viking Press 3 sets of 6 @8\n• Hanging Leg Raises — 4 sets of 12 @ bodyweight\n• Hack Squat 4x10 70 lbs\n• Pec Deck — 8 reps x 2 sets @ 10 kilos\n• Dead Hangs 3 x 30 seconds\n• Pushups - 4 x max\nWorkout B\n• Hanging Leg Raises 2 x max\n• Calf Raises 2 sets, 10 reps @360",
+  "expect": {
+   "name": "Beginner Plan",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Workout A",
+       "ex": [
+        "Viking Press | 3 | 6 | ",
+        "Hanging Leg Raises | 4 | 12 | Bodyweight",
+        "Hack Squat Machine | 4 | 10 | 70 | lbs",
+        "Pec Deck Fly | 2 | 8 | 10 | kg",
+        "Dead Hang | 3 |  |  | hold 30",
+        "Push-Ups (Standard) | 4 | AMRAP | "
+       ]
+      },
+      {
+       "day": "Workout B",
+       "ex": [
+        "Hanging Leg Raises | 2 | AMRAP | ",
+        "Standing Calf Raise Machine | 2 | 10 | 360"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-5",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "Get Strong\nSession 1\nSide Plank 4 x 20s\nGoblet Squats 2 × 8-12 @ 60lb, rest 60 sec\nPullups - 5 x 3 R: 4 minutes\nBarbell Squat 4 × 15 @ 60 kg\nIncline Bench 3 sets x 8-12 reps at 315\nPush-ups 3 × 5\nSession 2\nHanging Leg Raises: 2 × 5 @ +25 lbs\nHack Squat — 5 reps for 3 sets\nTriceps Pushdowns: 4 x 5 180 lbs R: 60 seconds",
+  "expect": {
+   "name": "Get Strong",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Session 1",
+       "ex": [
+        "Side Planks | 4 |  |  | hold 20",
+        "Goblet Squat | 2 | 8-12 | 60 | lbs | rest 60",
+        "Pull-Ups (Standard) | 5 | 3 |  | rest 240",
+        "Barbell Back Squat | 4 | 15 | 60 | kg",
+        "Barbell Bench Press (Incline) | 3 | 8-12 | 315",
+        "Push-Ups (Standard) | 3 | 5 | "
+       ]
+      },
+      {
+       "day": "Session 2",
+       "ex": [
+        "Hanging Leg Raises | 2 | 5 | 25 | lbs",
+        "Hack Squat Machine | 3 | 5 | ",
+        "Cable Triceps Pushdown (Bar) | 4 | 5 | 180 | lbs | rest 60"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-6",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "Powerbuilding\nWeek 1:\nDay 1:\nGood Mornings 3x15 @ 80%\nLeg Extension 5 sets x 10 reps\nDay 2:\nSide Plank - 5 x 30s\nSled Push - 3 x 50 ft @ 270\nDay 3:\nChin-ups: 3 x 6\nSled Push 2 x 50 yd @ 270\nWeek 2:\nDay 1:\nGood Mornings 2 sets x 6-8 reps\nLeg Extensions 5 x 12-15\nDay 2:\nSide Plank 4 x 45 seconds\nSled Push 2 x 50 yards @ 270\nDay 3:\nChin-ups 3X5\nSled Push 4 x 20 yards @ 180",
+  "expect": {
+   "name": "Powerbuilding",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Good Mornings (Lower Back) | 3 | 15 | 80%",
+        "Leg Extension Machine | 5 | 10 | "
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Side Planks | 5 |  |  | hold 30",
+        "Sled Push | 3 | 50 ft | 270"
+       ]
+      },
+      {
+       "day": "Day 3",
+       "ex": [
+        "Chin-Ups | 3 | 6 | ",
+        "Sled Push | 2 | 50 yd | 270"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Good Mornings (Lower Back) | 2 | 6-8 | ",
+        "Leg Extension Machine | 5 | 12-15 | "
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Side Planks | 4 |  |  | hold 45",
+        "Sled Push | 2 | 50 yd | 270"
+       ]
+      },
+      {
+       "day": "Day 3",
+       "ex": [
+        "Chin-Ups | 3 | 5 | ",
+        "Sled Push | 4 | 20 yd | 180"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-7",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "Summer Strength\n\nWk 1\nA. Seated Cable Row — 2 by 10 - 90\nB. Hollow Hold 2 x 20 seconds",
+  "expect": {
+   "name": "Summer Strength",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Seated Cable Row | 2 | 10 | 90",
+        "Hollow Body Hold | 2 |  |  | hold 20"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-8",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "Week 1 of 2\nDay 1 - Push\nPullups: 5X5\nFace Pull - 4 sets of 3\nEZ Bar Curl 5 × 12-15 (rest 4 min)\nIncline Bench Press - 10 reps x 4 sets at 60%\nSled Push - 2 x 20 m @ 180\nDead Hangs - 4 x 0:45\n\nDay 2 - Heavy\nSeated Cable Row 4X12, 4' rest\nHack Squat: 3 × 3 R: 3 minutes\n\nWeek 2 of 2\nDay 1 - Push\nPull-ups: 5X8\nFace Pulls 5 sets of 6-8 @ 30 kg rest 4 min\nEZ Curl — 5x10-12\nIncline Bench 315x5x3\nSled Push — 5 x 50 meters @ 360\nDead Hang — 4 x 30s, rest 4 min\n\nDay 2 - Heavy\nSeated Cable Row - 4 sets x 8-10 reps 90 lbs\nHack Squat 5x15 - 360",
+  "expect": {
+   "name": "2-Week Program",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1 - Push",
+       "ex": [
+        "Pull-Ups (Standard) | 5 | 5 | ",
+        "Face Pull (Cable/Machine) | 4 | 3 | ",
+        "EZ-Bar Bicep Curl | 5 | 12-15 |  | rest 240",
+        "Barbell Bench Press (Incline) | 4 | 10 | 60%",
+        "Sled Push | 2 | 20 m | 180",
+        "Dead Hang | 4 |  |  | hold 45"
+       ]
+      },
+      {
+       "day": "Day 2 - Heavy",
+       "ex": [
+        "Seated Cable Row | 4 | 12 |  | rest 240",
+        "Hack Squat Machine | 3 | 3 |  | rest 180"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "Day 1 - Push",
+       "ex": [
+        "Pull-Ups (Standard) | 5 | 8 | ",
+        "Face Pull (Cable/Machine) | 5 | 6-8 | 30 | kg | rest 240",
+        "EZ-Bar Bicep Curl | 5 | 10-12 | ",
+        "Barbell Bench Press (Incline) | 3 | 5 | 315",
+        "Sled Push | 5 | 50 m | 360",
+        "Dead Hang | 4 |  |  | rest 240 | hold 30"
+       ]
+      },
+      {
+       "day": "Day 2 - Heavy",
+       "ex": [
+        "Seated Cable Row | 4 | 8-10 | 90 | lbs",
+        "Hack Squat Machine | 5 | 15 | 360"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-9",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "Thursday\nBarbell Row 5 reps for 3 sets @ 75%\nTricep Pushdown 3x12-15\nDumbbell Curls 2 sets x 6 reps\nGood Mornings 4 x 12 at 70%\nFriday\nDumbbell Curls 5 sets x 6 reps\nFlat Bench 15 reps for 3 sets 225 lbs\nIncline Bench Press 10 reps for 5 sets",
+  "expect": {
+   "name": "Imported Program",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Thursday",
+       "ex": [
+        "Barbell Row (Bent-over) | 3 | 5 | 75%",
+        "Cable Triceps Pushdown (Bar) | 3 | 12-15 | ",
+        "Dumbbell Bicep Curl | 2 | 6 | ",
+        "Good Mornings (Lower Back) | 4 | 12 | 70%"
+       ]
+      },
+      {
+       "day": "Friday",
+       "ex": [
+        "Dumbbell Bicep Curl | 5 | 6 | ",
+        "Barbell Bench Press (Flat) | 3 | 15 | 225 | lbs",
+        "Barbell Bench Press (Incline) | 5 | 10 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-10",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "Upper Lower Plan\nWeek 1 of 2\n[ ] Military Press: 3 × 6-8\n[ ] Hip Thrust - 4x8-10 405 lbs\n[ ] Calf Raises 2 by 3 12.5 kgs\n[ ] Face Pull — 2X15\n[ ] Inverted Rows: 4 sets x 10 reps (+25 lb)\nWeek 2 of 2\n[ ] Overhead Press — 3 sets x 8 reps\n[ ] Hip Thrusts 3 by 10 @ 80% of max\n[ ] Calf Raise — 5 reps x 2 sets - 250\n[ ] Face Pulls - 5X8-10 @ 360lb\n[ ] Inverted Rows 4 x 3 @ BW",
+  "expect": {
+   "name": "Upper Lower Plan",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Overhead Press | 3 | 6-8 | ",
+        "Barbell Hip Thrust | 4 | 8-10 | 405 | lbs",
+        "Standing Calf Raise Machine | 2 | 3 | 12.5 | kg",
+        "Face Pull (Cable/Machine) | 2 | 15 | ",
+        "Inverted Rows (Australian Pull-Ups) | 4 | 10 | 25 | lbs"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Overhead Press | 3 | 8 | ",
+        "Barbell Hip Thrust | 3 | 10 | 80%",
+        "Standing Calf Raise Machine | 2 | 5 | 250",
+        "Face Pull (Cable/Machine) | 5 | 8-10 | 360 | lbs",
+        "Inverted Rows (Australian Pull-Ups) | 4 | 3 | Bodyweight"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-11",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "# Powerbuilding\n\nWeek 1\nDAY 1\n1) Sumo Deadlift: 225 x 6 x 5\n2) Deadlift 5 sets of 10-12 at 245 pounds\n3) Triceps Pushdowns - 4X8\n4) Seated Cable Row: 3x8 @ 180 lbs\n\nDAY 2\n1) Yoke 5 x 30 yards @ 600\n2) Incline DB Press 5 sets, 8-10 reps @ 12.5kg\n\nWeek 2\nDAY 1\n1) Sumo Deadlift 10 reps x 5 sets @ 70%\n2) Conventional Deadlift: 5 by 15 @ 75% of max\n3) Tricep Pushdown 10 reps x 2 sets\n4) Seated Cable Row 3 × 10 @ 30 kilos\n\nDAY 2\n1) Yoke: 5 x 150 ft @ 500\n2) Incline DB Press: 4 x 10 - 50\n\nWeek 3\nDAY 1\n1) Sumo Deadlift — 3 by 6 @ 365#\n2) Deadlifts 2 sets, 8 reps @ 120 kg\n3) Tricep Pushdown — 3X5 @ 250#\n4) Seated Cable Row 6 reps for 5 sets\n\nDAY 2\n1) Yoke 4 x 20 yards @ 400\n2) Incline Dumbbell Press 4X8-12\n\nWeek 4\nDAY 1\n1) Sumo Deadlift 4X5 @225\n2) Deadlifts — 5 sets x 12-15 reps - 135\n3) Triceps Pushdowns - 5X8 @ 40kg\n4) Seated Cable Row 3 x 5\n\nDAY 2\n1) Yoke 2 x 50 ft @ 600\n2) Incline DB Press: 3 x 8–12",
+  "expect": {
+   "name": "Powerbuilding",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "DAY 1",
+       "ex": [
+        "Deadlift (Sumo) | 5 | 6 | 225",
+        "Deadlift (Conventional) | 5 | 10-12 | 245 | lbs",
+        "Cable Triceps Pushdown (Bar) | 4 | 8 | ",
+        "Seated Cable Row | 3 | 8 | 180 | lbs"
+       ]
+      },
+      {
+       "day": "DAY 2",
+       "ex": [
+        "Yoke Carry | 5 | 30 yd | 600",
+        "Dumbbell Bench Press (Incline) | 5 | 8-10 | 12.5 | kg"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "DAY 1",
+       "ex": [
+        "Deadlift (Sumo) | 5 | 10 | 70%",
+        "Deadlift (Conventional) | 5 | 15 | 75%",
+        "Cable Triceps Pushdown (Bar) | 2 | 10 | ",
+        "Seated Cable Row | 3 | 10 | 30 | kg"
+       ]
+      },
+      {
+       "day": "DAY 2",
+       "ex": [
+        "Yoke Carry | 5 | 150 ft | 500",
+        "Dumbbell Bench Press (Incline) | 4 | 10 | 50"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 3,
+     "days": [
+      {
+       "day": "DAY 1",
+       "ex": [
+        "Deadlift (Sumo) | 3 | 6 | 365 | lbs",
+        "Deadlift (Conventional) | 2 | 8 | 120 | kg",
+        "Cable Triceps Pushdown (Bar) | 3 | 5 | 250 | lbs",
+        "Seated Cable Row | 5 | 6 | "
+       ]
+      },
+      {
+       "day": "DAY 2",
+       "ex": [
+        "Yoke Carry | 4 | 20 yd | 400",
+        "Dumbbell Bench Press (Incline) | 4 | 8-12 | "
+       ]
+      }
+     ]
+    },
+    {
+     "week": 4,
+     "days": [
+      {
+       "day": "DAY 1",
+       "ex": [
+        "Deadlift (Sumo) | 4 | 5 | 225",
+        "Deadlift (Conventional) | 5 | 12-15 | 135",
+        "Cable Triceps Pushdown (Bar) | 5 | 8 | 40 | kg",
+        "Seated Cable Row | 3 | 5 | "
+       ]
+      },
+      {
+       "day": "DAY 2",
+       "ex": [
+        "Yoke Carry | 2 | 50 ft | 600",
+        "Dumbbell Bench Press (Incline) | 3 | 8-12 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-12",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "Hypertrophy Block\n\nDAY 1\n1) Push-ups 3X8 (+25 lb)\n2) Leg Press — 2 x 5 @ 180lb, rest 90 sec\n3) Back squat 315x8x2\n4) Deadlift — 3X10\n\nDAY 2\n1) Farmer Walk — 3 x 50 m @ 250\n2) Dumbbell RDL: 4X10-12 @ 80 lbs\n3) Planks 5 x 60s rest 3 minutes\n4) Leg Extension 2 x 8 @ 120#\n\nDAY 3\n1) Box Squat — 5 reps x 2 sets @315\n2) Dumbbell RDL: 4X3\n3) Barbell Curl 3X10 at 85\n4) Pec Deck 5 sets x 10 reps\n5) Single Arm DB Row 3X8",
+  "expect": {
+   "name": "Hypertrophy Block",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "DAY 1",
+       "ex": [
+        "Push-Ups (Standard) | 3 | 8 | 25 | lbs",
+        "Leg Press (45 Degree) | 2 | 5 | 180 | lbs | rest 90",
+        "Barbell Back Squat | 2 | 8 | 315",
+        "Deadlift (Conventional) | 3 | 10 | "
+       ]
+      },
+      {
+       "day": "DAY 2",
+       "ex": [
+        "Farmer’s Walk (Standard) | 3 | 50 m | 250",
+        "Dumbbell RDL | 4 | 10-12 | 80 | lbs",
+        "Planks (Forearm/High) | 5 |  |  | rest 180 | hold 60",
+        "Leg Extension Machine | 2 | 8 | 120 | lbs"
+       ]
+      },
+      {
+       "day": "DAY 3",
+       "ex": [
+        "Box Squats | 2 | 5 | 315",
+        "Dumbbell RDL | 4 | 3 | ",
+        "Barbell Bicep Curl | 3 | 10 | 85",
+        "Pec Deck Fly | 5 | 10 | ",
+        "One-Arm Dumbbell Row | 3 | 8 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-13",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "# Off-Season Program\nWeek 1:\nDay 1 (Light)\n1) Triceps Pushdowns — 5x6\n2) Leg Press 2 by 10\n3) Close Grip Bench: 2 sets of 6-8 at 70%\n4) Box Squat 5 reps x 5 sets @ 140kg\nDay 2 (Upper)\n1) Seated Cable Row 3 sets x 8-12 reps at 120 pounds\n2) Dumbbell Shoulder Press 5 × 5\n3) Face Pulls — 5 x 10\nWeek 2:\nDay 1 (Light)\n1) Tricep Pushdown 10 reps for 5 sets\n2) Leg Press 5 sets x 8-10 reps\n3) Close Grip Bench 6 reps for 5 sets @ 60%\n4) Box Squat: 3 sets of 8 @ RPE 8.5\nDay 2 (Upper)\n1) Seated Cable Row: 4 sets of 5 @ 70#\n2) DB Shoulder Press 5 × 8\n3) Face Pull — 2 by 6 - 180\nWeek 3:\nDay 1 (Light)\n1) Tricep Pushdown 5 × 10-12 @ 40 kg\n2) Leg Press - 12 reps for 5 sets @ 12.5 kilos\n3) Close-Grip Bench Press — 5 sets, 15 reps RIR 2\n4) Box Squat 2 by 10 @ 185\nDay 2 (Upper)\n1) Seated Cable Row 4X6 @ 10 kg\n2) DB Shoulder Press 12 reps for 3 sets @ 20 kg\n3) Face Pulls 5 x 12 - 150",
+  "expect": {
+   "name": "Off-Season Program",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1 (Light)",
+       "ex": [
+        "Cable Triceps Pushdown (Bar) | 5 | 6 | ",
+        "Leg Press (45 Degree) | 2 | 10 | ",
+        "Barbell Close-Grip Bench Press | 2 | 6-8 | 70%",
+        "Box Squats | 5 | 5 | 140 | kg"
+       ]
+      },
+      {
+       "day": "Day 2 (Upper)",
+       "ex": [
+        "Seated Cable Row | 3 | 8-12 | 120 | lbs",
+        "Dumbbell Shoulder Press | 5 | 5 | ",
+        "Face Pull (Cable/Machine) | 5 | 10 | "
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "Day 1 (Light)",
+       "ex": [
+        "Cable Triceps Pushdown (Bar) | 5 | 10 | ",
+        "Leg Press (45 Degree) | 5 | 8-10 | ",
+        "Barbell Close-Grip Bench Press | 5 | 6 | 60%",
+        "Box Squats | 3 | 8 | "
+       ]
+      },
+      {
+       "day": "Day 2 (Upper)",
+       "ex": [
+        "Seated Cable Row | 4 | 5 | 70 | lbs",
+        "Dumbbell Shoulder Press | 5 | 8 | ",
+        "Face Pull (Cable/Machine) | 2 | 6 | 180"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 3,
+     "days": [
+      {
+       "day": "Day 1 (Light)",
+       "ex": [
+        "Cable Triceps Pushdown (Bar) | 5 | 10-12 | 40 | kg",
+        "Leg Press (45 Degree) | 5 | 12 | 12.5 | kg",
+        "Barbell Close-Grip Bench Press | 5 | 15 | ",
+        "Box Squats | 2 | 10 | 185"
+       ]
+      },
+      {
+       "day": "Day 2 (Upper)",
+       "ex": [
+        "Seated Cable Row | 4 | 6 | 10 | kg",
+        "Dumbbell Shoulder Press | 3 | 12 | 20 | kg",
+        "Face Pull (Cable/Machine) | 5 | 12 | 150"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-14",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "Meet Prep Block\n\nPec Deck 8 reps for 2 sets @ 250lb\nHammer Curls 4x8-12 @ 25lb\nFace Pull - 10 reps x 5 sets at 90\nDumbbell Bench Press: 4X15\nGood Mornings 2 sets, 8+ reps 365 lbs\nBulgarian Split Squat - 3 x 12 - 60",
+  "expect": {
+   "name": "Meet Prep Block",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Pec Deck Fly | 2 | 8 | 250 | lbs",
+        "Dumbbell Hammer Curl | 4 | 8-12 | 25 | lbs",
+        "Face Pull (Cable/Machine) | 5 | 10 | 90",
+        "Dumbbell Bench Press (Flat) | 4 | 15 | ",
+        "Good Mornings (Lower Back) | 2 | 8+ | 365 | lbs",
+        "Dumbbell Bulgarian Split Squat | 3 | 12 | 60"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-15",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "Base Building\n## Week 1\nUpper 1\nA. DB Bench - 4 sets x 12-15 reps at 40\nB. Overhead Press 3 by 5 at 135 pounds\nC. Leg Extensions 3 × 10 @ 120\nD. Barbell Curls - 5 x 10\nE. DB Shoulder Press 4X8-10\nLower 1\nA. Barbell Curls — 3 by 10 @ 40 kilos\nB. Incline Bench Press: 225x8x2\nC. Pull-ups: 3 sets x 6 reps\nD. Leg Curl: 3 sets, 10 reps @ 40 kg\nE. Push-ups - 5 reps x 2 sets +10 lb\nF. Sumo Deadlift - 3x10-12 @ 315 lbs",
+  "expect": {
+   "name": "Base Building",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Upper 1",
+       "ex": [
+        "Dumbbell Bench Press (Flat) | 4 | 12-15 | 40",
+        "Barbell Overhead Press | 3 | 5 | 135 | lbs",
+        "Leg Extension Machine | 3 | 10 | 120",
+        "Barbell Bicep Curl | 5 | 10 | ",
+        "Dumbbell Shoulder Press | 4 | 8-10 | "
+       ]
+      },
+      {
+       "day": "Lower 1",
+       "ex": [
+        "Barbell Bicep Curl | 3 | 10 | 40 | kg",
+        "Barbell Bench Press (Incline) | 2 | 8 | 225",
+        "Pull-Ups (Standard) | 3 | 6 | ",
+        "Seated Leg Curl Machine | 3 | 10 | 40 | kg",
+        "Push-Ups (Standard) | 2 | 5 | 10 | lbs",
+        "Deadlift (Sumo) | 3 | 10-12 | 315 | lbs"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-16",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "# Grip and Strength\n\nSession 1\nA. Dead Hang 4 x 0:45, 3 min rest\nB. CoC #1.5 3 reps for 2 sets\nC. Goblet Squats 2x5\nD. Sumo Deadlift: 3X12 RIR 2\nE. Viking Press 185 x 10 x 4\nF. Good Mornings - 8 reps for 4 sets RPE 7 (rest 90 sec)\n\nSession 2\nA. Side Plank - 2 x 60 sec, rest 90s\nB. Tricep Pushdown - 3 by 8, 3 minutes rest\nC. Hanging Leg Raises 2 sets x 3 reps @ bodyweight",
+  "expect": {
+   "name": "Grip and Strength",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Session 1",
+       "ex": [
+        "Dead Hang | 4 |  |  | rest 180 | hold 45",
+        "Gripper | 2 | 3 | #1.5",
+        "Goblet Squat | 2 | 5 | ",
+        "Deadlift (Sumo) | 3 | 12 | ",
+        "Viking Press | 4 | 10 | 185",
+        "Good Mornings (Lower Back) | 4 | 8 |  | rest 90"
+       ]
+      },
+      {
+       "day": "Session 2",
+       "ex": [
+        "Side Planks | 2 |  |  | rest 90 | hold 60",
+        "Cable Triceps Pushdown (Bar) | 3 | 8 |  | rest 180",
+        "Hanging Leg Raises | 2 | 3 | Bodyweight"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-17",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "| Exercise | Sets | Reps | Weight |\n|---|---|---|---|\n| Hack Squat | 3 | 12 |  |\n| Rope Pushdown | 2 | 3 |  |\n| Lateral Raises | 4 | 5 | 135 |\n| Pendlay Row | 2 | 10 | 45 |",
+  "expect": {
+   "name": "Imported Program",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Hack Squat Machine | 3 | 12 | ",
+        "Cable Triceps Pushdown (Rope) | 2 | 3 | ",
+        "Dumbbell Lateral Raise | 4 | 5 | 135",
+        "Pendlay Row | 2 | 10 | 45"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-18",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "# Garage Gym Plan\n\nWeek 1 of 2\nSession 1\n1. Side Plank: 4 x 60 seconds\n2. Axle Deadlift — 5 × 3 100 kgs\n3. Wall Sit — 5 x 20s\n\nSession 2\n1. DB Shoulder Press - 2 by 10\n2. Lat Pulldown: 3X5 @ 12.5 kilos\n3. DB Curl: 3 by 8 12.5 kgs\n\nSession 3\n1. DB Shoulder Press 4 sets of 8-12 40 lbs\n2. Seated Cable Row 2 sets, 5 reps\n3. DB Bench - 3 x 10 @ 10 kg\n4. Close-Grip Bench Press: 3X6 RPE 7\n5. Wall Sit - 5 x 30s\n\nWeek 2 of 2\nSession 1\n1. Side Plank 2 x 45 sec\n2. Axle Deadlift 275 x 15 x 2\n3. Wall Sit — 3 x 45 seconds\n\nSession 2\n1. Dumbbell Shoulder Press — 4 by 15 @ 40#\n2. Lat Pulldowns: 2 x 5 @ 40kg\n3. DB Curl - 10 reps for 2 sets @ 60\n\nSession 3\n1. DB Shoulder Press: 3X12-15 @60\n2. Seated Cable Row: 3 sets x 8-12 reps\n3. Dumbbell Bench Press - 4 sets of 3\n4. Close Grip Bench 5x8-10 @ 80% 1RM\n5. Wall Sit 5 x 20 sec",
+  "expect": {
+   "name": "Garage Gym Plan",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Session 1",
+       "ex": [
+        "Side Planks | 4 |  |  | hold 60",
+        "Axle Deadlift | 5 | 3 | 100 | kg",
+        "Wall Sits | 5 |  |  | hold 20"
+       ]
+      },
+      {
+       "day": "Session 2",
+       "ex": [
+        "Dumbbell Shoulder Press | 2 | 10 | ",
+        "Lat Pulldown (Wide Grip) | 3 | 5 | 12.5 | kg",
+        "Dumbbell Bicep Curl | 3 | 8 | 12.5 | kg"
+       ]
+      },
+      {
+       "day": "Session 3",
+       "ex": [
+        "Dumbbell Shoulder Press | 4 | 8-12 | 40 | lbs",
+        "Seated Cable Row | 2 | 5 | ",
+        "Dumbbell Bench Press (Flat) | 3 | 10 | 10 | kg",
+        "Barbell Close-Grip Bench Press | 3 | 6 | ",
+        "Wall Sits | 5 |  |  | hold 30"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "Session 1",
+       "ex": [
+        "Side Planks | 2 |  |  | hold 45",
+        "Axle Deadlift | 2 | 15 | 275",
+        "Wall Sits | 3 |  |  | hold 45"
+       ]
+      },
+      {
+       "day": "Session 2",
+       "ex": [
+        "Dumbbell Shoulder Press | 4 | 15 | 40 | lbs",
+        "Lat Pulldown (Wide Grip) | 2 | 5 | 40 | kg",
+        "Dumbbell Bicep Curl | 2 | 10 | 60"
+       ]
+      },
+      {
+       "day": "Session 3",
+       "ex": [
+        "Dumbbell Shoulder Press | 3 | 12-15 | 60",
+        "Seated Cable Row | 3 | 8-12 | ",
+        "Dumbbell Bench Press (Flat) | 4 | 3 | ",
+        "Barbell Close-Grip Bench Press | 5 | 8-10 | 80%",
+        "Wall Sits | 5 |  |  | hold 20"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-19",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "Hypertrophy Block\n\nWk 1\nDAY 1\n[ ] Dips: 5 sets x 8 reps @ +10 lbs\n[ ] Bulgarian Split Squat — 5 × 10\n[ ] Front Squats 5x8+ @ 60% of max, rest 4 min\n[ ] Chin-ups - 4X3\n[ ] Military Press 5 sets x 6 reps at 275, rest 90s\n\nDAY 2\n[ ] Skull Crushers: 15 reps for 4 sets\n[ ] Pause Squat - 2 sets, 5 reps R: 4'\n\nWk 2\nDAY 1\n[ ] Dips 2 sets, 5 reps @ bodyweight\n[ ] Bulgarian Split Squat 2 × 12 - 70 R: 60s\n[ ] Front Squats: 5 reps for 5 sets @ 75% 1RM\n[ ] Chinups — 5X8\n[ ] Military Press 5 reps for 4 sets @ 65% of max\n\nDAY 2\n[ ] Skull Crushers: 2 by 3\n[ ] Pause Squat: 2 sets, 8 reps @ 185",
+  "expect": {
+   "name": "Hypertrophy Block",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "DAY 1",
+       "ex": [
+        "Dips (Parallel Bars) | 5 | 8 | 10 | lbs",
+        "Dumbbell Bulgarian Split Squat | 5 | 10 | ",
+        "Barbell Front Squat | 5 | 8+ | 60% | rest 240",
+        "Chin-Ups | 4 | 3 | ",
+        "Barbell Overhead Press | 5 | 6 | 275 | rest 90"
+       ]
+      },
+      {
+       "day": "DAY 2",
+       "ex": [
+        "EZ-Bar Skull Crushers | 4 | 15 | ",
+        "Pause Squat | 2 | 5 |  | rest 240"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "DAY 1",
+       "ex": [
+        "Dips (Parallel Bars) | 2 | 5 | Bodyweight",
+        "Dumbbell Bulgarian Split Squat | 2 | 12 | 70 | rest 60",
+        "Barbell Front Squat | 5 | 5 | 75%",
+        "Chin-Ups | 5 | 8 | ",
+        "Barbell Overhead Press | 4 | 5 | 65%"
+       ]
+      },
+      {
+       "day": "DAY 2",
+       "ex": [
+        "EZ-Bar Skull Crushers | 2 | 3 | ",
+        "Pause Squat | 2 | 8 | 185"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-20",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "Athlete Program\n\nWEEK 1\nDay 1 (Light)\n- Leg Extensions 5 by 8 @ 30 kg\n- Romanian Deadlift — 5 × 15 at 75%\n\nDay 2 (Pull)\n- Conventional Deadlift - 10 reps for 5 sets @ 225 lbs\n- Yoke 4 x 30 yards @ 600\n- Sumo Deadlift 4 × 6\n- DB Bench — 2 x 5 @ 30#\n\nDay 3 (Push)\n- CoC - #2 3 sets, 10 reps\n- Push-ups 2X3\n\nDay 4 (Legs)\n- Goblet Squats: 5 × 6\n- Side Plank 4 x 30 sec\n\nWEEK 2\nDay 1 (Light)\n- Leg Extension 3 reps x 5 sets @ 70#\n- Romanian Deadlift: 2X5 @ 185\n\nDay 2 (Pull)\n- Deadlifts 3 sets of 8-12 @ 135#\n- Yoke: 3 x 100 feet @ 500\n- Sumo Deadlift: 3 sets, 6-8 reps @ 120kg R: 3 min\n- Dumbbell Bench Press 2 by 8 @ 40 kg\n\nDay 3 (Push)\n- Gripper #1.5 3 reps x 2 sets\n- Pushups: 5 × 12\n\nDay 4 (Legs)\n- Goblet Squat 5X8 (rest 90 sec)\n- Side Plank 3 x 30 sec\n\nWEEK 3\nDay 1 (Light)\n- Leg Extensions: 5 reps x 3 sets @150\n- RDLs: 2 × 6-8 @ 80% of max\n\nDay 2 (Pull)\n- Conventional Deadlift: 4 x 6-8 @ 72.5% of max\n- Yoke: 2 x 100 ft @ 400\n- Sumo Deadlift: 3 x 8-12 @ 102.5 kg\n- DB Bench: 5 x 8-12 80 lbs\n\nDay 3 (Push)\n- CoC #2 3 x 8\n- Pushups 6 reps for 5 sets @ bodyweight\n\nDay 4 (Legs)\n- Goblet Squat — 12 reps for 3 sets\n- Side Plank — 5 x 1:00\n\nWEEK 4\nDay 1 (Light)\n- Leg Extensions 2 × 6\n- RDL - 4X10-12\n\nDay 2 (Pull)\n- Deadlift 3 × 6 R: 60 seconds\n- Yoke 5 x 20 yd @ 400\n- Sumo Deadlift 5 reps x 5 sets @ RPE 8.5 rest 90 seconds\n- DB Bench - 12 reps for 5 sets\n\nDay 3 (Push)\n- Gripper - #3 2 sets, 12 reps\n- Pushups 5x10 (rest 3 min)\n\nDay 4 (Legs)\n- Goblet Squats 3 sets, 5 reps @40 R: 60 seconds\n- Side Plank 2 x 20s",
+  "expect": {
+   "name": "Athlete Program",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1 (Light)",
+       "ex": [
+        "Leg Extension Machine | 5 | 8 | 30 | kg",
+        "Barbell Romanian Deadlift | 5 | 15 | 75%"
+       ]
+      },
+      {
+       "day": "Day 2 (Pull)",
+       "ex": [
+        "Deadlift (Conventional) | 5 | 10 | 225 | lbs",
+        "Yoke Carry | 4 | 30 yd | 600",
+        "Deadlift (Sumo) | 4 | 6 | ",
+        "Dumbbell Bench Press (Flat) | 2 | 5 | 30 | lbs"
+       ]
+      },
+      {
+       "day": "Day 3 (Push)",
+       "ex": [
+        "Gripper | 3 | 10 | #2",
+        "Push-Ups (Standard) | 2 | 3 | "
+       ]
+      },
+      {
+       "day": "Day 4 (Legs)",
+       "ex": [
+        "Goblet Squat | 5 | 6 | ",
+        "Side Planks | 4 |  |  | hold 30"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "Day 1 (Light)",
+       "ex": [
+        "Leg Extension Machine | 5 | 3 | 70 | lbs",
+        "Barbell Romanian Deadlift | 2 | 5 | 185"
+       ]
+      },
+      {
+       "day": "Day 2 (Pull)",
+       "ex": [
+        "Deadlift (Conventional) | 3 | 8-12 | 135 | lbs",
+        "Yoke Carry | 3 | 100 ft | 500",
+        "Deadlift (Sumo) | 3 | 6-8 | 120 | kg | rest 180",
+        "Dumbbell Bench Press (Flat) | 2 | 8 | 40 | kg"
+       ]
+      },
+      {
+       "day": "Day 3 (Push)",
+       "ex": [
+        "Gripper | 2 | 3 | #1.5",
+        "Push-Ups (Standard) | 5 | 12 | "
+       ]
+      },
+      {
+       "day": "Day 4 (Legs)",
+       "ex": [
+        "Goblet Squat | 5 | 8 |  | rest 90",
+        "Side Planks | 3 |  |  | hold 30"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 3,
+     "days": [
+      {
+       "day": "Day 1 (Light)",
+       "ex": [
+        "Leg Extension Machine | 3 | 5 | 150",
+        "Barbell Romanian Deadlift | 2 | 6-8 | 80%"
+       ]
+      },
+      {
+       "day": "Day 2 (Pull)",
+       "ex": [
+        "Deadlift (Conventional) | 4 | 6-8 | 72.5%",
+        "Yoke Carry | 2 | 100 ft | 400",
+        "Deadlift (Sumo) | 3 | 8-12 | 102.5 | kg",
+        "Dumbbell Bench Press (Flat) | 5 | 8-12 | 80 | lbs"
+       ]
+      },
+      {
+       "day": "Day 3 (Push)",
+       "ex": [
+        "Gripper | 3 | 8 | #2",
+        "Push-Ups (Standard) | 5 | 6 | Bodyweight"
+       ]
+      },
+      {
+       "day": "Day 4 (Legs)",
+       "ex": [
+        "Goblet Squat | 3 | 12 | ",
+        "Side Planks | 5 |  |  | hold 60"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 4,
+     "days": [
+      {
+       "day": "Day 1 (Light)",
+       "ex": [
+        "Leg Extension Machine | 2 | 6 | ",
+        "Barbell Romanian Deadlift | 4 | 10-12 | "
+       ]
+      },
+      {
+       "day": "Day 2 (Pull)",
+       "ex": [
+        "Deadlift (Conventional) | 3 | 6 |  | rest 60",
+        "Yoke Carry | 5 | 20 yd | 400",
+        "Deadlift (Sumo) | 5 | 5 |  | rest 90",
+        "Dumbbell Bench Press (Flat) | 5 | 12 | "
+       ]
+      },
+      {
+       "day": "Day 3 (Push)",
+       "ex": [
+        "Gripper | 2 | 12 | #3",
+        "Push-Ups (Standard) | 5 | 10 |  | rest 180"
+       ]
+      },
+      {
+       "day": "Day 4 (Legs)",
+       "ex": [
+        "Goblet Squat | 3 | 5 | 40 | rest 60",
+        "Side Planks | 2 |  |  | hold 20"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-21",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "Base Building\n\nMonday\n- Gripper — #2 5 reps x 5 sets\n- Yoke — 3 x 50 m @ 400\n- Side Plank — 2 x 30s\n- DB Curl: 5 × 8 @80\n\nTuesday\n- Pause Squat — 3 sets of 10 - 245\n- Leg Press 4 by 5 @ 180#\n- Incline DB Press 4 × 15 30 kgs\n- Dips: 2 × 5\n\nThursday\n- Pause Squat 2 x 12-15 @ RPE 8\n- Yoke - 2 x 50 yd @ 500\n- Lat Pulldowns - 15 reps x 5 sets\n- DB Shoulder Press: 10 reps x 4 sets at 80",
+  "expect": {
+   "name": "Base Building",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Monday",
+       "ex": [
+        "Gripper | 5 | 5 | #2",
+        "Yoke Carry | 3 | 50 m | 400",
+        "Side Planks | 2 |  |  | hold 30",
+        "Dumbbell Bicep Curl | 5 | 8 | 80"
+       ]
+      },
+      {
+       "day": "Tuesday",
+       "ex": [
+        "Pause Squat | 3 | 10 | 245",
+        "Leg Press (45 Degree) | 4 | 5 | 180 | lbs",
+        "Dumbbell Bench Press (Incline) | 4 | 15 | 30 | kg",
+        "Dips (Parallel Bars) | 2 | 5 | "
+       ]
+      },
+      {
+       "day": "Thursday",
+       "ex": [
+        "Pause Squat | 2 | 12-15 | ",
+        "Yoke Carry | 2 | 50 yd | 500",
+        "Lat Pulldown (Wide Grip) | 5 | 15 | ",
+        "Dumbbell Shoulder Press | 4 | 10 | 80"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-22",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "Coach Mike’s Program\nWeek 1\nMonday\n[ ] Leg Press 3x15 @ 20kg\n[ ] Pause Squat — 4 sets of 3 at 80%\n[ ] Hip Thrusts 8 reps for 4 sets @ 405\n[ ] Dead Hang 2 x 45 sec\n[ ] Incline Bench 3X10 @8\n[ ] Squat - 245x6x5\nTuesday\n[ ] Sled Push 3 x 100 feet @ 270\n[ ] Leg Press 3 reps x 3 sets at 90\n[ ] Bent Over Row — 3 sets of 6 102.5 kgs\n[ ] DB Curl 2X8-12\n[ ] Hip Thrust: 2X10\nWednesday\n[ ] Seated Cable Row 3 sets x 8 reps @250\n[ ] Close-Grip Bench Press 3 sets x 8+ reps - 245\n[ ] Front Squats — 5 × 12-15 80 kgs\n[ ] Hack Squat 5x8-10 at 250 pounds\nThursday\n[ ] Log Press 3 sets x 5+ reps\n[ ] Front Squats: 3x10 @ 60% 1RM\n[ ] Incline DB Press 5 by 15\n[ ] Back squat - 4 sets, 8 reps @ 75%\n[ ] Dumbbell Curls — 2 sets of 3 at 30 pounds\n[ ] Viking Press — 5X10 - 315\nWeek 2\nMonday\n[ ] Leg Press 3 sets of 3 @ 360#\n[ ] Pause Squat - 2X10 @ 365\n[ ] Hip Thrust 5 reps for 3 sets @ 70%\n[ ] Dead Hangs 5 x 0:20\n[ ] Incline Bench Press - 10 reps x 4 sets at 65%\n[ ] Back Squat 3 sets x 8 reps at 60%\nTuesday\n[ ] Sled Push 4 x 40 yd @ 360\n[ ] Leg Press 2x6 at 180\n[ ] Bent Over Row - 5 sets x 3 reps @ 185#\n[ ] Dumbbell Curls — 4 sets x 12-15 reps 30 kgs\n[ ] Hip Thrusts - 12 reps for 4 sets at 80%\nWednesday\n[ ] Seated Cable Row 5x10\n[ ] Close Grip Bench - 5 sets x 6-8 reps at 365 pounds\n[ ] Front Squats: 3 by 6 RIR 2\n[ ] Hack Squat — 2 sets, 10 reps at 70 pounds\nThursday\n[ ] Log Press - 4 x 3 @ 185\n[ ] Front Squats: 2 sets, 15 reps at 275\n[ ] Incline Dumbbell Press: 2 sets of 8 12.5 kgs\n[ ] Squat 245x6x2\n[ ] DB Curl — 3 sets x 8-12 reps\n[ ] Viking Press: 4 by 10 @ 60%",
+  "expect": {
+   "name": "Coach Mike’s Program",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Monday",
+       "ex": [
+        "Leg Press (45 Degree) | 3 | 15 | 20 | kg",
+        "Pause Squat | 4 | 3 | 80%",
+        "Barbell Hip Thrust | 4 | 8 | 405",
+        "Dead Hang | 2 |  |  | hold 45",
+        "Barbell Bench Press (Incline) | 3 | 10 | ",
+        "Barbell Back Squat | 5 | 6 | 245"
+       ]
+      },
+      {
+       "day": "Tuesday",
+       "ex": [
+        "Sled Push | 3 | 100 ft | 270",
+        "Leg Press (45 Degree) | 3 | 3 | 90",
+        "Barbell Row (Bent-over) | 3 | 6 | 102.5 | kg",
+        "Dumbbell Bicep Curl | 2 | 8-12 | ",
+        "Barbell Hip Thrust | 2 | 10 | "
+       ]
+      },
+      {
+       "day": "Wednesday",
+       "ex": [
+        "Seated Cable Row | 3 | 8 | 250",
+        "Barbell Close-Grip Bench Press | 3 | 8+ | 245",
+        "Barbell Front Squat | 5 | 12-15 | 80 | kg",
+        "Hack Squat Machine | 5 | 8-10 | 250 | lbs"
+       ]
+      },
+      {
+       "day": "Thursday",
+       "ex": [
+        "Log Press | 3 | 5+ | ",
+        "Barbell Front Squat | 3 | 10 | 60%",
+        "Dumbbell Bench Press (Incline) | 5 | 15 | ",
+        "Barbell Back Squat | 4 | 8 | 75%",
+        "Dumbbell Bicep Curl | 2 | 3 | 30 | lbs",
+        "Viking Press | 5 | 10 | 315"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "Monday",
+       "ex": [
+        "Leg Press (45 Degree) | 3 | 3 | 360 | lbs",
+        "Pause Squat | 2 | 10 | 365",
+        "Barbell Hip Thrust | 3 | 5 | 70%",
+        "Dead Hang | 5 |  |  | hold 20",
+        "Barbell Bench Press (Incline) | 4 | 10 | 65%",
+        "Barbell Back Squat | 3 | 8 | 60%"
+       ]
+      },
+      {
+       "day": "Tuesday",
+       "ex": [
+        "Sled Push | 4 | 40 yd | 360",
+        "Leg Press (45 Degree) | 2 | 6 | 180",
+        "Barbell Row (Bent-over) | 5 | 3 | 185 | lbs",
+        "Dumbbell Bicep Curl | 4 | 12-15 | 30 | kg",
+        "Barbell Hip Thrust | 4 | 12 | 80%"
+       ]
+      },
+      {
+       "day": "Wednesday",
+       "ex": [
+        "Seated Cable Row | 5 | 10 | ",
+        "Barbell Close-Grip Bench Press | 5 | 6-8 | 365 | lbs",
+        "Barbell Front Squat | 3 | 6 | ",
+        "Hack Squat Machine | 2 | 10 | 70 | lbs"
+       ]
+      },
+      {
+       "day": "Thursday",
+       "ex": [
+        "Log Press | 4 | 3 | 185",
+        "Barbell Front Squat | 2 | 15 | 275",
+        "Dumbbell Bench Press (Incline) | 2 | 8 | 12.5 | kg",
+        "Barbell Back Squat | 2 | 6 | 245",
+        "Dumbbell Bicep Curl | 3 | 8-12 | ",
+        "Viking Press | 4 | 10 | 60%"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-23",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "Meet Prep Block\n\nWEEK 1\nDay 1 (Upper)\n1. Bulgarian Split Squat — 2 sets of 6 @ 40 kilos\n2. Lateral Raises 4x8-12\n3. Barbell Rows: 4 sets x 8-10 reps @ 80% 1RM\n4. Box Squat 2 x 15 @ 185 lbs\n5. Sled Push - 2 x 50 yd @ 270\n\nDay 2 (Push)\n1. Good Mornings: 8 reps for 4 sets - 225\n2. Box Squat - 3 x 8 RIR 2\n3. Skull Crushers 5 sets of 10-12 @ 20 kg\n4. T-Bar Row - 2x12\n5. Close Grip Bench: 4 by 10 RIR 2\n6. Push Press 3 sets, 10 reps RPE 7\n\nDay 3 (Lower)\n1. Plank — 2 x 20s\n2. Good Mornings - 3 x 12–15\n3. Pec Deck 5 sets, 5 reps\n4. Log Press 2 x 5 @185\n5. Face Pulls - 10 reps x 4 sets @ 20 kg\n6. DB Bench - 2 sets of 3",
+  "expect": {
+   "name": "Meet Prep Block",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1 (Upper)",
+       "ex": [
+        "Dumbbell Bulgarian Split Squat | 2 | 6 | 40 | kg",
+        "Dumbbell Lateral Raise | 4 | 8-12 | ",
+        "Barbell Row (Bent-over) | 4 | 8-10 | 80%",
+        "Box Squats | 2 | 15 | 185 | lbs",
+        "Sled Push | 2 | 50 yd | 270"
+       ]
+      },
+      {
+       "day": "Day 2 (Push)",
+       "ex": [
+        "Good Mornings (Lower Back) | 4 | 8 | 225",
+        "Box Squats | 3 | 8 | ",
+        "EZ-Bar Skull Crushers | 5 | 10-12 | 20 | kg",
+        "T-Bar Row Machine | 2 | 12 | ",
+        "Barbell Close-Grip Bench Press | 4 | 10 | ",
+        "Push Press | 3 | 10 | "
+       ]
+      },
+      {
+       "day": "Day 3 (Lower)",
+       "ex": [
+        "Planks (Forearm/High) | 2 |  |  | hold 20",
+        "Good Mornings (Lower Back) | 3 | 12-15 | ",
+        "Pec Deck Fly | 5 | 5 | ",
+        "Log Press | 2 | 5 | 185",
+        "Face Pull (Cable/Machine) | 4 | 10 | 20 | kg",
+        "Dumbbell Bench Press (Flat) | 2 | 3 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-24",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "Meet Prep Block\nWk 1\n### Day 1\nWall Sit — 4 x 1:00\nGood Mornings 3 x 10 at 65%\nDumbbell Curls — 5 sets x 10 reps\nHanging Leg Raises — 3 x 5 @ BW\nSkull Crushers - 3 sets of 3\nDumbbell Shoulder Press 3x5 at 40 pounds\n### Day 2\nIncline DB Press: 2x6 @ 25 lbs\nBulgarian Split Squat: 4 x 5 @70\nLeg Extension — 2 × 5\nLog Press 5x10 at 85%\n### Day 3\nRope Pushdown - 2X8-12 @ 150lb\nLeg Press 5 x 8\nBox Squat: 245 x 6 x 4\nIncline Dumbbell Press 8 reps x 5 sets 60 lbs\nShrugs: 4 sets of 10-12 @ 72.5%\nLeg Extension - 3x12 - 150",
+  "expect": {
+   "name": "Meet Prep Block",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Wall Sits | 4 |  |  | hold 60",
+        "Good Mornings (Lower Back) | 3 | 10 | 65%",
+        "Dumbbell Bicep Curl | 5 | 10 | ",
+        "Hanging Leg Raises | 3 | 5 | Bodyweight",
+        "EZ-Bar Skull Crushers | 3 | 3 | ",
+        "Dumbbell Shoulder Press | 3 | 5 | 40 | lbs"
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Dumbbell Bench Press (Incline) | 2 | 6 | 25 | lbs",
+        "Dumbbell Bulgarian Split Squat | 4 | 5 | 70",
+        "Leg Extension Machine | 2 | 5 | ",
+        "Log Press | 5 | 10 | 85%"
+       ]
+      },
+      {
+       "day": "Day 3",
+       "ex": [
+        "Cable Triceps Pushdown (Rope) | 2 | 8-12 | 150 | lbs",
+        "Leg Press (45 Degree) | 5 | 8 | ",
+        "Box Squats | 4 | 6 | 245",
+        "Dumbbell Bench Press (Incline) | 5 | 8 | 60 | lbs",
+        "Barbell Shrugs | 4 | 10-12 | 72.5%",
+        "Leg Extension Machine | 3 | 12 | 150"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s1-1-25",
+  "kind": "machine-made, plain (seed 1)",
+  "text": "Strength Phase\n\nDay 1\nDead Hangs - 5 x 45 seconds\nBarbell Curl - 4 sets of 10\nSide Plank 5 x 20 seconds R: 3 min\nPendlay Row 5 x 8-12 @ 75%, 3 minutes rest\nOHP - 2 x 12 @ 100 kilos, 60 seconds rest",
+  "expect": {
+   "name": "Strength Phase",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Dead Hang | 5 |  |  | hold 45",
+        "Barbell Bicep Curl | 4 | 10 | ",
+        "Side Planks | 5 |  |  | rest 180 | hold 20",
+        "Pendlay Row | 5 | 8-12 | 75% | rest 180",
+        "Barbell Overhead Press | 2 | 12 | 100 | kg | rest 60"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-1",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "Base Building\n\nDay,Exercise,Sets,Reps,Weight (kg)\nDay 1,Leg Curls,3,5,185\nDay 1,Arnold Press,5,5,185\nDay 1,Lat Pulldowns,5,8,60\nDay 1,Romanian Deadlift,4,10-12,185\nDay 2,OHP,5,10,\nDay 2,Face Pull,4,3,45\nDay 2,Dumbbell Shoulder Press,2,5,60\nDay 2,T-Bar Row,5,8-10,45\nDay 3,RDL,5,10,45\nDay 3,Pause Squat,2,10-12,225\nDay 3,Bulgarian Split Squat,4,3,45",
+  "expect": {
+   "name": "Base Building",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Seated Leg Curl Machine | 3 | 5 | 185 | kg",
+        "Arnold Press | 5 | 5 | 185 | kg",
+        "Lat Pulldown (Wide Grip) | 5 | 8 | 60 | kg",
+        "Barbell Romanian Deadlift | 4 | 10-12 | 185 | kg"
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Barbell Overhead Press | 5 | 10 | ",
+        "Face Pull (Cable/Machine) | 4 | 3 | 45 | kg",
+        "Dumbbell Shoulder Press | 2 | 5 | 60 | kg",
+        "T-Bar Row Machine | 5 | 8-10 | 45 | kg"
+       ]
+      },
+      {
+       "day": "Day 3",
+       "ex": [
+        "Barbell Romanian Deadlift | 5 | 10 | 45 | kg",
+        "Pause Squat | 2 | 10-12 | 225 | kg",
+        "Dumbbell Bulgarian Split Squat | 4 | 3 | 45 | kg"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-2",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "# Hypertrophy Block\n\nWEEK 1\nDay 1 (Light)\nWarm-up: 5 min bike\n[ ] Leg Curls 3x5\n[ ] Incline Bench Press - 5 x 8-12\nGo 2 reps short of failure on the last set.\n\nWEEK 2\nDay 1 (Light)\n[ ] Leg Curl - 4 sets, 5 reps @ 120 lbs\nUse straps if your grip gives out.\n[ ] Incline Bench Press — 10 reps x 3 sets at 225 (straps ok)",
+  "expect": {
+   "name": "Hypertrophy Block",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1 (Light)",
+       "ex": [
+        "Seated Leg Curl Machine | 3 | 5 | ",
+        "Barbell Bench Press (Incline) | 5 | 8-12 | "
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "Day 1 (Light)",
+       "ex": [
+        "Seated Leg Curl Machine | 4 | 5 | 120 | lbs",
+        "Barbell Bench Press (Incline) | 3 | 10 | 225"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-3",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "Week 1\nDAY 1\n    1. Dips - 5 x max rest 90 sec\n    2. Leg Curl 5 x 10 @ 150lb\n\nGiant set x 4:\n12 Hammer Curl\nSkull Crushers x 12 @ 30\n\n\nWeek 2\nDAY 1\n    1. Dips - 3 by 8 rest 60s\nAdd 5 lb next week if every rep is clean.\n    2. Leg Curls 5 by 10 @ 10 kilos\n\nGiant set x 4:\n15 Hammer Curls\n20 Skull Crushers",
+  "expect": {
+   "name": "2-Week Program",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "DAY 1",
+       "ex": [
+        "Dips (Parallel Bars) | 5 | AMRAP |  | rest 90",
+        "Seated Leg Curl Machine | 5 | 10 | 150 | lbs",
+        "Dumbbell Hammer Curl | 4 | 12 | ",
+        "EZ-Bar Skull Crushers | 4 | 12 | 30"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "DAY 1",
+       "ex": [
+        "Dips (Parallel Bars) | 3 | 8 |  | rest 60",
+        "Seated Leg Curl Machine | 5 | 10 | 10 | kg",
+        "Dumbbell Hammer Curl | 4 | 15 | ",
+        "EZ-Bar Skull Crushers | 4 | 20 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-4",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "# Get Strong\n## Week 1\nDAY 1\nPush-ups 3 sets of 5 BW\nDumbbell Curls 5 sets x 8 reps - 60\nHammer Curl: 2 sets, 5 reps\nSeated Cable Row 3 sets, 5 reps (focus on depth)\nFilm your top set.\nIncline Bench Press 3x12 @ 60% (belt)\nLeg Press - 2 sets of 8-10\nMove fast on the way up.\nDAY 2\nWarm-up: 5 min bike\nPullups - 5x8\nLeg Press — 3 sets x 12 reps 70 lbs\nSeated Cable Row 4 x 10\nChinups 2 x 6\n\nSuperset x 3:\nBarbell Curls x 8 @ 25\nDumbbell Row x 12\n\nCool down: stretch 10 min\nDAY 3\nSumo Deadlift — 2 x 3 at 135\nRope Pushdown: 2 by 5 at 150\nFace Pulls 4 by 3 @ 40 kg\n## Week 2\nDAY 1\nPush-ups 4 by 10 BW\nDB Curl — 3 reps x 3 sets @ 80\nHammer Curl 5 sets of 8 - 80\nSeated Cable Row 4x5 @ 360 lbs\nIncline Bench Press - 5X8 at 315\nLeg Press 5 sets of 15\nDAY 2\nPull ups - 3x5\nLeg Press 4 sets x 8-12 reps 70 lbs (felt easy last time)\nUse straps if your grip gives out.\nSeated Cable Row — 2x6 (felt easy last time)\nChinups — 6 reps for 4 sets\n\nSuperset x 2:\n10 Barbell Curl\nDB Row x 8\n\nRest Day\nDAY 3\nSumo Deadlift 3 sets x 5 reps @ RPE 8.5\nRope Pushdown 15 reps x 5 sets\nFace Pull: 2 sets of 10",
+  "expect": {
+   "name": "Get Strong",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "DAY 1",
+       "ex": [
+        "Push-Ups (Standard) | 3 | 5 | Bodyweight",
+        "Dumbbell Bicep Curl | 5 | 8 | 60",
+        "Dumbbell Hammer Curl | 2 | 5 | ",
+        "Seated Cable Row | 3 | 5 | ",
+        "Barbell Bench Press (Incline) | 3 | 12 | 60%",
+        "Leg Press (45 Degree) | 2 | 8-10 | "
+       ]
+      },
+      {
+       "day": "DAY 2",
+       "ex": [
+        "Pull-Ups (Standard) | 5 | 8 | ",
+        "Leg Press (45 Degree) | 3 | 12 | 70 | lbs",
+        "Seated Cable Row | 4 | 10 | ",
+        "Chin-Ups | 2 | 6 | ",
+        "Barbell Bicep Curl | 3 | 8 | 25",
+        "One-Arm Dumbbell Row | 3 | 12 | "
+       ]
+      },
+      {
+       "day": "DAY 3",
+       "ex": [
+        "Deadlift (Sumo) | 2 | 3 | 135",
+        "Cable Triceps Pushdown (Rope) | 2 | 5 | 150",
+        "Face Pull (Cable/Machine) | 4 | 3 | 40 | kg"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "DAY 1",
+       "ex": [
+        "Push-Ups (Standard) | 4 | 10 | Bodyweight",
+        "Dumbbell Bicep Curl | 3 | 3 | 80",
+        "Dumbbell Hammer Curl | 5 | 8 | 80",
+        "Seated Cable Row | 4 | 5 | 360 | lbs",
+        "Barbell Bench Press (Incline) | 5 | 8 | 315",
+        "Leg Press (45 Degree) | 5 | 15 | "
+       ]
+      },
+      {
+       "day": "DAY 2",
+       "ex": [
+        "Pull-Ups (Standard) | 3 | 5 | ",
+        "Leg Press (45 Degree) | 4 | 8-12 | 70 | lbs",
+        "Seated Cable Row | 2 | 6 | ",
+        "Chin-Ups | 4 | 6 | ",
+        "Barbell Bicep Curl | 2 | 10 | ",
+        "One-Arm Dumbbell Row | 2 | 8 | "
+       ]
+      },
+      {
+       "day": "DAY 3",
+       "ex": [
+        "Deadlift (Sumo) | 3 | 5 | ",
+        "Cable Triceps Pushdown (Rope) | 5 | 15 | ",
+        "Face Pull (Cable/Machine) | 2 | 10 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-5",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "Get Strong\n\nWk 1\nDAY 1\nDB Shoulder Press — 2 x 8-10 @ 30\nHip Thrust 135x5x2 (rest 3 min)\nBulgarian Split Squat 3 reps x 2 sets at 25\nDeadlifts 3 x 8 @315\nHammer Curls 3 by 8 20 kgs\nSled Push - 2 x 50 yards @ 180\n\nRest Day\n\nDAY 2\nSumo Deadlift - 10 reps x 5 sets at 225 pounds\nPendlay Row 12 reps for 3 sets\nLat Pulldowns — 5 × 10-12 @ 90 lbs\n\nSuperset (2 rounds):\nBarbell Curls x 15\n12 Hammer Curls @ 30\n\n\nRepeat for 2 weeks.",
+  "expect": {
+   "name": "Get Strong",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "DAY 1",
+       "ex": [
+        "Dumbbell Shoulder Press | 2 | 8-10 | 30",
+        "Barbell Hip Thrust | 2 | 5 | 135 | rest 180",
+        "Dumbbell Bulgarian Split Squat | 2 | 3 | 25",
+        "Deadlift (Conventional) | 3 | 8 | 315",
+        "Dumbbell Hammer Curl | 3 | 8 | 20 | kg",
+        "Sled Push | 2 | 50 yd | 180"
+       ]
+      },
+      {
+       "day": "DAY 2",
+       "ex": [
+        "Deadlift (Sumo) | 5 | 10 | 225 | lbs",
+        "Pendlay Row | 3 | 12 | ",
+        "Lat Pulldown (Wide Grip) | 5 | 10-12 | 90 | lbs",
+        "Barbell Bicep Curl | 2 | 15 | ",
+        "Dumbbell Hammer Curl | 2 | 12 | 30"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "DAY 1",
+       "ex": [
+        "Dumbbell Shoulder Press | 2 | 8-10 | 30",
+        "Barbell Hip Thrust | 2 | 5 | 135 | rest 180",
+        "Dumbbell Bulgarian Split Squat | 2 | 3 | 25",
+        "Deadlift (Conventional) | 3 | 8 | 315",
+        "Dumbbell Hammer Curl | 3 | 8 | 20 | kg",
+        "Sled Push | 2 | 50 yd | 180"
+       ]
+      },
+      {
+       "day": "DAY 2",
+       "ex": [
+        "Deadlift (Sumo) | 5 | 10 | 225 | lbs",
+        "Pendlay Row | 3 | 12 | ",
+        "Lat Pulldown (Wide Grip) | 5 | 10-12 | 90 | lbs",
+        "Barbell Bicep Curl | 2 | 15 | ",
+        "Dumbbell Hammer Curl | 2 | 12 | 30"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-6",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "Wk 1\nDAY 1\nIncline Bench 4x10\nLat Pulldown - 6 reps for 5 sets\nDeadlift: 4 × 6 @ 120 kg\nYoke - 5 x 30 yd @ 500\nPull ups 5 x 15 @ bodyweight\nGoblet Squats 4X8-12\nDAY 2\nBox Squat - 405x12x2\nBreathe and brace before every rep.\nDB Bench 2 sets, 12 reps @30 (slow negatives)\nMove fast on the way up.\nPlank 4 x 30 sec\nChinups - 5 by 3\nPushups 5 sets of 12 (+25 lb)\n\nSuperset (3 rounds):\nBulgarian Split Squat x 15 @ 25\nDumbbell Shoulder Press x 8\n\nWk 2\nDAY 1\nIncline Bench Press 3 x 5 - 245\nGo 2 reps short of failure on the last set.\nLat Pulldowns 3 sets of 8-10\nConventional Deadlift 5 x 5 - 185\nYoke: 2 x 40 yards @ 500\nPullups — 3 x 5\nGoblet Squat: 10 reps x 2 sets @ 25 lbs\nDAY 2\nBox Squat 4 sets, 5 reps 135 lbs (belt)\nDumbbell Bench Press 3 sets of 8 @ 25 (focus on depth)\nPlanks 3 x 30 seconds\nChin-ups — 4 × 5\nPush-ups — 3 reps x 2 sets\n\nSuperset (3 rounds):\nBulgarian Split Squat x 8 @ 25\nDumbbell Shoulder Press x 10 @ 25\n\nCooldown: easy walk\nWk 3\nDAY 1\nIncline Bench Press 3 by 8\nLat Pulldowns 4 sets x 5 reps\nDeadlifts 5 x 12 @ 75% 1RM\nYoke: 3 x 100 feet @ 400\nAdd 5 lb next week if every rep is clean.\nPull-ups 4 x 12 @ BW\nGoblet Squat 4X3\nFilm your top set.\nDAY 2\nBox Squat - 3x12 RIR 2\nDumbbell Bench Press 2 × 10-12 at 60 pounds // go slow\nPlanks 5 x 20 sec\nChinups 12 reps x 5 sets @ bodyweight\nPushups — 4x10\n\nSuperset (2 rounds):\nBulgarian Split Squat x 12 @ 40\nDumbbell Shoulder Press x 15\n\nWk 4\nDAY 1\nIncline Bench Press 4X5+ 120 kgs\nLat Pulldowns 3 sets x 8 reps @ 12.5 kilos (focus on depth)\nDeadlifts 2 by 10\nYoke: 2 x 40 m @ 500\nPull-ups 5 sets of 5 @ BW (felt easy last time)\nGoblet Squats 2 × 8\nDAY 2\nBox Squat 5 sets, 3 reps @ 80%\nDumbbell Bench Press 4 x 12–15\nPlank 3 x 20 sec\nChinups 5x15 BW\nPushups - 5 sets to failure\n\nSuperset (2 rounds):\nBulgarian Split Squat x 12 @ 40\n20 Dumbbell Shoulder Press @ 40",
+  "expect": {
+   "name": "4-Week Program",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "DAY 1",
+       "ex": [
+        "Barbell Bench Press (Incline) | 4 | 10 | ",
+        "Lat Pulldown (Wide Grip) | 5 | 6 | ",
+        "Deadlift (Conventional) | 4 | 6 | 120 | kg",
+        "Yoke Carry | 5 | 30 yd | 500",
+        "Pull-Ups (Standard) | 5 | 15 | Bodyweight",
+        "Goblet Squat | 4 | 8-12 | "
+       ]
+      },
+      {
+       "day": "DAY 2",
+       "ex": [
+        "Box Squats | 2 | 12 | 405",
+        "Dumbbell Bench Press (Flat) | 2 | 12 | 30",
+        "Planks (Forearm/High) | 4 |  |  | hold 30",
+        "Chin-Ups | 5 | 3 | ",
+        "Push-Ups (Standard) | 5 | 12 | 25 | lbs",
+        "Dumbbell Bulgarian Split Squat | 3 | 15 | 25",
+        "Dumbbell Shoulder Press | 3 | 8 | "
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "DAY 1",
+       "ex": [
+        "Barbell Bench Press (Incline) | 3 | 5 | 245",
+        "Lat Pulldown (Wide Grip) | 3 | 8-10 | ",
+        "Deadlift (Conventional) | 5 | 5 | 185",
+        "Yoke Carry | 2 | 40 yd | 500",
+        "Pull-Ups (Standard) | 3 | 5 | ",
+        "Goblet Squat | 2 | 10 | 25 | lbs"
+       ]
+      },
+      {
+       "day": "DAY 2",
+       "ex": [
+        "Box Squats | 4 | 5 | 135 | lbs",
+        "Dumbbell Bench Press (Flat) | 3 | 8 | 25",
+        "Planks (Forearm/High) | 3 |  |  | hold 30",
+        "Chin-Ups | 4 | 5 | ",
+        "Push-Ups (Standard) | 2 | 3 | ",
+        "Dumbbell Bulgarian Split Squat | 3 | 8 | 25",
+        "Dumbbell Shoulder Press | 3 | 10 | 25"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 3,
+     "days": [
+      {
+       "day": "DAY 1",
+       "ex": [
+        "Barbell Bench Press (Incline) | 3 | 8 | ",
+        "Lat Pulldown (Wide Grip) | 4 | 5 | ",
+        "Deadlift (Conventional) | 5 | 12 | 75%",
+        "Yoke Carry | 3 | 100 ft | 400",
+        "Pull-Ups (Standard) | 4 | 12 | Bodyweight",
+        "Goblet Squat | 4 | 3 | "
+       ]
+      },
+      {
+       "day": "DAY 2",
+       "ex": [
+        "Box Squats | 3 | 12 | ",
+        "Dumbbell Bench Press (Flat) | 2 | 10-12 | 60 | lbs",
+        "Planks (Forearm/High) | 5 |  |  | hold 20",
+        "Chin-Ups | 5 | 12 | Bodyweight",
+        "Push-Ups (Standard) | 4 | 10 | ",
+        "Dumbbell Bulgarian Split Squat | 2 | 12 | 40",
+        "Dumbbell Shoulder Press | 2 | 15 | "
+       ]
+      }
+     ]
+    },
+    {
+     "week": 4,
+     "days": [
+      {
+       "day": "DAY 1",
+       "ex": [
+        "Barbell Bench Press (Incline) | 4 | 5+ | 120 | kg",
+        "Lat Pulldown (Wide Grip) | 3 | 8 | 12.5 | kg",
+        "Deadlift (Conventional) | 2 | 10 | ",
+        "Yoke Carry | 2 | 40 m | 500",
+        "Pull-Ups (Standard) | 5 | 5 | Bodyweight",
+        "Goblet Squat | 2 | 8 | "
+       ]
+      },
+      {
+       "day": "DAY 2",
+       "ex": [
+        "Box Squats | 5 | 3 | 80%",
+        "Dumbbell Bench Press (Flat) | 4 | 12-15 | ",
+        "Planks (Forearm/High) | 3 |  |  | hold 20",
+        "Chin-Ups | 5 | 15 | Bodyweight",
+        "Push-Ups (Standard) | 5 | AMRAP | ",
+        "Dumbbell Bulgarian Split Squat | 2 | 12 | 40",
+        "Dumbbell Shoulder Press | 2 | 20 | 40"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-7",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "summer strength\nworkout a\n• farmer walk 5 x 50 ft @ 150\n• dumbbell rdl 5x5 @ 70# rest 4 min\n• hammer curl 5 × 5 @ 80lb (slow negatives)\n• viking press — 4x5 140 kgs\n• inverted rows 4 x 8 (+10 lb)\n• ez curl 3 × 12\nworkout b\n• plank 4 x 0:30\n• push-ups — 5 × 8 +25 lb\n• farmers walk 4 x 100 feet @ 200\n• yoke 2 x 40 yards @ 500\nuse straps if your grip gives out.\n• pec deck - 5 reps x 2 sets\n• t-bar row - 3 x 12 - 180\ncooldown: easy walk",
+  "expect": {
+   "name": "summer strength",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "workout a",
+       "ex": [
+        "Farmer’s Walk (Standard) | 5 | 50 ft | 150",
+        "Dumbbell RDL | 5 | 5 | 70 | lbs | rest 240",
+        "Dumbbell Hammer Curl | 5 | 5 | 80 | lbs",
+        "Viking Press | 4 | 5 | 140 | kg",
+        "Inverted Rows (Australian Pull-Ups) | 4 | 8 | 10 | lbs",
+        "EZ-Bar Bicep Curl | 3 | 12 | "
+       ]
+      },
+      {
+       "day": "workout b",
+       "ex": [
+        "Planks (Forearm/High) | 4 |  |  | hold 30",
+        "Push-Ups (Standard) | 5 | 8 | 25 | lbs",
+        "Farmer’s Walk (Standard) | 4 | 100 ft | 200",
+        "Yoke Carry | 2 | 40 yd | 500",
+        "Pec Deck Fly | 2 | 5 | ",
+        "T-Bar Row Machine | 3 | 12 | 180"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-8",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "Fall Training\n\n=== WEEK 1 ===\nWednesday\nIncline Bench Press 3 by 5 at 135 pounds R: 4 minutes (belt)\nPullups 5 reps x 2 sets @ +45 lbs\nLeg Curl - 4X8-10 R: 3 minutes\n\nThursday\nLeg Curls 3 reps x 4 sets\nSumo Deadlift — 3 sets, 6 reps at 245\nChinups 3xAMRAP (rest 4 min)\nPush Press 3 × 5 @ 65% of max\nBox Squat 5 × 10 @315\n\nSaturday\nPec Deck 5 × 8-12 (belt)\nPush Press 365 x 8 x 4\n\n=== WEEK 2 ===\nWednesday\nIncline Bench Press 5x12 @ 72.5% 1RM\nPull ups — 2x15 (focus on depth)\nLeg Curl - 2x8 @ 10 kilos\nAdd 5 lb next week if every rep is clean.\n\nThursday\nLeg Curls - 10 reps x 5 sets @ 40kg\nSumo Deadlift 3 sets, 12-15 reps @135\nChin-ups 5x12\nPush Press — 135 x 8 x 3\nBox Squat: 2 by 10, 3 min rest\n\nSaturday\nPec Deck - 3 x 8-10\nPush Press - 2 sets, 6 reps - 185\n\n=== WEEK 3 ===\nWednesday\nIncline Bench 4 x 10–12 at 75%\nPull-ups - 3 by 5 +10 lb\nLeg Curls 4 sets x 5 reps - 250\n\nThursday\nLeg Curl — 4x12-15 10 kgs\nSumo Deadlift - 5 × 3 100 kgs\nChin-ups - 4x15\nPush Press — 4 sets, 3 reps @ 225#\nBox Squat: 4 sets, 8 reps 315 lbs\nUse straps if your grip gives out.\n\nSaturday\nPec Deck - 2 by 10 @ 30 kilos R: 90 sec\nPush Press — 2 sets of 5 @ 275lb\nCooldown: easy walk\n\n=== WEEK 4 ===\nWednesday\nIncline Bench 2 sets of 12 @ 70%\nPullups: 12 reps for 4 sets BW R: 90 sec\nLeg Curls 5 sets of 6 - 250\nCool down: stretch 10 min\n\nThursday\nLeg Curl 4 sets x 10-12 reps\nSumo Deadlift: 3 by 6 @ 225#\nChinups: 2 x 8 @ bodyweight (felt easy last time)\nPush Press: 5X12-15 R: 60 seconds (belt)\nBox Squat 2 sets of 8-12 @ 315\n\nFriday: Rest\n\nSaturday\nPec Deck 4x6-8 at 70 pounds\nPush Press 4 x 15 - 365\nCool down: stretch 10 min",
+  "expect": {
+   "name": "Fall Training",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Wednesday",
+       "ex": [
+        "Barbell Bench Press (Incline) | 3 | 5 | 135 | lbs | rest 240",
+        "Pull-Ups (Standard) | 2 | 5 | 45 | lbs",
+        "Seated Leg Curl Machine | 4 | 8-10 |  | rest 180"
+       ]
+      },
+      {
+       "day": "Thursday",
+       "ex": [
+        "Seated Leg Curl Machine | 4 | 3 | ",
+        "Deadlift (Sumo) | 3 | 6 | 245",
+        "Chin-Ups | 3 | AMRAP |  | rest 240",
+        "Push Press | 3 | 5 | 65%",
+        "Box Squats | 5 | 10 | 315"
+       ]
+      },
+      {
+       "day": "Saturday",
+       "ex": [
+        "Pec Deck Fly | 5 | 8-12 | ",
+        "Push Press | 4 | 8 | 365"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "Wednesday",
+       "ex": [
+        "Barbell Bench Press (Incline) | 5 | 12 | 72.5%",
+        "Pull-Ups (Standard) | 2 | 15 | ",
+        "Seated Leg Curl Machine | 2 | 8 | 10 | kg"
+       ]
+      },
+      {
+       "day": "Thursday",
+       "ex": [
+        "Seated Leg Curl Machine | 5 | 10 | 40 | kg",
+        "Deadlift (Sumo) | 3 | 12-15 | 135",
+        "Chin-Ups | 5 | 12 | ",
+        "Push Press | 3 | 8 | 135",
+        "Box Squats | 2 | 10 |  | rest 180"
+       ]
+      },
+      {
+       "day": "Saturday",
+       "ex": [
+        "Pec Deck Fly | 3 | 8-10 | ",
+        "Push Press | 2 | 6 | 185"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 3,
+     "days": [
+      {
+       "day": "Wednesday",
+       "ex": [
+        "Barbell Bench Press (Incline) | 4 | 10-12 | 75%",
+        "Pull-Ups (Standard) | 3 | 5 | 10 | lbs",
+        "Seated Leg Curl Machine | 4 | 5 | 250"
+       ]
+      },
+      {
+       "day": "Thursday",
+       "ex": [
+        "Seated Leg Curl Machine | 4 | 12-15 | 10 | kg",
+        "Deadlift (Sumo) | 5 | 3 | 100 | kg",
+        "Chin-Ups | 4 | 15 | ",
+        "Push Press | 4 | 3 | 225 | lbs",
+        "Box Squats | 4 | 8 | 315 | lbs"
+       ]
+      },
+      {
+       "day": "Saturday",
+       "ex": [
+        "Pec Deck Fly | 2 | 10 | 30 | kg | rest 90",
+        "Push Press | 2 | 5 | 275 | lbs"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 4,
+     "days": [
+      {
+       "day": "Wednesday",
+       "ex": [
+        "Barbell Bench Press (Incline) | 2 | 12 | 70%",
+        "Pull-Ups (Standard) | 4 | 12 | Bodyweight | rest 90",
+        "Seated Leg Curl Machine | 5 | 6 | 250"
+       ]
+      },
+      {
+       "day": "Thursday",
+       "ex": [
+        "Seated Leg Curl Machine | 4 | 10-12 | ",
+        "Deadlift (Sumo) | 3 | 6 | 225 | lbs",
+        "Chin-Ups | 2 | 8 | Bodyweight",
+        "Push Press | 5 | 12-15 |  | rest 60",
+        "Box Squats | 2 | 8-12 | 315"
+       ]
+      },
+      {
+       "day": "Saturday",
+       "ex": [
+        "Pec Deck Fly | 4 | 6-8 | 70 | lbs",
+        "Push Press | 4 | 15 | 365"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-9",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "# Fall Training\n\n## Week 1\n### Day 1\n* Barbell Squat 4 × 10-12 @ 245\n* Wall Sit: 2 x 20s\n* Conventional Deadlift 2x8 @ 70%\n* Goblet Squat 3 sets, 6 reps at 40 pounds\n* Romanian Deadlift 4 × 3 @ 75% of max\n* Leg Press 5 sets, 10 reps @ 70 lbs\n\nCircuit x 2:\n20 Incline Dumbbell Press\n8 Leg Extension @ 30\n\n\n### Day 2\n* Dumbbell Bench Press - 5 sets, 5 reps\n* Hip Thrusts 3 × 8-10 @ 185 lbs\n\nSuperset x 3:\nChin-ups x 12\n10 Arnold Press\n\n\n### Day 3\n* Hanging Leg Raises 5 reps for 3 sets @ BW\n* Sled Push 4 x 50 ft @ 180\n* Single Arm DB Row 3x8\n* Side Plank 5 x 30 sec",
+  "expect": {
+   "name": "Fall Training",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Back Squat | 4 | 10-12 | 245",
+        "Wall Sits | 2 |  |  | hold 20",
+        "Deadlift (Conventional) | 2 | 8 | 70%",
+        "Goblet Squat | 3 | 6 | 40 | lbs",
+        "Barbell Romanian Deadlift | 4 | 3 | 75%",
+        "Leg Press (45 Degree) | 5 | 10 | 70 | lbs",
+        "Dumbbell Bench Press (Incline) | 2 | 20 | ",
+        "Leg Extension Machine | 2 | 8 | 30"
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Dumbbell Bench Press (Flat) | 5 | 5 | ",
+        "Barbell Hip Thrust | 3 | 8-10 | 185 | lbs",
+        "Chin-Ups | 3 | 12 | ",
+        "Arnold Press | 3 | 10 | "
+       ]
+      },
+      {
+       "day": "Day 3",
+       "ex": [
+        "Hanging Leg Raises | 3 | 5 | Bodyweight",
+        "Sled Push | 4 | 50 ft | 180",
+        "One-Arm Dumbbell Row | 3 | 8 | ",
+        "Side Planks | 5 |  |  | hold 30"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-10",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "SUMMER STRENGTH\n\nWEEK 1\nDAY 1 (UPPER)\nSINGLE ARM DB ROW: 2 × 6\nBARBELL SQUAT 3 X 5 @ RPE 8.5\nBARBELL ROWS: 3 X 6-8 AT 80%\nGOBLET SQUATS — 2X8-10\n\nDAY 2 (LOWER)\nPEC DECK — 2X8 - 360\nYOKE: 3 X 20 METERS @ 600\nSLED PUSH — 5 X 50 FEET @ 180\nFACE PULL 3 SETS, 5 REPS @120 // GO SLOW\nVIKING PRESS — 3X3 RPE 7\nHIP THRUST — 3 × 12 @ 85%\n\nWEEK 2\nDAY 1 (UPPER)\nSINGLE ARM DB ROW - 3 SETS, 10 REPS\nBACK SQUAT: 3 × 3 AT 365\nBARBELL ROWS — 3 × 8 @ 72.5%\nGOBLET SQUAT — 10 REPS X 3 SETS AT 60\n\nDAY 2 (LOWER)\nPEC DECK 3X12 AT 180 POUNDS\nYOKE 3 X 150 FEET @ 500\nSLED PUSH 4 X 100 FEET @ 360\nFACE PULLS 12 REPS X 3 SETS\nVIKING PRESS 3 SETS, 6 REPS @ 185 LBS\nHIP THRUSTS 2 X 6–8 @ 365 (FOCUS ON DEPTH)",
+  "expect": {
+   "name": "SUMMER STRENGTH",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "DAY 1 (UPPER)",
+       "ex": [
+        "One-Arm Dumbbell Row | 2 | 6 | ",
+        "Barbell Back Squat | 3 | 5 | ",
+        "Barbell Row (Bent-over) | 3 | 6-8 | 80%",
+        "Goblet Squat | 2 | 8-10 | "
+       ]
+      },
+      {
+       "day": "DAY 2 (LOWER)",
+       "ex": [
+        "Pec Deck Fly | 2 | 8 | 360",
+        "Yoke Carry | 3 | 20 m | 600",
+        "Sled Push | 5 | 50 ft | 180",
+        "Face Pull (Cable/Machine) | 3 | 5 | 120",
+        "Viking Press | 3 | 3 | ",
+        "Barbell Hip Thrust | 3 | 12 | 85%"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "DAY 1 (UPPER)",
+       "ex": [
+        "One-Arm Dumbbell Row | 3 | 10 | ",
+        "Barbell Back Squat | 3 | 3 | 365",
+        "Barbell Row (Bent-over) | 3 | 8 | 72.5%",
+        "Goblet Squat | 3 | 10 | 60"
+       ]
+      },
+      {
+       "day": "DAY 2 (LOWER)",
+       "ex": [
+        "Pec Deck Fly | 3 | 12 | 180 | lbs",
+        "Yoke Carry | 3 | 150 ft | 500",
+        "Sled Push | 4 | 100 ft | 360",
+        "Face Pull (Cable/Machine) | 3 | 12 | ",
+        "Viking Press | 3 | 6 | 185 | lbs",
+        "Barbell Hip Thrust | 2 | 6-8 | 365"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-11",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "# Get Strong\nDay 1 - Upper\n• EZ Bar Curl 2 sets of 8 at 75\n• Leg Press 4x8 @ 40 kg\n• Dumbbell Bench Press — 5 × 12-15 @ 30# // go slow\n• Hanging Leg Raises - 3 x max\n• Leg Curl 3 sets, 8-12 reps\nDay 2 - Heavy\n• Hack Squat — 4X3\n• Shrugs: 2 sets of 5 at 315\nStop 1 rep before failure on the last set.\n• Planks 2 x 0:45\n• Hammer Curl — 5 sets, 5 reps @40\n\nCircuit x 3:\nLateral Raises x 12 @ 20\nLeg Press x 8\nSkull Crushers x 8\n\nDay 3 - Lower\nWarm up: 2 sets with the empty bar\n• Dumbbell RDL: 3X8 at 30\n• Pec Deck — 5 × 3 at 150\n• Leg Extension 2x12\n• Military Press 5 x 10 @365\n• CoC #1 4 × 10",
+  "expect": {
+   "name": "Get Strong",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1 - Upper",
+       "ex": [
+        "EZ-Bar Bicep Curl | 2 | 8 | 75",
+        "Leg Press (45 Degree) | 4 | 8 | 40 | kg",
+        "Dumbbell Bench Press (Flat) | 5 | 12-15 | 30 | lbs",
+        "Hanging Leg Raises | 3 | AMRAP | ",
+        "Seated Leg Curl Machine | 3 | 8-12 | "
+       ]
+      },
+      {
+       "day": "Day 2 - Heavy",
+       "ex": [
+        "Hack Squat Machine | 4 | 3 | ",
+        "Barbell Shrugs | 2 | 5 | 315",
+        "Planks (Forearm/High) | 2 |  |  | hold 45",
+        "Dumbbell Hammer Curl | 5 | 5 | 40",
+        "Dumbbell Lateral Raise | 3 | 12 | 20",
+        "Leg Press (45 Degree) | 3 | 8 | ",
+        "EZ-Bar Skull Crushers | 3 | 8 | "
+       ]
+      },
+      {
+       "day": "Day 3 - Lower",
+       "ex": [
+        "Dumbbell RDL | 3 | 8 | 30",
+        "Pec Deck Fly | 5 | 3 | 150",
+        "Leg Extension Machine | 2 | 12 | ",
+        "Barbell Overhead Press | 5 | 10 | 365",
+        "Gripper | 4 | 10 | #1"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-12",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "Summer Strength\n\nWeek 1:\n### Day 1\n1) Leg Curls - 5 sets, 5 reps @ 10kg\n2) Wall Sit 4 x 60s (rest 3 min)\n3) Hollow Hold 5 x 1 min (straps ok)\nBreathe and brace before every rep.\n4) Sled Push - 5 x 20 meters @ 180\n5) Pec Deck — 2 x 15 @ 70 (rest 60s)\n6) Push-ups — 5 sets x 8 reps @ bodyweight\n\n### Day 2\n1) Push-ups - 4 x 6 @ BW\n2) DB Bench 2 sets of 10 @ 30 lbs, rest 4 min\n3) Wall Sit — 4 x 45 seconds\n\nGiant set x 2:\nHack Squat x 10 @ 40\nIncline Dumbbell Press x 8 @ 30\n20 Barbell Curls @ 30",
+  "expect": {
+   "name": "Summer Strength",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Seated Leg Curl Machine | 5 | 5 | 10 | kg",
+        "Wall Sits | 4 |  |  | rest 180 | hold 60",
+        "Hollow Body Hold | 5 |  |  | hold 60",
+        "Sled Push | 5 | 20 m | 180",
+        "Pec Deck Fly | 2 | 15 | 70 | rest 60",
+        "Push-Ups (Standard) | 5 | 8 | Bodyweight"
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Push-Ups (Standard) | 4 | 6 | Bodyweight",
+        "Dumbbell Bench Press (Flat) | 2 | 10 | 30 | lbs | rest 240",
+        "Wall Sits | 4 |  |  | hold 45",
+        "Hack Squat Machine | 2 | 10 | 40",
+        "Dumbbell Bench Press (Incline) | 2 | 8 | 30",
+        "Barbell Bicep Curl | 2 | 20 | 30"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-13",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "Day 1\n• Hammer Curls 3 × 8-12 @ 30#\n• Barbell Curl - 4X6-8 @ 12.5 kilos\n\nRest Day\n\nDay 2\nWarm-up: hip circles and leg swings\n• Bulgarian Split Squat 3 by 5\n• Chin-ups 5 sets x 10 reps BW\n\nSuperset x 3:\nSkull Crushers x 8\n10 Incline DB Press\n\n\nDay 3\n• Good Mornings 15 reps x 4 sets @ 140 kilos\n• Dips - 8 reps x 4 sets\n• Hack Squat 5 × 8-12 250 lbs\n• Goblet Squats 5x6-8 @ 30 lbs R: 90s",
+  "expect": {
+   "name": "Imported Program",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Dumbbell Hammer Curl | 3 | 8-12 | 30 | lbs",
+        "Barbell Bicep Curl | 4 | 6-8 | 12.5 | kg"
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Dumbbell Bulgarian Split Squat | 3 | 5 | ",
+        "Chin-Ups | 5 | 10 | Bodyweight",
+        "EZ-Bar Skull Crushers | 3 | 8 | ",
+        "Dumbbell Bench Press (Incline) | 3 | 10 | "
+       ]
+      },
+      {
+       "day": "Day 3",
+       "ex": [
+        "Good Mornings (Lower Back) | 4 | 15 | 140 | kg",
+        "Dips (Parallel Bars) | 4 | 8 | ",
+        "Hack Squat Machine | 5 | 8-12 | 250 | lbs",
+        "Goblet Squat | 5 | 6-8 | 30 | lbs | rest 90"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-14",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "WEEK 1\nWorkout A\n• Goblet Squats 5 reps x 2 sets @ 30\n• Leg Extensions 3x3 - 180\n• Triceps Pushdowns 5 sets of 15 at 360\nBreathe and brace before every rep.\n• Chin-ups: 2 × 12\n• Close Grip Bench 3 sets x 3 reps\n\nCircuit x 2:\nLat Pulldowns x 10\n20 Push-ups\nCalf Raises x 10\n\nCooldown: easy walk\nWorkout B\n• Deadlift 2X8 - 185\n• Barbell Curl: 4 × 5 // go slow\n• T-Bar Row — 6 reps for 2 sets\n• Inverted Rows - 2 sets, 8 reps @ +25 lbs\nWorkout C\n• Farmer Walk — 3 x 100 ft @ 250\n• Pendlay Row: 2x5 @ 225 lbs\n• Goblet Squats 3x12-15 @ 40 kilos\n• Front Squats - 245 x 8 x 5\nStop 1 rep before failure on the last set.\n• Chinups 5xAMRAP // go slow\nWEEK 2\nWorkout A\n• Goblet Squat - 5 sets, 8 reps\n• Leg Extension 2X5\n• Tricep Pushdown — 5 x 8\n• Chin-ups 2 × 10\n• Close Grip Bench 3x8 @ 275 R: 90s\n\nCircuit x 2:\nLat Pulldowns x 8\n15 Push-ups\nCalf Raises x 15\n\nWorkout B\nWarm-up: hip circles and leg swings\n• Deadlifts 4 by 10 225 lbs\n• Barbell Curl: 3 sets of 10 @ 85#\n• T-Bar Row: 3 × 5 (rest 60 sec)\n• Inverted Rows 4 x 12 BW (rest 4 min)\nWorkout C\n• Farmers Walk 5 x 40 yards @ 150\n• Pendlay Row: 315 x 5 x 4\n• Goblet Squats 6 reps x 4 sets @25 (felt easy last time)\n• Front Squats 4x5 @ 60kg\n• Chin-ups 3 sets to failure\nWEEK 3\nWorkout A\n• Goblet Squat 12 reps x 2 sets @ 60\n• Leg Extensions — 6 reps for 4 sets @120\n• Triceps Pushdowns - 4 sets of 8-12, rest 90 seconds\n• Chin-ups: 2 sets to failure\n• Close Grip Bench: 5 x 10-12\n\nCircuit x 2:\n20 Lat Pulldowns @ 40\nPushups x 10\n12 Calf Raises\n\nWorkout B\n• Deadlift 5 reps x 5 sets @ 80% 1RM\n• Barbell Curl 3 x 6-8 @ 45lb\n• T-Bar Row: 5 by 3 at 360 pounds\nStop 1 rep before failure on the last set.\n• Inverted Rows 2x10 (+45 lb) (felt easy last time)\nRest Day\nWorkout C\n• Farmers Walk: 2 x 30 m @ 250\n• Pendlay Row — 5 sets x 8-10 reps @8\n• Goblet Squats 5 by 15 (rest 4 min)\n• Front Squat - 6 reps x 2 sets 275 lbs\nBreathe and brace before every rep.\n• Chin-ups 3 x 3 (+10 lb)",
+  "expect": {
+   "name": "3-Week Program",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Workout A",
+       "ex": [
+        "Goblet Squat | 2 | 5 | 30",
+        "Leg Extension Machine | 3 | 3 | 180",
+        "Cable Triceps Pushdown (Bar) | 5 | 15 | 360",
+        "Chin-Ups | 2 | 12 | ",
+        "Barbell Close-Grip Bench Press | 3 | 3 | ",
+        "Lat Pulldown (Wide Grip) | 2 | 10 | ",
+        "Push-Ups (Standard) | 2 | 20 | ",
+        "Standing Calf Raise Machine | 2 | 10 | "
+       ]
+      },
+      {
+       "day": "Workout B",
+       "ex": [
+        "Deadlift (Conventional) | 2 | 8 | 185",
+        "Barbell Bicep Curl | 4 | 5 | ",
+        "T-Bar Row Machine | 2 | 6 | ",
+        "Inverted Rows (Australian Pull-Ups) | 2 | 8 | 25 | lbs"
+       ]
+      },
+      {
+       "day": "Workout C",
+       "ex": [
+        "Farmer’s Walk (Standard) | 3 | 100 ft | 250",
+        "Pendlay Row | 2 | 5 | 225 | lbs",
+        "Goblet Squat | 3 | 12-15 | 40 | kg",
+        "Barbell Front Squat | 5 | 8 | 245",
+        "Chin-Ups | 5 | AMRAP | "
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "Workout A",
+       "ex": [
+        "Goblet Squat | 5 | 8 | ",
+        "Leg Extension Machine | 2 | 5 | ",
+        "Cable Triceps Pushdown (Bar) | 5 | 8 | ",
+        "Chin-Ups | 2 | 10 | ",
+        "Barbell Close-Grip Bench Press | 3 | 8 | 275 | rest 90",
+        "Lat Pulldown (Wide Grip) | 2 | 8 | ",
+        "Push-Ups (Standard) | 2 | 15 | ",
+        "Standing Calf Raise Machine | 2 | 15 | "
+       ]
+      },
+      {
+       "day": "Workout B",
+       "ex": [
+        "Deadlift (Conventional) | 4 | 10 | 225 | lbs",
+        "Barbell Bicep Curl | 3 | 10 | 85 | lbs",
+        "T-Bar Row Machine | 3 | 5 |  | rest 60",
+        "Inverted Rows (Australian Pull-Ups) | 4 | 12 | Bodyweight | rest 240"
+       ]
+      },
+      {
+       "day": "Workout C",
+       "ex": [
+        "Farmer’s Walk (Standard) | 5 | 40 yd | 150",
+        "Pendlay Row | 4 | 5 | 315",
+        "Goblet Squat | 4 | 6 | 25",
+        "Barbell Front Squat | 4 | 5 | 60 | kg",
+        "Chin-Ups | 3 | AMRAP | "
+       ]
+      }
+     ]
+    },
+    {
+     "week": 3,
+     "days": [
+      {
+       "day": "Workout A",
+       "ex": [
+        "Goblet Squat | 2 | 12 | 60",
+        "Leg Extension Machine | 4 | 6 | 120",
+        "Cable Triceps Pushdown (Bar) | 4 | 8-12 |  | rest 90",
+        "Chin-Ups | 2 | AMRAP | ",
+        "Barbell Close-Grip Bench Press | 5 | 10-12 | ",
+        "Lat Pulldown (Wide Grip) | 2 | 20 | 40",
+        "Push-Ups (Standard) | 2 | 10 | ",
+        "Standing Calf Raise Machine | 2 | 12 | "
+       ]
+      },
+      {
+       "day": "Workout B",
+       "ex": [
+        "Deadlift (Conventional) | 5 | 5 | 80%",
+        "Barbell Bicep Curl | 3 | 6-8 | 45 | lbs",
+        "T-Bar Row Machine | 5 | 3 | 360 | lbs",
+        "Inverted Rows (Australian Pull-Ups) | 2 | 10 | 45 | lbs"
+       ]
+      },
+      {
+       "day": "Workout C",
+       "ex": [
+        "Farmer’s Walk (Standard) | 2 | 30 m | 250",
+        "Pendlay Row | 5 | 8-10 | ",
+        "Goblet Squat | 5 | 15 |  | rest 240",
+        "Barbell Front Squat | 2 | 6 | 275 | lbs",
+        "Chin-Ups | 3 | 3 | 10 | lbs"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-15",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "Close-Grip Bench Press 4X8 @ 275\nDumbbell Shoulder Press 5 × 10 @ 12.5 kg\nHanging Leg Raises — 2 sets x 15 reps @ +10 lbs\nKeep the bar close to your body.\nBent Over Row — 5 sets, 10-12 reps @ 405lb\nHollow Hold - 4 x 0:30\nWall Sit 3 x 60 seconds\nIf your back rounds, lower the weight.",
+  "expect": {
+   "name": "Imported Program",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Close-Grip Bench Press | 4 | 8 | 275",
+        "Dumbbell Shoulder Press | 5 | 10 | 12.5 | kg",
+        "Hanging Leg Raises | 2 | 15 | 10 | lbs",
+        "Barbell Row (Bent-over) | 5 | 10-12 | 405 | lbs",
+        "Hollow Body Hold | 4 |  |  | hold 30",
+        "Wall Sits | 3 |  |  | hold 60"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-16",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "Coach Mike’s Program\n\nWeek 1:\nDay 1:\n1) Axle Deadlift 4 by 3 @ 140 kg, 3' rest\n2) Romanian Deadlift 6 reps for 3 sets at 72.5% R: 4 min\n3) Pull-ups 3 x AMRAP, rest 3 minutes\n4) DB Bench: 3 x 12 @ 70\n5) Back Squat - 5 reps for 4 sets, rest 3 minutes (focus on depth)\n6) T-Bar Row 3 sets, 8 reps - 70, 90 sec rest\n\nDay 2:\n1) Leg Extension 5 x 10 @ 12.5kg, rest 60s\n2) Barbell Squat: 2X5 @225\n3) Lateral Raises: 2 x 10-12 @ 40 kg\n\nDay 3:\n1) Tricep Pushdown — 4X6 12.5 kgs R: 4 minutes (felt easy last time)\nFocus on form today.\n2) EZ Curl 5 x 6-8 @ 30 kg\nIf your back rounds, lower the weight.\n3) Squat 10 reps x 3 sets @ 160 kilos (slow negatives)\n\nRest Day\n\nDay 4:\n1) Good Mornings — 3 sets of 12 - 405\n2) Leg Press 4 × 12, rest 3 minutes\n3) Seated Cable Row 3X15, rest 90 sec\n\nWeek 2:\nDay 1:\n1) Axle Deadlift - 5 by 5 @ RPE 8\n2) RDLs 3 sets of 10-12\n3) Pull-ups 4 × 3 BW\n4) DB Bench 4 × 8-12 rest 3 min\n5) Back Squat: 4 x 8–10 RIR 2\nFocus on form today.\n6) T-Bar Row: 4 x 6 (rest 60s)\n\nDay 2:\n1) Leg Extension — 4 sets, 10 reps (belt)\n2) Back Squat: 135x5x5\n3) Lateral Raise 2 sets x 12-15 reps\n\nDay 3:\n1) Triceps Pushdowns 12 reps for 2 sets @ 360lb\nStop 1 rep before failure on the last set.\n2) EZ Bar Curl 3 × 5 @ 40 kilos (rest 4 minutes)\n3) Back squat 315 x 5 x 3 (belt)\n\nRest Day\n\nDay 4:\nWarm-up: 10 min easy row\n1) Good Mornings 5 × 6\n2) Leg Press 2 x 8 @ 360, rest 4 min\n3) Seated Cable Row 4x8-10, 3 min rest\n\nWeek 3:\nDay 1:\nWarm-up: hip circles and leg swings\n1) Axle Deadlift 2 sets, 3 reps @ 75% (rest 4 min)\n2) Romanian Deadlift - 3 sets of 10-12 @225\n3) Pullups - 5xAMRAP\n4) DB Bench 3 x 8–12\n5) Back Squat - 3 x 10–12 @ RPE 8 (felt easy last time)\nUse straps if your grip gives out.\n6) T-Bar Row 4 x 12\nFilm your top set.\n\nDay 2:\nWarm-up: hip circles and leg swings\n1) Leg Extensions 5 x 6 (focus on depth)\n2) Barbell Squat 5 sets, 10 reps @ 225\n3) Lateral Raises 10 reps for 3 sets\n\nDay 3:\nWarm-up: 5 min bike\n1) Triceps Pushdowns: 4X8-12 @ 360lb\n2) EZ Bar Curl 2 x 10 @ 40 kg (slow negatives)\n3) Barbell Squat - 2 x 10 @ 65% 1RM\nMove fast on the way up.\n\nDay 4:\n1) Good Mornings 15 reps x 5 sets RIR 2, rest 90 sec\n2) Leg Press - 6 reps x 4 sets\n3) Seated Cable Row 3 reps x 2 sets rest 60 sec",
+  "expect": {
+   "name": "Coach Mike’s Program",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Axle Deadlift | 4 | 3 | 140 | kg | rest 180",
+        "Barbell Romanian Deadlift | 3 | 6 | 72.5% | rest 240",
+        "Pull-Ups (Standard) | 3 | AMRAP |  | rest 180",
+        "Dumbbell Bench Press (Flat) | 3 | 12 | 70",
+        "Barbell Back Squat | 4 | 5 |  | rest 180",
+        "T-Bar Row Machine | 3 | 8 | 70 | rest 90"
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Leg Extension Machine | 5 | 10 | 12.5 | kg | rest 60",
+        "Barbell Back Squat | 2 | 5 | 225",
+        "Dumbbell Lateral Raise | 2 | 10-12 | 40 | kg"
+       ]
+      },
+      {
+       "day": "Day 3",
+       "ex": [
+        "Cable Triceps Pushdown (Bar) | 4 | 6 | 12.5 | kg | rest 240",
+        "EZ-Bar Bicep Curl | 5 | 6-8 | 30 | kg",
+        "Barbell Back Squat | 3 | 10 | 160 | kg"
+       ]
+      },
+      {
+       "day": "Day 4",
+       "ex": [
+        "Good Mornings (Lower Back) | 3 | 12 | 405",
+        "Leg Press (45 Degree) | 4 | 12 |  | rest 180",
+        "Seated Cable Row | 3 | 15 |  | rest 90"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Axle Deadlift | 5 | 5 | ",
+        "Barbell Romanian Deadlift | 3 | 10-12 | ",
+        "Pull-Ups (Standard) | 4 | 3 | Bodyweight",
+        "Dumbbell Bench Press (Flat) | 4 | 8-12 |  | rest 180",
+        "Barbell Back Squat | 4 | 8-10 | ",
+        "T-Bar Row Machine | 4 | 6 |  | rest 60"
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Leg Extension Machine | 4 | 10 | ",
+        "Barbell Back Squat | 5 | 5 | 135",
+        "Dumbbell Lateral Raise | 2 | 12-15 | "
+       ]
+      },
+      {
+       "day": "Day 3",
+       "ex": [
+        "Cable Triceps Pushdown (Bar) | 2 | 12 | 360 | lbs",
+        "EZ-Bar Bicep Curl | 3 | 5 | 40 | kg | rest 240",
+        "Barbell Back Squat | 3 | 5 | 315"
+       ]
+      },
+      {
+       "day": "Day 4",
+       "ex": [
+        "Good Mornings (Lower Back) | 5 | 6 | ",
+        "Leg Press (45 Degree) | 2 | 8 | 360 | rest 240",
+        "Seated Cable Row | 4 | 8-10 |  | rest 180"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 3,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Axle Deadlift | 2 | 3 | 75% | rest 240",
+        "Barbell Romanian Deadlift | 3 | 10-12 | 225",
+        "Pull-Ups (Standard) | 5 | AMRAP | ",
+        "Dumbbell Bench Press (Flat) | 3 | 8-12 | ",
+        "Barbell Back Squat | 3 | 10-12 | ",
+        "T-Bar Row Machine | 4 | 12 | "
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Leg Extension Machine | 5 | 6 | ",
+        "Barbell Back Squat | 5 | 10 | 225",
+        "Dumbbell Lateral Raise | 3 | 10 | "
+       ]
+      },
+      {
+       "day": "Day 3",
+       "ex": [
+        "Cable Triceps Pushdown (Bar) | 4 | 8-12 | 360 | lbs",
+        "EZ-Bar Bicep Curl | 2 | 10 | 40 | kg",
+        "Barbell Back Squat | 2 | 10 | 65%"
+       ]
+      },
+      {
+       "day": "Day 4",
+       "ex": [
+        "Good Mornings (Lower Back) | 5 | 15 |  | rest 90",
+        "Leg Press (45 Degree) | 4 | 6 | ",
+        "Seated Cable Row | 2 | 3 |  | rest 60"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-17",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "Hypertrophy Block\n=== WEEK 1 ===\nUpper 1\n1) Lat Pulldown 2X15 @250\n2) Military Press 365 x 6 x 5\n3) Good Mornings 4 sets of 15 @ 405#\nBreathe and brace before every rep.\nCooldown: easy walk\nLower 1\n1) DB Row 4X5\n2) DB Bench 2 sets of 15 @ 25lb\n3) Hip Thrust 3x8-10 - 315\n4) Overhead Press — 3 reps x 3 sets\n5) Hanging Leg Raises: 2x6\n6) Axle Deadlift 4 by 3 185 lbs (slow negatives)\n=== WEEK 2 ===\nUpper 1\nWarm-up: 5 min bike\n1) Lat Pulldown 5 × 6\n2) OHP 2 sets of 5 - 245\n3) Good Mornings 2 by 6 @ 70%\nLower 1\nWarm up: 2 sets with the empty bar\n1) Single Arm DB Row — 12 reps x 5 sets - 80\n2) Dumbbell Bench Press - 3 reps for 2 sets\n3) Hip Thrust 2 × 6 102.5 kgs\n4) Military Press - 5 by 12 @ 80%\nFilm your top set.\n5) Hanging Leg Raises 3 x AMRAP\n6) Axle Deadlift 5 sets x 3 reps 315 lbs\n=== WEEK 3 ===\nUpper 1\n1) Lat Pulldowns 4x5 @ 12.5kg\n2) OHP 225 x 12 x 5\n3) Good Mornings 4x3\nLower 1\n1) Single Arm DB Row: 3 sets of 10-12 @ 12.5 kg // go slow\n2) DB Bench - 4 sets, 10 reps @ 12.5kg\n3) Hip Thrusts 5 sets x 8 reps @ 120 kilos\n4) OHP 5 x 8–12 60 kgs (focus on depth)\n5) Hanging Leg Raises: 3 sets of 12\n6) Axle Deadlift 2x10 @ RPE 8.5\n=== WEEK 4 ===\nUpper 1\n1) Lat Pulldowns: 5 x 8–12\n2) OHP - 135 x 12 x 3\n3) Good Mornings — 4 x 10-12 @ 185#\nLower 1\n1) Single Arm DB Row 5 × 3\n2) DB Bench 3 sets of 8-10\n3) Hip Thrust 4 sets x 6 reps @ 72.5% of max\n4) OHP 4 sets x 10 reps at 225\n5) Hanging Leg Raises - 4 sets x 10 reps\n6) Axle Deadlift 225x5x2\nStop 1 rep before failure on the last set.",
+  "expect": {
+   "name": "Hypertrophy Block",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Upper 1",
+       "ex": [
+        "Lat Pulldown (Wide Grip) | 2 | 15 | 250",
+        "Barbell Overhead Press | 5 | 6 | 365",
+        "Good Mornings (Lower Back) | 4 | 15 | 405 | lbs"
+       ]
+      },
+      {
+       "day": "Lower 1",
+       "ex": [
+        "One-Arm Dumbbell Row | 4 | 5 | ",
+        "Dumbbell Bench Press (Flat) | 2 | 15 | 25 | lbs",
+        "Barbell Hip Thrust | 3 | 8-10 | 315",
+        "Barbell Overhead Press | 3 | 3 | ",
+        "Hanging Leg Raises | 2 | 6 | ",
+        "Axle Deadlift | 4 | 3 | 185 | lbs"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "Upper 1",
+       "ex": [
+        "Lat Pulldown (Wide Grip) | 5 | 6 | ",
+        "Barbell Overhead Press | 2 | 5 | 245",
+        "Good Mornings (Lower Back) | 2 | 6 | 70%"
+       ]
+      },
+      {
+       "day": "Lower 1",
+       "ex": [
+        "One-Arm Dumbbell Row | 5 | 12 | 80",
+        "Dumbbell Bench Press (Flat) | 2 | 3 | ",
+        "Barbell Hip Thrust | 2 | 6 | 102.5 | kg",
+        "Barbell Overhead Press | 5 | 12 | 80%",
+        "Hanging Leg Raises | 3 | AMRAP | ",
+        "Axle Deadlift | 5 | 3 | 315 | lbs"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 3,
+     "days": [
+      {
+       "day": "Upper 1",
+       "ex": [
+        "Lat Pulldown (Wide Grip) | 4 | 5 | 12.5 | kg",
+        "Barbell Overhead Press | 5 | 12 | 225",
+        "Good Mornings (Lower Back) | 4 | 3 | "
+       ]
+      },
+      {
+       "day": "Lower 1",
+       "ex": [
+        "One-Arm Dumbbell Row | 3 | 10-12 | 12.5 | kg",
+        "Dumbbell Bench Press (Flat) | 4 | 10 | 12.5 | kg",
+        "Barbell Hip Thrust | 5 | 8 | 120 | kg",
+        "Barbell Overhead Press | 5 | 8-12 | 60 | kg",
+        "Hanging Leg Raises | 3 | 12 | ",
+        "Axle Deadlift | 2 | 10 | "
+       ]
+      }
+     ]
+    },
+    {
+     "week": 4,
+     "days": [
+      {
+       "day": "Upper 1",
+       "ex": [
+        "Lat Pulldown (Wide Grip) | 5 | 8-12 | ",
+        "Barbell Overhead Press | 3 | 12 | 135",
+        "Good Mornings (Lower Back) | 4 | 10-12 | 185 | lbs"
+       ]
+      },
+      {
+       "day": "Lower 1",
+       "ex": [
+        "One-Arm Dumbbell Row | 5 | 3 | ",
+        "Dumbbell Bench Press (Flat) | 3 | 8-10 | ",
+        "Barbell Hip Thrust | 4 | 6 | 72.5%",
+        "Barbell Overhead Press | 4 | 10 | 225",
+        "Hanging Leg Raises | 4 | 10 | ",
+        "Axle Deadlift | 2 | 5 | 225"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-18",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "ATHLETE PROGRAM\nWEEK 1 OF 2\nSESSION 1\nWARM UP: 2 SETS WITH THE EMPTY BAR\n[ ] BARBELL SQUAT 2 BY 10 - 225 (BELT)\n[ ] CHINUPS: 2 SETS, 6 REPS @ BODYWEIGHT\n[ ] SIDE PLANK 4 X 30S\n[ ] SHRUGS — 3 X 6-8 RPE 7\n[ ] LEG PRESS 4 SETS OF 8\nSESSION 2\n[ ] WALL SIT 3 X 30S\n[ ] DEADLIFTS 3 × 5+ @ 100KG\nUSE STRAPS IF YOUR GRIP GIVES OUT.\n[ ] FRONT SQUATS 12 REPS FOR 2 SETS @ 102.5 KILOS\n[ ] SLED PUSH - 5 X 20 YARDS @ 180 // GO SLOW\n[ ] DB ROW 5 × 5 AT 40\nWEEK 2 OF 2\nSESSION 1\nWARM UP: 2 SETS WITH THE EMPTY BAR\n[ ] BACK SQUAT - 5 REPS FOR 4 SETS AT 60% // GO SLOW\n[ ] CHIN-UPS: 2 × 5 (FOCUS ON DEPTH)\n[ ] SIDE PLANK 3 X 30 SEC\n[ ] SHRUGS 5 X 10-12 @ 60% OF MAX\n[ ] LEG PRESS 4X12\nSESSION 2\nWARM-UP: 10 MIN EASY ROW\n[ ] WALL SIT — 4 X 45S\n[ ] DEADLIFT 4X3\n[ ] FRONT SQUAT — 5 X 12 @ 80% OF MAX\n[ ] SLED PUSH — 3 X 50 YARDS @ 270\n[ ] SINGLE ARM DB ROW 4 X 6 - 50",
+  "expect": {
+   "name": "ATHLETE PROGRAM",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "SESSION 1",
+       "ex": [
+        "Barbell Back Squat | 2 | 10 | 225",
+        "Chin-Ups | 2 | 6 | Bodyweight",
+        "Side Planks | 4 |  |  | hold 30",
+        "Barbell Shrugs | 3 | 6-8 | ",
+        "Leg Press (45 Degree) | 4 | 8 | "
+       ]
+      },
+      {
+       "day": "SESSION 2",
+       "ex": [
+        "Wall Sits | 3 |  |  | hold 30",
+        "Deadlift (Conventional) | 3 | 5+ | 100 | kg",
+        "Barbell Front Squat | 2 | 12 | 102.5 | kg",
+        "Sled Push | 5 | 20 yd | 180",
+        "One-Arm Dumbbell Row | 5 | 5 | 40"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "SESSION 1",
+       "ex": [
+        "Barbell Back Squat | 4 | 5 | 60%",
+        "Chin-Ups | 2 | 5 | ",
+        "Side Planks | 3 |  |  | hold 30",
+        "Barbell Shrugs | 5 | 10-12 | 60%",
+        "Leg Press (45 Degree) | 4 | 12 | "
+       ]
+      },
+      {
+       "day": "SESSION 2",
+       "ex": [
+        "Wall Sits | 4 |  |  | hold 45",
+        "Deadlift (Conventional) | 4 | 3 | ",
+        "Barbell Front Squat | 5 | 12 | 80%",
+        "Sled Push | 3 | 50 yd | 270",
+        "One-Arm Dumbbell Row | 4 | 6 | 50"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-19",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "Off-Season Program\n\nDay,Exercise,Sets,Reps,Weight (kg)\nDay 1,Bent Over Row,4,8,225\nDay 1,Pause Squat,4,3,45\nDay 1,Good Mornings,5,8,60\nDay 1,T-Bar Row,3,10,185\nDay 1,Dumbbell Bench Press,2,5,45\nDay 2,Good Mornings,2,10,95\nDay 2,Sumo Deadlift,2,10,185\nDay 2,Leg Press,3,12,95\nDay 3,Deadlifts,2,5,225\nDay 3,Flat Bench,2,3,135",
+  "expect": {
+   "name": "Off-Season Program",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Row (Bent-over) | 4 | 8 | 225 | kg",
+        "Pause Squat | 4 | 3 | 45 | kg",
+        "Good Mornings (Lower Back) | 5 | 8 | 60 | kg",
+        "T-Bar Row Machine | 3 | 10 | 185 | kg",
+        "Dumbbell Bench Press (Flat) | 2 | 5 | 45 | kg"
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Good Mornings (Lower Back) | 2 | 10 | 95 | kg",
+        "Deadlift (Sumo) | 2 | 10 | 185 | kg",
+        "Leg Press (45 Degree) | 3 | 12 | 95 | kg"
+       ]
+      },
+      {
+       "day": "Day 3",
+       "ex": [
+        "Deadlift (Conventional) | 2 | 5 | 225 | kg",
+        "Barbell Bench Press (Flat) | 2 | 3 | 135 | kg"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-20",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "Meet Prep Block\nSession 1\n1. Calf Raise: 4 sets, 8 reps @180\n2. Wall Sit: 2 x 1:00\nRest Day\nSession 2\nWarm-up: 5 min bike\n1. Pendlay Row 3 x 15 at 75%\n2. Pause Squat 8 reps for 4 sets at 405 pounds\n3. Dumbbell Curls: 3 × 10 @40\n4. Skull Crushers 4X6-8 (rest 4 minutes)\nSession 3\n1. Dumbbell Bench Press — 4 by 8 - 25 R: 3 min\n2. Hammer Curls 2X5 @25\n3. Inverted Rows 5 sets to failure\n4. Gripper #1 2 sets, 10 reps\n5. Arnold Press: 15 reps for 2 sets rest 3 min (straps ok)\n6. Viking Press — 5 x 5",
+  "expect": {
+   "name": "Meet Prep Block",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Session 1",
+       "ex": [
+        "Standing Calf Raise Machine | 4 | 8 | 180",
+        "Wall Sits | 2 |  |  | hold 60"
+       ]
+      },
+      {
+       "day": "Session 2",
+       "ex": [
+        "Pendlay Row | 3 | 15 | 75%",
+        "Pause Squat | 4 | 8 | 405 | lbs",
+        "Dumbbell Bicep Curl | 3 | 10 | 40",
+        "EZ-Bar Skull Crushers | 4 | 6-8 |  | rest 240"
+       ]
+      },
+      {
+       "day": "Session 3",
+       "ex": [
+        "Dumbbell Bench Press (Flat) | 4 | 8 | 25 | rest 180",
+        "Dumbbell Hammer Curl | 2 | 5 | 25",
+        "Inverted Rows (Australian Pull-Ups) | 5 | AMRAP | ",
+        "Gripper | 2 | 10 | #1",
+        "Arnold Press | 2 | 15 |  | rest 180",
+        "Viking Press | 5 | 5 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-21",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "Fall Training\n\nExercise,Sets,Reps,Weight (lbs)\nShrugs,4,12,135\nSeated Cable Row,3,3,95\nBulgarian Split Squat,4,5,45\nSkull Crushers,3,8-10,95\nHip Thrust,3,3,",
+  "expect": {
+   "name": "Fall Training",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Shrugs | 4 | 12 | 135 | lbs",
+        "Seated Cable Row | 3 | 3 | 95 | lbs",
+        "Dumbbell Bulgarian Split Squat | 4 | 5 | 45 | lbs",
+        "EZ-Bar Skull Crushers | 3 | 8-10 | 95 | lbs",
+        "Barbell Hip Thrust | 3 | 3 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-22",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "Coach Mike’s Program\n## Week 1\n### Day 1\nRope Pushdown: 3 × 8 @120\nHollow Hold 4 x 0:30\nYoke - 3 x 20 yards @ 500\nStop 1 rep before failure on the last set.\n### Day 2\nBulgarian Split Squat - 4 sets x 10 reps @ 40kg\nSkull Crushers 3 sets x 5 reps at 85 pounds\nHollow Hold 5 x 30s\nSled Push - 4 x 100 feet @ 180\nCool down: stretch 10 min\n## Week 2\n### Day 1\nRope Pushdown 2 sets x 6-8 reps\nIf your back rounds, lower the weight.\nHollow Hold 4 x 30s\nYoke - 5 x 50 feet @ 600\n### Day 2\nBulgarian Split Squat 2x8\nSkull Crushers - 4 sets x 10-12 reps 45 lbs\nHollow Hold 5 x 30s\nSled Push 5 x 50 feet @ 360 // go slow\n## Week 3\n### Day 1\nWarm-up: 5 min bike\nRope Pushdown 12 reps for 2 sets\nHollow Hold: 3 x 30 sec\nYoke - 3 x 20 yd @ 500\n### Day 2\nBulgarian Split Squat 4X6-8 at 40 pounds\nSkull Crushers - 3X8 @ 40 kilos\nHollow Hold: 5 x 0:20 (felt easy last time)\nSled Push 3 x 100 feet @ 270\n## Week 4\n### Day 1\nRope Pushdown 4 x 15\nHollow Hold 4 x 45s\nYoke: 4 x 20 yards @ 500\n### Day 2\nBulgarian Split Squat: 8 reps x 3 sets at 70\nGo 2 reps short of failure on the last set.\nSkull Crushers: 2 sets of 6\nHollow Hold 5 x 1 min\nSled Push — 2 x 50 ft @ 180\nAdd 5 lb next week if every rep is clean.",
+  "expect": {
+   "name": "Coach Mike’s Program",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Cable Triceps Pushdown (Rope) | 3 | 8 | 120",
+        "Hollow Body Hold | 4 |  |  | hold 30",
+        "Yoke Carry | 3 | 20 yd | 500"
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Dumbbell Bulgarian Split Squat | 4 | 10 | 40 | kg",
+        "EZ-Bar Skull Crushers | 3 | 5 | 85 | lbs",
+        "Hollow Body Hold | 5 |  |  | hold 30",
+        "Sled Push | 4 | 100 ft | 180"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Cable Triceps Pushdown (Rope) | 2 | 6-8 | ",
+        "Hollow Body Hold | 4 |  |  | hold 30",
+        "Yoke Carry | 5 | 50 ft | 600"
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Dumbbell Bulgarian Split Squat | 2 | 8 | ",
+        "EZ-Bar Skull Crushers | 4 | 10-12 | 45 | lbs",
+        "Hollow Body Hold | 5 |  |  | hold 30",
+        "Sled Push | 5 | 50 ft | 360"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 3,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Cable Triceps Pushdown (Rope) | 2 | 12 | ",
+        "Hollow Body Hold | 3 |  |  | hold 30",
+        "Yoke Carry | 3 | 20 yd | 500"
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Dumbbell Bulgarian Split Squat | 4 | 6-8 | 40 | lbs",
+        "EZ-Bar Skull Crushers | 3 | 8 | 40 | kg",
+        "Hollow Body Hold | 5 |  |  | hold 20",
+        "Sled Push | 3 | 100 ft | 270"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 4,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Cable Triceps Pushdown (Rope) | 4 | 15 | ",
+        "Hollow Body Hold | 4 |  |  | hold 45",
+        "Yoke Carry | 4 | 20 yd | 500"
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Dumbbell Bulgarian Split Squat | 3 | 8 | 70",
+        "EZ-Bar Skull Crushers | 2 | 6 | ",
+        "Hollow Body Hold | 5 |  |  | hold 60",
+        "Sled Push | 2 | 50 ft | 180"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-23",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "## Week 1\nWorkout A\n1. Leg Curls — 2 sets of 10 at 150\n2. Overhead Press — 3x10 @ 365\n3. RDLs 3X12-15 RPE 7\nStop 1 rep before failure on the last set.\n4. Plank - 5 x 20 seconds\nWorkout B\n1. Lateral Raises — 8 reps x 5 sets 10 kgs\n2. Axle Deadlift 8 reps for 3 sets @8\n3. Hip Thrust 3X5 at 245\n4. Bulgarian Split Squat: 3 sets of 15\n5. Face Pull — 3 sets x 8 reps at 150\n\nCircuit x 4:\nDB Shoulder Press x 12\nPushups x 12\n15 Dips\n\nWorkout C\n1. Skull Crushers 3 × 12-15 @ 85\n2. Planks — 4 x 0:30\nKeep the bar close to your body.\n3. Calf Raise 5 × 12\n\nGiant set x 2:\n12 Lat Pulldown\nLeg Curl x 8\n\n## Week 2\nWorkout A\n1. Leg Curl — 2 x 8 @ 70lb\n2. Overhead Press 4X12-15 @ RPE 8.5\n3. RDL - 2x8+ at 185\n4. Planks - 5 x 30s\nWorkout B\n1. Lateral Raises: 5x10-12\n2. Axle Deadlift 2 sets of 8 @ 65% of max\nMove fast on the way up.\n3. Hip Thrust — 15 reps x 3 sets @ RPE 8\n4. Bulgarian Split Squat: 3 by 8 40 kgs\n5. Face Pulls 5 sets of 8\n\nCircuit x 3:\nDumbbell Shoulder Press x 8\nPushups x 10\nDips x 20\n\nWorkout C\n1. Skull Crushers 3X10 @ 75#\n2. Planks 3 x 30 sec\n3. Calf Raise 4 sets x 12-15 reps\n\nGiant set x 4:\nLat Pulldown x 12\nLeg Curls x 8 @ 25\n\n## Week 3\nWorkout A\n1. Leg Curl 10 reps x 3 sets @ 250lb\nBreathe and brace before every rep.\n2. Overhead Press - 3 sets of 6-8 - 365\n3. RDLs 2 sets x 15 reps at 225 pounds\n4. Planks - 2 x 0:30\nWorkout B\n1. Lateral Raise: 3x15 @50\n2. Axle Deadlift 4 sets of 8\n3. Hip Thrust 2 × 5 at 85%\n4. Bulgarian Split Squat: 5 x 8 @ 40 lbs (focus on depth)\nBreathe and brace before every rep.\n5. Face Pulls - 4 by 5 (slow negatives)\n\nCircuit x 3:\nDB Shoulder Press x 20 @ 40\n10 Push-ups\nDips x 15\n\nCool down: stretch 10 min\nWorkout C\n1. Skull Crushers 10 reps x 4 sets 40 kgs\n2. Plank — 4 x 60 sec\nFilm your top set.\n3. Calf Raise 5x12-15\n\nGiant set x 2:\nLat Pulldown x 15 @ 30\nLeg Curl x 10\n\n## Week 4\nWorkout A\n1. Leg Curls 5 by 6\nStop 1 rep before failure on the last set.\n2. Military Press 3x8 @ RPE 8\n3. RDLs — 8 reps for 3 sets @135\n4. Planks 3 x 45 sec\nWorkout B\n1. Lateral Raise - 2 × 5 at 25 pounds\n2. Axle Deadlift — 4 sets of 10 @ 225 (focus on depth)\n3. Hip Thrusts: 5 x 5 at 80% (felt easy last time)\n4. Bulgarian Split Squat 4X15 @ 60#\n5. Face Pull 3X15 @ 70#\n\nCircuit x 4:\nDumbbell Shoulder Press x 15\nPushups x 20\nDips x 8\n\nWorkout C\n1. Skull Crushers 4 by 8 @ 75 (straps ok)\n2. Planks 5 x 30 seconds\n3. Calf Raise 3 sets x 8 reps\n\nGiant set x 2:\nLat Pulldowns x 20 @ 30\n20 Leg Curl",
+  "expect": {
+   "name": "4-Week Program",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Workout A",
+       "ex": [
+        "Seated Leg Curl Machine | 2 | 10 | 150",
+        "Barbell Overhead Press | 3 | 10 | 365",
+        "Barbell Romanian Deadlift | 3 | 12-15 | ",
+        "Planks (Forearm/High) | 5 |  |  | hold 20"
+       ]
+      },
+      {
+       "day": "Workout B",
+       "ex": [
+        "Dumbbell Lateral Raise | 5 | 8 | 10 | kg",
+        "Axle Deadlift | 3 | 8 | ",
+        "Barbell Hip Thrust | 3 | 5 | 245",
+        "Dumbbell Bulgarian Split Squat | 3 | 15 | ",
+        "Face Pull (Cable/Machine) | 3 | 8 | 150",
+        "Dumbbell Shoulder Press | 4 | 12 | ",
+        "Push-Ups (Standard) | 4 | 12 | ",
+        "Dips (Parallel Bars) | 4 | 15 | "
+       ]
+      },
+      {
+       "day": "Workout C",
+       "ex": [
+        "EZ-Bar Skull Crushers | 3 | 12-15 | 85",
+        "Planks (Forearm/High) | 4 |  |  | hold 30",
+        "Standing Calf Raise Machine | 5 | 12 | ",
+        "Lat Pulldown (Wide Grip) | 2 | 12 | ",
+        "Seated Leg Curl Machine | 2 | 8 | "
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "Workout A",
+       "ex": [
+        "Seated Leg Curl Machine | 2 | 8 | 70 | lbs",
+        "Barbell Overhead Press | 4 | 12-15 | ",
+        "Barbell Romanian Deadlift | 2 | 8+ | 185",
+        "Planks (Forearm/High) | 5 |  |  | hold 30"
+       ]
+      },
+      {
+       "day": "Workout B",
+       "ex": [
+        "Dumbbell Lateral Raise | 5 | 10-12 | ",
+        "Axle Deadlift | 2 | 8 | 65%",
+        "Barbell Hip Thrust | 3 | 15 | ",
+        "Dumbbell Bulgarian Split Squat | 3 | 8 | 40 | kg",
+        "Face Pull (Cable/Machine) | 5 | 8 | ",
+        "Dumbbell Shoulder Press | 3 | 8 | ",
+        "Push-Ups (Standard) | 3 | 10 | ",
+        "Dips (Parallel Bars) | 3 | 20 | "
+       ]
+      },
+      {
+       "day": "Workout C",
+       "ex": [
+        "EZ-Bar Skull Crushers | 3 | 10 | 75 | lbs",
+        "Planks (Forearm/High) | 3 |  |  | hold 30",
+        "Standing Calf Raise Machine | 4 | 12-15 | ",
+        "Lat Pulldown (Wide Grip) | 4 | 12 | ",
+        "Seated Leg Curl Machine | 4 | 8 | 25"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 3,
+     "days": [
+      {
+       "day": "Workout A",
+       "ex": [
+        "Seated Leg Curl Machine | 3 | 10 | 250 | lbs",
+        "Barbell Overhead Press | 3 | 6-8 | 365",
+        "Barbell Romanian Deadlift | 2 | 15 | 225 | lbs",
+        "Planks (Forearm/High) | 2 |  |  | hold 30"
+       ]
+      },
+      {
+       "day": "Workout B",
+       "ex": [
+        "Dumbbell Lateral Raise | 3 | 15 | 50",
+        "Axle Deadlift | 4 | 8 | ",
+        "Barbell Hip Thrust | 2 | 5 | 85%",
+        "Dumbbell Bulgarian Split Squat | 5 | 8 | 40 | lbs",
+        "Face Pull (Cable/Machine) | 4 | 5 | ",
+        "Dumbbell Shoulder Press | 3 | 20 | 40",
+        "Push-Ups (Standard) | 3 | 10 | ",
+        "Dips (Parallel Bars) | 3 | 15 | "
+       ]
+      },
+      {
+       "day": "Workout C",
+       "ex": [
+        "EZ-Bar Skull Crushers | 4 | 10 | 40 | kg",
+        "Planks (Forearm/High) | 4 |  |  | hold 60",
+        "Standing Calf Raise Machine | 5 | 12-15 | ",
+        "Lat Pulldown (Wide Grip) | 2 | 15 | 30",
+        "Seated Leg Curl Machine | 2 | 10 | "
+       ]
+      }
+     ]
+    },
+    {
+     "week": 4,
+     "days": [
+      {
+       "day": "Workout A",
+       "ex": [
+        "Seated Leg Curl Machine | 5 | 6 | ",
+        "Barbell Overhead Press | 3 | 8 | ",
+        "Barbell Romanian Deadlift | 3 | 8 | 135",
+        "Planks (Forearm/High) | 3 |  |  | hold 45"
+       ]
+      },
+      {
+       "day": "Workout B",
+       "ex": [
+        "Dumbbell Lateral Raise | 2 | 5 | 25 | lbs",
+        "Axle Deadlift | 4 | 10 | 225",
+        "Barbell Hip Thrust | 5 | 5 | 80%",
+        "Dumbbell Bulgarian Split Squat | 4 | 15 | 60 | lbs",
+        "Face Pull (Cable/Machine) | 3 | 15 | 70 | lbs",
+        "Dumbbell Shoulder Press | 4 | 15 | ",
+        "Push-Ups (Standard) | 4 | 20 | ",
+        "Dips (Parallel Bars) | 4 | 8 | "
+       ]
+      },
+      {
+       "day": "Workout C",
+       "ex": [
+        "EZ-Bar Skull Crushers | 4 | 8 | 75",
+        "Planks (Forearm/High) | 5 |  |  | hold 30",
+        "Standing Calf Raise Machine | 3 | 8 | ",
+        "Lat Pulldown (Wide Grip) | 2 | 20 | 30",
+        "Seated Leg Curl Machine | 2 | 20 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-24",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "Powerbuilding\n\n## Week 1\nUpper 1\nDB Bench 10 reps for 3 sets\nYoke - 3 x 50 ft @ 500\nViking Press: 4x12 at 275\nDeadlifts — 4 × 8 @ RPE 8.5\nSled Push 2 x 50 ft @ 270\n\nLower 1\nLeg Extensions: 2 by 15 @ 180 lbs\nAdd 5 lb next week if every rep is clean.\nBench press 2 x 10–12\nFilm your top set.\nSide Plank — 2 x 30s (rest 4 min)\nPlank — 2 x 1 min, 3 minutes rest\nRDLs: 2 by 10 @ 75% of max\n\nUpper 2\nWarm-up: 5 min bike\nFarmer Walk 2 x 100 feet @ 250\nBox Squat 2 by 6 @ 75%\nLeg Curls 3 × 5\n\nLower 2\nHammer Curls - 2 by 5\nRope Pushdown - 5 by 3 @ 70#\nMove fast on the way up.\nLat Pulldowns 5 reps x 5 sets @ 180lb (felt easy last time)\nDB Bench — 4 sets of 12 @ 60#\nCoC #2 4 x 5\nDeadlift 5 by 5 at 405 pounds\n\n## Week 2\nUpper 1\nWarm-up: 10 min easy row\nDumbbell Bench Press — 4 sets of 15 at 25 pounds (rest 60 sec)\nYoke - 3 x 30 meters @ 500 // go slow\nViking Press - 4 sets x 10 reps @ 275\nDeadlift 5 x 8 at 185, rest 60 sec\nSled Push — 3 x 150 feet @ 270 R: 60 sec\n\nLower 1\nWarm up: 2 sets with the empty bar\nLeg Extension: 5x6 @ 20 kg\nFlat Bench 4 sets, 5 reps @ RPE 8 R: 3 min // go slow\nSide Plank - 5 x 60 seconds R: 90 sec\nPlank 3 x 30s, rest 3 minutes\nRDL 5 reps x 2 sets (focus on depth)\n\nUpper 2\nFarmer Walk 4 x 40 m @ 250\nBox Squat 5 sets x 12-15 reps, rest 4 min\nLeg Curl 3 sets, 10-12 reps // go slow\n\nRest Day\n\nLower 2\nHammer Curl 4 x 8 @ 30 rest 90 sec (straps ok)\nBreathe and brace before every rep.\nRope Pushdown 5 sets of 5 @ 90#\nLat Pulldown — 3 × 12\nDumbbell Bench Press 2 sets of 6 @ 40kg\nGripper — #1.5 2 × 3 (felt easy last time)\nDeadlift: 4x6 @ 315 lbs (focus on depth)\n\n## Week 3\nUpper 1\nDB Bench 3X8 at 80\nYoke - 4 x 50 yards @ 500\nViking Press - 3X5 @ 315 (belt)\nConventional Deadlift 3 reps for 2 sets @8\nUse straps if your grip gives out.\nSled Push - 2 x 30 meters @ 180, 60 seconds rest\n\nLower 1\nLeg Extension 12 reps x 5 sets @ 360 (belt)\nMove fast on the way up.\nFlat Bench 5X10-12 @ RPE 8\nSide Plank 5 x 1:00, rest 4 min (belt)\nFilm your top set.\nPlanks 4 x 20 sec\nRomanian Deadlift — 225 x 3 x 5\n\nUpper 2\nFarmer Walk: 3 x 50 yd @ 250\nBox Squat — 2X3 RPE 7\nStop 1 rep before failure on the last set.\nLeg Curl 5 x 10-12\n\nRest Day\n\nLower 2\nWarm-up: 10 min easy row\nHammer Curl 5 sets, 12-15 reps @ 12.5 kilos\nRope Pushdown 4X10\nMove fast on the way up.\nLat Pulldowns 5 reps x 3 sets\nDumbbell Bench Press 2x8 - 50 rest 4 min\nCoC - #1.5 5 reps for 5 sets\nConventional Deadlift 2 by 10 @8",
+  "expect": {
+   "name": "Powerbuilding",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Upper 1",
+       "ex": [
+        "Dumbbell Bench Press (Flat) | 3 | 10 | ",
+        "Yoke Carry | 3 | 50 ft | 500",
+        "Viking Press | 4 | 12 | 275",
+        "Deadlift (Conventional) | 4 | 8 | ",
+        "Sled Push | 2 | 50 ft | 270"
+       ]
+      },
+      {
+       "day": "Lower 1",
+       "ex": [
+        "Leg Extension Machine | 2 | 15 | 180 | lbs",
+        "Barbell Bench Press (Flat) | 2 | 10-12 | ",
+        "Side Planks | 2 |  |  | rest 240 | hold 30",
+        "Planks (Forearm/High) | 2 |  |  | rest 180 | hold 60",
+        "Barbell Romanian Deadlift | 2 | 10 | 75%"
+       ]
+      },
+      {
+       "day": "Upper 2",
+       "ex": [
+        "Farmer’s Walk (Standard) | 2 | 100 ft | 250",
+        "Box Squats | 2 | 6 | 75%",
+        "Seated Leg Curl Machine | 3 | 5 | "
+       ]
+      },
+      {
+       "day": "Lower 2",
+       "ex": [
+        "Dumbbell Hammer Curl | 2 | 5 | ",
+        "Cable Triceps Pushdown (Rope) | 5 | 3 | 70 | lbs",
+        "Lat Pulldown (Wide Grip) | 5 | 5 | 180 | lbs",
+        "Dumbbell Bench Press (Flat) | 4 | 12 | 60 | lbs",
+        "Gripper | 4 | 5 | #2",
+        "Deadlift (Conventional) | 5 | 5 | 405 | lbs"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "Upper 1",
+       "ex": [
+        "Dumbbell Bench Press (Flat) | 4 | 15 | 25 | lbs | rest 60",
+        "Yoke Carry | 3 | 30 m | 500",
+        "Viking Press | 4 | 10 | 275",
+        "Deadlift (Conventional) | 5 | 8 | 185 | rest 60",
+        "Sled Push | 3 | 150 ft | 270 | rest 60"
+       ]
+      },
+      {
+       "day": "Lower 1",
+       "ex": [
+        "Leg Extension Machine | 5 | 6 | 20 | kg",
+        "Barbell Bench Press (Flat) | 4 | 5 |  | rest 180",
+        "Side Planks | 5 |  |  | rest 90 | hold 60",
+        "Planks (Forearm/High) | 3 |  |  | rest 180 | hold 30",
+        "Barbell Romanian Deadlift | 2 | 5 | "
+       ]
+      },
+      {
+       "day": "Upper 2",
+       "ex": [
+        "Farmer’s Walk (Standard) | 4 | 40 m | 250",
+        "Box Squats | 5 | 12-15 |  | rest 240",
+        "Seated Leg Curl Machine | 3 | 10-12 | "
+       ]
+      },
+      {
+       "day": "Lower 2",
+       "ex": [
+        "Dumbbell Hammer Curl | 4 | 8 | 30 | rest 90",
+        "Cable Triceps Pushdown (Rope) | 5 | 5 | 90 | lbs",
+        "Lat Pulldown (Wide Grip) | 3 | 12 | ",
+        "Dumbbell Bench Press (Flat) | 2 | 6 | 40 | kg",
+        "Gripper | 2 | 3 | #1.5",
+        "Deadlift (Conventional) | 4 | 6 | 315 | lbs"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 3,
+     "days": [
+      {
+       "day": "Upper 1",
+       "ex": [
+        "Dumbbell Bench Press (Flat) | 3 | 8 | 80",
+        "Yoke Carry | 4 | 50 yd | 500",
+        "Viking Press | 3 | 5 | 315",
+        "Deadlift (Conventional) | 2 | 3 | ",
+        "Sled Push | 2 | 30 m | 180 | rest 60"
+       ]
+      },
+      {
+       "day": "Lower 1",
+       "ex": [
+        "Leg Extension Machine | 5 | 12 | 360",
+        "Barbell Bench Press (Flat) | 5 | 10-12 | ",
+        "Side Planks | 5 |  |  | rest 240 | hold 60",
+        "Planks (Forearm/High) | 4 |  |  | hold 20",
+        "Barbell Romanian Deadlift | 5 | 3 | 225"
+       ]
+      },
+      {
+       "day": "Upper 2",
+       "ex": [
+        "Farmer’s Walk (Standard) | 3 | 50 yd | 250",
+        "Box Squats | 2 | 3 | ",
+        "Seated Leg Curl Machine | 5 | 10-12 | "
+       ]
+      },
+      {
+       "day": "Lower 2",
+       "ex": [
+        "Dumbbell Hammer Curl | 5 | 12-15 | 12.5 | kg",
+        "Cable Triceps Pushdown (Rope) | 4 | 10 | ",
+        "Lat Pulldown (Wide Grip) | 3 | 5 | ",
+        "Dumbbell Bench Press (Flat) | 2 | 8 | 50 | rest 240",
+        "Gripper | 5 | 5 | #1.5",
+        "Deadlift (Conventional) | 2 | 10 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "s2-1-25",
+  "kind": "machine-made, messy (seed 1)",
+  "text": "Beginner Plan\n### Day 1\nTricep Pushdown 2 x 10-12\nHollow Hold — 2 x 0:45\nCool down: stretch 10 min\n### Day 2\nWarm up: 2 sets with the empty bar\nInverted Rows 5 sets of 8 @ BW\nBarbell Curl 5 x 12–15\nSkull Crushers - 3 × 8 (belt)\nClose Grip Bench 2 sets of 10 @ 275lb\nIf your back rounds, lower the weight.\n### Day 3\nBulgarian Split Squat: 2 × 10\nRDL 5 sets, 8-12 reps @ RPE 8\nDB Shoulder Press 5 sets of 6 @ 30 kg\nIncline DB Press 3 sets of 5 @ 25lb\nDB Bench: 2 sets x 8 reps 50 lbs",
+  "expect": {
+   "name": "Beginner Plan",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Cable Triceps Pushdown (Bar) | 2 | 10-12 | ",
+        "Hollow Body Hold | 2 |  |  | hold 45"
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Inverted Rows (Australian Pull-Ups) | 5 | 8 | Bodyweight",
+        "Barbell Bicep Curl | 5 | 12-15 | ",
+        "EZ-Bar Skull Crushers | 3 | 8 | ",
+        "Barbell Close-Grip Bench Press | 2 | 10 | 275 | lbs"
+       ]
+      },
+      {
+       "day": "Day 3",
+       "ex": [
+        "Dumbbell Bulgarian Split Squat | 2 | 10 | ",
+        "Barbell Romanian Deadlift | 5 | 8-12 | ",
+        "Dumbbell Shoulder Press | 5 | 6 | 30 | kg",
+        "Dumbbell Bench Press (Incline) | 3 | 5 | 25 | lbs",
+        "Dumbbell Bench Press (Flat) | 2 | 8 | 50 | lbs"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+]

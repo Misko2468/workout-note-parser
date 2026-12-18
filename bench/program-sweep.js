@@ -10,6 +10,8 @@
  *   node bench/program-sweep.js --count 5000    more programs
  *   node bench/program-sweep.js --show 5        print 5 programs it got wrong, with what it read
  *   node bench/program-sweep.js --strict        exit 1 if any program is wrong
+ *   node bench/program-sweep.js --save FILE     also write the first 25 programs, with their answers, as a JSON file
+ *                                               in the bench/programs.json shape (the test dashboard shows these)
  *   node bench/program-sweep.js --mix 2         messier programs: coach notes, warm-ups, rest days, supersets and
  *                                               circuits, notes in brackets, indents, all lowercase or all capitals,
  *                                               "Repeat for 4 weeks", tables with a Week column
@@ -27,6 +29,7 @@ const COUNT = opt('--count', 2000);
 const SHOW = opt('--show', 0);
 const STRICT = args.includes('--strict');
 const MIX = opt('--mix', 1);
+const SAVE = args.includes('--save') ? args[args.indexOf('--save') + 1] : '';
 const appNames = JSON.parse(readFileSync(new URL('aurochs-exercises.json', import.meta.url), 'utf8'));
 
 // ---------------------------------------------------------------------------------------------------------
@@ -386,12 +389,14 @@ function readLinesOf(program) {
   return out;
 }
 
+const saved = [];
 let right = 0;
 let linesRight = 0;
 let linesAll = 0;
 const wrong = [];
 for (let i = 0; i < COUNT; i++) {
   const p = chance(0.12) ? makeTable() : makeProgram();
+  if (SAVE && saved.length < 25) saved.push(asBenchProgram(p, saved.length + 1));
   let got;
   try { got = importProgram(p.text, { exercises: appNames }); } catch (err) { got = { name: `CRASH ${err.message}`, weeks: [] }; }
   const lines = readLinesOf(got);
@@ -407,6 +412,21 @@ for (let i = 0; i < COUNT; i++) {
   else wrong.push({ i, p, got, lines });
 }
 
+/** One sweep program in the bench/programs.json shape: { id, kind, text, expect: { name, weeks: [{ week, days: [{ day, ex }] }] } } */
+function asBenchProgram(p, n) {
+  const weeks = [];
+  for (const line of p.expect) {
+    const [wk, dayName, ...ex] = line.split(' | ');
+    const week = Number(wk.slice(1));
+    let w = weeks.find((x) => x.week === week);
+    if (!w) weeks.push((w = { week, days: [] }));
+    let d = w.days.find((x) => x.day === dayName);
+    if (!d) w.days.push((d = { day: dayName, ex: [] }));
+    d.ex.push(ex.join(' | '));
+  }
+  return { id: `s${MIX}-${SEED}-${n}`, kind: `machine-made, ${MIX > 1 ? 'messy' : 'plain'} (seed ${SEED})`, text: p.text, expect: { name: p.name, weeks } };
+}
+
 const pct = (a, b) => (100 * a / b).toFixed(1);
 console.log(`program sweep${MIX > 1 ? ` (mix ${MIX})` : ''} seed ${SEED}: ${right}/${COUNT} programs fully right (${pct(right, COUNT)}%), exercise lines right ${linesRight}/${linesAll} (${pct(linesRight, linesAll)}%)`);
 for (const { i, p, got, lines } of wrong.slice(0, SHOW)) {
@@ -414,5 +434,9 @@ for (const { i, p, got, lines } of wrong.slice(0, SHOW)) {
   if (got.name !== p.name) console.log(`  name: want "${p.name}" got "${got.name}"`);
   for (const l of p.expect) if (!lines.includes(l)) console.log(`  - ${l}`);
   for (const l of lines) if (!p.expect.includes(l)) console.log(`  + ${l}`);
+}
+if (SAVE) {
+  const { writeFileSync } = await import('node:fs');
+  writeFileSync(SAVE, JSON.stringify(saved, null, 1) + '\n');
 }
 if (STRICT && right !== COUNT) process.exit(1);
