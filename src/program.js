@@ -144,7 +144,9 @@ export function readScheme(text, { level = '' } = {}) {
   // "3-4 sets, 6-10 reps", "12 reps x 3 sets", "12 reps for 4 sets": sets first, the lower number of a range of sets
   t = t.replace(/(\d+)\s*(?:-|to)\s*\d+\s*(sets?|rounds?)\b/g, '$1 $2')
     .replace(/(\d+(?:\s*(?:-|to)\s*\d+)?)\s*reps?\s*(?:x|of|,|for)?\s*(\d+)\s*(?:sets?|rounds?)\b/g, '$2 sets of $1 reps')
-    .replace(/(\d+)\s*(?:sets?|rounds?)\s*[,:]?\s*(?:of\s+)?(\d+(?:\s*(?:-|to)\s*\d+)?\s*\+?)\s*reps?\b/g, '$1 sets of $2 reps');
+    .replace(/(\d+)\s*(?:sets?|rounds?)\s*[,:-]?\s*(?:of\s+)?(\d+(?:\s*(?:-|to)\s*\d+)?\s*\+?)\s*reps?\b/g, '$1 sets of $2 reps')
+    // "5 reps x3": the sets come after
+    .replace(/(\d+(?:\s*-\s*\d+)?)\s*reps?\s*x\s*(\d+)\b(?!\s*(?:reps?|sets?|[%@]|kgs?|lbs?))/g, '$2 sets of $1 reps');
 
   t = t.replace(/@?\s*\brpe\s*[:]?\s*\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?/g, ' ')
     // "@8", "@9.5" written right after the sets: an RPE, not 8 lb
