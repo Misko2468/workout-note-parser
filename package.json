@@ -14,7 +14,7 @@
     "suggest": "node bench/suggest.js",
     "test": "node --test test/*.test.js",
     "bench": "node bench/run.js",
-    "bench:programs": "node bench/programs.js && node bench/programs.js --holdout && node bench/programs.js --file programs-round3.json && node bench/programs.js --file programs-round4.json && node bench/programs.js --file programs-round5.json && node bench/programs.js --file programs-round6.json",
+    "bench:programs": "node bench/programs.js && node bench/programs.js --holdout && node bench/programs.js --file programs-round3.json && node bench/programs.js --file programs-round4.json && node bench/programs.js --file programs-round5.json && node bench/programs.js --file programs-round6.json && node bench/program-sweep.js && node bench/program-sweep.js --mix 2",
     "build:demo": "node scripts/build-demo.js"
   },
   "engines": {

@@ -161,3 +161,15 @@ test('a title that ends in a count is a title, not an exercise', () => {
   assert.equal(p.name, 'Upper/Lower x2');
   assert.deepEqual(p.weeks[0].days.map((d) => d.dayName), ['Upper 1', 'Lower 1']);
 });
+
+test('the program sweep: machine-made programs in every writing style, plain and messy, all read right', () => {
+  const run = (...args) => execFileSync(process.execPath, [fileURLToPath(new URL('../bench/program-sweep.js', import.meta.url)), '--strict', '--count', '300', ...args], { encoding: 'utf8' });
+  assert.match(run('--seed', '1'), /300\/300 programs fully right/);
+  assert.match(run('--seed', '1', '--mix', '2'), /300\/300 programs fully right/);
+});
+
+test('a coach\'s sentence with numbers in it is not an exercise, and a circuit line with "at" inside a name keeps its name', () => {
+  const p = read('Day 1\nSquat 3x5 @ 225\nGo 2 reps short of failure on the last set.\n\n3 rounds:\n10 Goblet Squats @ 30\n10 Bulgarian Split Squat').program;
+  assert.deepEqual(p.weeks[0].days[0].routine.exercises.map((e) => [e.name, e.sets, e.reps, e.weight]),
+    [['Barbell Back Squat', 3, 5, 225], ['Goblet Squat', 3, 10, 30], ['Dumbbell Bulgarian Split Squat', 3, 10, '']]);
+});
