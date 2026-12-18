@@ -22,3 +22,5 @@ jobs:
       - run: node bench/programs.js --holdout --strict
       - run: node bench/programs.js --file programs-round3.json --strict
       - run: node bench/programs.js --file programs-round4.json --strict
+      - run: node bench/programs.js --file programs-round5.json --strict
+      - run: node bench/programs.js --file programs-round6.json --strict

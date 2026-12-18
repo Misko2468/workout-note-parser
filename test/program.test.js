@@ -125,6 +125,8 @@ test('every test program and every fresh program is read fully right', () => {
   assert.match(run('--holdout'), /20\/20 programs fully right/);
   assert.match(run('--file', 'programs-round3.json'), /40\/40 programs fully right/);
   assert.match(run('--file', 'programs-round4.json'), /25\/25 programs fully right/);
+  assert.match(run('--file', 'programs-round5.json'), /45\/45 programs fully right/);
+  assert.match(run('--file', 'programs-round6.json'), /28\/28 programs fully right/);
 });
 
 test('a line with commas and the word "lift" in it is an exercise, not a spreadsheet header', () => {
@@ -137,4 +139,25 @@ test('circuits and EMOMs: the count of rounds is the sets', () => {
   const p = importProgram('3 rounds:\n10 Burpees\n15 Kettlebell Swings\n\nEMOM 10 min: 3 Power Cleans @ 135');
   const ex = p.weeks[0].days[0].routine.exercises.map((e) => [e.sets, e.reps]);
   assert.deepEqual(ex, [[3, 10], [3, 15], [10, 3]]);
+});
+
+test('weight x reps x sets, an RPE written @8, and a plus after a space', () => {
+  const ex = (text) => importProgram(text).weeks[0].days[0].routine.exercises.map((e) => [e.sets, e.reps, e.weight]);
+  assert.deepEqual(ex('Squat 225x5x3'), [[3, 5, 225]]);
+  assert.deepEqual(ex('Squat 3x5x225'), [[3, 5, 225]]);
+  assert.deepEqual(ex('Squat 3x5 @8'), [[3, 5, '']]);
+  assert.deepEqual(ex('Leg Extension 3x12 + drop set'), [[3, 12, '']]);
+  assert.deepEqual(ex('Squat 5x5+'), [[5, '5+', '']]);
+});
+
+test('a rest or an added weight in brackets is kept; other notes in brackets are not', () => {
+  const ex = importProgram('Pull-ups 5x5 (+10 lb)\nSquat 3x5 @ 225 (rest 3 min)\nDeadlift 1x5 @ 405 (belt)')
+    .weeks[0].days[0].routine.exercises.map((e) => [e.weight, e.unit || '', e.rest]);
+  assert.deepEqual(ex, [[10, 'lbs', 120], [225, '', 180], [405, '', 120]]);
+});
+
+test('a title that ends in a count is a title, not an exercise', () => {
+  const p = read('Upper/Lower x2\nUpper 1\nBench 4x6\nLower 1\nSquat 4x6').program;
+  assert.equal(p.name, 'Upper/Lower x2');
+  assert.deepEqual(p.weeks[0].days.map((d) => d.dayName), ['Upper 1', 'Lower 1']);
 });
