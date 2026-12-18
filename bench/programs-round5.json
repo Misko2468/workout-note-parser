@@ -1,0 +1,1198 @@
+[
+ {
+  "id": "f01",
+  "kind": "weight x reps x sets: \"Squat 225x5x3\"",
+  "text": "Strength Day\nSquat 225x5x3\nBench 185x5x3\nBarbell Row 155x8x3\n",
+  "expect": {
+   "name": "Strength Day",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Back Squat | 3 | 5 | 225",
+        "Barbell Bench Press (Flat) | 3 | 5 | 185",
+        "Barbell Row (Bent-over) | 3 | 8 | 155"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f02",
+  "kind": "PUSH / PULL / LEGS headings in capitals",
+  "text": "PPL Split\n\nPUSH\nBench Press 4x8\nOverhead Press 3x10\nTricep Rope Pushdown 3x12\n\nPULL\nPull-ups 4x8\nSeated Cable Row 3x10\nBarbell Curl 3x12\n\nLEGS\nSquat 4x8\nRomanian Deadlift 3x10\nLeg Press 3x12\n",
+  "expect": {
+   "name": "PPL Split",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "PUSH",
+       "ex": [
+        "Barbell Bench Press (Flat) | 4 | 8 | ",
+        "Barbell Overhead Press | 3 | 10 | ",
+        "Cable Triceps Pushdown (Rope) | 3 | 12 | "
+       ]
+      },
+      {
+       "day": "PULL",
+       "ex": [
+        "Pull-Ups (Standard) | 4 | 8 | ",
+        "Seated Cable Row | 3 | 10 | ",
+        "Barbell Bicep Curl | 3 | 12 | "
+       ]
+      },
+      {
+       "day": "LEGS",
+       "ex": [
+        "Barbell Back Squat | 4 | 8 | ",
+        "Barbell Romanian Deadlift | 3 | 10 | ",
+        "Leg Press (45 Degree) | 3 | 12 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f03",
+  "kind": "sets and reps in brackets after the name",
+  "text": "Chest Day\nBench Press (4x8)\nIncline DB Press (3 x 10-12)\nCable Crossover (3x15)\nDips (3 x AMRAP)\n",
+  "expect": {
+   "name": "Chest Day",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Bench Press (Flat) | 4 | 8 | ",
+        "Dumbbell Bench Press (Incline) | 3 | 10-12 | ",
+        "Cable Crossover | 3 | 15 | ",
+        "Dips (Parallel Bars) | 3 | AMRAP | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f04",
+  "kind": "pounds written with #",
+  "text": "Heavy Lower\nSquat 5x3 @ 315#\nDeadlift 3x3 @ 405#\nLeg Press 3x10 @ 450#\n",
+  "expect": {
+   "name": "Heavy Lower",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Back Squat | 5 | 3 | 315 | lbs",
+        "Deadlift (Conventional) | 3 | 3 | 405 | lbs",
+        "Leg Press (45 Degree) | 3 | 10 | 450 | lbs"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f05",
+  "kind": "markdown headings for title, weeks and days",
+  "text": "# Hypertrophy Block\n\n## Week 1\n\n### Day 1: Push\n- Bench Press 3x10\n- Arnold Press 3x12\n\n### Day 2: Pull\n- Lat Pulldown 3x10\n- Face Pulls 3x15\n\n## Week 2\n\n### Day 1: Push\n- Bench Press 4x10\n- Arnold Press 4x12\n\n### Day 2: Pull\n- Lat Pulldown 4x10\n- Face Pulls 4x15\n",
+  "expect": {
+   "name": "Hypertrophy Block",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1: Push",
+       "ex": [
+        "Barbell Bench Press (Flat) | 3 | 10 | ",
+        "Arnold Press | 3 | 12 | "
+       ]
+      },
+      {
+       "day": "Day 2: Pull",
+       "ex": [
+        "Lat Pulldown (Wide Grip) | 3 | 10 | ",
+        "Face Pull (Cable/Machine) | 3 | 15 | "
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "Day 1: Push",
+       "ex": [
+        "Barbell Bench Press (Flat) | 4 | 10 | ",
+        "Arnold Press | 4 | 12 | "
+       ]
+      },
+      {
+       "day": "Day 2: Pull",
+       "ex": [
+        "Lat Pulldown (Wide Grip) | 4 | 10 | ",
+        "Face Pull (Cable/Machine) | 4 | 15 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f06",
+  "kind": "headings fenced with === and ---",
+  "text": "Off-Season Base\n\n=== WEEK 1 ===\n--- Day 1 ---\nSquat 3x8 @ 60%\nBench 3x8 @ 60%\n--- Day 2 ---\nDeadlift 3x6 @ 60%\nOHP 3x8 @ 60%\n\n=== WEEK 2 ===\n--- Day 1 ---\nSquat 3x8 @ 65%\nBench 3x8 @ 65%\n--- Day 2 ---\nDeadlift 3x6 @ 65%\nOHP 3x8 @ 65%\n",
+  "expect": {
+   "name": "Off-Season Base",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Back Squat | 3 | 8 | 60%",
+        "Barbell Bench Press (Flat) | 3 | 8 | 60%"
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Deadlift (Conventional) | 3 | 6 | 60%",
+        "Barbell Overhead Press | 3 | 8 | 60%"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Back Squat | 3 | 8 | 65%",
+        "Barbell Bench Press (Flat) | 3 | 8 | 65%"
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Deadlift (Conventional) | 3 | 6 | 65%",
+        "Barbell Overhead Press | 3 | 8 | 65%"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f07",
+  "kind": "RPE written \"@8\" with no word, and RIR",
+  "text": "RPE Day\nSquat 3x5 @8\nBench 4x6 @ RPE 7.5\nBarbell Row 3x10 RIR 2\n",
+  "expect": {
+   "name": "RPE Day",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Back Squat | 3 | 5 | ",
+        "Barbell Bench Press (Flat) | 4 | 6 | ",
+        "Barbell Row (Bent-over) | 3 | 10 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f08",
+  "kind": "\"Session 1\" and \"Session 2\" headings",
+  "text": "Two Session Week\n\nSession 1\nFront Squat 4x6\nPush Press 4x5\n\nSession 2\nSumo Deadlift 4x4\nChin-ups 4x8\n",
+  "expect": {
+   "name": "Two Session Week",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Session 1",
+       "ex": [
+        "Barbell Front Squat | 4 | 6 | ",
+        "Push Press | 4 | 5 | "
+       ]
+      },
+      {
+       "day": "Session 2",
+       "ex": [
+        "Deadlift (Sumo) | 4 | 4 | ",
+        "Chin-Ups | 4 | 8 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f09",
+  "kind": "drop set and rest-pause notes after the sets",
+  "text": "Pump Day\nLeg Extension 3x12 + drop set\nCable Curl 3x10 (last set rest-pause)\nLateral Raise 4x15, drop on the last set\n",
+  "expect": {
+   "name": "Pump Day",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Leg Extension Machine | 3 | 12 | ",
+        "Cable Bicep Curl | 3 | 10 | ",
+        "Dumbbell Lateral Raise | 4 | 15 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f10",
+  "kind": "dumbbells written \"w/ 60s\" and \"40lb DBs\"",
+  "text": "DB Upper\nDB Bench 3x10 w/ 60s\nDB Shoulder Press 3x10 with 40lb DBs\nHammer Curls 3x12 w/ 30s\n",
+  "expect": {
+   "name": "DB Upper",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Dumbbell Bench Press (Flat) | 3 | 10 | 60",
+        "Dumbbell Shoulder Press | 3 | 10 | 40 | lbs",
+        "Dumbbell Hammer Curl | 3 | 12 | 30"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f11",
+  "kind": "superset and giant set headers with the rounds, \"x 12\" lines",
+  "text": "Arms and Bodyweight\n\nSuperset (3 rounds):\n  Barbell Curl x 12\n  Rope Pushdown x 15\n\nGiant set x 3:\n  Push-ups x 15\n  Inverted Rows x 10\n  Air Squats x 20\n",
+  "expect": {
+   "name": "Arms and Bodyweight",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Bicep Curl | 3 | 12 | ",
+        "Cable Triceps Pushdown (Rope) | 3 | 15 | ",
+        "Push-Ups (Standard) | 3 | 15 | ",
+        "Inverted Rows (Australian Pull-Ups) | 3 | 10 | ",
+        "Bodyweight Squats | 3 | 20 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f12",
+  "kind": "times sign with en-dash ranges",
+  "text": "Back Width\nLat Pulldown 4 × 8–10\nPull-ups 3–4 × 6\nFace Pulls 3 × 15–20\n",
+  "expect": {
+   "name": "Back Width",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Lat Pulldown (Wide Grip) | 4 | 8-10 | ",
+        "Pull-Ups (Standard) | 3 | 6 | ",
+        "Face Pull (Cable/Machine) | 3 | 15-20 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f13",
+  "kind": "everything in capitals",
+  "text": "BACK DAY\nDEADLIFT 3X3 @ 405\nBARBELL ROW 4X8 @ 185\nPULL-UPS 4XAMRAP\nSHRUGS 3X12 @ 225\n",
+  "expect": {
+   "name": "BACK DAY",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Deadlift (Conventional) | 3 | 3 | 405",
+        "Barbell Row (Bent-over) | 4 | 8 | 185",
+        "Pull-Ups (Standard) | 4 | AMRAP | ",
+        "Barbell Shrugs | 3 | 12 | 225"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f14",
+  "kind": "\"3 sets x 5 reps x 225 lbs\"",
+  "text": "Big Three\nSquat 3 sets x 5 reps x 225 lbs\nBench 3 sets x 5 reps x 185 lbs\nDeadlift 1 set x 5 reps x 315 lbs\n",
+  "expect": {
+   "name": "Big Three",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Back Squat | 3 | 5 | 225 | lbs",
+        "Barbell Bench Press (Flat) | 3 | 5 | 185 | lbs",
+        "Deadlift (Conventional) | 1 | 5 | 315 | lbs"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f15",
+  "kind": "\"Week 1 of 8\" headings",
+  "text": "8 Week Squat Program\nWeek 1 of 8\nSquat 4x8 @ 65%\nWeek 2 of 8\nSquat 4x6 @ 70%\n",
+  "expect": {
+   "name": "8 Week Squat Program",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Back Squat | 4 | 8 | 65%"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Back Squat | 4 | 6 | 70%"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f16",
+  "kind": "coach notes between the lifts, with numbers in them",
+  "text": "Day 1\nSquat 4x6 @ 70%\nKeep your chest up and brace hard before each rep. If bar speed slows down, end the set.\nBench 4x6 @ 70%\nPause every rep on your chest for 1 second.\nBarbell Row 3x10\nTake 2 minutes between sets.\n",
+  "expect": {
+   "name": "Imported Program",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Back Squat | 4 | 6 | 70%",
+        "Barbell Bench Press (Flat) | 4 | 6 | 70%",
+        "Barbell Row (Bent-over) | 3 | 10 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f17",
+  "kind": "holds written \":45\", \"0:30\" and \"1:00\"",
+  "text": "Core Finisher\nPlank 3 x :45\nHollow Hold 3 x 0:30\nWall Sit 2 x 1:00\n",
+  "expect": {
+   "name": "Core Finisher",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Planks (Forearm/High) | 3 |  |  | hold 45",
+        "Hollow Body Hold | 3 |  |  | hold 30",
+        "Wall Sits | 2 |  |  | hold 60"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f18",
+  "kind": "grip day: CoC 1.5, a hub hold with weight, axle, towel hangs",
+  "text": "Grip Thursday\nCoC #1.5 3x5\nHub 5 x 10 sec @ 25 lb\nAxle Deadlift 5x3 @ 315\nTowel Hangs 3 x 30s\n",
+  "expect": {
+   "name": "Grip Thursday",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Gripper | 3 | 5 | #1.5",
+        "Hub | 5 |  | 25 | lbs | hold 10",
+        "Axle Deadlift | 5 | 3 | 315",
+        "Towel Hangs | 3 |  |  | hold 30"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f19",
+  "kind": "kettlebell day in kilos with KB and TGU",
+  "text": "Kettlebell Day\nKB Swing 5x20 @ 32kg\nTGU 3x1 each side @ 16kg\nKB Goblet Squat 3x12 @ 24kg\nKB Clean & Press 4x5 @ 20kg\n",
+  "expect": {
+   "name": "Kettlebell Day",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Kettlebell Swing (Two-Hand) | 5 | 20 | 32 | kg",
+        "Kettlebell Turkish Get-Up | 3 | 1 | 16 | kg",
+        "Kettlebell Goblet Squat | 3 | 12 | 24 | kg",
+        "Kettlebell Clean & Press | 4 | 5 | 20 | kg"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f20",
+  "kind": "machine day with short names",
+  "text": "Machine Legs\nHack Squat 4x10\nLeg Ext 3x15\nSeated Leg Curl 3x12\nStanding Calf Raise 4x15\n",
+  "expect": {
+   "name": "Machine Legs",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Hack Squat Machine | 4 | 10 | ",
+        "Leg Extension Machine | 3 | 15 | ",
+        "Seated Leg Curl Machine | 3 | 12 | ",
+        "Standing Calf Raise Machine | 4 | 15 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f21",
+  "kind": "tab-separated with \"Weight (lbs)\" header",
+  "text": "Exercise\tSets\tReps\tWeight (lbs)\nSquat\t3\t5\t225\nBench Press\t3\t5\t185\nBarbell Row\t3\t8\t135\n",
+  "expect": {
+   "name": "Imported Program",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Back Squat | 3 | 5 | 225 | lbs",
+        "Barbell Bench Press (Flat) | 3 | 5 | 185 | lbs",
+        "Barbell Row (Bent-over) | 3 | 8 | 135 | lbs"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f22",
+  "kind": "numbered with \"1)\" and reps per leg",
+  "text": "Lower B\n1) Front Squat 4x6 @ 185\n2) RDL 3x8 @ 225\n3) Walking Lunges 3x12/leg\n",
+  "expect": {
+   "name": "Lower B",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Front Squat | 4 | 6 | 185",
+        "Barbell Romanian Deadlift | 3 | 8 | 225",
+        "Dumbbell Lunges | 3 | 12 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f23",
+  "kind": "bullets with • and *",
+  "text": "Pull Day\n• Pull-ups 4x8\n* Seated Cable Row 3x12\n• EZ Curl 3x10\n",
+  "expect": {
+   "name": "Pull Day",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Pull-Ups (Standard) | 4 | 8 | ",
+        "Seated Cable Row | 3 | 12 | ",
+        "EZ-Bar Bicep Curl | 3 | 10 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f24",
+  "kind": "\"12 reps for 4 sets\"",
+  "text": "Leg Volume\nLeg Press 12 reps for 4 sets\nCalf Raises 20 reps for 3 sets\nLeg Extension 15 reps for 3 sets\n",
+  "expect": {
+   "name": "Leg Volume",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Leg Press (45 Degree) | 4 | 12 | ",
+        "Calf Raises (Standing) | 3 | 20 | ",
+        "Leg Extension Machine | 3 | 15 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f25",
+  "kind": "percent of 1RM and of a training max",
+  "text": "Percent Day\nSquat 5x5 @ 75% 1RM\nBench 3x8 at 65% of 1RM\nDeadlift 3x3 @ 85% TM\n",
+  "expect": {
+   "name": "Percent Day",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Back Squat | 5 | 5 | 75%",
+        "Barbell Bench Press (Flat) | 3 | 8 | 65%",
+        "Deadlift (Conventional) | 3 | 3 | 85%"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f26",
+  "kind": "emoji in the title, \"Lift A\" and \"Lift B\" days",
+  "text": "🔥 Strength A/B 🔥\nLift A\nSquat 5x5\nBench 5x5\nLift B\nDeadlift 1x5\nOverhead Press 5x5\n",
+  "expect": {
+   "name": "Strength A/B",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Lift A",
+       "ex": [
+        "Barbell Back Squat | 5 | 5 | ",
+        "Barbell Bench Press (Flat) | 5 | 5 | "
+       ]
+      },
+      {
+       "day": "Lift B",
+       "ex": [
+        "Deadlift (Conventional) | 1 | 5 | ",
+        "Barbell Overhead Press | 5 | 5 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f27",
+  "kind": "intervals on the rower, ski erg and air bike",
+  "text": "Engine Builder\nRower 8 x 500m\nSki Erg 5 x 250m\nAir Bike 10 x 20s on, 40s off\n",
+  "expect": {
+   "name": "Engine Builder",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Rower | 8 | 500 m | ",
+        "Ski Erg | 5 | 250 m | ",
+        "Air Bike | 10 |  |  | rest 40 | hold 20"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f28",
+  "kind": "strongman in pounds with feet",
+  "text": "Event Day\nYoke 4 x 50 ft @ 600\nAtlas Stone Over Bar 5 x 1 @ 250\nViking Press 5x5 @ 200\nCircus Dumbbell 3x3 each arm @ 120\nConan's Wheel 2 x 100 ft @ 500\n",
+  "expect": {
+   "name": "Event Day",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Yoke Carry | 4 | 50 ft | 600",
+        "Atlas Stone Over Bar | 5 | 1 | 250",
+        "Viking Press | 5 | 5 | 200",
+        "Circus Dumbbell Press | 3 | 3 | 120",
+        "Conan’s Wheel | 2 | 100 ft | 500"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f29",
+  "kind": "warm-up sets then working sets under the lift name",
+  "text": "Squat Day\nSquat\nWarm-up: bar x 10, 135 x 5, 185 x 3\nWorking: 3x5 @ 225\nBench Press\nWarm-up: bar x 10, 95 x 5\nWorking: 3x5 @ 165\n",
+  "expect": {
+   "name": "Squat Day",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Back Squat | 3 | 5 | 225",
+        "Barbell Bench Press (Flat) | 3 | 5 | 165"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f30",
+  "kind": "day headings with an em dash and a focus",
+  "text": "Bro Split\nDay 1 — Chest & Triceps\nBench Press 4x8\nSkull Crushers 3x10\nDay 2 — Back & Biceps\nBarbell Row 4x8\nHammer Curls 3x10\n",
+  "expect": {
+   "name": "Bro Split",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1 — Chest & Triceps",
+       "ex": [
+        "Barbell Bench Press (Flat) | 4 | 8 | ",
+        "EZ-Bar Skull Crushers | 3 | 10 | "
+       ]
+      },
+      {
+       "day": "Day 2 — Back & Biceps",
+       "ex": [
+        "Barbell Row (Bent-over) | 4 | 8 | ",
+        "Dumbbell Hammer Curl | 3 | 10 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f31",
+  "kind": "one side at a time: \"each\", \"/leg\", \"ea\"",
+  "text": "Single Leg Day\nStep-Ups 3x10 each\nBulgarian Split Squat 3x8/leg @ 25s\nSingle Leg RDL 3x12 ea\n",
+  "expect": {
+   "name": "Single Leg Day",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Dumbbell Step-Ups | 3 | 10 | ",
+        "Dumbbell Bulgarian Split Squat | 3 | 8 | 25",
+        "Single Leg RDL | 3 | 12 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f32",
+  "kind": "kilos written \"kgs\" and \"kilos\" with decimals",
+  "text": "Meet Prep\nSquat 5x3 @ 102.5 kgs\nBench 5x3 @ 72.5kgs\nOHP 3x5 @ 47.5 kilos\n",
+  "expect": {
+   "name": "Meet Prep",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Back Squat | 5 | 3 | 102.5 | kg",
+        "Barbell Bench Press (Flat) | 5 | 3 | 72.5 | kg",
+        "Barbell Overhead Press | 3 | 5 | 47.5 | kg"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f33",
+  "kind": "a whole day on one line: \"Mon: Squat 3x5, Bench 3x5, Row 3x5\"",
+  "text": "Phone Plan\nMon: Squat 3x5, Bench 3x5, Row 3x5\nWed: Deadlift 1x5, OHP 3x5, Chin-ups 3x8\nFri: Squat 3x5, Bench 3x5, Row 3x5\n",
+  "expect": {
+   "name": "Phone Plan",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Mon",
+       "ex": [
+        "Barbell Back Squat | 3 | 5 | ",
+        "Barbell Bench Press (Flat) | 3 | 5 | ",
+        "Barbell Row (Bent-over) | 3 | 5 | "
+       ]
+      },
+      {
+       "day": "Wed",
+       "ex": [
+        "Deadlift (Conventional) | 1 | 5 | ",
+        "Barbell Overhead Press | 3 | 5 | ",
+        "Chin-Ups | 3 | 8 | "
+       ]
+      },
+      {
+       "day": "Fri",
+       "ex": [
+        "Barbell Back Squat | 3 | 5 | ",
+        "Barbell Bench Press (Flat) | 3 | 5 | ",
+        "Barbell Row (Bent-over) | 3 | 5 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f34",
+  "kind": "lifts split by semicolons",
+  "text": "Quick Full Body\nDay 1\nSquat 5x5; Bench 5x5; Row 5x5\nDay 2\nDeadlift 1x5; Overhead Press 5x5; Pull-ups 3x8\n",
+  "expect": {
+   "name": "Quick Full Body",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Back Squat | 5 | 5 | ",
+        "Barbell Bench Press (Flat) | 5 | 5 | ",
+        "Barbell Row (Bent-over) | 5 | 5 | "
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Deadlift (Conventional) | 1 | 5 | ",
+        "Barbell Overhead Press | 5 | 5 | ",
+        "Pull-Ups (Standard) | 3 | 8 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f35",
+  "kind": "rest written \"R: 3 min\" and \"Rest: 60s\"",
+  "text": "Upper Strength\nBench 4x6 @ 205 R: 3 min\nBarbell Row 4x8 @ 155 R: 90s\nBarbell Curl 3x12 Rest: 60s\n",
+  "expect": {
+   "name": "Upper Strength",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Bench Press (Flat) | 4 | 6 | 205 | rest 180",
+        "Barbell Row (Bent-over) | 4 | 8 | 155 | rest 90",
+        "Barbell Bicep Curl | 3 | 12 |  | rest 60"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f36",
+  "kind": "capital X with the weight first: \"185 X 8 X 3\"",
+  "text": "Incline Day\nIncline Bench 185 X 8 X 3\nDB Fly 30 X 12 X 3\n",
+  "expect": {
+   "name": "Incline Day",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Bench Press (Incline) | 3 | 8 | 185",
+        "Dumbbell Fly (Flat) | 3 | 12 | 30"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f37",
+  "kind": "walking and rope cardio in minutes",
+  "text": "Cardio Day\nIncline Treadmill Walk 20 min\nJump Rope 5 x 1 min\nRower 10 min\n",
+  "expect": {
+   "name": "Cardio Day",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Incline Treadmill Walk | 1 |  |  | hold 1200",
+        "Jump Rope | 5 |  |  | hold 60",
+        "Rower | 1 |  |  | hold 600"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f38",
+  "kind": "abs circuit: rounds, count-first lines and a timed plank",
+  "text": "Abs Circuit\n3 rounds:\n15 Hanging Leg Raises\n20 Russian Twists\n30s Plank\n",
+  "expect": {
+   "name": "Abs Circuit",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Hanging Leg Raises | 3 | 15 | ",
+        "Russian Twists (Bodyweight) | 3 | 20 | ",
+        "Planks (Forearm/High) | 3 |  |  | hold 30"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f39",
+  "kind": "a label on the title and a header block with \"3x per week\"",
+  "text": "PROGRAM: Off-Season Strength\nAuthor: Coach Dan\nGoal: build base strength\nFrequency: 3x per week\n\nDay 1\nSquat 5x5 @ 70%\nBench 5x5 @ 70%\nDay 2\nDeadlift 3x5 @ 70%\nOverhead Press 5x5 @ 70%\n",
+  "expect": {
+   "name": "Off-Season Strength",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Back Squat | 5 | 5 | 70%",
+        "Barbell Bench Press (Flat) | 5 | 5 | 70%"
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Deadlift (Conventional) | 3 | 5 | 70%",
+        "Barbell Overhead Press | 5 | 5 | 70%"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f40",
+  "kind": "added weight written \"+45\" and \"+25 lb\", and \"BW\"",
+  "text": "Weighted Calisthenics\nDips 3x8 +45\nWeighted Pull-ups 4x5 +25 lb\nChin-ups 3x8 BW\n",
+  "expect": {
+   "name": "Weighted Calisthenics",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Dips (Parallel Bars) | 3 | 8 | 45",
+        "Pull-Ups (Standard) | 4 | 5 | 25 | lbs",
+        "Chin-Ups | 3 | 8 | Bodyweight"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f41",
+  "kind": "tab spreadsheet with day rows that have empty cells",
+  "text": "Exercise\tSets\tReps\tWeight (lbs)\nDay 1\t\t\t\nSquat\t3\t5\t225\nBench Press\t3\t5\t185\nDay 2\t\t\t\nDeadlift\t1\t5\t315\nOverhead Press\t3\t5\t115\n",
+  "expect": {
+   "name": "Imported Program",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Back Squat | 3 | 5 | 225 | lbs",
+        "Barbell Bench Press (Flat) | 3 | 5 | 185 | lbs"
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Deadlift (Conventional) | 1 | 5 | 315 | lbs",
+        "Barbell Overhead Press | 3 | 5 | 115 | lbs"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f42",
+  "kind": "\"Squat - 5x5 - 225\" with dashes between the parts",
+  "text": "Dash Format\nSquat - 5x5 - 225\nBench - 5x5 - 185 lbs\nRow - 5x5 - 135\n",
+  "expect": {
+   "name": "Dash Format",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Back Squat | 5 | 5 | 225",
+        "Barbell Bench Press (Flat) | 5 | 5 | 185 | lbs",
+        "Barbell Row (Bent-over) | 5 | 5 | 135"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f43",
+  "kind": "\"3 by 10\" spoken style",
+  "text": "Home Plan\nSquat 3 by 10\nPush-ups 4 by 15\nDumbbell Row 3 by 12\n",
+  "expect": {
+   "name": "Home Plan",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Back Squat | 3 | 10 | ",
+        "Push-Ups (Standard) | 4 | 15 | ",
+        "One-Arm Dumbbell Row | 3 | 12 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f44",
+  "kind": "lowercase phone shorthand: wk 1, d1, dl, ohp, weight with no @",
+  "text": "wk 1\nd1\nsquat 3x5 225\nbench 3x5 185\nd2\ndl 1x5 315\nohp 3x5 115\nwk 2\nd1\nsquat 3x5 230\nbench 3x5 190\nd2\ndl 1x5 325\nohp 3x5 120\n",
+  "expect": {
+   "name": "2-Week Program",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Back Squat | 3 | 5 | 225",
+        "Barbell Bench Press (Flat) | 3 | 5 | 185"
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Deadlift (Conventional) | 1 | 5 | 315",
+        "Barbell Overhead Press | 3 | 5 | 115"
+       ]
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Back Squat | 3 | 5 | 230",
+        "Barbell Bench Press (Flat) | 3 | 5 | 190"
+       ]
+      },
+      {
+       "day": "Day 2",
+       "ex": [
+        "Deadlift (Conventional) | 1 | 5 | 325",
+        "Barbell Overhead Press | 3 | 5 | 120"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "f45",
+  "kind": "a program with a \"Notes:\" footer full of numbers",
+  "text": "Push Day\nBench Press 4x8 @ 175\nOverhead Press 3x8 @ 105\nLateral Raise 3x15\n\nNotes:\nAdd 5 lb to the bench each week.\nIf you miss 2 sessions in a row, drop the weight 10%.\n",
+  "expect": {
+   "name": "Push Day",
+   "weeks": [
+    {
+     "week": 1,
+     "days": [
+      {
+       "day": "Day 1",
+       "ex": [
+        "Barbell Bench Press (Flat) | 4 | 8 | 175",
+        "Barbell Overhead Press | 3 | 8 | 105",
+        "Dumbbell Lateral Raise | 3 | 15 | "
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+]

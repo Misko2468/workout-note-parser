@@ -5,6 +5,7 @@
  *   node bench/programs.js              round 1 (bench/programs.json)
  *   node bench/programs.js --holdout    fresh programs it was never tuned on (bench/programs-holdout.json)
  *   node bench/programs.js --file programs-round3.json   round 3, the harder set written Dec 17
+ *   node bench/programs.js --file programs-round5.json   round 5, written Dec 18
  *   node bench/programs.js --show       print what it got wrong
  *
  * Each answer was written before the importer existed, following the rules the Aurochs AI prompt gives
