@@ -125,9 +125,11 @@ export function readScheme(text, { level = '' } = {}) {
     .replace(/(\d)\s*\*\s*(\d)/g, '$1x$2');
 
   let rest = null;
-  const restA = t.match(/\brest(?:ing)?\s*[:=-]?\s*(\d+(?:\.\d+)?)(?:\s*-\s*\d+(?:\.\d+)?)?\s*(s|secs?|seconds?|m|mins?|minutes?|')?/);
+  const restA = t.match(/(?:\brest(?:ing)?\s*[:=-]?|\br\s*:)\s*(\d+(?:\.\d+)?)(?:\s*-\s*\d+(?:\.\d+)?)?\s*(s|secs?|seconds?|m|mins?|minutes?|')?/);
   const restB = t.match(/(\d+(?:\.\d+)?)(?:\s*-\s*\d+(?:\.\d+)?)?\s*(s|secs?|seconds?|mins?|minutes?)\s+rest\b/);
-  const restHit = restA || restB;
+  // "20s on, 40s off": work 20 seconds, rest 40
+  const restC = t.match(/(\d+(?:\.\d+)?)\s*(s|secs?|seconds?|mins?|minutes?)?\s+off\b/);
+  const restHit = restA || restB || (/\bon\b/.test(t) ? restC : null);
   if (restHit) {
     rest = seconds(num(restHit[1]), restHit[2] || 's');
     t = t.replace(restHit[0], ' ');
