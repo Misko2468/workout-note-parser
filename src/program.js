@@ -805,7 +805,7 @@ function countName(text, book, anyName) {
     else entry = { reps: distance(m[1], unit) };
   } else entry = { reps: /-/.test(m[1]) ? m[1].replace(/\s+/g, '') : Number(m[1]) };
   if (!name || !isRealName(name) || name.split(/\s+/).length > 5) return null;
-  if (isDayLabel(name) || /\b(?:weeks?|days?|program|plan|split|block|phase)\b/i.test(name)) return null;
+  if (isDayLabel(name) || /\b(?:weeks?|days?|program|plan|split(?!\s+squats?)|block|phase)\b/i.test(name)) return null;
   if (!anyName) {
     const r = resolveName(name, book);
     if (!(r.known && r.sure)) return null;
