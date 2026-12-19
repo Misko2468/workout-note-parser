@@ -10,6 +10,7 @@
 //
 // Round 2 (357 foods, none from round 1) was written after round 1 was fixed: 216/357 (60.5%) on the first run.
 // Round 3 (322 foods, none from rounds 1-2) was written after round 2 was fixed: 207/322 (64.3%) on the first run.
+// Round 4 (235 foods, none from rounds 1-3) was written after round 3 was fixed: 146/235 (62.1%) on the first run.
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
