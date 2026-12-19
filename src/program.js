@@ -235,7 +235,7 @@ export function readScheme(text, { level = '' } = {}) {
     return { entries: [withWeight(one(Number(m[1]), undefined, { hold: Number(m[2] || 0) * 60 + Number(m[3]) }), after)], rest };
   }
   // Weight x reps x sets: "225x5x3", "185 X 8 X 3" (and sets x reps x weight: "3x5x225")
-  if ((m = t.match(/(?:^|\s|@)(\d+(?:\.\d+)?)\s*(kgs?|lbs?|#)?\s*x\s*(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*(kgs?|lbs?|#)?(?![\d.:])/))) {
+  if ((m = t.match(/(?:^|\s|@)(\d+(?:\.\d+)?)\s*(kgs?|lbs?|#)?\s*x\s*(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*(kgs?|lbs?|#)?(?![\d:]|\.\d)/))) {
     const a = num(m[1]);
     const z = num(m[4]);
     const unitA = m[2] ? unitWord(m[2]) : '';
