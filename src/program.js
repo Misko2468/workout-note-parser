@@ -122,7 +122,9 @@ export function readScheme(text, { level = '' } = {}) {
   // Brackets hold notes ("(belt)", "(focus on depth)"), but a rest or an added weight in them counts:
   // "(rest 3 min)", "(+10 lb)", "(bodyweight)"
   let t = ` ${String(text).toLowerCase()} `
-    .replace(/\(([^)]*)\)/g, (all, inner) => (/\brest\b|\+\s*\d|\b(?:bw|bodyweight|body\s*weight)\b/.test(inner) ? ` , ${inner} ` : ' '))
+    .replace(/\(([^)]*)\)/g, (all, inner) => (/\brest\b|\+\s*\d|\b(?:bw|bodyweight|body\s*weight)\b/.test(inner)
+      // or a weight on its own: "(225)", "(225 lbs)", "(82.5%)"
+      || /^\s*\d+(?:\.\d+)?\s*(?:%|#|lbs?|kgs?|pounds?|kilos?)?\.?\s*$/.test(inner) ? ` , ${/^\s*\d+(?:\.\d+)?\s*\.?\s*$/.test(inner) ? `@ ${inner}` : inner} ` : ' '))
     .replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2')
     .replace(/(\d)\s*\*\s*(\d)/g, '$1x$2');
 
