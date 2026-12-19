@@ -19,6 +19,12 @@
  *                                               percents that fit the reps, dumbbells per hand), longer programs, and
  *                                               weird but valid writing: odd spacing, words for numbers, odd bullets,
  *                                               decorated headings, the weight before the sets, emoji, Windows line ends
+ *   node bench/program-sweep.js --mix 4         the hard level: all of mix 3, plus typos in lift names, gym slang names,
+ *                                               names the way workout apps export them ("Bench Press (Barbell)"),
+ *                                               whole programs in Spanish, a coach's sentence that is an exercise
+ *                                               ("Finish with 3 sets of 12 hammer curls."), a whole day on one line,
+ *                                               "All weights in kg" once for the page, a rest line for the whole day,
+ *                                               and Push Day / Pull Day / Leg Day headings
  *   node bench/program-sweep.js --features      a table of how often each kind of writing was read right
  *
  * Answers use the same line format as bench/programs.json: "Name | sets | reps | weight", then "| kg" or "| lbs",
@@ -321,6 +327,48 @@ function setsReps3(sets, reps, pl) {
   return forms[Math.min(k, forms.length - 1)]();
 }
 
+// Mix 4: other ways a page names a lift. Each one is still plainly that lift to a lifter.
+const TYPOS = {
+  'Barbell Back Squat': ['Sqaut', 'Squatt', 'Bakc Squat'], 'Barbell Bench Press (Flat)': ['Bnech Press', 'Bench Pres', 'Bencch Press'],
+  'Deadlift (Conventional)': ['Deadlfit', 'Dedlift', 'Deadlit'], 'Barbell Overhead Press': ['Overhead Pres', 'Overhed Press'],
+  'Barbell Row (Bent-over)': ['Barbel Row', 'Barbell Rwo'], 'Barbell Romanian Deadlift': ['Romainan Deadlift', 'Romanian Dealift'],
+  'Lat Pulldown (Wide Grip)': ['Lat Pulldwon', 'Lat Pulldowm'], 'Dumbbell Hammer Curl': ['Hammer Curlz', 'Hamer Curls'],
+  'Leg Press (45 Degree)': ['Leg Pres', 'Leg Prss'], 'Pull-Ups (Standard)': ['Pul-ups', 'Pullpus'], 'One-Arm Dumbbell Row': ['Dumbell Row'],
+  'Dumbbell Lateral Raise': ['Lateral Raize', 'Latteral Raise'], 'Seated Cable Row': ['Seated Cabel Row'], 'Leg Extension Machine': ['Leg Extention'],
+  'Face Pull (Cable/Machine)': ['Face Pul'], 'Barbell Front Squat': ['Front Sqaut'], 'Barbell Hip Thrust': ['Hip Thurst'],
+  'Goblet Squat': ['Goblit Squat'], 'Dumbbell Bulgarian Split Squat': ['Bulgarian Split Sqaut', 'Bulgarian Splt Squat'],
+};
+const SLANG = {
+  'Barbell Back Squat': ['Squats', 'BB Squat'], 'Barbell Bench Press (Flat)': ['BB Bench', 'Flat BB Bench'], 'Deadlift (Conventional)': ['Deads'],
+  'Barbell Romanian Deadlift': ["RDL's", 'Romanians'], 'Dumbbell Bulgarian Split Squat': ['BSS', 'Bulgarians'],
+  'Cable Triceps Pushdown (Bar)': ['Tri Pushdowns', 'Pushdowns'], 'Lat Pulldown (Wide Grip)': ['Lat Pulls', 'Pulldowns'],
+  'Barbell Overhead Press': ['Strict Press', 'Standing Press'], 'Dumbbell Lateral Raise': ['Laterals', 'Side Raises', 'Side Laterals'],
+  'Barbell Shrugs': ['BB Shrugs'], 'Leg Extension Machine': ['Quad Extensions'], 'Seated Leg Curl Machine': ['Ham Curls'],
+  'Dips (Parallel Bars)': ['Bar Dips'], 'Push-Ups (Standard)': ['Push Ups'], 'Planks (Forearm/High)': ['Front Plank'],
+  'Farmer’s Walk (Standard)': ["Farmer's Carry", 'Farmers Carry'], 'Dumbbell Hammer Curl': ['DB Hammers'],
+};
+const EXPORT = {
+  'Barbell Back Squat': ['Squat (Barbell)'], 'Barbell Bench Press (Flat)': ['Bench Press (Barbell)'], 'Deadlift (Conventional)': ['Deadlift (Barbell)'],
+  'Barbell Row (Bent-over)': ['Bent Over Row (Barbell)'], 'Dumbbell Bench Press (Flat)': ['Bench Press (Dumbbell)'],
+  'Lat Pulldown (Wide Grip)': ['Lat Pulldown (Cable)'], 'Leg Press (45 Degree)': ['Leg Press (Machine)'], 'Dumbbell Bicep Curl': ['Bicep Curl (Dumbbell)'],
+  'Dumbbell Shoulder Press': ['Shoulder Press (Dumbbell)'], 'Seated Cable Row': ['Seated Row (Cable)'], 'Barbell Overhead Press': ['Overhead Press (Barbell)'],
+  'Barbell Romanian Deadlift': ['Romanian Deadlift (Barbell)'], 'Dumbbell Hammer Curl': ['Hammer Curl (Dumbbell)'],
+  'Leg Extension Machine': ['Leg Extension (Machine)'], 'Barbell Front Squat': ['Front Squat (Barbell)'], 'Barbell Hip Thrust': ['Hip Thrust (Barbell)'],
+};
+const SPANISH = {
+  'Barbell Back Squat': ['Sentadilla', 'Sentadillas'], 'Barbell Bench Press (Flat)': ['Press de banca', 'Press banca'], 'Deadlift (Conventional)': ['Peso muerto'],
+  'Barbell Romanian Deadlift': ['Peso muerto rumano'], 'Barbell Front Squat': ['Sentadilla frontal'], 'Barbell Overhead Press': ['Press militar'],
+  'Pull-Ups (Standard)': ['Dominadas'], 'Dips (Parallel Bars)': ['Fondos'], 'Barbell Row (Bent-over)': ['Remo con barra'],
+  'Lat Pulldown (Wide Grip)': ['Jalon al pecho'], 'Leg Press (45 Degree)': ['Prensa de piernas'], 'Dumbbell Lateral Raise': ['Elevaciones laterales'],
+  'Dumbbell Hammer Curl': ['Curl martillo'], 'Seated Leg Curl Machine': ['Curl femoral'], 'Leg Extension Machine': ['Extensiones de cuadriceps'],
+  'Push-Ups (Standard)': ['Flexiones'], 'Planks (Forearm/High)': ['Plancha'], 'Goblet Squat': ['Sentadilla goblet'],
+  'Dumbbell Bulgarian Split Squat': ['Sentadilla bulgara'],
+};
+// "Finish with 3 sets of 12 hammer curls.": lifts a coach names in a sentence
+const SENTENCE = { 'Dumbbell Hammer Curl': 'hammer curls', 'Push-Ups (Standard)': 'push-ups', 'Goblet Squat': 'goblet squats',
+  'Hanging Leg Raises': 'hanging leg raises', 'Dumbbell Lateral Raise': 'lateral raises', 'Face Pull (Cable/Machine)': 'face pulls',
+  'Pull-Ups (Standard)': 'pull-ups', 'Dips (Parallel Bars)': 'dips' };
+
 /**
  * One exercise line for week `week` of a program. The first week picks the lift's numbers and how they're written;
  * later weeks keep the writing and add a little load (5 or 10 lb, 2.5% or a few seconds a week).
@@ -331,6 +379,12 @@ function exerciseLine3(lift, opts) {
   const { keep, kpick, kchance } = pl;
   const week = opts.week || 1;
   let written = kpick('written', lift.written);
+  if (MIX >= 4) {
+    const kind = kpick('nameKind', ['plain', 'plain', 'plain', 'typo', 'slang', 'export']);
+    const alt = { typo: TYPOS, slang: SLANG, export: EXPORT }[kind]?.[lift.app];
+    if (alt) { tag({ typo: 'typo in the name', slang: 'gym slang name', export: 'app-export name' }[kind]); written = kpick('alt', alt); }
+  }
+  const pk = !!opts.pageKg;
   if (kchance('oddCase', 0.06)) { tag('name in odd case'); written = kchance('upper', 0.5) ? written.toUpperCase() : written.toLowerCase(); }
   const e = { name: lift.app, sets: keep('sets', () => between(2, 6)), reps: keep('reps', () => repsFor(lift.kind, lift.app)), weight: '' };
   let words;
@@ -345,7 +399,7 @@ function exerciseLine3(lift, opts) {
     const forms = [`${secs}s`, `${secs} sec`, `${secs} seconds`, `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`];
     const f = kpick('hform', [0, 1, 2, 3, 4]);
     words = `${e.sets} x ${f === 4 ? (secs < 60 ? `:${secs}` : forms[0]) : forms[f]}`;
-    if (lift.app === 'Planks (Forearm/High)' && kchance('weighted', 0.2)) {
+    if (lift.app === 'Planks (Forearm/High)' && kchance('weighted', 0.2) && !pk) {
       tag('weighted hold');
       e.weight = keep('pw', () => pick([25, 45]));
       e.unit = 'lbs';
@@ -358,6 +412,7 @@ function exerciseLine3(lift, opts) {
     e.reps = `${dist} ${unit}`;
     const range = lift.app === 'Sled Push' ? [90, 450] : lift.app === 'Yoke Carry' ? [300, 700] : [100, 250];
     e.weight = keep('cw', () => Math.round((range[0] + (range[1] - range[0]) * 0.7 * rnd()) / 10) * 10) + 10 * (week - 1);
+    if (pk) { e.weight = toKg(e.weight); e.unit = 'kg'; }
     const per = lift.app === 'Farmer’s Walk (Standard)' ? kpick('per', ['', ' per hand', '/hand', ' each hand', ' each']) : '';
     if (per) tag('per hand');
     const uw = kpick('uw', [0, 1]) ? unit : { ft: 'feet', m: 'meters', yd: 'yards' }[unit];
@@ -377,7 +432,8 @@ function exerciseLine3(lift, opts) {
       e.reps = keep('areps', () => pick([3, 5, 6, 8]));
       words = setsReps3(e.sets, e.reps, pl);
       e.weight = keep('added', () => pick([10, 15, 25, 35, 45, 55, 70])) + 5 * (week - 1);
-      const f = kpick('addf', ['lb', 'nounit', 'bw']);
+      if (pk) { e.weight = toKg(e.weight); e.unit = 'kg'; }
+      const f = pk ? kpick('addfk', ['nounit', 'bw']) : kpick('addf', ['lb', 'nounit', 'bw']);
       if (f === 'lb') { e.unit = 'lbs'; words += [` +${e.weight} lb`, ` @ +${e.weight} lbs`, ` (+${e.weight} lb)`, ` w/ ${e.weight} lb`][kpick('addlb', [0, 1, 2, 3])]; }
       else if (f === 'bw') { tag('BW+25'); words += ` @ BW+${e.weight}`; } else words += ` +${e.weight}`;
     } else {
@@ -394,10 +450,14 @@ function exerciseLine3(lift, opts) {
     words = setsReps3(e.sets, e.reps, pl);
     const db = lift.kind === 'dumbbell';
     // percents only for the main lifts, the ones with a max people track
-    const how = kpick('how', big ? ['none', 'at', 'at', 'unit', 'kg', ...(MAIN.has(lift.app) ? ['percent', 'percent'] : ['at']), 'rpe', 'first', 'bracket', 'before']
-      : ['none', 'at', 'unit', 'kg', 'none', 'bracket', 'before', ...(db ? ['db', 'db'] : [])]);
+    // with "All weights in kg" on the page, every weight is a bare number in kilos
+    const how = pk ? kpick('howk', big ? ['none', 'at', 'at', ...(MAIN.has(lift.app) ? ['percent'] : ['at']), 'rpe', 'first', 'bracket', 'before']
+      : ['none', 'at', 'none', 'bracket', 'before', ...(db ? ['db'] : [])])
+      : kpick('how', big ? ['none', 'at', 'at', 'unit', 'kg', ...(MAIN.has(lift.app) ? ['percent', 'percent'] : ['at']), 'rpe', 'first', 'bracket', 'before']
+        : ['none', 'at', 'unit', 'kg', 'none', 'bracket', 'before', ...(db ? ['db', 'db'] : [])]);
     const base = keep('load', () => realLoad(lift.app, e.reps));
-    const load = base + bump(base);
+    const load = pk ? toKg(base) + 2.5 * (week - 1) : base + bump(base);
+    if (pk && ['at', 'first', 'bracket', 'before', 'db'].includes(how)) e.unit = 'kg';
     const f = (key, list) => list[kpick(key, list.map((_, k) => k))];
     if (how === 'at') {
       e.weight = load;
@@ -426,15 +486,16 @@ function exerciseLine3(lift, opts) {
     } else if (how === 'bracket') {
       tag('weight in brackets');
       e.weight = load;
-      if (kchance('bunit', 0.5)) { e.unit = 'lbs'; words += ` (${load} lbs)`; } else words += ` (${load})`;
+      if (!pk && kchance('bunit', 0.5)) { e.unit = 'lbs'; words += ` (${load} lbs)`; } else words += ` (${load})`;
     } else if (how === 'before') {
       tag('weight before the sets');
       e.weight = load;
-      if (kchance('beforeUnit', 0.5)) { e.unit = 'lbs'; before = f('bf', [`${load} lbs `, `@ ${load} lbs - `]); } else before = `@ ${load} - `;
+      if (!pk && kchance('beforeUnit', 0.5)) { e.unit = 'lbs'; before = f('bf', [`${load} lbs `, `@ ${load} lbs - `]); } else before = `@ ${load} - `;
     } else if (how === 'db') {
       tag('dumbbells per hand');
       e.weight = load;
-      const t = f('dbf', [` @ ${load}s`, ` w/ ${load}s`, ` @ ${load} lb DBs`, ` @ ${load} each hand`, ` @ ${load} per hand`]);
+      let t = f('dbf', [` @ ${load}s`, ` w/ ${load}s`, ` @ ${load} lb DBs`, ` @ ${load} each hand`, ` @ ${load} per hand`]);
+      if (pk && /lb DBs/.test(t)) t = ` @ ${load} each hand`;
       if (/lb DBs/.test(t)) e.unit = 'lbs';
       words += t;
     }
@@ -449,10 +510,10 @@ function exerciseLine3(lift, opts) {
     if (/:/.test(t) || /1\.5/.test(t)) tag('rest as 1:30');
     words += [`, rest ${t}`, ` (rest ${t})`, ` rest ${t}`, ` rest: ${t}`, ` - rest ${t}`][kpick('restw', [0, 1, 2, 3, 4])];
   }
-  if (kchance('trail', 0.08)) { tag('trailing'); words += ['.', '!', ' 🔥', ' 💪', ' -- go deep', ' // smooth reps'][kpick('trailf', [0, 1, 2, 3, 4, 5])]; }
+  if (kchance('trail', 0.08) && !opts.inline) { tag('trailing'); words += ['.', '!', ' 🔥', ' 💪', ' -- go deep', ' // smooth reps'][kpick('trailf', [0, 1, 2, 3, 4, 5])]; }
   let sep = [' ', ' ', ' ', ': ', ' - ', ' — '][kpick('sep', [0, 1, 2, 3, 4, 5])];
-  if (kchance('oddSep', 0.05)) { tag('odd separator'); sep = ['\t', ' : ', ' = ', ' :: ', '  '][kpick('oddSepf', [0, 1, 2, 3, 4])]; }
-  return { text: `${written}${sep}${before}${words}`, answer: answer(e) };
+  if (kchance('oddSep', 0.05) && !opts.inline) { tag('odd separator'); sep = ['\t', ' : ', ' = ', ' :: ', '  '][kpick('oddSepf', [0, 1, 2, 3, 4])]; }
+  return { text: `${written}${sep}${before}${words}`, answer: answer(e), e };
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -464,7 +525,11 @@ function makeProgram() {
   const hasTitle = chance(0.75);
   const title = hasTitle ? pick(TITLES) : '';
   const weekStyle = pick(['Week N', 'WEEK N', 'Week N:', '## Week N', '=== WEEK N ===', 'Wk N', 'Week N of T']);
-  const dayStyle = pick(['Day N', 'DAY N', 'Day N:', 'Day N - F', 'Day N (F)', 'weekday', 'Workout L', 'Session N', '### Day N', 'F N']);
+  let dayStyle = pick(['Day N', 'DAY N', 'Day N:', 'Day N - F', 'Day N (F)', 'weekday', 'Workout L', 'Session N', '### Day N', 'F N']);
+  if (MIX >= 4 && nDays >= 2 && nDays <= 3 && chance(0.12)) { tag('push/pull/leg days'); dayStyle = 'PPL'; }
+  // mix 4, for the whole page: "All weights in kg", and each day on one line
+  const pageKg = MIX >= 4 && chance(0.08);
+  if (pageKg) tag('kilos for the page');
   let prefix = pick(['', '', '', '- ', '• ', '* ', 'num', 'paren', 'letter', 'box']);
   if (MIX >= 3 && chance(0.15)) { tag('odd bullets'); prefix = pick(['→ ', '▪ ', '» ', '– ', '> ', '◦ ', 'num-dash', 'num-bracket', 'ex']); }
   const weirdDay = MIX >= 3 && chance(0.15) ? pick(['[X]', '~ X ~', '*** X ***', '💪 X', 'X >>>', '-- X --', '__X__', '<< X >>']) : '';
@@ -481,12 +546,13 @@ function makeProgram() {
     const heading = ({
       'Day N': `Day ${d}`, 'DAY N': `DAY ${d}`, 'Day N:': `Day ${d}:`, 'Day N - F': `Day ${d} - ${f}`, 'Day N (F)': `Day ${d} (${f})`,
       weekday: weekdays[d - 1], 'Workout L': `Workout ${'ABCDE'[d - 1]}`, 'Session N': `Session ${d}`, '### Day N': `### Day ${d}`, 'F N': `${['Upper', 'Lower'][(d - 1) % 2]} ${Math.ceil(d / 2)}`,
+      PPL: ['Push Day', 'Pull Day', 'Leg Day'][d - 1],
     })[dayStyle];
     const name = heading.replace(/^#+\s*/, '').replace(/:$/, '');
     // "[Day 1]", "*** Day 1 ***", "💪 Day 1": the day is still "Day 1"
     const plainDay = ['Day N', 'DAY N', 'weekday', 'Session N', 'Workout L'].includes(dayStyle);
     // what the day trains, when its heading says: "Day 2 - Pull", "Upper 1"
-    const dayFocus = ['Day N - F', 'Day N (F)'].includes(dayStyle) ? f : dayStyle === 'F N' ? ['Upper', 'Lower'][(d - 1) % 2] : '';
+    const dayFocus = ['Day N - F', 'Day N (F)'].includes(dayStyle) ? f : dayStyle === 'F N' ? ['Upper', 'Lower'][(d - 1) % 2] : dayStyle === 'PPL' ? ['Push', 'Pull', 'Legs'][d - 1] : '';
     dayNames.push({ heading: weirdDay && plainDay ? weirdDay.replace('X', name) : heading, name, focus: dayFocus });
   }
   // each day's lifts, the same lifts every week with new numbers
@@ -530,15 +596,38 @@ function makeProgram() {
         const lines = pl.lifts.map((lift) => {
           const reps = MIX >= 3 && lift.kind === 'bodyweight' ? pick([5, 6, 8, 10, 12]) : pick([8, 10, 12, 15, 20]);
           const written = pick(lift.written);
-          const weight = lift.kind === 'bodyweight' || chance(0.6) ? '' : MIX >= 3 ? realLoad(lift.app, reps) : pick([20, 25, 30, 40]);
+          let weight = lift.kind === 'bodyweight' || chance(0.6) ? '' : MIX >= 3 ? realLoad(lift.app, reps) : pick([20, 25, 30, 40]);
+          if (pageKg && weight !== '') weight = toKg(weight);
           const textLine = pick([`${written} x ${reps}`, `${reps} ${written}`, `${written} x ${reps}`]) + (weight ? ` @ ${weight}` : '');
-          return { text: textLine, answer: answer({ name: lift.app, sets: r, reps, weight }) };
+          return { text: textLine, answer: answer({ name: lift.app, sets: r, reps, weight, unit: pageKg && weight !== '' ? 'kg' : '' }) };
         });
         return { header, lines };
       }));
     }
   }
+  // mix 4, for each day: a rest line for the whole day ("Rest 90 seconds between sets."), a coach's sentence that is
+  // an exercise ("Finish with 3 sets of 12 hammer curls."), or the whole day on one line ("Day 1: Squat 5x5; Bench 3x8")
+  const oneLine = MIX >= 4 && ['Day N', 'DAY N', 'Day N:', 'weekday', 'Session N'].includes(dayStyle) && chance(0.1);
+  if (oneLine) tag('whole day on one line');
+  const dayRest = dayNames.map((_, d) => {
+    if (MIX < 4 || oneLine || superset.some((wk) => wk[d]) || !chance(0.12)) return null;
+    tag('rest for the day');
+    const r = pick([60, 90, 90, 120, 180]);
+    const t = r === 60 ? pick(['60 seconds', '60s', '1 min']) : r === 90 ? pick(['90 seconds', '90s', '1:30']) : r === 120 ? pick(['2 minutes', '2 min']) : pick(['3 minutes', '3 min']);
+    return { rest: r, line: pick([`Rest ${t} between sets.`, `Rest ${t} between sets`, `Rest: ${t} between sets`, `(rest ${t} between all sets)`]) };
+  });
+  const sentence = dayNames.map((dn, d) => {
+    if (MIX < 4 || oneLine || !chance(0.12)) return null;
+    const taken = new Set(dayLifts[d].map((l) => l.app));
+    const pool = LIFTS.filter((l) => SENTENCE[l.app] && !taken.has(l.app) && fits(l, dn.focus));
+    if (!pool.length) return null;
+    tag('coach sentence lift');
+    const lift = pick(pool);
+    return { lift, lead: pick(['Finish with', 'Then do', 'End the day with', 'Finish the day with']), sets: between(2, 4),
+      reps: lift.kind === 'bodyweight' ? pick([8, 10, 12, 15]) : pick([10, 12, 15]) };
+  });
   if (title) { text.push(pick([title, title, `${title}`, `# ${title}`])); if (blank) text.push(''); }
+  if (pageKg) { text.push(pick(['All weights in kg', '(all weights in kg)', 'Weights are in kg.', 'All weights are in kilos.'])); if (blank) text.push(''); }
   for (let w = 1; w <= nWeeks; w++) {
     if (nWeeks > 1 || chance(0.3)) {
       const wh = ({ 'Week N': `Week ${w}`, 'WEEK N': `WEEK ${w}`, 'Week N:': `Week ${w}:`, '## Week N': `## Week ${w}`, '=== WEEK N ===': `=== WEEK ${w} ===`,
@@ -546,13 +635,32 @@ function makeProgram() {
       text.push(weirdWeek && ['Week N', 'WEEK N'].includes(weekStyle) ? weirdWeek.replace('X', wh) : wh);
     }
     for (let d = 0; d < nDays; d++) {
+      if (oneLine) {
+        // "Day 1: Squat 5x5 @ 225; Bench 3x8 @ 185; Pull-ups 3x10"
+        const dayName = dayNames[d].name;
+        const parts = dayLifts[d].map((lift, k) => {
+          const plan = (plans[`${d}|${k}`] ||= {});
+          LINE_TAGS = new Set(['whole day on one line']);
+          const { text: line, answer: a } = exerciseLine3(lift, { rest, plan, week: w, pageKg, inline: true });
+          lineTags[expect.length] = [...LINE_TAGS];
+          LINE_TAGS = null;
+          expect.push(`W${w} | ${dayName} | ${a}`);
+          return line;
+        });
+        text.push(`${dayName}: ${parts.join('; ')}`);
+        if (blank) text.push('');
+        continue;
+      }
       if (nDays > 1 || oneDayHeading) text.push(dayNames[d].heading);
       const dayName = nDays > 1 || oneDayHeading ? dayNames[d].name : 'Day 1';
+      if (dayRest[d]) text.push(dayRest[d].line);
       if (MIX >= 2 && chance(0.2)) text.push(pick(WARMUPS));
       dayLifts[d].forEach((lift, k) => {
         const plan = (plans[`${d}|${k}`] ||= {});
         LINE_TAGS = new Set();
-        let { text: line, answer: a } = MIX >= 3 ? exerciseLine3(lift, { rest, plan, week: w }) : exerciseLine(lift, { rest });
+        let { text: line, answer: a, e } = MIX >= 3 ? exerciseLine3(lift, { rest, plan, week: w, pageKg }) : exerciseLine(lift, { rest });
+        // a line without its own rest takes the day's rest
+        if (dayRest[d] && e.rest == null && lift.kind !== 'gripper') { tag('rest for the day'); LINE_TAGS.add('rest for the day'); e.rest = dayRest[d].rest; a = answer(e); }
         lineTags[expect.length] = [...LINE_TAGS];
         LINE_TAGS = null;
         if (MIX >= 2 && chance(0.1)) line += MIX >= 3 && !['barbell', 'strongman', 'carry'].includes(lift.kind) ? pick(TAILS.filter((t) => !/belt|straps/.test(t))) : pick(TAILS);
@@ -562,6 +670,13 @@ function makeProgram() {
         expect.push(`W${w} | ${dayName} | ${a}`);
         if (MIX >= 2 && chance(0.1)) text.push(pick(NOTES));
       });
+      const sn = sentence[d];
+      if (sn) {
+        const { reps } = sn;
+        text.push(`${sn.lead} ${sn.sets} sets of ${reps} ${SENTENCE[sn.lift.app]}.`);
+        lineTags[expect.length] = ['coach sentence lift'];
+        expect.push(`W${w} | ${dayName} | ${answer({ name: sn.lift.app, sets: sn.sets, reps, weight: '', rest: dayRest[d]?.rest })}`);
+      }
       // a superset or circuit at the end of the day: "Superset (3 rounds):" then "Barbell Curl x 12"
       const block = superset[w - 1]?.[d];
       if (block) {
@@ -605,6 +720,57 @@ function makeProgram() {
     if (chance(0.06)) { tag('double blank lines'); out = out.replace(/\n\n/g, '\n\n\n'); }
   }
   return { text: out, name, expect, lineTags };
+}
+
+/** Mix 4: a whole program written in Spanish, in kilos ("Sentadilla 4 series de 8 con 100 kilos"). */
+function makeSpanish() {
+  tag('spanish program');
+  const nWeeks = pick([1, 1, 2, 3, 4]);
+  const nDays = pick([1, 2, 3, 3, 4]);
+  const title = chance(0.6) ? pick(['Rutina de fuerza', 'Plan de hipertrofia', 'Rutina full body', 'Fuerza basica']) : '';
+  const dayWord = pick(['Día', 'Dia', 'DÍA']);
+  const weekWord = pick(['Semana', 'SEMANA']);
+  const blank = chance(0.6);
+  const pool = LIFTS.filter((l) => SPANISH[l.app]);
+  const dayLifts = Array.from({ length: nDays }, () => [...pool].sort(() => rnd() - 0.5).slice(0, between(3, 6)));
+  const plans = {};
+  const text = [];
+  const expect = [];
+  if (title) { text.push(title); if (blank) text.push(''); }
+  for (let w = 1; w <= nWeeks; w++) {
+    if (nWeeks > 1) text.push(`${weekWord} ${w}`);
+    for (let d = 0; d < nDays; d++) {
+      const dayName = `${dayWord} ${d + 1}`;
+      if (nDays > 1 || nWeeks > 1) text.push(dayName);
+      dayLifts[d].forEach((lift, k) => {
+        const { keep, kpick } = planner((plans[`${d}|${k}`] ||= {}));
+        const name = kpick('es', SPANISH[lift.app]);
+        const e = { name: lift.app, sets: keep('sets', () => between(3, 5)), reps: '', weight: '' };
+        let words;
+        if (lift.kind === 'hold') {
+          e.hold = keep('secs', () => pick([30, 40, 45, 60])) + 5 * (w - 1);
+          words = kpick('hf', [`${e.sets} x ${e.hold} segundos`, `${e.sets} series de ${e.hold} seg`]).replace(/\d+ (segundos|seg)$/, `${e.hold} $1`);
+        } else {
+          e.reps = keep('reps', () => (lift.kind === 'bodyweight' ? pick([6, 8, 10, 12, 15]) : repsFor(lift.kind, lift.app)));
+          const sr = kpick('sr', [0, 1, 2, 3]);
+          words = [`${e.sets}x${e.reps}`, `${e.sets} x ${e.reps}`, `${e.sets} series de ${e.reps}`, `${e.sets} series de ${e.reps} repeticiones`][sr];
+          if (lift.kind !== 'bodyweight') {
+            e.weight = toKg(keep('load', () => realLoad(lift.app, e.reps))) + 2.5 * (w - 1);
+            e.unit = 'kg';
+            words += [` @ ${e.weight} kg`, ` con ${e.weight} kilos`, ` ${e.weight}kg`, ` con ${e.weight} kg`][kpick('wf', [0, 1, 2, 3])];
+          }
+        }
+        if (keep('rest', () => chance(0.2))) {
+          e.rest = keep('restv', () => pick(MAIN.has(lift.app) ? [120, 180, 180] : lift.kind === 'barbell' ? [90, 120] : [60, 90]));
+          words += kpick('rf', [`, descanso ${e.rest} seg`, ` (descanso ${e.rest}s)`]).replace(/\d+(?= ?s)/, e.rest);
+        }
+        text.push(`${name}${kpick('sep', [' ', ': ', ' - '])}${words}`);
+        expect.push(`W${w} | ${nDays > 1 || nWeeks > 1 ? dayName : 'Day 1'} | ${answer(e)}`);
+      });
+      if (blank) text.push('');
+    }
+  }
+  return { text: text.join('\n').trim(), name: title || (nWeeks > 1 ? `${nWeeks}-Week Program` : 'Imported Program'), expect };
 }
 
 /** A table: CSV, tabs or markdown, with a unit in the weight header or not. */
@@ -662,7 +828,7 @@ const lineSeen = new Map();
 const lineRight = new Map();
 for (let i = 0; i < COUNT; i++) {
   TAGS = new Set();
-  const p = chance(0.12) ? makeTable() : makeProgram();
+  const p = MIX >= 4 && chance(0.06) ? makeSpanish() : chance(0.12) ? makeTable() : makeProgram();
   const tags = [...TAGS];
   if (SAVE && saved.length < 25) saved.push(asBenchProgram(p, saved.length + 1));
   let got;
@@ -701,7 +867,7 @@ function asBenchProgram(p, n) {
     if (!d) w.days.push((d = { day: dayName, ex: [] }));
     d.ex.push(ex.join(' | '));
   }
-  return { id: `s${MIX}-${SEED}-${n}`, kind: `machine-made, ${MIX > 2 ? 'weird' : MIX > 1 ? 'messy' : 'plain'} (seed ${SEED})`, text: p.text, expect: { name: p.name, weeks } };
+  return { id: `s${MIX}-${SEED}-${n}`, kind: `machine-made, ${MIX > 3 ? 'hard' : MIX > 2 ? 'weird' : MIX > 1 ? 'messy' : 'plain'} (seed ${SEED})`, text: p.text, expect: { name: p.name, weeks } };
 }
 
 const pct = (a, b) => (100 * a / b).toFixed(1);
