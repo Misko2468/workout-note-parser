@@ -401,7 +401,8 @@ function exerciseLine3(lift, opts) {
     const f = (key, list) => list[kpick(key, list.map((_, k) => k))];
     if (how === 'at') {
       e.weight = load;
-      words += f('atf', [` @ ${load}`, ` @${load}`, ` at ${load}`, ` - ${load}`, ` w/ ${load}`, ` with ${load}`]);
+      // " - 15" after "6x12" would read as 12 to 15 reps, so a light weight never follows a dash
+      words += f('atf', [` @ ${load}`, ` @${load}`, ` at ${load}`, load >= 45 ? ` - ${load}` : ` @ ${load}`, ` w/ ${load}`, ` with ${load}`]);
     } else if (how === 'unit') {
       e.weight = load;
       e.unit = 'lbs';
