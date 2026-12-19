@@ -44,7 +44,8 @@ and it comes back in the same shape the Aurochs app saves. See [Program importer
 **Program import** tab on the dashboard.
 
 And a **meal reader**: type what you ate ("2 eggs, toast with butter, coffee with milk") and get food lines with
-amounts, grams, calories and macros, in the same shape the Aurochs app makes from the AI's answer. See
+amounts, grams, calories and macros, in the same shape the Aurochs app makes from the AI's answer. It's built to
+cut most of the app's paid AI calls for food logging, with the AI kept as a backup for meals it isn't sure of. See
 [Meal reader](#meal-reader-food-typing) below, or the **Meal reader** tab on the dashboard.
 
 ---
@@ -488,8 +489,19 @@ returns just the program.
 
 Aurochs' food diary has "Describe what you ate": you type a meal and an AI model turns it into food lines with
 amounts, grams, calories and macros. It's the most-used paid AI call in the app, several times a day for anyone who
-logs food. The meal reader does the same job with plain code and a food list, and gives back the same shape the
-app makes from the AI's answer, so it can fill the same editable lines.
+logs food. The meal reader isn't meant to replace that AI everywhere: it's meant to **cut most of those calls**.
+It reads the everyday meals people log most (eggs, rice, chicken, shakes, coffee, common takeout) with plain code
+and gives back the same shape the app makes from the AI's answer, so it can fill the same editable lines. The AI
+stays as the backup for what it can't read.
+
+How it would fit in the app:
+1. **Foods on its list** (254 common ones) are read straight away, free and offline.
+2. **Foods it doesn't know** come back marked `needsSearch`, with the words to look up in the app's free USDA food
+   search, which has hundreds of thousands of foods.
+3. **Anything it still isn't sure of** asks the person ("Which food is...?", "How much rice?"), or, if the app
+   prefers, goes to the AI as before. `sure: false` on the reading says when.
+
+So the app pays for the rare odd meal instead of every meal.
 
 ```js
 import { readMeal, answerAsk } from './workout-note-parser/src/index.js';
@@ -537,7 +549,7 @@ And it does a few things the AI didn't:
 
 | | AI model | Meal reader |
 |---|---|---|
-| Cost per meal | paid per call (10 Grip Coins in the app) | free |
+| Cost per meal | paid per call (10 Grip Coins in the app) | free; the AI only for meals it isn't sure of |
 | Speed | a trip over the network | a few milliseconds |
 | Works offline | no | yes |
 | Same meal, same answer | not always | always |
