@@ -1,0 +1,22 @@
+[
+  { "text": "3 egg whites, 1 egg, 1/2 cup oats", "lines": [["egg-white", 99], ["egg", 50], ["oats", 40.5]], "fat": true },
+  { "text": "Chick-fil-A sandwich and waffle fries", "lines": [["chicken-sandwich", null], ["fries", null]], "fat": false },
+  { "text": "2 slices of sourdough with avocado", "lines": [["sourdough", 90], ["avocado", null]], "fat": false },
+  { "text": "Protein: 2 scoops. Creatine 5g.", "lines": [["whey", 60], ["creatine", 5]], "fat": false },
+  { "text": "6oz chicken thigh and 1 cup roasted veggies", "lines": [["chicken-thigh", 170.1], ["mixed-vegetables", 182]], "fat": false },
+  { "text": "a large pepperoni pizza slice", "lines": [["pepperoni-pizza", 145]], "fat": false },
+  { "text": "1 cup of strawberries and 1 cup of greek yogurt", "lines": [["strawberries", 152], ["greek-yogurt", 245]], "fat": false },
+  { "text": "pho", "lines": [["ramen", null]], "fat": false },
+  { "text": "Ate half a bagel with cream cheese", "lines": [["bagel", 52.5], ["cream-cheese", null]], "fat": false },
+  { "text": "2 corn tortillas with carnitas and salsa", "lines": [["corn-tortilla", 52], ["pulled-pork", null], ["salsa", null]], "fat": false },
+  { "text": "1 bottle of gatorade", "lines": [["sports-drink", 591]], "fat": false },
+  { "text": "two slices of french toast with syrup", "lines": [["french-toast", 130], ["syrup", null]], "fat": false },
+  { "text": "10 baby carrots and 2 tbsp ranch", "lines": [["baby-carrots", 100], ["ranch", 30]], "fat": false },
+  { "text": "mcdonalds 10 piece nuggets", "lines": [["chicken-nuggets", 160]], "fat": false },
+  { "text": "a cappuccino and a croissant", "lines": [["cappuccino", null], ["croissant", 57]], "fat": false },
+  { "text": "1/4 cup almonds", "lines": [["almonds", 35.75]], "fat": false },
+  { "text": "steak burrito from chipotle", "lines": [["burrito", null]], "fat": false },
+  { "text": "1 lb of shrimp", "lines": [["shrimp", 453.6]], "fat": false },
+  { "text": "Huge plate of spaghetti", "lines": [["pasta", "ask"]], "fat": false },
+  { "text": "1 pop tart and an energy drink", "lines": [["pop-tart", 50], ["energy-drink", 473]], "fat": false }
+]
