@@ -6,7 +6,7 @@
   { "text": "6oz chicken thigh and 1 cup roasted veggies", "lines": [["chicken-thigh", 170.1], ["mixed-vegetables", 182]], "fat": false },
   { "text": "a large pepperoni pizza slice", "lines": [["pepperoni-pizza", 145]], "fat": false },
   { "text": "1 cup of strawberries and 1 cup of greek yogurt", "lines": [["strawberries", 152], ["greek-yogurt", 245]], "fat": false },
-  { "text": "pho", "lines": [["ramen", null]], "fat": false },
+  { "text": "pho", "lines": [["pho", null]], "fat": false },
   { "text": "Ate half a bagel with cream cheese", "lines": [["bagel", 52.5], ["cream-cheese", null]], "fat": false },
   { "text": "2 corn tortillas with carnitas and salsa", "lines": [["corn-tortilla", 52], ["pulled-pork", null], ["salsa", null]], "fat": false },
   { "text": "1 bottle of gatorade", "lines": [["sports-drink", 591]], "fat": false },

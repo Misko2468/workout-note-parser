@@ -79,10 +79,10 @@ test('"some", "a bowl of" and "a few" read a normal portion and ask how much', (
 
 test('misspelled foods are read, and a food it does not know asks and can be searched for', () => {
   assert.deepEqual(foods(readMeal('chikn nugets x6, brocoli, banna')), ['chicken-nuggets', 'broccoli', 'banana']);
-  const r = readMeal('kimchi jjigae');
+  const r = readMeal('tteokbokki');
   assert.equal(r.lines[0].foodId, null);
   assert.equal(r.lines[0].needsSearch, true);
-  assert.equal(r.lines[0].searchName, 'kimchi jjigae');
+  assert.equal(r.lines[0].searchName, 'tteokbokki');
   assert.equal(r.notFood, true);
   assert.equal(r.asks[0].kind, 'food');
 });

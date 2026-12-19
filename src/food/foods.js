@@ -21,6 +21,8 @@
 // 9 of fat, within 20%), so a typo in a number can't ship. Drinks with alcohol are the only rows allowed
 // to fail it, as in the app (alcohol has 7 kcal a gram and isn't a tracked macro).
 
+import { MORE_FOODS } from './foods-more.js';
+
 const F = (id, name, searchName, aliases, n, portions = {}, options = {}) => ({
   id, name, searchName, aliases,
   per100: { kcal: n[0], protein: n[1], carbs: n[2], fat: n[3], fiber: n[4], sugar: n[5], sodium: n[6] },
@@ -158,7 +160,7 @@ export const FOODS = [
   F('chicken-tenders', 'Chicken tenders', 'chicken tenders, breaded, fried', ['chicken tenders', 'chicken strips', 'tenders', 'chicken fingers', 'crispy chicken'],
     [270, 18, 17, 14.5, 1, 0.5, 600], { piece: 45, strip: 45, serving: 135 },
     { usual: [3, 'piece'], fat: 'never' }),
-  F('fried-chicken', 'Fried chicken', 'chicken, fried, battered, breast, meat and skin', ['fried chicken', 'kfc', 'popeyes chicken', 'fried chicken breast', 'chicken leg', 'drumstick', 'drumsticks'],
+  F('fried-chicken', 'Fried chicken', 'chicken, fried, battered, breast, meat and skin', ['fried chicken', 'kfc', 'popeyes chicken', 'fried chicken breast', ],
     [218, 21, 6.1, 11.7, 0.3, 0, 640], { piece: 140, serving: 140 },
     { usual: [2, 'piece'], fat: 'never' }),
   F('ground-beef', 'Ground beef', 'beef, ground, 85% lean, cooked', ['ground beef', 'hamburger meat', 'minced beef', 'beef mince', 'mince', 'taco meat', 'ground beef 85/15', '85/15 ground beef', 'grnd beef'],
@@ -289,7 +291,7 @@ export const FOODS = [
   F('fried-rice', 'Fried rice', 'rice, fried', ['fried rice', 'chicken fried rice', 'pork fried rice', 'egg fried rice'],
     [174, 4.9, 26.5, 5.4, 0.9, 0.5, 397], { cup: 137, serving: 274, container: 400 },
     { usual: [1.5, 'cup'], fat: 'never' }),
-  F('pasta', 'Pasta', 'pasta, cooked', ['pasta', 'spaghetti', 'penne', 'noodles', 'macaroni', 'fettuccine', 'linguine', 'rotini', 'pastaa', 'spagetti', 'spagehtti', 'egg noodles', 'elbow macaroni', 'rigatoni', 'farfalle', 'angel hair'],
+  F('pasta', 'Pasta', 'pasta, cooked', ['pasta', 'spaghetti', 'penne', 'noodles', 'macaroni', 'fettuccine', 'linguine', 'orzo', 'ravioli', 'tortellini', 'gnocchi', 'ziti', 'rotini', 'pastaa', 'spagetti', 'spagehtti', 'egg noodles', 'elbow macaroni', 'rigatoni', 'farfalle', 'angel hair'],
     [158, 5.8, 30.9, 0.9, 1.8, 0.6, 1], { cup: 140, serving: 140, oz: 28.35 },
     { usual: [1.5, 'cup'], fat: 'never' }),
   F('mac-and-cheese', 'Mac and cheese', 'macaroni and cheese, prepared', ['mac and cheese', 'mac n cheese', 'mac & cheese', 'macaroni and cheese', 'mac n chz', 'kraft mac and cheese', 'mac and chese', 'macncheese', 'mac \'n cheese'],
@@ -688,7 +690,7 @@ export const FOODS = [
   F('orange-juice', 'Orange juice', 'orange juice', ['orange juice', 'oj', 'juice', 'tropicana', 'grapefruit juice', 'orangejuice'],
     [45, 0.7, 10.4, 0.2, 0.2, 8.4, 1], { cup: 248, glass: 248, serving: 248, bottle: 450, carton: 248, small: 177, large: 355 },
     { usual: [1, 'glass'], ml: 1.04, fat: 'never' }),
-  F('apple-juice', 'Apple juice', 'apple juice', ['apple juice', 'cranberry juice', 'grape juice', 'juice box', 'capri sun', 'lemonade'],
+  F('apple-juice', 'Apple juice', 'apple juice', ['apple juice', 'cranberry juice', 'grape juice', 'juice box', 'capri sun'],
     [46, 0.1, 11.3, 0.1, 0.2, 9.6, 4], { cup: 248, glass: 248, serving: 248, box: 200, pouch: 177, bottle: 450 },
     { usual: [1, 'glass'], ml: 1.04, fat: 'never' }),
   F('soda', 'Soda', 'soft drink, cola', ['soda', 'coke', 'pepsi', 'cola', 'sprite', 'dr pepper', 'mountain dew', 'pop', 'soft drink', 'root beer', 'fanta', 'ginger ale', 'coca cola', 'mtn dew', '7up', 'cocacola', 'sodas'],
@@ -712,7 +714,7 @@ export const FOODS = [
   F('coconut-water', 'Coconut water', 'coconut water', ['coconut water', 'vita coco'],
     [19, 0.7, 3.7, 0.2, 1.1, 2.6, 105], { cup: 240, can: 330, bottle: 500, serving: 330 },
     { usual: [1, 'can'], fat: 'never' }),
-  F('smoothie', 'Fruit smoothie', 'smoothie, fruit', ['smoothie', 'fruit smoothie', 'smoothy', 'smoothies', 'smoothee', 'acai bowl'],
+  F('smoothie', 'Fruit smoothie', 'smoothie, fruit', ['smoothie', 'fruit smoothie', 'smoothy', 'smoothies', 'smoothee'],
     [59, 0.9, 13.9, 0.3, 1.5, 10, 10], { cup: 240, serving: 450, bottle: 450, small: 350, medium: 450, large: 650, bowl: 400 },
     { usual: [1, 'serving'], fat: 'never' }),
   F('milkshake', 'Milkshake', 'milkshake, vanilla', ['milkshake', 'milk shake', 'vanilla shake', 'chocolate shake', 'strawberry shake', 'oreo shake', 'vanilla milkshake', 'chocolate milkshake', 'frosty', 'blizzard', 'malt'],
@@ -768,7 +770,7 @@ export const FOODS = [
   F('burrito', 'Burrito', 'burrito, chicken, beans, rice', ['burrito', 'burritos', 'buritto', 'burito', 'chicken burrito', 'breakfast burrito', 'bean burrito', 'chipotle burrito', 'steak burrito'],
     [206, 10.4, 25, 7.2, 3, 1.5, 520], { piece: 300, burrito: 300, small: 200, medium: 300, large: 450, half: 150 },
     { usual: [1, 'piece'], fat: 'never' }),
-  F('burrito-bowl', 'Burrito bowl', 'burrito bowl, chicken, rice, beans', ['burrito bowl', 'chipotle bowl', 'rice bowl', 'chicken bowl', 'poke bowl', 'grain bowl'],
+  F('burrito-bowl', 'Burrito bowl', 'burrito bowl, chicken, rice, beans', ['burrito bowl', 'chipotle bowl', 'rice bowl', 'chicken bowl', 'grain bowl'],
     [145, 9, 17, 4.6, 3, 1.5, 450], { bowl: 500, serving: 500, piece: 500, small: 350, large: 650 },
     { usual: [1, 'bowl'], fat: 'never' }),
   F('taco', 'Taco', 'taco, beef, hard shell', ['taco', 'tacos', 'beef taco', 'chicken taco', 'fish taco', 'street taco', 'street tacos', 'tacoo'],
@@ -792,7 +794,7 @@ export const FOODS = [
   F('soup', 'Chicken noodle soup', 'soup, chicken noodle', ['soup', 'chicken noodle soup', 'chicken soup', 'tomato soup', 'vegetable soup', 'minestrone', 'broth', 'bone broth', 'chicken broth', 'soupe'],
     [31, 1.6, 3.9, 1, 0.3, 0.4, 343], { cup: 241, bowl: 361, serving: 241, can: 500 },
     { usual: [1, 'cup'], fat: 'never' }),
-  F('ramen', 'Instant ramen', 'ramen noodles, instant, dry', ['ramen', 'instant ramen', 'ramen noodles', 'cup noodles', 'top ramen', 'maruchan', 'instant noodles', 'cup of noodles', 'pho'],
+  F('ramen', 'Instant ramen', 'ramen noodles, instant, dry', ['ramen', 'instant ramen', 'ramen noodles', 'cup noodles', 'top ramen', 'maruchan', 'instant noodles', 'cup of noodles'],
     [436, 10, 62, 16.6, 2.4, 2, 1600], { pack: 85, packet: 85, cup: 64, serving: 85, piece: 85, bowl: 85 },
     { usual: [1, 'packet'], fat: 'never' }),
   F('sushi', 'Sushi roll', 'sushi, california roll', ['sushi', 'california roll', 'sushi roll', 'spicy tuna roll', 'sushi rolls', 'nigiri', 'maki', 'sashimi'],
@@ -814,6 +816,9 @@ export const FOODS = [
     [150, 10, 8, 8.5, 1.5, 2.5, 420], { cup: 240, serving: 350, bowl: 350, plate: 350 },
     { usual: [1, 'cup'], fat: 'never' }),
 ];
+
+// More everyday foods, kept in their own file (src/food/foods-more.js) so this one stays readable.
+FOODS.push(...MORE_FOODS);
 
 // The meal reader treats these words as fat used to cook the food before them ("eggs fried in butter").
 export const COOKING_FATS = new Set(['butter', 'olive-oil', 'vegetable-oil', 'coconut-oil', 'cooking-spray']);

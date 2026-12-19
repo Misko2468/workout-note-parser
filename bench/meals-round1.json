@@ -34,7 +34,7 @@
   { "text": "omelette with ham cheese and spinach", "lines": [["omelette", null], ["ham", null], ["cheddar", null], ["spinach", null]], "fat": true },
   { "text": "1/2 cup oats, 1 scoop whey, 1 tbsp almond butter", "lines": [["oats", 40.5], ["whey", 30], ["almond-butter", 16]], "fat": false },
   { "text": "a glass of orange juice", "lines": [["orange-juice", 248]], "fat": false },
-  { "text": "lunch was a chicken caesar wrap", "lines": [[null, null]], "fat": false },
+  { "text": "lunch was a chicken caesar wrap", "lines": [["chicken-wrap", 280]], "fat": false },
   { "text": "6 oz grilled chicken, 1 cup white rice, 1 cup green beans", "lines": [["chicken-breast", 170.1], ["white-rice", 158], ["green-beans", 125]], "fat": false },
   { "text": "Ate a Quest bar", "lines": [["protein-bar", 60]], "fat": false },
   { "text": "2 slices of cheese pizza and a diet coke", "lines": [["pizza", 214], ["diet-soda", 355]], "fat": false },
