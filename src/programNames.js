@@ -121,6 +121,7 @@ const WRITTEN_AS = [
   [/^(?:bodyweight\s+|bw\s+)?(?:forward\s+|reverse\s+|alternating\s+)?lunges?$/i, ['Lunges (Forward/Reverse)']],
   [/^cable\s+(?:bicep\s+|biceps\s+)?curls?$/i, ['Cable Bicep Curl']],
   [/^air\s+squats?$/i, ['Bodyweight Squats']],
+  [/^side\s+laterals?$/i, ['Dumbbell Lateral Raise']],
   [/^(?:cable\s+)?(?:triceps?\s+)?rope\s+(?:triceps?\s+)?push[\s-]*downs?$/i, ['Cable Triceps Pushdown (Rope)']],
 ];
 
@@ -246,6 +247,21 @@ function parserLift(written, book) {
 export function resolveName(written, book) {
   const clean = String(written).replace(/\s+/g, ' ').trim();
   if (!clean) return { name: '', known: false, sure: false };
+
+  // Names the way workout apps export them, the kit in brackets: "Bench Press (Dumbbell)", "Lat Pulldown (Cable)".
+  // The kit goes in front ("Dumbbell Bench Press"); for a machine or cable it can also be the lift's own kit.
+  const kitted = clean.match(/^(.+?)\s*\((barbell|dumbbell|cable|machine|bodyweight|kettlebell)\)$/i);
+  if (kitted && book.list) {
+    const kit = kitted[2].toLowerCase();
+    const front = resolveName(`${kit[0].toUpperCase()}${kit.slice(1)} ${kitted[1]}`, book);
+    if (front.known && front.sure) return front;
+    const p = parserLift(kitted[1], book);
+    const cat = p && !p.left && EXERCISES.find((e) => e.name === p.lift)?.category;
+    if (cat && cat === ({ cable: 'machine' }[kit] || kit)) {
+      const n = appNameFor(p.lift, book);
+      if (n) return { name: n, known: true, sure: true };
+    }
+  }
 
   const special = WRITTEN_AS.find(([re]) => re.test(clean));
   if (special && book.list) {
