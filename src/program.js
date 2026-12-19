@@ -108,7 +108,7 @@ function readWeight(t) {
   if (withUnit) return { weight: cleanNum(num(withUnit[1])), unit: unitWord(withUnit[2]) };
   const at = t.match(/@\s*\+?\s*(\d+(?:\.\d+)?)/);
   if (at) return { weight: cleanNum(num(at[1])) };
-  const bare = t.match(/(?:^|[\s,+])(\d+(?:\.\d+)?)s?(?=$|[\s,/]|'s)/);
+  const bare = t.match(/(?:^|[\s,+])(\d+(?:\.\d+)?)s?(?=$|[\s,/!]|'s|\.(?!\d))/);
   if (bare) return { weight: cleanNum(num(bare[1])) };
   return {};
 }
