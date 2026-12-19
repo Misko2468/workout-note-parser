@@ -334,9 +334,11 @@ function stripMarks(line) {
   return line
     .replace(/^\s*#{1,6}\s+/, '')
     .replace(/\*\*|__/g, '')
-    // "=== WEEK 1 ===", "--- Day 1 ---", "~~ Day 2 ~~"
+    // "=== WEEK 1 ===", "--- Day 1 ---", "~~ Day 2 ~~", "<< Day 1 >>", "[Day 1]", "*** Day 1 ***", "Day 1 >>>"
     .replace(/^\s*[=~]{2,}\s*/, '')
-    .replace(/\s*[=~-]{2,}\s*$/, '')
+    .replace(/^\s*(?:<{2,}|~)\s*/, '')
+    .replace(/^\s*\[([^\]]*[A-Za-z][^\]]*)\]\s*$/, '$1')
+    .replace(/\s*(?:[=~-]{2,}|>{2,}|<{2,}|~|\*+)\s*$/, '')
     .replace(/^\s*(?:[-*•·▪►>]\s*)+/, '')
     .replace(/^\s*\[[\sxX✓✔]?\]\s*/, '')
     .replace(/^[\s\p{Extended_Pictographic}\p{So}\uFE0F\u200D]+/u, '')
