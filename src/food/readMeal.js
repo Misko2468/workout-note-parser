@@ -369,6 +369,17 @@ export function readMeal(text, options = {}) {
     const inside = kept.slice(first).filter((o) => o.food && !o.unknown);
     if (inside.length >= 2) it.negated = true;
   }
+  for (const it of kept) {
+    // "an iced latte with oat milk": the milk is the latte's own.
+    if (it.food && isMilk(it.food) && !it.qty && it.topOf?.food && ['latte', 'cappuccino'].includes(it.topOf.food.id)) it.negated = true;
+    // "a turkey sandwich on wheat": the bread is the sandwich's own.
+    const on = kept.find((o) => o.topOf === it);
+    if (it.food && BREADS.has(it.food.id) && !it.qty && on?.food && SANDWICHES.has(on.food.id)) it.negated = true;
+    // "an omelet with 3 eggs": the eggs are how big the omelette is.
+    if (it.food?.id === 'egg' && it.qty && it.topOf?.food?.id === 'omelette' && !it.topOf.qty) {
+      it.topOf.qty = it.qty; it.topOf.unit = 'egg'; it.negated = true;
+    }
+  }
   for (let k = kept.length - 1; k >= 0; k--) if (kept[k].negated) kept.splice(k, 1);
   // "Chips" with salsa or tacos are tortilla chips.
   if (kept.some((it) => it.food && MEXICAN.has(it.food.id))) {
@@ -479,7 +490,9 @@ function joinStated(toks) {
   }
 }
 
-const CONTAINERS = new Set(['smoothie']);
+const CONTAINERS = new Set(['smoothie', 'burrito-bowl']);
+const SANDWICHES = new Set(['sandwich', 'hamburger', 'cheeseburger', 'chicken-sandwich', 'hot-dog', 'pbj', 'grilled-cheese', 'big-mac']);
+const BREADS = new Set(['bread', 'wheat-bread', 'sourdough', 'bun', 'tortilla', 'dinner-roll']);
 const MEXICAN = new Set(['salsa', 'guacamole', 'taco', 'burrito', 'burrito-bowl', 'quesadilla', 'nachos', 'alfredo']);
 
 /** Single tokens for words that go together: "sugar free", "air fried", "sunny side up". */
@@ -605,6 +618,7 @@ function readChunk(ch, spans, index, byId, notes) {
         const tc = t[j].c;
         const tw = t[j].w;
         if (spans[t[j].i]) break;
+        if (unit && (UNIT_WORDS[tc] || UNIT_WORDS[tw]) && !spans[t[j].i]) { j++; if (t[j]?.w === 'of') j++; continue; }
         if (!unit && (UNIT_WORDS[tc] || UNIT_WORDS[tw] || tw === 'floz')) {
           // "egg" before "omelette" is the omelette's size.
           unit = tw === 'floz' ? 'floz' : (UNIT_WORDS[tw] || UNIT_WORDS[tc]);
@@ -927,14 +941,15 @@ function buildLine(it, byId) {
     confidence = 0.3;
     asks.push({ kind: 'amount', question: `How much ${food.name.toLowerCase()}?`, choices, picked: 1 });
   } else if (q?.article && !u && !sizeKey && !COUNT_UNITS.includes(countUnit(food)) && !['small', 'medium', 'large'].includes(countUnit(food))) {
-    // "a salad", "a coffee": one of something measured in cups or grams is its normal portion.
+    // "a salad", "a coffee", "a shake": one of something measured in cups or grams is its normal portion, and how
+    // big it was is a guess.
     const base = topOrUsual(it, food);
     const per = gramsPer(food, base[1]) ?? 0;
     grams = r1(base[0] * per);
     amount = base[0];
     unit = lineUnit(food, base[1]);
     if (unit === 'ml' && base[1] !== 'ml') amount = r1(grams / density(food));
-    confidence = base[0] === 1 && !it.guessed ? 0.6 : 0.3;
+    confidence = 0.3;
   } else if (q?.value !== null && q?.value !== undefined || u || sizeKey) {
     let value = q?.value ?? 1;
     if (!u && sizeKey && food.portions[sizeKey] !== undefined) u = sizeKey;

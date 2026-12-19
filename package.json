@@ -19,7 +19,7 @@
     "bench": "node bench/run.js",
     "bench:programs": "node bench/programs.js && node bench/programs.js --holdout && node bench/programs.js --file programs-round3.json && node bench/programs.js --file programs-round4.json && node bench/programs.js --file programs-round5.json && node bench/programs.js --file programs-round6.json && node bench/program-sweep.js && node bench/program-sweep.js --mix 2 && node bench/program-sweep.js --mix 3 && node bench/program-sweep.js --mix 4",
     "build:demo": "node scripts/build-demo.js",
-    "bench:meals": "node bench/meals.js && node bench/meals.js --file meals-round2.json"
+    "bench:meals": "node bench/meals.js && node bench/meals.js --file meals-round2.json && node bench/meals.js --file meals-round3.json"
   },
   "engines": {
     "node": ">=18"
