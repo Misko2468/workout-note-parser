@@ -15,6 +15,11 @@
  *   node bench/program-sweep.js --mix 2         messier programs: coach notes, warm-ups, rest days, supersets and
  *                                               circuits, notes in brackets, indents, all lowercase or all capitals,
  *                                               "Repeat for 4 weeks", tables with a Week column
+ *   node bench/program-sweep.js --mix 3         all of mix 2, plus real weights for every lift (heavier for fewer reps,
+ *                                               percents that fit the reps, dumbbells per hand), longer programs, and
+ *                                               weird but valid writing: odd spacing, words for numbers, odd bullets,
+ *                                               decorated headings, the weight before the sets, emoji, Windows line ends
+ *   node bench/program-sweep.js --features      a table of how often each kind of writing was read right
  *
  * Answers use the same line format as bench/programs.json: "Name | sets | reps | weight", then "| kg" or "| lbs",
  * "| rest N" when the rest isn't 120 seconds, "| hold N" for timed holds.
@@ -29,6 +34,7 @@ const COUNT = opt('--count', 2000);
 const SHOW = opt('--show', 0);
 const STRICT = args.includes('--strict');
 const MIX = opt('--mix', 1);
+const FEATURES = args.includes('--features');
 const SAVE = args.includes('--save') ? args[args.indexOf('--save') + 1] : '';
 const appNames = JSON.parse(readFileSync(new URL('aurochs-exercises.json', import.meta.url), 'utf8'));
 
@@ -40,6 +46,9 @@ const rnd = () => (state = (state * 1103515245 + 12345) % 2147483648) / 21474836
 const pick = (list) => list[Math.floor(rnd() * list.length)];
 const chance = (p) => rnd() < p;
 const between = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
+// what kinds of writing the program being made uses, for --features
+let TAGS = new Set();
+const tag = (t) => { TAGS.add(t); };
 
 // ---------------------------------------------------------------------------------------------------------
 // Lifts: how a page writes them, and the app's name for each
@@ -222,16 +231,244 @@ function exerciseLine(lift, opts) {
 }
 
 // ---------------------------------------------------------------------------------------------------------
+// Mix 3: real weights, and weird but valid ways of writing a line
+// ---------------------------------------------------------------------------------------------------------
+// Pounds an intermediate lifter uses for each lift: [lightest, heaviest]. Dumbbells are per hand.
+const LOADS = {
+  'Barbell Back Squat': [185, 365], 'Barbell Bench Press (Flat)': [135, 275], 'Deadlift (Conventional)': [225, 455],
+  'Barbell Overhead Press': [75, 165], 'Barbell Row (Bent-over)': [115, 225], 'Barbell Front Squat': [135, 275],
+  'Barbell Romanian Deadlift': [135, 315], 'Barbell Bench Press (Incline)': [115, 225], 'Barbell Close-Grip Bench Press': [115, 225],
+  'Deadlift (Sumo)': [225, 455], 'Push Press': [95, 205], 'Pendlay Row': [115, 225], 'Barbell Hip Thrust': [135, 405],
+  'Pause Squat': [135, 315], 'Box Squats': [135, 315], 'Barbell Shrugs': [135, 315], 'Good Mornings (Lower Back)': [95, 185],
+  'Barbell Bicep Curl': [45, 95], 'EZ-Bar Bicep Curl': [45, 85], 'EZ-Bar Skull Crushers': [45, 85],
+  'Dumbbell Bench Press (Flat)': [40, 100], 'Dumbbell Bench Press (Incline)': [35, 90], 'One-Arm Dumbbell Row': [40, 110],
+  'Dumbbell Hammer Curl': [20, 50], 'Dumbbell Lateral Raise': [10, 30], 'Dumbbell Shoulder Press': [25, 70], 'Goblet Squat': [30, 90],
+  'Arnold Press': [20, 55], 'Dumbbell RDL': [30, 80], 'Dumbbell Bicep Curl': [15, 45], 'Dumbbell Bulgarian Split Squat': [20, 60],
+  'Leg Press (45 Degree)': [180, 540], 'Lat Pulldown (Wide Grip)': [80, 200], 'Seated Cable Row': [80, 200],
+  'Leg Extension Machine': [60, 180], 'Seated Leg Curl Machine': [50, 150], 'Face Pull (Cable/Machine)': [30, 70],
+  'Cable Triceps Pushdown (Bar)': [30, 80], 'Cable Triceps Pushdown (Rope)': [25, 70], 'Pec Deck Fly': [70, 180],
+  'Hack Squat Machine': [90, 360], 'Standing Calf Raise Machine': [90, 270], 'T-Bar Row Machine': [70, 225],
+  'Log Press': [135, 285], 'Viking Press': [135, 275], 'Axle Deadlift': [225, 455],
+};
+const HOLDS = { 'Planks (Forearm/High)': [30, 90], 'Side Planks': [20, 45], 'Wall Sits': [30, 90], 'Dead Hang': [20, 60], 'Hollow Body Hold': [15, 45] };
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+// Only the main lifts get singles, doubles, triples and "5+" sets; accessories stay at 5 reps or more.
+const MAIN = new Set(['Barbell Back Squat', 'Barbell Bench Press (Flat)', 'Deadlift (Conventional)', 'Barbell Overhead Press',
+  'Barbell Front Squat', 'Deadlift (Sumo)', 'Push Press', 'Pause Squat', 'Log Press', 'Viking Press', 'Axle Deadlift']);
+const repsFor = (kind, app) => pick(MAIN.has(app) ? [1, 2, 3, 3, 4, 5, 5, 5, 6, 8, 8, 10]
+  : kind === 'barbell' || kind === 'strongman' ? [5, 6, 8, 8, 10, 12]
+    : kind === 'machine' ? [8, 10, 10, 12, 12, 15, 15, 20] : [6, 8, 8, 10, 10, 12, 12, 15]);
+// What part of the body each lift trains, so an Upper day gets upper-body lifts and a Pull day gets pulls.
+const REGION = {
+  push: ['Barbell Bench Press (Flat)', 'Barbell Overhead Press', 'Barbell Bench Press (Incline)', 'Barbell Close-Grip Bench Press', 'Push Press',
+    'EZ-Bar Skull Crushers', 'Dumbbell Bench Press (Flat)', 'Dumbbell Bench Press (Incline)', 'Dumbbell Lateral Raise', 'Dumbbell Shoulder Press',
+    'Arnold Press', 'Cable Triceps Pushdown (Bar)', 'Cable Triceps Pushdown (Rope)', 'Pec Deck Fly', 'Dips (Parallel Bars)', 'Push-Ups (Standard)',
+    'Log Press', 'Viking Press'],
+  pull: ['Barbell Row (Bent-over)', 'Pendlay Row', 'Barbell Shrugs', 'Barbell Bicep Curl', 'EZ-Bar Bicep Curl', 'One-Arm Dumbbell Row',
+    'Dumbbell Hammer Curl', 'Dumbbell Bicep Curl', 'Lat Pulldown (Wide Grip)', 'Seated Cable Row', 'Face Pull (Cable/Machine)', 'T-Bar Row Machine',
+    'Pull-Ups (Standard)', 'Chin-Ups', 'Inverted Rows (Australian Pull-Ups)', 'Dead Hang', 'Gripper'],
+  legs: ['Barbell Back Squat', 'Deadlift (Conventional)', 'Barbell Front Squat', 'Barbell Romanian Deadlift', 'Deadlift (Sumo)', 'Barbell Hip Thrust',
+    'Pause Squat', 'Box Squats', 'Good Mornings (Lower Back)', 'Goblet Squat', 'Dumbbell RDL', 'Dumbbell Bulgarian Split Squat', 'Leg Press (45 Degree)',
+    'Leg Extension Machine', 'Seated Leg Curl Machine', 'Hack Squat Machine', 'Standing Calf Raise Machine', 'Axle Deadlift', 'Wall Sits'],
+  core: ['Hanging Leg Raises', 'Planks (Forearm/High)', 'Side Planks', 'Hollow Body Hold'],
+  carry: ['Farmer’s Walk (Standard)', 'Yoke Carry', 'Sled Push'],
+};
+const REGION_OF = new Map(Object.entries(REGION).flatMap(([r, list]) => list.map((a) => [a, r])));
+const FITS = { Upper: ['push', 'pull', 'core'], Push: ['push', 'core'], Pull: ['pull', 'core', 'carry'], Lower: ['legs', 'core', 'carry'], Legs: ['legs', 'core', 'carry'] };
+const fits = (lift, focus) => !FITS[focus] || FITS[focus].includes(REGION_OF.get(lift.app));
+/** A load that fits the reps: heavier for fewer. */
+function realLoad(app, reps) {
+  const [lo, hi] = LOADS[app];
+  const r = parseInt(reps, 10) || 8;
+  const [a, b] = r <= 3 ? [0.6, 1] : r <= 6 ? [0.35, 0.85] : r <= 10 ? [0.15, 0.6] : [0, 0.35];
+  return Math.max(lo, Math.round((lo + (hi - lo) * (a + (b - a) * rnd())) / 5) * 5);
+}
+const toKg = (lb) => Math.max(2.5, Math.round(lb / 2.2046 / 2.5) * 2.5);
+function realPercent(reps) {
+  const r = parseInt(reps, 10) || 8;
+  return pick(r <= 2 ? [85, 87.5, 90] : r <= 3 ? [80, 82.5, 85, 87.5] : r <= 5 ? [72.5, 75, 77.5, 80, 82.5] : r <= 8 ? [65, 67.5, 70, 72.5] : r <= 12 ? [60, 62.5, 65] : [50, 55, 60]);
+}
+// A lift keeps its way of being written from week to week (a real coach copies the line and changes the numbers):
+// `plan` remembers each choice the first week makes.
+function planner(plan) {
+  const keep = (key, make) => (key in plan ? plan[key] : (plan[key] = make()));
+  return { keep, kpick: (key, list) => keep(key, () => pick(list)), kchance: (key, p) => keep(key, () => chance(p)) };
+}
+
+function setsReps3(sets, reps, pl) {
+  const plain = typeof reps === 'number';
+  const forms = [
+    () => `${sets}x${reps}`, () => `${sets} x ${reps}`, () => `${sets}X${reps}`, () => `${sets} × ${reps}`,
+    () => `${sets} sets of ${reps}`, () => `${sets} sets x ${reps} reps`, () => `${sets} sets, ${reps} reps`,
+    () => { tag('odd spacing'); return [`${sets}x ${reps}`, `${sets} x${reps}`, `${sets}  x  ${reps}`, `${sets} sets  of  ${reps}`][pl.kpick('spacing', [0, 1, 2, 3])]; },
+    () => { tag('3*5'); return `${sets}*${reps}`; },
+  ];
+  if (plain) {
+    forms.push(() => `${reps} reps x ${sets} sets`, () => `${sets} by ${reps}`, () => `${reps} reps for ${sets} sets`);
+    if (reps <= 12 && sets <= 12) {
+      forms.push(() => {
+        tag('numbers in words');
+        return [`${WORDS[sets]} sets of ${WORDS[reps]}`, `${WORDS[sets]} sets of ${reps}`, `${WORDS[sets]} x ${WORDS[reps]}`][pl.kpick('words', [0, 1, 2])];
+      });
+    }
+  }
+  if (/^\d+-\d+$/.test(String(reps))) {
+    const [a, b] = String(reps).split('-');
+    forms.push(() => `${sets} x ${a}–${b}`, () => { tag('8 to 10'); return [`${sets} sets of ${a} to ${b}`, `${sets}x${a} to ${b}`][pl.kpick('to', [0, 1])]; });
+  }
+  const k = pl.keep('form', () => Math.floor(rnd() * forms.length));
+  return forms[Math.min(k, forms.length - 1)]();
+}
+
+/**
+ * One exercise line for week `week` of a program. The first week picks the lift's numbers and how they're written;
+ * later weeks keep the writing and add a little load (5 or 10 lb, 2.5% or a few seconds a week).
+ */
+function exerciseLine3(lift, opts) {
+  const pl = planner(opts.plan);
+  pl.plan = opts.plan;
+  const { keep, kpick, kchance } = pl;
+  const week = opts.week || 1;
+  let written = kpick('written', lift.written);
+  if (kchance('oddCase', 0.06)) { tag('name in odd case'); written = kchance('upper', 0.5) ? written.toUpperCase() : written.toLowerCase(); }
+  const e = { name: lift.app, sets: keep('sets', () => between(2, 6)), reps: keep('reps', () => repsFor(lift.kind, lift.app)), weight: '' };
+  let words;
+  let before = '';
+  const bump = (lo) => (lo >= 200 ? 10 : 5) * (week - 1);
+  if (lift.kind === 'hold') {
+    const [lo, hi] = HOLDS[lift.app];
+    const secs = Math.min(hi + 30, keep('secs', () => Math.round((lo + (hi - lo) * rnd()) / 5) * 5) + 5 * (week - 1));
+    e.sets = keep('hsets', () => between(2, 4));
+    e.reps = '';
+    e.hold = secs;
+    const forms = [`${secs}s`, `${secs} sec`, `${secs} seconds`, `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`];
+    const f = kpick('hform', [0, 1, 2, 3, 4]);
+    words = `${e.sets} x ${f === 4 ? (secs < 60 ? `:${secs}` : forms[0]) : forms[f]}`;
+    if (lift.app === 'Planks (Forearm/High)' && kchance('weighted', 0.2)) {
+      tag('weighted hold');
+      e.weight = keep('pw', () => pick([25, 45]));
+      e.unit = 'lbs';
+      words += kpick('pwf', [0, 1]) ? ` with ${e.weight} lbs` : ` @ ${e.weight} lb`;
+    }
+  } else if (lift.kind === 'carry') {
+    const unit = kpick('cunit', ['ft', 'm', 'yd']);
+    const dist = keep('dist', () => (unit === 'ft' ? pick([40, 50, 60, 80, 100, 150]) : unit === 'm' ? pick([15, 20, 25, 30, 40, 50]) : pick([20, 25, 30, 40, 50])));
+    e.sets = keep('csets', () => between(2, 5));
+    e.reps = `${dist} ${unit}`;
+    const range = lift.app === 'Sled Push' ? [90, 450] : lift.app === 'Yoke Carry' ? [300, 700] : [100, 250];
+    e.weight = keep('cw', () => Math.round((range[0] + (range[1] - range[0]) * 0.7 * rnd()) / 10) * 10) + 10 * (week - 1);
+    const per = lift.app === 'Farmer’s Walk (Standard)' ? kpick('per', ['', ' per hand', '/hand', ' each hand', ' each']) : '';
+    if (per) tag('per hand');
+    const uw = kpick('uw', [0, 1]) ? unit : { ft: 'feet', m: 'meters', yd: 'yards' }[unit];
+    words = `${e.sets} x ${dist} ${uw} @ ${e.weight}${per}`;
+  } else if (lift.kind === 'gripper') {
+    const level = kpick('level', ['#1', '#1.5', '#2', '#2.5', '#3']);
+    e.weight = level;
+    e.reps = keep('greps', () => (['#2.5', '#3'].includes(level) ? pick([1, 2, 3]) : pick([3, 5, 8, 10])));
+    words = `${level} ${setsReps3(e.sets, e.reps, pl)}`;
+  } else if (lift.kind === 'bodyweight') {
+    e.reps = keep('breps', () => pick([5, 6, 8, 10, 12, 15]));
+    const style = kpick('bstyle', ['plain', 'plain', 'amrap', 'bw', 'added']);
+    if (style === 'amrap') {
+      e.reps = 'AMRAP';
+      words = [`${e.sets}xAMRAP`, `${e.sets} x AMRAP`, `${e.sets} x max`, `${e.sets} sets to failure`, `${e.sets} x max reps`][kpick('af', [0, 1, 2, 3, 4])];
+    } else if (style === 'added' && ['Pull-Ups (Standard)', 'Chin-Ups', 'Dips (Parallel Bars)'].includes(lift.app)) {
+      e.reps = keep('areps', () => pick([3, 5, 6, 8]));
+      words = setsReps3(e.sets, e.reps, pl);
+      e.weight = keep('added', () => pick([10, 15, 25, 35, 45, 55, 70])) + 5 * (week - 1);
+      const f = kpick('addf', ['lb', 'nounit', 'bw']);
+      if (f === 'lb') { e.unit = 'lbs'; words += [` +${e.weight} lb`, ` @ +${e.weight} lbs`, ` (+${e.weight} lb)`, ` w/ ${e.weight} lb`][kpick('addlb', [0, 1, 2, 3])]; }
+      else if (f === 'bw') { tag('BW+25'); words += ` @ BW+${e.weight}`; } else words += ` +${e.weight}`;
+    } else {
+      words = setsReps3(e.sets, e.reps, pl);
+      if (style === 'bw') { e.weight = 'Bodyweight'; words += [' BW', ' @ bodyweight', ' @ BW', ' (bodyweight)'][kpick('bwf', [0, 1, 2, 3])]; }
+    }
+  } else {
+    const big = lift.kind === 'barbell' || lift.kind === 'strongman';
+    const range = keep('range', () => (!big && chance(0.2) ? pick(['6-8', '8-10', '8-12', '10-12', '12-15']) : ''));
+    const amrap = keep('amrap', () => MAIN.has(lift.app) && chance(0.06));
+    if (range) e.reps = range;
+    else if (amrap) e.reps = `${keep('amrapReps', () => pick([3, 5, 8]))}+`;
+    if (big) e.sets = keep('bsets', () => (parseInt(e.reps, 10) <= 3 ? between(3, 6) : between(3, 5)));
+    words = setsReps3(e.sets, e.reps, pl);
+    const db = lift.kind === 'dumbbell';
+    // percents only for the main lifts, the ones with a max people track
+    const how = kpick('how', big ? ['none', 'at', 'at', 'unit', 'kg', ...(MAIN.has(lift.app) ? ['percent', 'percent'] : ['at']), 'rpe', 'first', 'bracket', 'before']
+      : ['none', 'at', 'unit', 'kg', 'none', 'bracket', 'before', ...(db ? ['db', 'db'] : [])]);
+    const base = keep('load', () => realLoad(lift.app, e.reps));
+    const load = base + bump(base);
+    const f = (key, list) => list[kpick(key, list.map((_, k) => k))];
+    if (how === 'at') {
+      e.weight = load;
+      words += f('atf', [` @ ${load}`, ` @${load}`, ` at ${load}`, ` - ${load}`, ` w/ ${load}`, ` with ${load}`]);
+    } else if (how === 'unit') {
+      e.weight = load;
+      e.unit = 'lbs';
+      const t = f('unitf', [` @ ${load} lbs`, ` @ ${load}lb`, ` ${load} lbs`, ` @ ${load}#`, ` at ${load} pounds`, ` @ ${load} lbs.`, ` ${load}lbs`, ` @ ${load} LBS`]);
+      if (/lbs\.$/.test(t)) tag('lbs.');
+      words += t;
+    } else if (how === 'kg') {
+      e.weight = toKg(base) + 2.5 * (week - 1);
+      e.unit = 'kg';
+      const t = f('kgf', [` @ ${e.weight}kg`, ` @ ${e.weight} kg`, ` ${e.weight} kgs`, ` @ ${e.weight} kilos`, ` @ ${e.weight} kg.`, ` ${e.weight}KG`]);
+      if (/kg\.$/.test(t)) tag('kg.');
+      words += t;
+    } else if (how === 'percent') {
+      e.weight = `${Math.min(95, keep('pct', () => realPercent(e.reps)) + 2.5 * (week - 1))}%`;
+      words += f('pctf', [` @ ${e.weight}`, ` at ${e.weight}`, ` @ ${e.weight} 1RM`, ` @ ${e.weight} of max`, ` (${e.weight})`]);
+    } else if (how === 'rpe') {
+      words += f('rpef', [' @ RPE 8', ' RPE 7', ' @8', ' @ RPE 8.5', ' RIR 2', ' @ RPE 9']);
+    } else if (how === 'first' && typeof e.reps === 'number') {
+      e.weight = load;
+      words = f('firstf', [`${load}x${e.reps}x${e.sets}`, `${load} x ${e.reps} x ${e.sets}`]);
+    } else if (how === 'bracket') {
+      tag('weight in brackets');
+      e.weight = load;
+      if (kchance('bunit', 0.5)) { e.unit = 'lbs'; words += ` (${load} lbs)`; } else words += ` (${load})`;
+    } else if (how === 'before') {
+      tag('weight before the sets');
+      e.weight = load;
+      if (kchance('beforeUnit', 0.5)) { e.unit = 'lbs'; before = f('bf', [`${load} lbs `, `@ ${load} lbs - `]); } else before = `@ ${load} - `;
+    } else if (how === 'db') {
+      tag('dumbbells per hand');
+      e.weight = load;
+      const t = f('dbf', [` @ ${load}s`, ` w/ ${load}s`, ` @ ${load} lb DBs`, ` @ ${load} each hand`, ` @ ${load} per hand`]);
+      if (/lb DBs/.test(t)) e.unit = 'lbs';
+      words += t;
+    }
+  }
+  if (opts.rest && kchance('hasRest', 0.3) && lift.kind !== 'gripper') {
+    // long rests for heavy barbell work, short ones for the rest
+    const r = kpick('rest', MAIN.has(lift.app) || lift.kind === 'carry' ? [120, 180, 180, 240, 300] : lift.kind === 'barbell' ? [90, 120, 180] : [45, 60, 60, 90]);
+    e.rest = r;
+    const mmss = `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`;
+    const choices = r >= 180 ? [`${r / 60} min`, `${r / 60} minutes`, mmss] : r === 120 ? ['2 min', '120s', '2:00', '2 minutes'] : r === 90 ? ['90s', '90 sec', '1:30', '1.5 min'] : [`${r}s`, `${r} sec`, `${r} seconds`, mmss];
+    const t = choices[kpick('restf', [0, 1, 2, 3]) % choices.length];
+    if (/:/.test(t) || /1\.5/.test(t)) tag('rest as 1:30');
+    words += [`, rest ${t}`, ` (rest ${t})`, ` rest ${t}`, ` rest: ${t}`, ` - rest ${t}`][kpick('restw', [0, 1, 2, 3, 4])];
+  }
+  if (kchance('trail', 0.08)) { tag('trailing'); words += ['.', '!', ' 🔥', ' 💪', ' -- go deep', ' // smooth reps'][kpick('trailf', [0, 1, 2, 3, 4, 5])]; }
+  let sep = [' ', ' ', ' ', ': ', ' - ', ' — '][kpick('sep', [0, 1, 2, 3, 4, 5])];
+  if (kchance('oddSep', 0.05)) { tag('odd separator'); sep = ['\t', ' : ', ' = ', ' :: ', '  '][kpick('oddSepf', [0, 1, 2, 3, 4])]; }
+  return { text: `${written}${sep}${before}${words}`, answer: answer(e) };
+}
+
+// ---------------------------------------------------------------------------------------------------------
 // A whole program
 // ---------------------------------------------------------------------------------------------------------
 function makeProgram() {
-  const nWeeks = pick([1, 1, 1, 2, 3, 4]);
-  const nDays = pick([1, 2, 2, 3, 3, 4]);
+  const nWeeks = MIX >= 3 ? pick([1, 1, 2, 3, 4, 5, 6]) : pick([1, 1, 1, 2, 3, 4]);
+  const nDays = MIX >= 3 ? pick([1, 2, 3, 3, 4, 5]) : pick([1, 2, 2, 3, 3, 4]);
   const hasTitle = chance(0.75);
   const title = hasTitle ? pick(TITLES) : '';
   const weekStyle = pick(['Week N', 'WEEK N', 'Week N:', '## Week N', '=== WEEK N ===', 'Wk N', 'Week N of T']);
   const dayStyle = pick(['Day N', 'DAY N', 'Day N:', 'Day N - F', 'Day N (F)', 'weekday', 'Workout L', 'Session N', '### Day N', 'F N']);
-  const prefix = pick(['', '', '', '- ', '• ', '* ', 'num', 'paren', 'letter', 'box']);
+  let prefix = pick(['', '', '', '- ', '• ', '* ', 'num', 'paren', 'letter', 'box']);
+  if (MIX >= 3 && chance(0.15)) { tag('odd bullets'); prefix = pick(['→ ', '▪ ', '» ', '– ', '> ', '◦ ', 'num-dash', 'num-bracket', 'ex']); }
+  const weirdDay = MIX >= 3 && chance(0.15) ? pick(['[X]', '~ X ~', '*** X ***', '💪 X', 'X >>>', '-- X --', '__X__', '<< X >>']) : '';
+  const weirdWeek = MIX >= 3 && chance(0.15) ? pick(['[X]', '*** X ***', '>> X', '~~ X ~~', '📅 X']) : '';
+  if (weirdDay) tag('decorated day headings');
+  if (weirdWeek) tag('decorated week headings');
   const blank = chance(0.6);
   const rest = chance(0.5);
   const weekdays = [...WEEKDAYS].sort(() => rnd() - 0.5).slice(0, nDays).sort((a, b) => WEEKDAYS.indexOf(a) - WEEKDAYS.indexOf(b));
@@ -241,18 +478,23 @@ function makeProgram() {
     const f = focus[d - 1];
     const heading = ({
       'Day N': `Day ${d}`, 'DAY N': `DAY ${d}`, 'Day N:': `Day ${d}:`, 'Day N - F': `Day ${d} - ${f}`, 'Day N (F)': `Day ${d} (${f})`,
-      weekday: weekdays[d - 1], 'Workout L': `Workout ${'ABCD'[d - 1]}`, 'Session N': `Session ${d}`, '### Day N': `### Day ${d}`, 'F N': `${['Upper', 'Lower'][(d - 1) % 2]} ${Math.ceil(d / 2)}`,
+      weekday: weekdays[d - 1], 'Workout L': `Workout ${'ABCDE'[d - 1]}`, 'Session N': `Session ${d}`, '### Day N': `### Day ${d}`, 'F N': `${['Upper', 'Lower'][(d - 1) % 2]} ${Math.ceil(d / 2)}`,
     })[dayStyle];
     const name = heading.replace(/^#+\s*/, '').replace(/:$/, '');
-    dayNames.push({ heading, name });
+    // "[Day 1]", "*** Day 1 ***", "💪 Day 1": the day is still "Day 1"
+    const plainDay = ['Day N', 'DAY N', 'weekday', 'Session N', 'Workout L'].includes(dayStyle);
+    // what the day trains, when its heading says: "Day 2 - Pull", "Upper 1"
+    const dayFocus = ['Day N - F', 'Day N (F)'].includes(dayStyle) ? f : dayStyle === 'F N' ? ['Upper', 'Lower'][(d - 1) % 2] : '';
+    dayNames.push({ heading: weirdDay && plainDay ? weirdDay.replace('X', name) : heading, name, focus: dayFocus });
   }
   // each day's lifts, the same lifts every week with new numbers
-  const dayLifts = dayNames.map(() => {
-    const n = between(2, 6);
+  const dayLifts = dayNames.map((dn) => {
+    const n = MIX >= 3 ? between(3, 8) : between(2, 6);
     const used = new Set();
     const out = [];
-    while (out.length < n) {
-      const lift = pick(LIFTS);
+    const pool = MIX >= 3 ? LIFTS.filter((l) => fits(l, dn.focus)) : LIFTS;
+    while (out.length < Math.min(n, pool.length)) {
+      const lift = pick(pool);
       if (used.has(lift.app)) continue;
       used.add(lift.app);
       out.push(lift);
@@ -265,6 +507,7 @@ function makeProgram() {
   const oneDayHeading = chance(0.4) && (title || nWeeks > 1 || dayStyle !== 'F N');
   const text = [];
   const expect = [];
+  const plans = {};
   const indent = MIX >= 2 && chance(0.1) ? pick(['  ', '    ', '\t']) : '';
   // supersets: the same lifts every week of a day, with their own rounds
   const superset = [];
@@ -272,7 +515,7 @@ function makeProgram() {
     const plan = dayNames.map((_, d) => {
       if (!chance(0.25)) return null;
       const taken = new Set(dayLifts[d].map((l) => l.app));
-      const pool = LIFTS.filter((l) => ['bodyweight', 'dumbbell', 'machine', 'arm'].includes(l.kind) && !taken.has(l.app));
+      const pool = LIFTS.filter((l) => ['bodyweight', 'dumbbell', 'machine', 'arm'].includes(l.kind) && !taken.has(l.app) && (MIX < 3 || fits(l, dayNames[d].focus)));
       const lifts = [...pool].sort(() => rnd() - 0.5).slice(0, between(2, 3));
       return { lifts, headerKind: pick(['superset', 'supersetx', 'circuit', 'rounds', 'giant']) };
     });
@@ -282,9 +525,9 @@ function makeProgram() {
         const r = between(2, 4);
         const header = ({ superset: `Superset (${r} rounds):`, supersetx: `Superset x ${r}:`, circuit: `Circuit x ${r}:`, rounds: `${r} rounds:`, giant: `Giant set x ${r}:` })[pl.headerKind];
         const lines = pl.lifts.map((lift) => {
-          const reps = pick([8, 10, 12, 15, 20]);
+          const reps = MIX >= 3 && lift.kind === 'bodyweight' ? pick([5, 6, 8, 10, 12]) : pick([8, 10, 12, 15, 20]);
           const written = pick(lift.written);
-          const weight = lift.kind === 'bodyweight' || chance(0.6) ? '' : pick([20, 25, 30, 40]);
+          const weight = lift.kind === 'bodyweight' || chance(0.6) ? '' : MIX >= 3 ? realLoad(lift.app, reps) : pick([20, 25, 30, 40]);
           const textLine = pick([`${written} x ${reps}`, `${reps} ${written}`, `${written} x ${reps}`]) + (weight ? ` @ ${weight}` : '');
           return { text: textLine, answer: answer({ name: lift.app, sets: r, reps, weight }) };
         });
@@ -295,17 +538,20 @@ function makeProgram() {
   if (title) { text.push(pick([title, title, `${title}`, `# ${title}`])); if (blank) text.push(''); }
   for (let w = 1; w <= nWeeks; w++) {
     if (nWeeks > 1 || chance(0.3)) {
-      text.push(({ 'Week N': `Week ${w}`, 'WEEK N': `WEEK ${w}`, 'Week N:': `Week ${w}:`, '## Week N': `## Week ${w}`, '=== WEEK N ===': `=== WEEK ${w} ===`,
-        'Wk N': `Wk ${w}`, 'Week N of T': `Week ${w} of ${nWeeks}` })[weekStyle]);
+      const wh = ({ 'Week N': `Week ${w}`, 'WEEK N': `WEEK ${w}`, 'Week N:': `Week ${w}:`, '## Week N': `## Week ${w}`, '=== WEEK N ===': `=== WEEK ${w} ===`,
+        'Wk N': `Wk ${w}`, 'Week N of T': `Week ${w} of ${nWeeks}` })[weekStyle];
+      text.push(weirdWeek && ['Week N', 'WEEK N'].includes(weekStyle) ? weirdWeek.replace('X', wh) : wh);
     }
     for (let d = 0; d < nDays; d++) {
       if (nDays > 1 || oneDayHeading) text.push(dayNames[d].heading);
       const dayName = nDays > 1 || oneDayHeading ? dayNames[d].name : 'Day 1';
       if (MIX >= 2 && chance(0.2)) text.push(pick(WARMUPS));
       dayLifts[d].forEach((lift, k) => {
-        let { text: line, answer: a } = exerciseLine(lift, { rest });
-        if (MIX >= 2 && chance(0.1)) line += pick(TAILS);
-        const lead = ({ num: `${k + 1}. `, paren: `${k + 1}) `, letter: `${'ABCDEFG'[k]}. `, box: '[ ] ' })[prefix] ?? prefix;
+        const plan = (plans[`${d}|${k}`] ||= {});
+        let { text: line, answer: a } = MIX >= 3 ? exerciseLine3(lift, { rest, plan, week: w }) : exerciseLine(lift, { rest });
+        if (MIX >= 2 && chance(0.1)) line += MIX >= 3 && !['barbell', 'strongman', 'carry'].includes(lift.kind) ? pick(TAILS.filter((t) => !/belt|straps/.test(t))) : pick(TAILS);
+        const lead = ({ num: `${k + 1}. `, paren: `${k + 1}) `, letter: `${'ABCDEFGH'[k]}. `, box: '[ ] ', 'num-dash': `${k + 1} - `,
+          'num-bracket': `(${k + 1}) `, ex: `Ex ${k + 1}: ` })[prefix] ?? prefix;
         text.push((MIX >= 2 && indent ? indent : '') + lead + line);
         expect.push(`W${w} | ${dayName} | ${a}`);
         if (MIX >= 2 && chance(0.1)) text.push(pick(NOTES));
@@ -344,6 +590,12 @@ function makeProgram() {
       expect[i] = [wk, dn === 'Day 1' && !(nDays > 1 || oneDayHeading) ? dn : f(dn), ...restParts].join(' | ');
     }
   }
+  if (MIX >= 3) {
+    if (chance(0.08)) { tag('windows line ends'); out = out.replace(/\n/g, '\r\n'); }
+    if (chance(0.08)) { tag('spaces at line ends'); out = out.replace(/\n/g, '   \n'); }
+    if (chance(0.06)) { tag('no-break spaces'); out = out.replace(/(\d) (x|sets|reps|@)/g, '$1\u00a0$2'); }
+    if (chance(0.06)) { tag('double blank lines'); out = out.replace(/\n\n/g, '\n\n\n'); }
+  }
   return { text: out, name, expect };
 }
 
@@ -366,8 +618,10 @@ function makeTable() {
       if (used.has(lift.app)) continue;
       used.add(lift.app);
       const sets = between(2, 5);
-      const reps = chance(0.2) ? pick(['8-10', '10-12']) : pick([3, 5, 8, 10, 12]);
-      const weight = chance(0.85) ? pick([45, 60, 95, 135, 185, 225]) : '';
+      const reps = chance(0.2) ? pick(['8-10', '10-12']) : MIX >= 3 ? repsFor(lift.kind, lift.app) : pick([3, 5, 8, 10, 12]);
+      let weight = chance(0.85) ? pick([45, 60, 95, 135, 185, 225]) : '';
+      // mix 3: a real weight for the lift, in kilos when the column says kg
+      if (MIX >= 3 && weight !== '') weight = unit === 'kg' ? toKg(realLoad(lift.app, reps)) : realLoad(lift.app, reps);
       rows.push([...(withWeeks ? [String(w)] : []), ...(withDays ? [withWeeks ? String(d) : `Day ${d}`] : []), pick(lift.written), String(sets), String(reps), String(weight)]);
       expect.push(`W${w} | Day ${withDays ? d : 1} | ${answer({ name: lift.app, sets, reps, weight, unit: weight === '' ? '' : unit })}`);
     }
@@ -394,8 +648,12 @@ let right = 0;
 let linesRight = 0;
 let linesAll = 0;
 const wrong = [];
+const featureSeen = new Map();
+const featureWrong = new Map();
 for (let i = 0; i < COUNT; i++) {
+  TAGS = new Set();
   const p = chance(0.12) ? makeTable() : makeProgram();
+  const tags = [...TAGS];
   if (SAVE && saved.length < 25) saved.push(asBenchProgram(p, saved.length + 1));
   let got;
   try { got = importProgram(p.text, { exercises: appNames }); } catch (err) { got = { name: `CRASH ${err.message}`, weeks: [] }; }
@@ -409,7 +667,11 @@ for (let i = 0; i < COUNT; i++) {
   if (ok && lines.join('\n') !== p.expect.join('\n')) ok = false;
   linesAll += Math.max(p.expect.length, lines.length);
   if (ok) right++;
-  else wrong.push({ i, p, got, lines });
+  else wrong.push({ i, p, got, lines, tags });
+  for (const t of tags) {
+    featureSeen.set(t, (featureSeen.get(t) || 0) + 1);
+    if (!ok) featureWrong.set(t, (featureWrong.get(t) || 0) + 1);
+  }
 }
 
 /** One sweep program in the bench/programs.json shape: { id, kind, text, expect: { name, weeks: [{ week, days: [{ day, ex }] }] } } */
@@ -424,13 +686,20 @@ function asBenchProgram(p, n) {
     if (!d) w.days.push((d = { day: dayName, ex: [] }));
     d.ex.push(ex.join(' | '));
   }
-  return { id: `s${MIX}-${SEED}-${n}`, kind: `machine-made, ${MIX > 1 ? 'messy' : 'plain'} (seed ${SEED})`, text: p.text, expect: { name: p.name, weeks } };
+  return { id: `s${MIX}-${SEED}-${n}`, kind: `machine-made, ${MIX > 2 ? 'weird' : MIX > 1 ? 'messy' : 'plain'} (seed ${SEED})`, text: p.text, expect: { name: p.name, weeks } };
 }
 
 const pct = (a, b) => (100 * a / b).toFixed(1);
 console.log(`program sweep${MIX > 1 ? ` (mix ${MIX})` : ''} seed ${SEED}: ${right}/${COUNT} programs fully right (${pct(right, COUNT)}%), exercise lines right ${linesRight}/${linesAll} (${pct(linesRight, linesAll)}%)`);
-for (const { i, p, got, lines } of wrong.slice(0, SHOW)) {
-  console.log(`\n--- #${i}\n${p.text}\n`);
+if (FEATURES) {
+  console.log('\nkind of writing                   programs   fully right');
+  for (const [t, n] of [...featureSeen].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const ok = n - (featureWrong.get(t) || 0);
+    console.log(`  ${t.padEnd(32)} ${String(n).padStart(6)}   ${String(ok).padStart(6)} (${pct(ok, n)}%)`);
+  }
+}
+for (const { i, p, got, lines, tags } of wrong.slice(0, SHOW)) {
+  console.log(`\n--- #${i}${tags.length ? ` (${tags.join(', ')})` : ''}\n${p.text}\n`);
   if (got.name !== p.name) console.log(`  name: want "${p.name}" got "${got.name}"`);
   for (const l of p.expect) if (!lines.includes(l)) console.log(`  - ${l}`);
   for (const l of lines) if (!p.expect.includes(l)) console.log(`  + ${l}`);
