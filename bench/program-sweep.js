@@ -47,8 +47,17 @@ const appNames = JSON.parse(readFileSync(new URL('aurochs-exercises.json', impor
 // ---------------------------------------------------------------------------------------------------------
 // Random choices, the same every run for the same seed
 // ---------------------------------------------------------------------------------------------------------
-let state = SEED * 7919 + 17;
-const rnd = () => (state = (state * 1103515245 + 12345) % 2147483648) / 2147483648;
+// mulberry32. (Until Dec 19 2026 this was a multiply that lost digits past 2^53, so the numbers went round in a loop
+// of about 10,000 and a batch of 2,000 programs held only about 40 to 190 different ones. Each batch now prints how
+// many different programs it made.)
+let state = (SEED * 2654435761 + 17) >>> 0;
+const rnd = () => {
+  state = (state + 0x6D2B79F5) >>> 0;
+  let t = state;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
 const pick = (list) => list[Math.floor(rnd() * list.length)];
 const chance = (p) => rnd() < p;
 const between = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
@@ -818,6 +827,7 @@ function readLinesOf(program) {
 }
 
 const saved = [];
+const distinct = new Set();
 let right = 0;
 let linesRight = 0;
 let linesAll = 0;
@@ -830,6 +840,7 @@ for (let i = 0; i < COUNT; i++) {
   TAGS = new Set();
   const p = MIX >= 4 && chance(0.06) ? makeSpanish() : chance(0.12) ? makeTable() : makeProgram();
   const tags = [...TAGS];
+  distinct.add(p.text);
   if (SAVE && saved.length < 25) saved.push(asBenchProgram(p, saved.length + 1));
   let got;
   try { got = importProgram(p.text, { exercises: appNames }); } catch (err) { got = { name: `CRASH ${err.message}`, weeks: [] }; }
@@ -871,7 +882,7 @@ function asBenchProgram(p, n) {
 }
 
 const pct = (a, b) => (100 * a / b).toFixed(1);
-console.log(`program sweep${MIX > 1 ? ` (mix ${MIX})` : ''} seed ${SEED}: ${right}/${COUNT} programs fully right (${pct(right, COUNT)}%), exercise lines right ${linesRight}/${linesAll} (${pct(linesRight, linesAll)}%)`);
+console.log(`program sweep${MIX > 1 ? ` (mix ${MIX})` : ''} seed ${SEED}: ${right}/${COUNT} programs fully right (${pct(right, COUNT)}%), exercise lines right ${linesRight}/${linesAll} (${pct(linesRight, linesAll)}%), ${distinct.size} different programs`);
 if (FEATURES) {
   console.log('\nkind of writing                   programs   fully right      lines   lines right');
   for (const [t, n] of [...featureSeen].sort((a, b) => a[0].localeCompare(b[0]))) {
