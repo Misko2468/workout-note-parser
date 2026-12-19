@@ -29,3 +29,4 @@ jobs:
       - run: node bench/program-sweep.js --mix 3 --strict
       - run: node bench/program-sweep.js --mix 4 --strict
       - run: node bench/meals.js --strict
+      - run: node bench/meals.js --file meals-round2.json --strict

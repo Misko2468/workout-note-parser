@@ -31,7 +31,7 @@ const NUTS = { handful: 28, oz: 28.35, serving: 28 };
 
 export const FOODS = [
   // ---- eggs and dairy ----
-  F('egg', 'Eggs', 'egg, whole, cooked', ['egg', 'whole egg', 'large egg', 'egg whole', 'huevo', 'eggies'],
+  F('egg', 'Eggs', 'egg, whole, cooked', ['egg', 'whole egg', 'large egg', 'egg whole', 'huevo', 'eggies', 'egs', 'eggz', 'egss', 'eegs'],
     [143, 12.6, 0.7, 9.5, 0, 0.4, 142], { piece: 50, egg: 50, small: 38, medium: 44, large: 50, xl: 56, jumbo: 63 },
     { usual: [2, 'piece'], fat: 'often' }),
   F('hard-boiled-egg', 'Hard-boiled eggs', 'egg, whole, hard-boiled', ['hard boiled egg', 'hardboiled egg', 'boiled egg', 'hard-boiled egg', 'deviled egg'],
@@ -173,7 +173,7 @@ export const FOODS = [
   F('ground-beef-93', 'Ground beef, 93% lean', 'beef, ground, 93% lean, cooked', ['93/7 ground beef', 'ground beef 93/7', '93% lean ground beef', 'extra lean ground beef', '96/4 ground beef'],
     [182, 27.6, 0, 7.3, 0, 0, 70], { oz: 28.35, cup: 135, serving: 113, patty: 85 },
     { usual: [113, 'g'] }),
-  F('ground-turkey', 'Ground turkey', 'turkey, ground, 93% lean, cooked', ['ground turkey', 'turkey mince', '93/7 ground turkey', 'ground turky'],
+  F('ground-turkey', 'Ground turkey', 'turkey, ground, 93% lean, cooked', ['ground turkey', 'turkey mince', '93/7 ground turkey', 'ground turky', 'turkey burger', 'turkey patty', 'turkey burger patty', 'turkey burgers'],
     [213, 27.1, 0, 11.6, 0, 0, 82], { oz: 28.35, cup: 135, serving: 113, patty: 85 },
     { usual: [113, 'g'] }),
   F('steak', 'Steak', 'beef, top sirloin steak, cooked', ['steak', 'sirloin', 'sirloin steak', 'beef steak', 'stake', 'stek', 'flank steak', 'skirt steak', 'strip steak', 'ny strip', 'new york strip', 'filet mignon', 'tenderloin', 't bone', 'beef', 'roast beef'],
@@ -250,7 +250,7 @@ export const FOODS = [
   F('english-muffin', 'English muffin', 'english muffin, plain', ['english muffin', 'english muffins', 'thomas english muffin'],
     [227, 8.9, 44.2, 1.7, 2.6, 3.5, 425], { piece: 57, muffin: 57 },
     { usual: [1, 'piece'], fat: 'never' }),
-  F('tortilla', 'Flour tortilla', 'tortilla, flour', ['tortilla', 'flour tortilla', 'wrap', 'tortila', 'tortillas', 'burrito tortilla', 'low carb tortilla'],
+  F('tortilla', 'Flour tortilla', 'tortilla, flour', ['tortilla', 'flour tortilla', 'wrap', 'tortila', 'tortillas', 'burrito tortilla', 'low carb tortilla', 'wheat wrap', 'whole wheat wrap', 'spinach wrap', 'low carb wrap', 'whole wheat tortilla', 'mission tortilla'],
     [304, 8.2, 50, 8, 3.5, 3, 680], { piece: 45, tortilla: 45, small: 32, medium: 45, large: 72 },
     { usual: [1, 'piece'], fat: 'never' }),
   F('corn-tortilla', 'Corn tortilla', 'tortilla, corn', ['corn tortilla', 'corn tortillas'],
@@ -433,9 +433,12 @@ export const FOODS = [
   F('spinach', 'Spinach', 'spinach, raw', ['spinach', 'spinich', 'baby spinach', 'spinatch'],
     [23, 2.9, 3.6, 0.4, 2.2, 0.4, 79], { cup: 30, handful: 30, serving: 85, bag: 142, oz: 28.35 },
     { usual: [2, 'cup'] }),
-  F('salad', 'Green salad', 'lettuce, mixed greens, raw', ['salad', 'side salad', 'green salad', 'garden salad', 'lettuce', 'mixed greens', 'romaine', 'spring mix', 'iceberg', 'salid', 'arugula', 'greens', 'caesar salad'],
+  F('salad', 'Green salad', 'lettuce, mixed greens, raw', ['salad', 'side salad', 'green salad', 'garden salad', 'lettuce', 'mixed greens', 'romaine', 'spring mix', 'iceberg', 'salid', 'arugula', 'greens'],
     [17, 1.2, 3.3, 0.3, 2.1, 1.2, 8], { cup: 47, bowl: 141, serving: 85, handful: 20, leaf: 6, plate: 141, small: 70, large: 200 },
     { usual: [2, 'cup'], fat: 'never' }),
+  F('caesar-salad', 'Caesar salad', 'caesar salad, with dressing', ['caesar salad', 'cesar salad', 'ceasar salad', 'caeser salad', 'side caesar'],
+    [158, 4.3, 7.4, 12.6, 1.6, 1.6, 380], { serving: 200, bowl: 200, cup: 70, plate: 200, small: 120, large: 300 },
+    { usual: [1, 'serving'], fat: 'never' }),
   F('kale', 'Kale', 'kale, raw', ['kale', 'kail'],
     [35, 2.9, 4.4, 1.5, 4.1, 1, 53], { cup: 21, handful: 20, serving: 67 },
     { usual: [2, 'cup'] }),
@@ -664,7 +667,7 @@ export const FOODS = [
     { usual: [40, 'g'], fat: 'never' }),
 
   // ---- drinks ----
-  F('coffee', 'Coffee', 'coffee, brewed', ['coffee', 'black coffee', 'iced coffee', 'cold brew', 'americano', 'espresso', 'coffe', 'cofee', 'coffie', 'cup of joe', 'drip coffee', 'kofee', 'caffe'],
+  F('coffee', 'Coffee', 'coffee, brewed', ['coffee', 'black coffee', 'iced coffee', 'cold brew', 'americano', 'espresso', 'coffe', 'cofee', 'coffie', 'cup of joe', 'drip coffee', 'kofee', 'caffe', 'decaf', 'decaf coffee', 'hot coffee'],
     [1, 0.1, 0, 0, 0, 0, 2], { cup: 237, mug: 300, serving: 237, shot: 30, small: 354, medium: 473, large: 591, glass: 237 },
     { usual: [1, 'cup'], fat: 'never' }),
   F('latte', 'Latte', 'coffee, latte, 2% milk', ['latte', 'lattes', 'cafe latte', 'iced latte', 'flat white', 'oat latte', 'vanilla latte', 'chai latte', 'lattee', 'mocha'],
