@@ -1082,7 +1082,14 @@ function readLines(lines, b, { title }) {
     for (const s of list) {
       const nm = /^(?:bbb|boring but big|fsl|first set last|back[\s-]*offs?|backoff)$/i.test(s.name) && pending ? pending : s.name;
       if (!nm) continue;
-      if (sentence && nm !== pending) { const r = resolveName(nm, b.book); if (!(r.known && r.sure)) continue; }
+      // ("Sqaut: 3 x 3 (85%)!" ends like a sentence, but it is the lift's name and numbers: a typo there still counts.
+      // "Stop 1 rep before failure on the last set." is a sentence: "Stop" is no typo of "Stone".)
+      if (sentence && nm !== pending) {
+        const r = resolveName(nm, b.book);
+        const after = line.slice(nm.length).toLowerCase().match(/[a-z]{2,}/g) || [];
+        const numbersOnly = line.toLowerCase().startsWith(nm.toLowerCase()) && after.filter((w) => !NON_NAME.has(w)).length <= 2;
+        if (!(r.known && (r.sure || numbersOnly))) continue;
+      }
       let { entries, rest } = readScheme(s.text, { level: s.level });
       if (!entries.length) continue;
       // inside "3 rounds:", a line with no sets of its own ("Plank 30s") is done each round
