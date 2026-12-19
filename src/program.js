@@ -982,9 +982,10 @@ function readLines(lines, b, { title }) {
     const rep = line.match(/^(?:repeat|run|do|follow|perform)\b.*?\bfor\s+(\d+)\s+weeks?\b/i) || line.match(/^(?:repeat|run)\s+(?:this\s+)?(\d+)\s+(?:times|weeks)/i);
     if (rep) { b.repeat = Math.max(b.repeat, Number(rep[1])); continue; }
 
-    // "Rest 60-90 seconds between supersets."
-    if (/^rest\b/i.test(line) && !hasScheme(line.replace(/^rest\b/i, ''))) {
-      const r = readRest(line.replace(/^rest\w*\s*[:=-]?\s*/i, ''));
+    // "Rest 60-90 seconds between supersets.", "(rest 1:30 between all sets)"
+    const restLine = line.replace(/^\(\s*(rest\b[^()]*)\)\.?$/i, '$1');
+    if (/^rest\b/i.test(restLine) && !hasScheme(restLine.replace(/^rest\b/i, ''))) {
+      const r = readRest(restLine.replace(/^rest\w*\s*[:=-]?\s*/i, ''));
       if (r != null && /\d/.test(line)) b.dayRest.set(b.useDay(day), r);
       continue;
     }
