@@ -722,7 +722,7 @@ function makeProgram() {
     if (title) name = f(name);
     for (let i = 0; i < expect.length; i++) {
       const [wk, dn, ...restParts] = expect[i].split(' | ');
-      expect[i] = [wk, dn === 'Day 1' && !(nDays > 1 || oneDayHeading) ? dn : f(dn), ...restParts].join(' | ');
+      expect[i] = [wk, dn === 'Day 1' && !(nDays > 1 || oneDayHeading || oneLine) ? dn : f(dn), ...restParts].join(' | ');
     }
   }
   if (MIX >= 3) {
