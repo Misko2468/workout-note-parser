@@ -105,7 +105,7 @@ function readWeight(t) {
   const pct = t.match(/(\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?)\s*%/);
   if (pct) return { weight: `${pct[1].replace(/\s+/g, '')}%` };
   // "315#": pounds
-  const hashLb = t.match(/(\d+(?:\.\d+)?)\s*#(?![\d.])/);
+  const hashLb = t.match(/(\d+(?:\.\d+)?)\s*#(?!\d|\.\d)/);
   if (hashLb) return { weight: cleanNum(num(hashLb[1])), unit: 'lbs' };
   const withUnit = t.match(new RegExp(`\\+?\\s*(\\d+(?:\\.\\d+)?)\\s*${UNIT}(?![a-z])`));
   if (withUnit) return { weight: cleanNum(num(withUnit[1])), unit: unitWord(withUnit[2]) };
@@ -1137,7 +1137,8 @@ function findTitle(lines, book, tableStart = -1) {
       const blankAfter = i + 1 < lines.length && !lines[i + 1].trim();
       if (blankAfter && name && !resolveName(name, book).known && !/[@%]/.test(line)) return { text: h, line: i };
       // "Upper/Lower x2": a title that ends in a count, not a lift done twice
-      if (/\sx\s*\d+$/i.test(line) && !hasScheme(line.replace(/\sx\s*\d+$/i, '')) && !resolveName(line.replace(/\sx\s*\d+$/i, ''), book).known) {
+      // ("Dumbbell RDL: 3  x  8" is a lift: a number comes before its "x 8")
+      if (/\sx\s*\d+$/i.test(line) && !/\d\s*$/.test(line.replace(/\sx\s*\d+$/i, '')) && !hasScheme(line.replace(/\sx\s*\d+$/i, '')) && !resolveName(line.replace(/\sx\s*\d+$/i, ''), book).known) {
         return { text: h, line: i };
       }
       return { text: '', line: -1 };
