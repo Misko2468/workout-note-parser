@@ -285,8 +285,10 @@ export function resolveName(written, book) {
     if (n) return { name: n, known: true, sure: true };
   }
 
-  // A typo of a lift the parser knows: read it, but not sure, and offer the closest lifts.
-  if (!p && clean.replace(/[^a-z]/gi, '').length >= 4) {
+  // A typo of a lift the parser knows: read it, but not sure, and offer the closest lifts. Also when one word of the
+  // name is a lift's word and the other is a typo ("Bnech Press", "Bakc Squat", "Hamer Curls"): a real name like
+  // "Spoto Press" or "Kroc Row" is no lift's typo, so it stays as written.
+  if (clean.replace(/[^a-z]/gi, '').length >= 4) {
     const g = guessExercise(clean, book.index) || onlyCloseLift(clean, book.index);
     if (g) {
       const n = appNameFor(g.exercise.name, book);
