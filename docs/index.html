@@ -3698,7 +3698,7 @@ function readScheme(text, { level = '' } = {}) {
     return { entries: [withWeight(one(Number(m[1]), undefined, { hold: Number(m[2] || 0) * 60 + Number(m[3]) }), after)], rest };
   }
   // Weight x reps x sets: "225x5x3", "185 X 8 X 3" (and sets x reps x weight: "3x5x225")
-  if ((m = t.match(/(?:^|\s|@)(\d+(?:\.\d+)?)\s*(kgs?|lbs?|#)?\s*x\s*(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*(kgs?|lbs?|#)?(?![\d.:])/))) {
+  if ((m = t.match(/(?:^|\s|@)(\d+(?:\.\d+)?)\s*(kgs?|lbs?|#)?\s*x\s*(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*(kgs?|lbs?|#)?(?![\d:]|\.\d)/))) {
     const a = num(m[1]);
     const z = num(m[4]);
     const unitA = m[2] ? unitWord(m[2]) : '';
@@ -3808,7 +3808,7 @@ function stripMarks(line) {
     .replace(/^\s*(?:<{2,}|~)\s*/, '')
     .replace(/^\s*\[([^\]]*[A-Za-z][^\]]*)\]\s*$/, '$1')
     .replace(/\s*(?:[=~-]{2,}|>{2,}|<{2,}|~|\*+)\s*$/, '')
-    .replace(/^\s*(?:[-*•·▪►>]\s*)+/, '')
+    .replace(/^\s*(?:[-*•·▪►>→»◦▸▹➤➜‣∙○●■□✦★☆]\s*)+/, '')
     .replace(/^\s*\[[\sxX✓✔]?\]\s*/, '')
     .replace(/^[\s\p{Extended_Pictographic}\p{So}\uFE0F\u200D]+/u, '')
     .replace(/^(?:exercise|ex|movement)\s*#?\s*\d{1,2}\s*[:.)\-]\s*/i, '')
@@ -4549,6 +4549,8 @@ function findTitle(lines, book, tableStart = -1) {
     if (i === tableStart) return { text: '', line: -1 };
     const line = stripMarks(lines[i]);
     const h = headingText(line);
+    // a warm-up line at the top is not the program's name
+    if (WARMUP.test(line)) return { text: '', line: -1 };
     // "Day 1" or "Monday" opens the program with no title; "Arm Day" or "Leg Day" is the program's name.
     // "Full Body A" or "Arms" over a list with no other day in it is the workout's name, not a day of it.
     if (isDayLabel(h) && /^(?:upper|lower|push|pull|legs?|full\s*body|arms?|chest|back|shoulders?)\b/i.test(h) && !hasScheme(line)
