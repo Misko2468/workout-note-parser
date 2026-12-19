@@ -345,7 +345,7 @@ export const FOODS = [
   F('mashed-potatoes', 'Mashed potatoes', 'potatoes, mashed, with milk and butter', ['mashed potatoes', 'mashed potato', 'mash', 'mashed taters', 'mashed potatos'],
     [113, 2, 16.9, 4.2, 1.5, 1.4, 333], { cup: 210, serving: 210, scoop: 105 },
     { usual: [1, 'cup'], fat: 'never' }),
-  F('fries', 'French fries', 'french fries, fast food', ['french fries', 'fries', 'mcdonalds fries', 'frys', 'freedom fries', 'fry', 'potato wedges', 'steak fries', 'sweet potato fries', 'curly fries', 'tater tots', 'tots'],
+  F('fries', 'French fries', 'french fries, fast food', ['french fries', 'fries', 'mcdonalds fries', 'frys', 'freedom fries', 'fry', 'potato wedges', 'steak fries', 'sweet potato fries', 'curly fries', 'tater tots', 'tots', 'waffle fries', 'chick fil a fries', 'cajun fries'],
     [312, 3.4, 41.4, 14.7, 3.8, 0.3, 210], { serving: 117, small: 71, medium: 117, large: 154, order: 117, cup: 60, piece: 5, handful: 30 },
     { usual: [1, 'medium'], fat: 'never' }),
   F('hash-browns', 'Hash browns', 'potatoes, hash brown', ['hash browns', 'hash brown', 'hashbrowns', 'hashbrown', 'home fries'],

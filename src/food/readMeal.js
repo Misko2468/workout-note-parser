@@ -672,6 +672,12 @@ function readChunk(ch, spans, index, byId, notes) {
       lastItem.qty = { value: numValue(t[k + 1].w) }; k++; continue;
     }
     if (FILLER.has(c) || FILLER.has(w)) { flushWords(); continue; }
+    // A unit word after its food ("pizza slice", "rice cup"): the food's unit. Never a misspelled food ("slice" is not "spice").
+    if (UNIT_WORDS[c] || UNIT_WORDS[w]) {
+      flushWords();
+      if (lastItem && !lastItem.unit) lastItem.unit = UNIT_WORDS[c] || UNIT_WORDS[w];
+      continue;
+    }
     words.push(tok);
   }
   flushWords();
@@ -952,7 +958,7 @@ function buildLine(it, byId) {
     confidence = 0.3;
   } else if (q?.value !== null && q?.value !== undefined || u || sizeKey) {
     let value = q?.value ?? 1;
-    if (!u && sizeKey && food.portions[sizeKey] !== undefined) u = sizeKey;
+    if (sizeKey && food.portions[sizeKey] !== undefined && (!u || u === countUnit(food) || PIECE_LIKE.has(u) || u === 'slice')) u = sizeKey;
     if (!u) {
       u = countUnit(food);
       // "chicken 200", "rice 150": a big number with no unit is grams.
