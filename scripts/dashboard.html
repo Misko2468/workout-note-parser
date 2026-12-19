@@ -82,6 +82,11 @@
   .day { background:var(--panel2); border-radius:10px; padding:8px 12px; margin-top:8px; border-left:5px solid var(--gold); }
   .day .name { font-weight:600; }
   .pname { font-size:17px; font-weight:600; margin-top:12px; }
+  textarea#meal { width:100%; min-height:120px; resize:vertical; background:#14171b; font:14px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace; }
+  .mline td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .mline .conf { font-size:11px; }
+  .mtotal td { font-weight:600; border-bottom:none; }
+  .fatq { margin-top:8px; background:#2e2614; border:1px solid #6b5420; border-radius:10px; padding:8px 10px; font-size:13px; }
   td.miss { color:var(--bad); }
   pre.json { background:#14171b; border:1px solid var(--line); border-radius:8px; padding:10px; overflow:auto; max-height:360px; font-size:12px; }
 </style>
@@ -91,7 +96,7 @@
   <h1>Workout note parser</h1>
   <span class="tag-noai">No AI</span>
   <span class="note">Runs on this page only. Nothing you type is sent anywhere. Version {{VERSION}}.</span>
-  <nav class="tabs"><button class="tab on" data-tab="notesTab">Workout notes</button><button class="tab" data-tab="progTab">Program import</button></nav>
+  <nav class="tabs"><button class="tab on" data-tab="notesTab">Workout notes</button><button class="tab" data-tab="progTab">Program import</button><button class="tab" data-tab="mealTab">Meal reader</button></nav>
 </header>
 <main id="notesTab">
   <section>
@@ -226,6 +231,58 @@
   </section>
 </main>
 
+<main id="mealTab" hidden>
+  <section>
+    <div class="row spread"><h2 style="margin:0">What you ate</h2>
+      <div class="row">
+        <button class="small" id="mrandom">Random example</button>
+        <button class="small" id="mclear">Clear</button>
+      </div>
+    </div>
+    <p class="muted" style="margin:6px 0 8px">Type a meal the way you'd text it: "2 eggs, toast with butter, coffee with milk", "chicken breast 200g and a cup of rice", "big mac, large fries and a coke". Typos are fine. It gives back food lines with amounts, grams, calories and macros, in the same shape the Aurochs app makes from the AI's answer for "Describe what you ate".</p>
+    <textarea id="meal" spellcheck="false"></textarea>
+    <div id="mcheck"></div>
+    <div id="mout"></div>
+    <details class="how"><summary>Show the raw data it returns</summary><pre class="json" id="mjson"></pre></details>
+  </section>
+
+  <section>
+    <div class="row spread"><h2 style="margin:0">Example meals ({{MTOTAL}})</h2>
+      <button class="primary" id="mrunall">Run all example meals</button>
+    </div>
+    <p class="muted" style="margin:6px 0 10px">Each example has an answer written by hand before the reader was run on it. Click one to load it.</p>
+    <div class="summary">
+      <div class="stat"><b id="m-meals">–</b><span>meals fully right</span></div>
+      <div class="stat"><b id="m-lines">–</b><span>food lines right</span></div>
+      <div class="stat"><b id="m-miss">–</b><span>meals wrong</span></div>
+      <div class="stat"><b id="m-time">–</b><span>to read them all</span></div>
+    </div>
+    <div class="row">
+      <select id="mfilter">
+        <option value="all">All examples</option>
+        <option value="round1">Round 1, everyday meals ({{MR1}})</option>
+        <option value="round2">Round 2, harder ({{MR2}})</option>
+        <option value="round3">Round 3, lists and orders ({{MR3}})</option>
+        <option value="round4">Round 4, fresh ({{MR4}})</option>
+        <option value="fail">Only the ones it gets wrong</option>
+      </select>
+      <input id="msearch" placeholder="Search meals" style="flex:1;min-width:120px">
+    </div>
+    <div id="mlist"></div>
+    <details class="how"><summary>What the rounds are, and the first-try scores</summary>
+      <p>Every round was written by hand, with its answers, before the reader was run on it. <b>Round 1</b> ({{MR1}} everyday gym meals:
+      chicken and rice, shakes, takeout, coffee orders): first try 35 of 40 fully right. <b>Round 2</b> ({{MR2}} harder ones: misspellings,
+      "lots of pasta", "a big bowl of oatmeal", drinks by the pint and shot): first try 32 of 40. <b>Round 3</b> ({{MR3}}: lists on separate
+      lines, amounts in brackets, grams, ml, pounds, coffee shop orders): first try 30 of 40. <b>Round 4</b> ({{MR4}} fresh meals after
+      those fixes): first try 18 of 20. Every miss was fixed, each in its own change. A meal counts as fully right only if every food,
+      every amount, the number of lines and the cooking-oil question are right.</p>
+      <p>The <b>machine-made sweep</b> (bench/meal-sweep.js) writes 2,000 different meals at a time from every food and name in the list,
+      a third of the names misspelled. Its first run read 1,801 of 2,000 fully right (90.0%); after fixes, 1,990 (99.5%). On fresh
+      sets it never saw: 1,988 of 2,000 (99.4%) both times.</p>
+    </details>
+  </section>
+</main>
+
 <script>
 /*PARSER*/
 </script>
@@ -233,6 +290,7 @@
 const TESTS = /*TESTS*/;
 const PROGRAMS = /*PROGRAMS*/;
 const APP_NAMES = /*APPNAMES*/;
+const MEALS = /*MEALS*/;
 </script>
 <script>
 (function () {
@@ -513,10 +571,11 @@ const APP_NAMES = /*APPNAMES*/;
   const pick = (id) => {
     for (const t of tabs) t.classList.toggle('on', t.dataset.tab === id);
     for (const t of tabs) document.getElementById(t.dataset.tab).hidden = t.dataset.tab !== id;
-    try { history.replaceState(null, '', id === 'progTab' ? '#programs' : '#'); } catch {}
+    try { history.replaceState(null, '', id === 'progTab' ? '#programs' : id === 'mealTab' ? '#meals' : '#'); } catch {}
   };
   for (const t of tabs) t.onclick = () => pick(t.dataset.tab);
   if (location.hash === '#programs') pick('progTab');
+  if (location.hash === '#meals') pick('mealTab');
 })();
 
 // ---------- program import ----------
@@ -650,6 +709,111 @@ const APP_NAMES = /*APPNAMES*/;
 
   renderList();
   load(PROGRAMS.find((p) => p.id === 'p02') || PROGRAMS[0]);
+})();
+</script>
+<script>
+// ---------- meal reader ----------
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const read = (text) => window.WNP.readMeal(text);
+  const conf = (c) => (c >= 0.9 ? '<span class="chip green conf">sure</span>' : c >= 0.6 ? '<span class="chip blue conf">guessed</span>' : '<span class="chip amber conf">normal portion</span>');
+  let current = null;
+  let reading = null;
+
+  // The same scoring as bench/meals.js.
+  function score(m, r) {
+    const why = [];
+    let hit = 0;
+    if (r.lines.length !== m.lines.length) why.push(`${r.lines.length} lines, expected ${m.lines.length}`);
+    m.lines.forEach(([id, grams], i) => {
+      const l = r.lines[i];
+      if (!l) { why.push(`Missing line ${i + 1}: ${id ?? 'a food to search for'}`); return; }
+      let ok = true;
+      if (id === null) { if (!l.needsSearch) { ok = false; why.push(`Line ${i + 1} read as ${l.name}, expected a food to search for`); } }
+      else if (l.foodId !== id) { ok = false; why.push(`Line ${i + 1} read as ${l.foodId}, expected ${id}`); }
+      else if (grams === null) { if (l.confidence !== 0.3) { ok = false; why.push(`Line ${i + 1}: no amount was typed, but it read ${l.amount} ${l.unit}`); } }
+      else if (grams === 'ask') { if (!r.asks.some((a) => a.line === i && a.kind === 'amount')) { ok = false; why.push(`Line ${i + 1} should ask how much`); } }
+      else if (!(Math.abs(l.grams - grams) <= Math.max(1, grams * 0.01))) { ok = false; why.push(`Line ${i + 1}: ${l.grams} g, expected ${grams} g`); }
+      if (ok) hit++;
+    });
+    if (m.fat !== undefined && r.askCookingFat !== m.fat) why.push(`The oil or butter question should ${m.fat ? '' : 'not '}be asked`);
+    return { right: why.length === 0, why, hit, all: m.lines.length };
+  }
+  const expectedText = (m) => m.lines.map(([id, g]) => `${id ?? '(search for it)'}${g === null ? ', normal portion' : g === 'ask' ? ', asks how much' : `, ${g} g`}`).join('\n');
+
+  function render() {
+    const text = $('meal').value;
+    reading = read(text);
+    show();
+  }
+  function show() {
+    const r = reading;
+    $('mjson').textContent = JSON.stringify(r, null, 2);
+    if (!$('meal').value.trim()) { $('mout').innerHTML = '<p class="muted">Type a meal above.</p>'; $('mcheck').innerHTML = ''; return; }
+    const rows = r.lines.map((l, i) => `<tr class="mline"><td>${esc(l.name)}${l.needsSearch ? ' <span class="chip amber">search for it</span>' : ''}${l.needsCookingFat ? ' <span class="chip amber">cooked in oil?</span>' : ''}<div class="muted" style="font-size:11px">${esc(l.searchName)}</div></td>
+      <td>${esc(l.amount)} ${esc(l.unit)}</td><td class="num">${l.grams == null ? '–' : esc(l.grams) + ' g'}</td><td class="num">${esc(l.kcal)}</td>
+      <td class="num">${esc(l.protein)}</td><td class="num">${esc(l.carbs)}</td><td class="num">${esc(l.fat)}</td><td>${conf(l.confidence)}${l.check?.flagged ? ' <span class="chip amber">numbers don\u2019t add up</span>' : ''}</td></tr>`).join('');
+    const t = r.totals;
+    const head = `<div class="pname">${esc(r.mealName || 'Meal')}</div>`;
+    const table = r.lines.length ? `<table><tr><th>Food</th><th>Amount</th><th>Grams</th><th>kcal</th><th>Protein</th><th>Carbs</th><th>Fat</th><th></th></tr>${rows}
+      <tr class="mtotal"><td>Total</td><td></td><td></td><td class="num">${t.kcal}</td><td class="num">${t.protein}</td><td class="num">${t.carbs}</td><td class="num">${t.fat}</td><td></td></tr></table>` : '<p class="muted">No food found in that.</p>';
+    const asks = r.asks.map((a, k) => `<div class="ask"><b>${esc(a.question)}</b><div class="row">${a.choices.map((c, j) => `<button class="small" data-ask="${k}" data-choice="${j}">${esc(c.label)}</button>`).join('')}</div></div>`).join('');
+    const fat = r.askCookingFat ? `<div class="fatq">The app asks: <b>Cooked in oil or butter? How much?</b> (some of these are usually cooked in it, and none was typed)</div>` : '';
+    const sure = r.lines.length ? `<div class="sure ${r.sure ? 'yes' : 'no'}">${r.sure ? 'Sure of every food and amount.' : 'Not sure of everything: it says where above, and asks.'}${r.notFood ? ' Nothing in it is a food it knows.' : ''}</div>` : '';
+    $('mout').innerHTML = head + table + sure + asks + fat;
+    if (current && current.text === $('meal').value) {
+      const s = score(current, r);
+      $('mcheck').innerHTML = `<div class="check ${s.right ? 'pass' : 'fail'}">${s.right ? '✓ Matches the hand-written answer' : '✗ Differs from the hand-written answer'}<ul>${s.why.map((w) => `<li>${esc(w)}</li>`).join('')}</ul><pre class="muted" style="margin:6px 0 0;white-space:pre-wrap">${esc(expectedText(current))}</pre></div>`;
+    } else $('mcheck').innerHTML = '';
+  }
+  $('mout').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-ask]');
+    if (!b) return;
+    reading = window.WNP.answerAsk(reading, Number(b.dataset.ask), Number(b.dataset.choice));
+    show();
+  });
+  function load(m) {
+    if (!m) return;
+    current = m;
+    $('meal').value = m.text;
+    markActive();
+    render();
+  }
+  let timer = 0;
+  $('meal').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(render, 120); });
+  $('mclear').onclick = () => { current = null; $('meal').value = ''; markActive(); render(); $('meal').focus(); };
+  $('mrandom').onclick = () => load(MEALS[Math.floor(Math.random() * MEALS.length)]);
+
+  const results = new Map();
+  const ROUND = { round1: 'round 1', round2: 'round 2', round3: 'round 3', round4: 'round 4' };
+  function renderList() {
+    const f = $('mfilter').value, q = $('msearch').value.trim().toLowerCase();
+    const shown = MEALS.filter((m) => (f === 'all' || (f === 'fail' ? results.get(m.id) && !results.get(m.id).right : m.set === f)) && (!q || m.text.toLowerCase().includes(q)));
+    $('mlist').innerHTML = shown.length ? shown.map((m) => {
+      const r = results.get(m.id);
+      const status = r ? (r.right ? '<span class="ok">✓ right</span>' : '<span class="bad">✗ wrong</span>') : '';
+      return `<div class="test ${r ? (r.right ? 'pass' : 'fail') : ''}" data-id="${esc(m.id)}"><pre>${esc(m.text)}</pre><div class="meta"><span>${esc(ROUND[m.set])}</span><span>${m.lines.length} food${m.lines.length === 1 ? '' : 's'}</span>${status}</div></div>`;
+    }).join('') : `<p class="muted">${f === 'fail' && !results.size ? 'Press "Run all example meals" first.' : 'No examples match.'}</p>`;
+    markActive();
+  }
+  function markActive() { for (const el of document.querySelectorAll('#mlist .test')) el.classList.toggle('active', !!current && el.dataset.id === current.id); }
+  $('mlist').addEventListener('click', (ev) => { const el = ev.target.closest('.test'); if (el) load(MEALS.find((m) => m.id === el.dataset.id)); });
+  $('mfilter').addEventListener('change', renderList);
+  $('msearch').addEventListener('input', renderList);
+  $('mrunall').onclick = () => {
+    const t0 = performance.now();
+    let right = 0, hit = 0, all = 0;
+    for (const m of MEALS) { const s = score(m, read(m.text)); results.set(m.id, s); if (s.right) right++; hit += s.hit; all += s.all; }
+    const ms = performance.now() - t0;
+    $('m-meals').textContent = `${right}/${MEALS.length}`;
+    $('m-lines').textContent = `${hit}/${all}`;
+    $('m-miss').innerHTML = `<span class="${right === MEALS.length ? 'ok' : 'bad'}">${MEALS.length - right}</span>`;
+    $('m-time').textContent = `${Math.round(ms)} ms`;
+    renderList();
+  };
+  renderList();
+  load(MEALS[1] || MEALS[0]);
 })();
 </script>
 </body>

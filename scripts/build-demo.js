@@ -41,15 +41,32 @@ const progR5 = loadPrograms('programs-round5.json', 'round5');
 const progR6 = loadPrograms('programs-round6.json', 'round6');
 const progSweep = loadPrograms('programs-sweep-sample.json', 'sweep');
 const programs = [...progMain, ...progHoldout, ...progR3, ...progR4, ...progR5, ...progR6, ...progSweep];
+// The meal reader, in its own scope too: its food list and the reader, using the parser's editDistance.
+const mealCode = ['food/foods.js', 'food/readMeal.js'].map((f) => {
+  const src = readFileSync(join(root, 'src', f), 'utf8')
+    .replace(/^import [\s\S]*?;\n/gm, '')
+    .replace(/^export \{[^}]*\};?\n/gm, '')
+    .replace(/^export (const|function|let|class) /gm, '$1 ');
+  return `// ---- src/${f} ----\n${src}`;
+}).join('\n');
+const loadMeals = (f, set) => JSON.parse(readFileSync(join(root, 'bench', f), 'utf8')).map((m, i) => ({ ...m, id: `${set}-${i + 1}`, set }));
+const mealSets = [1, 2, 3, 4].map((n) => loadMeals(`meals-round${n}.json`, `round${n}`));
+const meals = mealSets.flat();
 const appNames = JSON.parse(readFileSync(join(root, 'bench', 'aurochs-exercises.json'), 'utf8'));
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
 const template = readFileSync(join(root, 'scripts', 'dashboard.html'), 'utf8');
 const page = template
-  .replace('/*PARSER*/', () => `(function () {\n${code}\nwindow.WNP = { parseNote, chooseLift, EXERCISES };\n(function () {\n${programCode}\nwindow.WNP.readProgram = readProgram;\n})();\n})();`)
+  .replace('/*PARSER*/', () => `(function () {\n${code}\nwindow.WNP = { parseNote, chooseLift, EXERCISES };\n(function () {\n${programCode}\nwindow.WNP.readProgram = readProgram;\n})();\n(function () {\n${mealCode}\nwindow.WNP.readMeal = readMeal;\nwindow.WNP.answerAsk = answerAsk;\n})();\n})();`)
   .replace('/*TESTS*/', () => JSON.stringify(tests).replace(/</g, '\\u003c'))
   .replace('/*PROGRAMS*/', () => JSON.stringify(programs).replace(/</g, '\\u003c'))
   .replace('/*APPNAMES*/', () => JSON.stringify(appNames).replace(/</g, '\\u003c'))
+  .replace('/*MEALS*/', () => JSON.stringify(meals).replace(/</g, '\\u003c'))
+  .replaceAll('{{MTOTAL}}', String(meals.length))
+  .replaceAll('{{MR1}}', String(mealSets[0].length))
+  .replaceAll('{{MR2}}', String(mealSets[1].length))
+  .replaceAll('{{MR3}}', String(mealSets[2].length))
+  .replaceAll('{{MR4}}', String(mealSets[3].length))
   .replaceAll('{{PTOTAL}}', String(programs.length))
   .replaceAll('{{PMAIN}}', String(progMain.length))
   .replaceAll('{{PHOLDOUT}}', String(progHoldout.length))
@@ -64,4 +81,4 @@ const page = template
   .replaceAll('{{VERSION}}', version);
 
 writeFileSync(join(root, 'docs', 'index.html'), page);
-console.log(`Wrote docs/index.html (${(page.length / 1024).toFixed(0)} KB, ${tests.length} example notes, ${programs.length} example programs)`);
+console.log(`Wrote docs/index.html (${(page.length / 1024).toFixed(0)} KB, ${tests.length} example notes, ${programs.length} example programs, ${meals.length} example meals)`);
