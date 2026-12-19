@@ -162,7 +162,7 @@ export function readScheme(text, { level = '' } = {}) {
 
   t = t.replace(/@?\s*\brpe\s*[:]?\s*\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?/g, ' ')
     // "@8", "@9.5" written right after the sets: an RPE, not 8 lb
-    .replace(/@(?:[6-9](?:\.5)?|10)(?![\d.%#])(?!\s*(?:kgs?|lbs?|kilos?|pounds?)\b)/g, ' ')
+    .replace(/@(?:[6-9](?:\.5)?|10)(?![\d%#]|\.\d)(?!\s*(?:kgs?|lbs?|kilos?|pounds?)\b)/g, ' ')
     // "rir 2" first, so "5 x 8 rir 2" keeps its 8; then "2 rir"
     .replace(/\brir\s*\d+(?:\s*-\s*\d+)?/g, ' ')
     .replace(/\b\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?\s*rir\b/g, ' ')
