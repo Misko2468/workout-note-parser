@@ -395,6 +395,7 @@ function exerciseLine3(lift, opts) {
     if (alt) { tag({ typo: 'typo in the name', slang: 'gym slang name', export: 'app-export name' }[kind]); written = kpick('alt', alt); }
   }
   const pk = !!opts.pageKg;
+  let kgPage = false;
   if (kchance('oddCase', 0.06)) { tag('name in odd case'); written = kchance('upper', 0.5) ? written.toUpperCase() : written.toLowerCase(); }
   const e = { name: lift.app, sets: keep('sets', () => between(2, 6)), reps: keep('reps', () => repsFor(lift.kind, lift.app)), weight: '' };
   let words;
@@ -467,12 +468,13 @@ function exerciseLine3(lift, opts) {
         : ['none', 'at', 'unit', 'kg', 'none', 'bracket', 'before', ...(db ? ['db', 'db'] : [])]);
     const base = keep('load', () => realLoad(lift.app, e.reps));
     const load = pk ? toKg(base) + 2.5 * (week - 1) : base + bump(base);
-    if (pk && ['at', 'first', 'bracket', 'before', 'db'].includes(how)) e.unit = 'kg';
+    kgPage = pk && ['at', 'first', 'bracket', 'before', 'db'].includes(how);
     const f = (key, list) => list[kpick(key, list.map((_, k) => k))];
     if (how === 'at') {
       e.weight = load;
       // " - 15" after "6x12" would read as 12 to 15 reps, so a light weight never follows a dash
-      words += f('atf', [` @ ${load}`, ` @${load}`, ` at ${load}`, load >= 45 ? ` - ${load}` : ` @ ${load}`, ` w/ ${load}`, ` with ${load}`]);
+      // "@8" or "@7.5" right after the sets is an RPE, so a weight that small keeps a space after the @
+      words += f('atf', [` @ ${load}`, load >= 6 && load <= 10 ? ` @ ${load}` : ` @${load}`, ` at ${load}`, load >= 45 ? ` - ${load}` : ` @ ${load}`, ` w/ ${load}`, ` with ${load}`]);
     } else if (how === 'unit') {
       e.weight = load;
       e.unit = 'lbs';
@@ -510,6 +512,8 @@ function exerciseLine3(lift, opts) {
       words += t;
     }
   }
+  // on an "All weights in kg" page, a weight is in kilos (and with no weight, there's no unit)
+  if (kgPage && e.weight !== '') e.unit = 'kg';
   if (opts.rest && kchance('hasRest', 0.3) && lift.kind !== 'gripper') {
     // long rests for heavy barbell work, short ones for the rest
     const r = kpick('rest', MAIN.has(lift.app) || lift.kind === 'carry' ? [120, 180, 180, 240, 300] : lift.kind === 'barbell' ? [90, 120, 180] : [45, 60, 60, 90]);
