@@ -1086,8 +1086,11 @@ function readLines(lines, b, { title }) {
       // "Stop 1 rep before failure on the last set." is a sentence: "Stop" is no typo of "Stone".)
       if (sentence && nm !== pending) {
         const r = resolveName(nm, b.book);
-        const after = line.slice(nm.length).toLowerCase().match(/[a-z]{2,}/g) || [];
-        const numbersOnly = line.toLowerCase().startsWith(nm.toLowerCase()) && after.filter((w) => !NON_NAME.has(w)).length <= 2;
+        // (on a whole day written on one line, each exercise opens after a ";" or ",")
+        const after = String(s.text).toLowerCase().match(/[a-z]{2,}/g) || [];
+        const at = line.toLowerCase().indexOf(nm.toLowerCase());
+        const opens = at === 0 || (at > 0 && /[;,:]\s*$/.test(line.slice(0, at)));
+        const numbersOnly = opens && after.filter((w) => !NON_NAME.has(w)).length <= 2;
         if (!(r.known && (r.sure || numbersOnly))) continue;
       }
       let { entries, rest } = readScheme(s.text, { level: s.level });
