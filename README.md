@@ -495,7 +495,7 @@ and gives back the same shape the app makes from the AI's answer, so it can fill
 stays as the backup for what it can't read.
 
 How it would fit in the app:
-1. **Foods on its list** (254 common ones) are read straight away, free and offline.
+1. **Foods on its list** (448 common ones) are read straight away, free and offline.
 2. **Foods it doesn't know** come back marked `needsSearch`, with the words to look up in the app's free USDA food
    search, which has hundreds of thousands of foods.
 3. **Anything it still isn't sure of** asks the person ("Which food is...?", "How much rice?"), or, if the app
@@ -557,9 +557,10 @@ And it does a few things the AI didn't:
 
 ### The food list
 
-`src/food/foods.js` has 254 common foods per 100 g: eggs and dairy, gym foods (whey, protein bars, creatine), meat
-and fish, bread and grains, fruit, vegetables and beans, nuts and spreads, sauces, sweets, drinks and common takeout
-(burgers, pizza, burritos, bowls, sushi). Each has the names people type for it, what one piece, slice, cup, scoop or
+`src/food/foods.js` and `src/food/foods-more.js` have 448 common foods per 100 g: eggs and dairy, gym foods (whey,
+protein bars, creatine, collagen, electrolytes), meat and fish, bread and grains, fruit, vegetables and beans, nuts and
+spreads, sauces and dressings, sweets and candy, coffee drinks, alcohol, and takeout from American, Mexican, Chinese,
+Japanese, Indian and Mediterranean menus (burgers, pizza, burritos, lo mein, crab rangoon, sushi, gyros, curry). Each has the names people type for it, what one piece, slice, cup, scoop or
 can weighs, and its normal portion. Numbers come from USDA FoodData Central (SR Legacy and Foundation foods), or a
 common product's label where USDA has no generic entry. A test holds every food to the app's own calorie check
 (4 kcal a gram of protein and carbs, 9 of fat), so a mistyped number can't ship. The app can pass its own foods in
@@ -576,8 +577,45 @@ if every food, every amount, the number of lines and the cooking-oil question ar
 | Round 2: harder (misspellings, "lots of pasta", sizes, pints and shots) | 40 | 32 (80%) | 40 |
 | Round 3: lists on new lines, amounts in brackets, ml, pounds, coffee orders | 40 | 30 (75%) | 40 |
 | Round 4: 20 fresh meals after those fixes | 20 | 18 (90%) | 20 |
+| Round 5: meals using the foods added later (lo mein, crab rangoon, honey ham) | 40 | 37 (92.5%)* | 40 |
+| Round 6: ordinary meals of the kind people log most | 40 | 34 (85%)* | 38 |
 | Machine-made sweep, seed 1: 2,000 different meals from every food and name, a third misspelled | 2,000 | 1,801 (90.0%) | 1,990 (99.5%) |
-| Sweep, seeds 2 and 3: 2,000 fresh meals each, never used for fixes | 4,000 | 1,988 and 1,988 (99.4%) | |
+| Sweep, seeds 2 and 3: 2,000 fresh meals each (their misses later guided a few fixes) | 4,000 | 1,988 and 1,988 (99.4%) | 1,994 and 1,994 (99.7%) |
+| Sweep, seeds 11 and 12: 2,000 fresh meals each on the 448-food list, run once, never used for fixes | 4,000 | 1,992 and 1,995 (99.6% and 99.8%) | |
+
+\* Rounds 5 and 6 as first written scored lower (26 and 15) because the answer keys themselves had mistakes, mostly
+saying no amount was typed when one was ("a diet coke", "two slices"). Each key fix is listed in its commit, and the
+first-run figures here use the fixed keys. On round 6 the reader from before the food list grew gets 29.
+The two round 6 meals still wrong: "turkey and swiss wrap" (read as three foods; it should be searched for) and "half
+a chicken caesar salad" (the half goes on the chicken).
+
+The sweep draws on every food in the list, so it got harder as the list grew from 254 to 448 foods; the "Now"
+numbers are on the 448-food sweep.
+
+### Everyday foods it knows
+
+A separate test (`bench/coverage.js`) checks single foods typed the way people log them: "chicken tenderloins",
+"Chipotle bowl", "honey ham", "gatorade zero", "Cheez-Its", "pho". Each has the food it should be read as, or
+"search" for the ones it shouldn't guess (about a quarter), so a confident wrong food counts against it. Each round
+was written before the reader was changed for it, and each one went after foods and wordings the last didn't cover.
+
+| Round | Foods | First run | Now |
+|---|---|---|---|
+| 1: breakfast, meat, grains, fruit, vegetables, takeout, supplements | 310 | 213 (68.7%) | 310 |
+| 2: brands, restaurant names, snacks, sweets, drinks | 357 | 216 (60.5%) | 356 |
+| 3: everyday wording, fast food, bakery, beans, sauces | 322 | 207 (64.3%) | 310 |
+| 4: flavors ("strawberry protein shake"), sauces ("teriyaki salmon"), world food, dips, cocktails | 235 | 146 (62.1%) | 200 |
+| All four | 1,224 | | 1,176 (96.1%) |
+
+The reader from before this work, with 254 foods, gets 727 of the 1,224 (59.4%). The ones still wrong are mostly
+dishes it reads as their plain food ("thin crust pizza", "stuffed peppers", "keto bread") and dips. The
+**Meal reader** tab on the dashboard runs all 1,224 and lists the misses.
+
+The gains come from two things. The list grew from 254 to 448 foods, each with its own numbers. And the reader
+learned how food names are built, for foods it has never seen: a flavor in front of something that comes in
+flavors is that thing ("berry smoothie", "blueberry scone"), a sauce or seasoning in front of a meat is that meat
+("bbq chicken", "lemon pepper wings"), a describing word is part of the food ("honey ham", "turkey pepperoni",
+"oat milk latte"), and a shop name next to a food only says where it came from ("Chick-fil-A nuggets").
 
 The sweep (`bench/meal-sweep.js`) writes meals of 1 to 4 foods joined with commas, "and", "&", "+" or new lines,
 each with no amount, a unit it comes in, grams or ounces, and about a third of the names misspelled once. A
@@ -699,7 +737,8 @@ node bench/programs.js --holdout  # score it on the 20 fresh programs
 node bench/programs.js --file programs-round3.json   # round 3 (40 programs); programs-round4.json to -round6.json for rounds 4 to 6
 node bench/program-sweep.js --seed 7 --mix 2 --show 3  # 2,000 machine-made programs; --show prints what it got wrong
 node bench/program-sweep.js --seed 12 --mix 4 --features  # the hard level, with a score for each kind of writing
-node bench/meals.js --misses   # score the meal reader on round 1 (--file meals-round2.json to -round4.json for the others)
+node bench/meals.js --misses   # score the meal reader on round 1 (--file meals-round2.json to -round6.json for the others)
+node bench/coverage.js --misses  # everyday foods, round 1 (--file coverage-round2.json to -round4.json for the others)
 node bench/meal-sweep.js --seed 2 --misses  # 2,000 machine-made meals; --count 5000 for more
 node scripts/build-demo.js     # rebuild the test dashboard after changing src/ or bench/
 ```
@@ -725,9 +764,9 @@ node scripts/build-demo.js     # rebuild the test dashboard after changing src/ 
 - A program written in a way none of the test programs or the sweep use may come back with a day or week split wrong. The
   dashboard's Program import tab shows exactly what it read before anything is saved.
 
-- The meal reader knows the 254 foods in its list. Anything else comes back to be searched for, not estimated, and a
-  brand or restaurant item it doesn't know is read as the nearest plain food with a question ("kirkland almonds"
-  asks whether it's almonds). It reads English meals; photos of a plate or a label still need the AI.
+- The meal reader knows the 448 foods in its list. Anything else comes back to be searched for, not estimated. A
+  shop name next to a food is read as where it came from ("Kirkland almonds" is almonds, with a normal portion), and
+  a word it doesn't know next to a food is read as that food with a question ("aldi granola" asks). It reads English meals; photos of a plate or a label still need the AI.
 - Portions with no amount are a normal single portion, the same rule the AI was given. How big "a bowl" or "a plate"
   is depends on the food, so for most foods it asks.
 
