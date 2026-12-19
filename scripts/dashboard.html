@@ -264,6 +264,8 @@
         <option value="round2">Round 2, harder ({{MR2}})</option>
         <option value="round3">Round 3, lists and orders ({{MR3}})</option>
         <option value="round4">Round 4, fresh ({{MR4}})</option>
+        <option value="round5">Round 5, newer foods ({{MR5}})</option>
+        <option value="round6">Round 6, ordinary meals ({{MR6}})</option>
         <option value="fail">Only the ones it gets wrong</option>
       </select>
       <input id="msearch" placeholder="Search meals" style="flex:1;min-width:120px">
@@ -274,11 +276,34 @@
       chicken and rice, shakes, takeout, coffee orders): first try 35 of 40 fully right. <b>Round 2</b> ({{MR2}} harder ones: misspellings,
       "lots of pasta", "a big bowl of oatmeal", drinks by the pint and shot): first try 32 of 40. <b>Round 3</b> ({{MR3}}: lists on separate
       lines, amounts in brackets, grams, ml, pounds, coffee shop orders): first try 30 of 40. <b>Round 4</b> ({{MR4}} fresh meals after
-      those fixes): first try 18 of 20. Every miss was fixed, each in its own change. A meal counts as fully right only if every food,
+      those fixes): first try 18 of 20. <b>Round 5</b> ({{MR5}} meals using the foods added later, like lo mein, crab rangoon and
+      honey ham): first try 37 of 40 once mistakes in its own answer key were fixed. <b>Round 6</b> ({{MR6}} ordinary meals of the kind
+      people log most): first try 34 of 40; the reader from before the food list grew gets 29. Every miss was fixed, each in its own
+      change, except two in round 6 that are still wrong ("turkey and swiss wrap", "half a chicken caesar salad"). A meal counts as fully right only if every food,
       every amount, the number of lines and the cooking-oil question are right.</p>
       <p>The <b>machine-made sweep</b> (bench/meal-sweep.js) writes 2,000 different meals at a time from every food and name in the list,
       a third of the names misspelled. Its first run read 1,801 of 2,000 fully right (90.0%); after fixes, 1,990 (99.5%). On fresh
       sets it never saw: 1,988 of 2,000 (99.4%) both times.</p>
+    </details>
+  </section>
+
+  <section>
+    <div class="row spread"><h2 style="margin:0">Everyday foods it knows ({{CTOTAL}})</h2>
+      <button class="primary" id="crun">Check all {{CTOTAL}}</button>
+    </div>
+    <p class="muted" style="margin:6px 0 10px">{{CTOTAL}} foods typed the way people log them ("chicken tenderloins", "Chipotle bowl",
+    "honey ham", "gatorade zero"), each with the food it should be read as, or "search" for the ones it shouldn't guess and should
+    send to USDA search instead. The list has {{NFOODS}} foods.</p>
+    <div class="summary">
+      <div class="stat"><b id="c-right">–</b><span>read as the right food</span></div>
+      <div class="stat"><b id="c-search">–</b><span>sent to search by mistake</span></div>
+      <div class="stat"><b id="c-wrong">–</b><span>read as another food</span></div>
+    </div>
+    <div id="clist"></div>
+    <details class="how"><summary>Where these came from, and the first-try scores</summary>
+      <p>Four rounds, each written before the reader was changed for it. Round 1 (310 foods): 213 right on the first run.
+      Round 2 (357 new foods): 216. Round 3 (322): 207. Round 4 (235): 146. After the fixes for each, 310, 356, 310 and 200.
+      The reader from before this work, with 254 foods, gets 727 of these 1,224 right (59.4%).</p>
     </details>
   </section>
 </main>
@@ -291,6 +316,7 @@ const TESTS = /*TESTS*/;
 const PROGRAMS = /*PROGRAMS*/;
 const APP_NAMES = /*APPNAMES*/;
 const MEALS = /*MEALS*/;
+const COVERAGE = /*COVERAGE*/;
 </script>
 <script>
 (function () {
@@ -786,7 +812,7 @@ const MEALS = /*MEALS*/;
   $('mrandom').onclick = () => load(MEALS[Math.floor(Math.random() * MEALS.length)]);
 
   const results = new Map();
-  const ROUND = { round1: 'round 1', round2: 'round 2', round3: 'round 3', round4: 'round 4' };
+  const ROUND = { round1: 'round 1', round2: 'round 2', round3: 'round 3', round4: 'round 4', round5: 'round 5', round6: 'round 6' };
   function renderList() {
     const f = $('mfilter').value, q = $('msearch').value.trim().toLowerCase();
     const shown = MEALS.filter((m) => (f === 'all' || (f === 'fail' ? results.get(m.id) && !results.get(m.id).right : m.set === f)) && (!q || m.text.toLowerCase().includes(q)));
@@ -814,6 +840,23 @@ const MEALS = /*MEALS*/;
   };
   renderList();
   load(MEALS[1] || MEALS[0]);
+
+  $('crun').onclick = () => {
+    let right = 0, search = 0;
+    const misses = [];
+    for (const c of COVERAGE) {
+      const want = Array.isArray(c.want) ? c.want : [c.want];
+      const r = window.WNP.readMeal(c.typed);
+      const ok = r.lines.length === want.length && r.lines.every((l, i) => l.foodId === want[i]);
+      if (ok) { right++; continue; }
+      if (r.lines.length === 1 && r.lines[0].needsSearch) search++;
+      misses.push(`<div class="test fail"><pre>${esc(c.typed)}</pre><div class="meta"><span>read as ${esc(r.lines.map((l) => l.foodId || 'search').join(' + ') || 'nothing')}</span><span>should be ${esc(want.map((w) => w || 'search').join(' + '))}</span></div></div>`);
+    }
+    $('c-right').textContent = `${right}/${COVERAGE.length}`;
+    $('c-search').textContent = String(search);
+    $('c-wrong').textContent = String(COVERAGE.length - right - search);
+    $('clist').innerHTML = misses.length ? `<p class="muted">The ones it gets wrong:</p>${misses.join('')}` : '<p class="ok">All right.</p>';
+  };
 })();
 </script>
 </body>

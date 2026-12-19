@@ -8,6 +8,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { FOODS } from '../src/food/foods.js';
+const FOODS_COUNT = FOODS.length;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const order = ['exercises.js', 'spanish.js', 'spoken.js', 'slang.js', 'lexer.js', 'fuzzy.js', 'details.js', 'check.js', 'parse.js'];
@@ -42,15 +44,16 @@ const progR6 = loadPrograms('programs-round6.json', 'round6');
 const progSweep = loadPrograms('programs-sweep-sample.json', 'sweep');
 const programs = [...progMain, ...progHoldout, ...progR3, ...progR4, ...progR5, ...progR6, ...progSweep];
 // The meal reader, in its own scope too: its food list and the reader, using the parser's editDistance.
-const mealCode = ['food/foods.js', 'food/readMeal.js'].map((f) => {
-  const src = readFileSync(join(root, 'src', f), 'utf8')
-    .replace(/^import [\s\S]*?;\n/gm, '')
-    .replace(/^export \{[^}]*\};?\n/gm, '')
-    .replace(/^export (const|function|let|class) /gm, '$1 ');
-  return `// ---- src/${f} ----\n${src}`;
-}).join('\n');
+const strip = (f) => readFileSync(join(root, 'src', f), 'utf8')
+  .replace(/^import [\s\S]*?;\n/gm, '')
+  .replace(/^export \{[^}]*\};?\n/gm, '')
+  .replace(/^export (const|function|let|class) /gm, '$1 ');
+// foods-more.js has its own F helper, so it gets its own scope and hands back its list.
+const mealCode = `// ---- src/food/foods-more.js ----\nconst MORE_FOODS = (function () {\n${strip('food/foods-more.js')}\nreturn MORE_FOODS;\n})();\n`
+  + ['food/foods.js', 'food/readMeal.js'].map((f) => `// ---- src/${f} ----\n${strip(f)}`).join('\n');
 const loadMeals = (f, set) => JSON.parse(readFileSync(join(root, 'bench', f), 'utf8')).map((m, i) => ({ ...m, id: `${set}-${i + 1}`, set }));
-const mealSets = [1, 2, 3, 4].map((n) => loadMeals(`meals-round${n}.json`, `round${n}`));
+const mealSets = [1, 2, 3, 4, 5, 6].map((n) => loadMeals(`meals-round${n}.json`, `round${n}`));
+const coverage = [1, 2, 3, 4].flatMap((n) => JSON.parse(readFileSync(join(root, 'bench', `coverage-round${n}.json`), 'utf8')).map(([typed, want]) => ({ typed, want, set: `round${n}` })));
 const meals = mealSets.flat();
 const appNames = JSON.parse(readFileSync(join(root, 'bench', 'aurochs-exercises.json'), 'utf8'));
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
@@ -62,11 +65,16 @@ const page = template
   .replace('/*PROGRAMS*/', () => JSON.stringify(programs).replace(/</g, '\\u003c'))
   .replace('/*APPNAMES*/', () => JSON.stringify(appNames).replace(/</g, '\\u003c'))
   .replace('/*MEALS*/', () => JSON.stringify(meals).replace(/</g, '\\u003c'))
+  .replace('/*COVERAGE*/', () => JSON.stringify(coverage).replace(/</g, '\\u003c'))
+  .replaceAll('{{CTOTAL}}', String(coverage.length))
+  .replaceAll('{{NFOODS}}', String(FOODS_COUNT))
   .replaceAll('{{MTOTAL}}', String(meals.length))
   .replaceAll('{{MR1}}', String(mealSets[0].length))
   .replaceAll('{{MR2}}', String(mealSets[1].length))
   .replaceAll('{{MR3}}', String(mealSets[2].length))
   .replaceAll('{{MR4}}', String(mealSets[3].length))
+  .replaceAll('{{MR5}}', String(mealSets[4].length))
+  .replaceAll('{{MR6}}', String(mealSets[5].length))
   .replaceAll('{{PTOTAL}}', String(programs.length))
   .replaceAll('{{PMAIN}}', String(progMain.length))
   .replaceAll('{{PHOLDOUT}}', String(progHoldout.length))
