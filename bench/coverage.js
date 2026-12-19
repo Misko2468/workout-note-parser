@@ -1,0 +1,36 @@
+#!/usr/bin/env node
+// Food coverage: does the meal reader know the foods people actually log?
+//
+// Each line is a food typed the way people type it, with the food it should be read as. A food read as the right
+// food counts; a food it sends to search, or reads as another food, doesn't. The lists were written first,
+// before foods were added for them, so the first run shows how much of real life the food list covered.
+//
+//   node bench/coverage.js                          coverage-round1.json
+//   node bench/coverage.js --file coverage-round2.json --misses
+
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { readMeal } from '../src/index.js';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const args = process.argv.slice(2);
+const fi = args.indexOf('--file');
+const file = fi >= 0 ? args[fi + 1] : 'coverage-round1.json';
+const list = JSON.parse(readFileSync(join(here, file), 'utf8'));
+let right = 0, search = 0;
+const misses = [];
+for (const [typed, id] of list) {
+  const r = readMeal(typed);
+  const got = r.lines.length === 1 ? r.lines[0] : null;
+  if (got && got.foodId === id) right++;
+  else {
+    if (got?.needsSearch) search++;
+    misses.push(`${typed}: ${r.lines.map((l) => l.foodId ?? 'search').join(' + ') || 'nothing'} (expected ${id})`);
+  }
+}
+console.log(`Food coverage (${file}): ${list.length} foods as people type them`);
+console.log(`  Read as the right food: ${right}/${list.length} (${((100 * right) / list.length).toFixed(1)}%)`);
+console.log(`  Sent to search: ${search}; read as another food: ${list.length - right - search}`);
+if (args.includes('--misses')) for (const m of misses) console.log(`  ✗ ${m}`);
+if (args.includes('--strict') && misses.length) process.exit(1);
