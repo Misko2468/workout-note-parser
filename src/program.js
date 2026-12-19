@@ -345,7 +345,7 @@ function stripMarks(line) {
     .replace(/^\s*(?:<{2,}|~)\s*/, '')
     .replace(/^\s*\[([^\]]*[A-Za-z][^\]]*)\]\s*$/, '$1')
     .replace(/\s*(?:[=~-]{2,}|>{2,}|<{2,}|~|\*+)\s*$/, '')
-    .replace(/^\s*(?:[-*•·▪►>]\s*)+/, '')
+    .replace(/^\s*(?:[-*•·▪►>→»◦▸▹➤➜‣∙○●■□✦★☆]\s*)+/, '')
     .replace(/^\s*\[[\sxX✓✔]?\]\s*/, '')
     .replace(/^[\s\p{Extended_Pictographic}\p{So}\uFE0F\u200D]+/u, '')
     .replace(/^(?:exercise|ex|movement)\s*#?\s*\d{1,2}\s*[:.)\-]\s*/i, '')
