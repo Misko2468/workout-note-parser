@@ -1,0 +1,1072 @@
+/**
+ * Turns what someone typed they ate ("2 eggs, toast with butter, coffee with milk") into food diary lines,
+ * with no AI. It gives back the same shape the Aurochs app makes from the AI's answer for "Describe what you
+ * ate", so the app can show it in the same editable lines:
+ *
+ *   { mealName, lines: [{ id, name, searchName, amount, unit, grams, kcal, protein, carbs, fat, fiber, sugar,
+ *     sodium, confidence, needsCookingFat, check }], totals, flaggedCount, askCookingFat, cookingFatLikely,
+ *     notFood, cookingFatChoices }
+ *
+ * plus what the AI never said:
+ *   - foodId on every line it knows (null when it doesn't, with needsSearch: true and the words to look up)
+ *   - asks: the questions it would rather ask than guess. "Which food is 'chikn nugs'?" with the closest foods,
+ *     and "How much rice?" for an amount like "some" or "a bowl of" that a food has no set size for.
+ *   - sure: true when every food and every amount was read without a guess.
+ *
+ * The rules the AI was given are kept: amounts typed are used; with none, a normal single portion is used and
+ * the line says so (confidence 0.3). Butter, oil, sugar or milk that was added ("toast with butter", "coffee with
+ * milk") is a line of its own. Oil or butter for cooking that wasn't typed is never added: a line that is usually
+ * cooked in it (fried eggs, stir fry, an omelette) is marked needsCookingFat, and the app asks how much.
+ */
+import { FOODS, FOOD_BY_ID, COOKING_FATS } from './foods.js';
+import { editDistance } from '../fuzzy.js';
+
+/** The units the app's lines can show (functions/nutritionP2.js LINE_UNITS). */
+export const LINE_UNITS = new Set(['g', 'ml', 'piece', 'slice', 'cup', 'tbsp', 'tsp', 'serving', 'oz', 'handful', 'bowl', 'glass', 'can', 'bar', 'egg']);
+
+/** Oil or butter per level spoon, the same numbers the app's server sends (cookingFatChoices). */
+export const COOKING_FAT_CHOICES = [
+  { id: 'oil', searchName: 'olive oil', gramsPerTbsp: 13.5, gramsPerTsp: 4.5, per100: { kcal: 884, protein: 0, carbs: 0, fat: 100 } },
+  { id: 'butter', searchName: 'butter, salted', gramsPerTbsp: 14.2, gramsPerTsp: 4.7, per100: { kcal: 717, protein: 0.9, carbs: 0.1, fat: 81.1 } },
+];
+
+// ---------------------------------------------------------------------------
+// Words
+// ---------------------------------------------------------------------------
+
+/** One spelling for singular and plural: "berries" and "berry" -> "berri", "eggs" -> "egg", "cookies" -> "cooki". */
+export function canon(w) {
+  if (!w || /\d/.test(w)) return w;
+  let x = w;
+  if (x.length > 3 && /ies$/.test(x)) x = x.slice(0, -3) + 'i';
+  else if (x.length > 3 && /(ch|sh|x|ss|z)es$/.test(x)) x = x.slice(0, -2);
+  else if (x.length > 3 && /oes$/.test(x)) x = x.slice(0, -2);
+  else if (x.length > 3 && /s$/.test(x) && !/(ss|us|is)$/.test(x)) x = x.slice(0, -1);
+  if (/[^aeiou]y$/.test(x) && x.length > 2) x = x.slice(0, -1) + 'i';
+  else if (/ie$/.test(x)) x = x.slice(0, -1);
+  return x;
+}
+
+const NUMBER_WORDS = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+  thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20,
+  thirty: 30, forty: 40, fourty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
+  couple: 2, dozen: 12, single: 1, double: 2, triple: 3, pair: 2,
+};
+const TENS = new Set(['twenty', 'thirty', 'forty', 'fourty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety']);
+
+/** "few", "some", "a bit": a vague amount. The level is how much it says, against a normal portion. */
+const VAGUE = {
+  some: 1, few: 1, several: 1.5, bunch: 1.5, little: 0.5, bit: 0.5, bite: 0.25, sip: 0.25, taste: 0.25, smidge: 0.25,
+  touch: 0.25, lot: 2, lots: 2, plenty: 2, ton: 2, tons: 2, load: 2, loads: 2, heap: 2, more: 1, extra: 1, enough: 1,
+  any: 1, portion: 1, abit: 0.5, alittle: 0.5, alot: 2, coupla: 1, handfull: 1,
+};
+
+/** Unit words (in their canon spelling) -> the unit. */
+const UNIT_WORDS = {
+  g: 'g', gram: 'g', gramm: 'g', gr: 'g', grm: 'g', grams: 'g', gms: 'g', gm: 'g',
+  kg: 'kg', kilo: 'kg', kilogram: 'kg', kgs: 'kg',
+  oz: 'oz', ounce: 'oz', ozs: 'oz', onz: 'oz',
+  lb: 'lb', lbs: 'lb', pound: 'lb',
+  ml: 'ml', mls: 'ml', milliliter: 'ml', millilitre: 'ml',
+  l: 'l', liter: 'l', litre: 'l', ltr: 'l',
+  cup: 'cup', c: 'cup', cupful: 'cup',
+  tbsp: 'tbsp', tablespoon: 'tbsp', tbs: 'tbsp', tbl: 'tbsp', tbsps: 'tbsp', tblsp: 'tbsp', tbspn: 'tbsp', tbsp_: 'tbsp',
+  tsp: 'tsp', teaspoon: 'tsp', tsps: 'tsp', tspn: 'tsp',
+  scoop: 'scoop', scoopful: 'scoop', scoopfull: 'scoop', scop: 'scoop',
+  slice: 'slice', slc: 'slice', sliceof: 'slice',
+  piece: 'piece', pc: 'piece', pcs: 'piece', pce: 'piece', peice: 'piece', item: 'piece', whole: 'whole', entire: 'whole',
+  can: 'can', tin: 'can',
+  bottle: 'bottle', btl: 'bottle',
+  glass: 'glass',
+  bowl: 'bowl', bowlful: 'bowl',
+  plate: 'plate', plateful: 'plate',
+  handful: 'handful', handfull: 'handful', hand: 'handful',
+  bar: 'bar',
+  packet: 'packet', pkt: 'packet', sachet: 'packet', pack: 'pack', package: 'pack', pkg: 'pack',
+  container: 'container', tub: 'container', cup_: 'container',
+  serving: 'serving', serve: 'serving', svg: 'serving', portion: 'serving',
+  splash: 'splash', dash: 'dash', drizzle: 'drizzle', pinch: 'pinch', dollop: 'dollop', squeeze: 'squeeze', spray: 'spray', squirt: 'squeeze', drop: 'drop',
+  spoon: 'spoon', spoonful: 'spoon', spoonfull: 'spoon',
+  pint: 'pint', pt: 'pint', shot: 'shot', mug: 'mug', pat: 'pat', stick: 'stick', link: 'link', patti: 'patty', patty: 'patty',
+  strip: 'strip', fillet: 'fillet', filet: 'fillet', spear: 'spear', stalk: 'stalk', ear: 'ear', cob: 'cob', wedge: 'wedge',
+  square: 'square', sleeve: 'sleeve', box: 'box', bag: 'bag', pouch: 'pouch', jar: 'jar', carton: 'carton', order: 'order',
+  side: 'side', stack: 'stack', cube: 'cube', gallon: 'gallon', gal: 'gallon', head: 'head', block: 'block', clove: 'clove',
+  leaf: 'leaf', cone: 'cone', floret: 'floret', tallboy: 'tallboy', pitcher: 'pitcher', chop: 'chop', breast: 'breast',
+  thigh: 'thigh', wing: 'wing', nugget: 'nugget', sprout: 'sprout', berri: 'berry', fl: 'fl', cake: 'cake', lit: 'l',
+};
+
+/** Size words -> a size key a food's portions may have, and the factor used when it has none. */
+const SIZE_WORDS = {
+  small: ['small', 0.75], sm: ['small', 0.75], smal: ['small', 0.75], mini: ['mini', 0.5], little: null,
+  medium: ['medium', 1], med: ['medium', 1], regular: ['medium', 1], reg: ['medium', 1], normal: ['medium', 1], average: ['medium', 1], avg: ['medium', 1],
+  large: ['large', 1.5], lg: ['large', 1.5], big: ['large', 1.5], larg: ['large', 1.5], huge: ['large', 2], giant: ['large', 2], massive: ['large', 2],
+  jumbo: ['jumbo', 1.5], xl: ['xl', 1.3], xxl: ['xl', 1.5], tall: ['tall', 1], grande: ['grande', 1], venti: ['venti', 1],
+};
+
+/** How it was cooked. yes: usually in oil or butter (the app asks how much). no: never. */
+const METHODS = {
+  fried: 'yes', fry: 'yes', pan: 'yes', panfried: 'yes', sauteed: 'yes', saute: 'yes', sauted: 'yes', scrambled: 'yes', scramble: 'yes',
+  seared: 'yes', stirfried: 'yes', stir: 'yes', fried_: 'yes', sunnyside: 'yes', overeasy: 'yes', easy: 'yes',
+  boiled: 'no', poached: 'no', steamed: 'no', grilled: 'no', baked: 'no', broiled: 'no', microwaved: 'no', nuked: 'no',
+  raw: 'no', smoked: 'no', air: 'no', airfried: 'no', airfryer: 'no', dry: 'no', nonstick: 'no', bbq: 'neutral', roasted: 'neutral',
+  toasted: 'neutral', cooked: 'neutral', blackened: 'neutral', softboiled: 'no', hardboiled: 'no', uncooked: 'no',
+};
+const METHOD_NAME = { fried: 'Fried', scrambled: 'Scrambled', poached: 'Poached', boiled: 'Boiled', grilled: 'Grilled', baked: 'Baked', steamed: 'Steamed', roasted: 'Roasted', sauteed: 'Sauteed', seared: 'Seared', smoked: 'Smoked', broiled: 'Broiled' };
+
+/** Another food when cooked this way: "boiled eggs" are hard-boiled eggs, "dry rice" is rice weighed dry. */
+const METHOD_FOOD = {
+  egg: { boiled: 'hard-boiled-egg', hardboiled: 'hard-boiled-egg', softboiled: 'hard-boiled-egg', poached: 'hard-boiled-egg' },
+  'white-rice': { raw: 'white-rice-dry', dry: 'white-rice-dry', uncooked: 'white-rice-dry' },
+  pasta: { raw: 'pasta-dry', dry: 'pasta-dry', uncooked: 'pasta-dry' },
+};
+
+const MEAL_WORDS = { breakfast: 'Breakfast', brekkie: 'Breakfast', brekky: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', supper: 'Dinner', brunch: 'Brunch', snack: 'Snack', dessert: 'Dessert', desert: 'Dessert', preworkout_meal: 'Pre-workout', postworkout_meal: 'Post-workout' };
+
+/** Words that carry nothing for the food diary. */
+const FILLER = new Set(('i ive im me we my our had have has having ate eaten eat eating drank drink drinking got grabbed grab made make ordered ' +
+  'snacked snacking finished for the a an of today tonight yesterday this that morning afternoon evening night then also just only too as ' +
+  'well like about around approx approximately roughly maybe probably prob ish kinda sorta at pm am noon oclock time before after during ' +
+  'meal breakfast brekkie brekky lunch dinner supper brunch snack dessert desert pre post workout gym training session ' +
+  'plain fresh homemade organic leftover leftovers frozen cold hot warm nice delicious yummy tasty healthy sliced chopped diced cubed ' +
+  'cooked lean skinless boneless crispy crunchy creamy spicy mild unsweetened sweetened salted unsalted lightly heavily light ' +
+  'sugarfree glutenfree dairyfree fatfree lowfat keto vegan vegetarian protein_ high low reduced zero calorie calories cal cals kcal ' +
+  'starbucks dunkin mcdonald mcdonalds wendi wendys chipotle panera costco kirkland trader joe joes walmart great value brand ' +
+  'pan skillet oven microwave airfryer grill stove bowl_ quick some_ from out home work office car my_ mom moms dad dads ' +
+  'it its was were is are be been with_ to into up down off over left right fast quickly slowly another other each per every ' +
+  'usual normal regular typical same again second seconds thirds cup_ serving_ plus_ total all both ok okay yeah yes lol haha ' +
+  'mixed_ topped toppings topping side_ kind sort type little_ big_ couple_ fruit_ thing things stuff food foods meal_ ate_ ' +
+  'just_ around_ roughly_ breakfast_ in_ on_ by while watching after_ before_ nothing_ cheat day').split(/\s+/).map(canon));
+
+/** A chunk that is only about not eating: "fasted", "nothing yet". */
+const NOT_FOOD_WORDS = new Set(['nothing', 'none', 'fasted', 'fasting', 'fast', 'skipped', 'skip', 'na', 'n/a', 'nada', 'zilch', 'ran', 'run', 'walked', 'slept', 'lifted']);
+
+/** Join words. Hard: a comma, a full stop, a new line (resets what "with" was attached to). Soft: and / with / on / in. */
+const SOFT = { and: 'and', with: 'with', w: 'with', plus: 'and', or: 'and', then: 'then', also: 'then', on: 'on', in: 'in', topped: 'with', alongside: 'and', along: 'and', inside: 'in', into: 'in', over: 'on', atop: 'on' };
+const NEGATE = new Set(['no', 'without', 'minus', 'hold', 'nix', 'skip', 'skipped', 'not', 'zero_']);
+
+// ---------------------------------------------------------------------------
+// The food index
+// ---------------------------------------------------------------------------
+
+const keyOf = (s) => tidy(s).split(/\s+/).filter(Boolean).map(canon).join(' ');
+
+function buildFoodIndex(foods) {
+  const exact = new Map();       // canon words joined -> { food, alias }
+  const entries = [];            // for close matches
+  let longest = 1;
+  for (const food of foods) {
+    const names = [food.name, ...food.aliases];
+    for (const raw of names) {
+      const key = keyOf(raw);
+      if (!key) continue;
+      const n = key.split(' ').length;
+      longest = Math.max(longest, n);
+      if (!exact.has(key)) exact.set(key, { food, alias: raw });
+      entries.push({ key, flat: key.replace(/ /g, ''), words: n, food });
+    }
+  }
+  return { exact, entries, longest };
+}
+
+let DEFAULT_INDEX = null;
+const defaultIndex = () => (DEFAULT_INDEX ||= buildFoodIndex(FOODS));
+
+// ---------------------------------------------------------------------------
+// Cleaning and splitting the text
+// ---------------------------------------------------------------------------
+
+const FRACTIONS = { '½': ' 1/2', '¼': ' 1/4', '¾': ' 3/4', '⅓': ' 1/3', '⅔': ' 2/3', '⅛': ' 1/8' };
+
+/** Lower case, plain letters, numbers apart from their units ("200g" -> "200 g"), and separators made tokens. */
+function tidy(text) {
+  let t = String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  t = t.replace(/[½¼¾⅓⅔⅛]/g, (m) => FRACTIONS[m]);
+  t = t.replace(/[’‘`´]/g, "'").replace(/[“”]/g, '"').replace(/×/g, 'x').replace(/[–—]/g, '-');
+  t = t.replace(/\bw\/o\b/g, ' without ').replace(/\bw\//g, ' with ').replace(/\bn'\b/g, ' and ').replace(/'n'/g, ' and ');
+  t = t.replace(/(\w)'(s|ll|ve|re|d|t|m)\b/g, '$1$2').replace(/'/g, '');
+  t = t.replace(/&/g, ' and ').replace(/\+/g, ' and ');
+  t = t.replace(/(\d),(\d{3})\b/g, '$1$2');                      // 1,000 ml
+  t = t.replace(/(\d)\s*%/g, '$1%');
+  t = t.replace(/([a-z])-([a-z])/g, '$1 $2').replace(/([a-z])-([a-z])/g, '$1 $2');
+  t = t.replace(/(\d)-(?=[a-z])/g, '$1 ').replace(/([a-z])-(?=\d)/g, '$1 ');
+  t = t.replace(/~/g, ' about ');
+  t = t.replace(/(\d)(?=(?:g|gr|grams?|gms?|kgs?|kilos?|oz|ozs|lbs?|ml|mls|l|ltr|liters?|litres?|cups?|tbsps?|tsps?|tbs|pcs?|slices?|scoops?|x|cal|cals|kcal|calories|servings?|pieces?|eggs?|shots?|cans?|bottles?|glass(?:es)?|bars?|s)\b)/g, '$1 ');
+  t = t.replace(/\bx(\d)/g, 'x $1');
+  t = t.replace(/(\d+)\s*(am|pm)\b/g, ' ');                         // times of day
+  t = t.replace(/\b\d{1,2}:\d{2}\b/g, ' ');
+  t = t.replace(/(\d)\.(\d)/g, '$1§$2');                             // keep decimals through the next line
+  t = t.replace(/[.,;:!?()[\]{}|\n\r\t"•*#]+/g, ' , ').replace(/§/g, '.');
+  t = t.replace(/(^|\s)\/(\s|$)/g, ' , ').replace(/([a-z])\/([a-z])/g, '$1 , $2');
+  t = t.replace(/(^|\s)-+(\s|$)/g, ' , ');
+  return t.replace(/\s+/g, ' ').trim();
+}
+
+// ---------------------------------------------------------------------------
+// Numbers
+// ---------------------------------------------------------------------------
+
+const isNumTok = (w) => /^\d+(\.\d+)?$/.test(w) || /^\d+\/\d+$/.test(w) || /^\.\d+$/.test(w) || /^\d+(\.\d+)?-\d+(\.\d+)?$/.test(w);
+function numValue(w) {
+  if (/^\d+\/\d+$/.test(w)) { const [a, b] = w.split('/').map(Number); return b ? a / b : null; }
+  if (/^\d+(\.\d+)?-\d+(\.\d+)?$/.test(w)) { const [a, b] = w.split('-').map(Number); return (a + b) / 2; }
+  return Number(w);
+}
+
+/**
+ * A quantity starting at token i: "2", "1 1/2", "1.5", "2-3", "two", "twenty five", "a", "an", "half a",
+ * "a couple of", "a few", "some", "a bit of", "one and a half". Returns { value, vague, range, end } or null.
+ */
+function readQuantity(toks, i) {
+  let j = i;
+  let value = null;
+  let vague = null;
+  let range = false;
+  const w = (k) => toks[k]?.w;
+  const take = () => toks[j++].w;
+  while (['about', 'around', 'approx', 'approximately', 'roughly', 'like', 'maybe', 'probably', 'prob', 'just', 'only', 'almost', 'nearly', 'over', 'under', 'atleast', 'least'].includes(w(j)) && j < toks.length - 1) j++;
+  if (w(j) === 'at' && w(j + 1) === 'least') j += 2;
+  const start = j;
+  if (w(j) === 'a' || w(j) === 'an' || w(j) === 'one') {
+    const nx = w(j + 1);
+    if (nx === 'half') { value = 0.5; j += 2; if (w(j) === 'of') j++; }
+    else if (nx === 'quarter') { value = 0.25; j += 2; if (w(j) === 'of') j++; }
+    else if (nx === 'third') { value = 1 / 3; j += 2; if (w(j) === 'of') j++; }
+    else if (nx === 'couple' || nx === 'pair') { value = 2; j += 2; if (w(j) === 'of') j++; }
+    else if (nx === 'dozen') { value = 12; j += 2; }
+    else if (nx === 'few') { value = 3; vague = 1; j += 2; }
+    else if (nx && VAGUE[canon(nx)] !== undefined && ['bit', 'little', 'lot', 'ton', 'bunch', 'load', 'heap', 'bite', 'sip', 'taste', 'smidge', 'touch', 'handfull'].includes(canon(nx))) {
+      vague = VAGUE[canon(nx)]; j += 2; if (w(j) === 'of') j++; if (w(j) === 'more') j++;
+    } else if (w(j) === 'one' && nx === 'and' && w(j + 2) === 'a' && w(j + 3) === 'half') { value = 1.5; j += 4; }
+    else { value = 1; j += 1; }
+  } else if (w(j) === 'half') {
+    value = 0.5; j++;
+    if (w(j) === 'a' || w(j) === 'an') j++;
+    if (w(j) === 'dozen') { value = 6; j++; }
+    if (w(j) === 'of') { j++; if (w(j) === 'a' || w(j) === 'an' || w(j) === 'the') j++; }
+  } else if (w(j) === 'quarter') { value = 0.25; j++; if (w(j) === 'of') j++; if (w(j) === 'a') j++; }
+  else if (isNumTok(w(j) || '')) {
+    value = numValue(take());
+    if (/-/.test(toks[j - 1].w)) range = true;
+    if (isNumTok(w(j) || '') && /^\d+\/\d+$/.test(w(j)) && Number.isInteger(value)) value += numValue(take());
+    else if ((w(j) === 'to' || w(j) === 'or') && isNumTok(w(j + 1) || '') && !/\//.test(w(j + 1))) {
+      const b = numValue(w(j + 1)); if (b > value && b <= value * 4 + 2) { value = (value + b) / 2; range = true; j += 2; }
+    } else if (w(j) === 'and' && w(j + 1) === 'a' && w(j + 2) === 'half') { value += 0.5; j += 3; }
+    else if (w(j) === 'and' && /^\d+\/\d+$/.test(w(j + 1) || '')) { value += numValue(w(j + 1)); j += 2; }
+    else if (w(j) === 'and' && w(j + 1) === 'half') { value += 0.5; j += 2; }
+    if (w(j) === 'dozen') { value *= 12; j++; }
+  } else if (NUMBER_WORDS[w(j)] !== undefined && !(w(j) === 'single' || w(j) === 'double' || w(j) === 'triple') ) {
+    value = NUMBER_WORDS[take()];
+    if (TENS.has(toks[j - 1].w) && NUMBER_WORDS[w(j)] !== undefined && NUMBER_WORDS[w(j)] < 10) value += NUMBER_WORDS[take()];
+    if (w(j) === 'hundred') { value *= 100; j++; if (w(j) === 'and') j++; if (NUMBER_WORDS[w(j)] !== undefined) value += NUMBER_WORDS[take()]; }
+    if (w(j) === 'and' && w(j + 1) === 'a' && w(j + 2) === 'half') { value += 0.5; j += 3; }
+    if ((w(j) === 'to' || w(j) === 'or') && NUMBER_WORDS[w(j + 1)] !== undefined) { const b = NUMBER_WORDS[w(j + 1)]; if (b > value) { value = (value + b) / 2; range = true; j += 2; } }
+    if (w(j) === 'of') j++;
+  } else if (w(j) && (w(j) === 'few' || w(j) === 'several' || w(j) === 'couple')) {
+    value = w(j) === 'couple' ? 2 : 3; vague = w(j) === 'couple' ? null : VAGUE[w(j)]; j++; if (w(j) === 'of') j++;
+  } else if (w(j) && VAGUE[canon(w(j))] !== undefined && !['more', 'extra', 'portion'].includes(w(j))) {
+    vague = VAGUE[canon(w(j))]; j++;
+    if (w(j) === 'of') j++;
+    if (w(j) === 'more') j++;
+  } else return null;
+  if (j === start) return null;
+  // "2 x eggs", "2x"
+  if (w(j) === 'x' && value !== null) j++;
+  return { value, vague, range, end: j };
+}
+
+// ---------------------------------------------------------------------------
+// Reading
+// ---------------------------------------------------------------------------
+
+/**
+ * @param {string} text what they typed
+ * @param {{ foods?: Array }} options  foods: extra foods (same shape as src/food/foods.js), matched before the built-in ones
+ */
+export function readMeal(text, options = {}) {
+  const index = options.foods?.length ? buildFoodIndex([...options.foods, ...FOODS]) : defaultIndex();
+  const byId = options.foods?.length ? new Map([...FOODS, ...options.foods].map((f) => [f.id, f])) : FOOD_BY_ID;
+  const cleaned = tidy(text);
+  const raw = cleaned.split(' ').filter(Boolean);
+  const toks = raw.map((r) => ({ r, w: r === ',' ? ',' : r, c: r === ',' ? ',' : canon(r) }));
+
+  // Joined words that mean one thing, and numbers they typed for a food ("210 cal", "20g protein").
+  joinPhrases(toks);
+  joinStated(toks);
+
+  // 1. Exact names first, over the whole text, so "mac and cheese" or "salt and pepper" isn't split at "and".
+  const spans = new Array(toks.length).fill(null);
+  for (let i = 0; i < toks.length; i++) {
+    if (spans[i] || toks[i].w === ',') continue;
+    for (let n = Math.min(index.longest, toks.length - i); n >= 1; n--) {
+      const part = toks.slice(i, i + n);
+      if (part.some((t) => t.w === ',')) continue;
+      const key = part.map((t) => t.c).join(' ');
+      const hit = index.exact.get(key);
+      if (!hit) continue;
+      // A bare unit or size word is not a food here ("a cup of rice", "a shot of vodka").
+      if (n === 1 && isUnitLike(toks, i)) continue;
+      // "2 egg omelette": the egg is how big the omelette is.
+      if (n === 1 && toks[i].c === 'egg' && /^omel/.test(toks[i + 1]?.c || '')) continue;
+      const span = { food: hit.food, start: i, end: i + n, exact: true, typed: part.map((t) => t.r).join(' ') };
+      for (let k = i; k < i + n; k++) spans[k] = span;
+      i += n - 1;
+      break;
+    }
+  }
+
+  // 1b. A one-word name next to a misspelled word may be part of a longer name: "chikn nugets" is chicken nuggets,
+  //     not chicken and something else.
+  extendSpans(toks, spans, index);
+
+  // 2. Split into chunks at commas and joining words, remembering how each chunk joins the one before.
+  const chunks = [];
+  let cur = { toks: [], join: 'start', hard: true };
+  const push = () => { if (cur.toks.length) chunks.push(cur); };
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    if (spans[i]) { cur.toks.push({ ...t, i }); continue; }
+    if (t.w === ',') { push(); cur = { toks: [], join: 'hard', hard: true }; continue; }
+    const soft = SOFT[t.w];
+    if (soft && !numberAnd(toks, i) && !(t.w === 'with' && /^(no|out)$/.test(toks[i + 1]?.w || '') === false && false)) {
+      // "with no butter" stays together for the "no"; "on the side" isn't a join.
+      if (t.w === 'on' && toks[i + 1]?.w === 'the' && /^side/.test(toks[i + 2]?.w || '')) { cur.toks.push({ ...t, i, skip: true }); continue; }
+      if (t.w === 'topped' && toks[i + 1]?.w === 'with') i++;
+      if (t.w === 'along' && toks[i + 1]?.w === 'with') i++;
+      push();
+      cur = { toks: [], join: soft, hard: false };
+      continue;
+    }
+    cur.toks.push({ ...t, i });
+  }
+  push();
+
+  // 3. Read each chunk.
+  const items = [];
+  const notes = { mealWord: null, approx: false };
+  let groupStart = 0;
+  let lastBase = null;      // the item "with" adds to
+  let pendingOn = [];        // items before an "on": they top what comes after
+  for (let ci = 0; ci < chunks.length; ci++) {
+    const ch = chunks[ci];
+    if (ch.hard || ch.join === 'then') { groupStart = items.length; lastBase = null; pendingOn = []; }
+    const got = readChunk(ch, spans, index, byId, notes);
+    for (const it of got) {
+      it.group = groupStart;
+      it.join = ch.join;
+      it.chunk = ci;
+    }
+    // How this chunk relates to the one before.
+    if (got.length) {
+      if (ch.join === 'with') { for (const it of got) { it.topOf = lastBase; } }
+      else if (ch.join === 'and' && items.length && items[items.length - 1].topOf !== undefined && items[items.length - 1].topOf !== null && items[items.length - 1].chunk === ci - 1) {
+        for (const it of got) it.topOf = items[items.length - 1].topOf;
+      } else if (ch.join === 'in') { for (const it of got) it.cookIn = true; }
+      if (pendingOn.length) { for (const p of pendingOn) p.topOf = got[0]; pendingOn = []; }
+      if (chunks[ci + 1] && chunks[ci + 1].join === 'on') pendingOn = got.slice();
+      if (ch.join !== 'with' && !(ch.join === 'and' && got[0].topOf != null) && ch.join !== 'in') lastBase = got[got.length - 1];
+      items.push(...got);
+    } else if (ch.quantityOnly && items.length) {
+      // "eggs (3)", "chicken - 200g": an amount on its own goes with the food before it.
+      const prev = items[items.length - 1];
+      if (!prev.qty && !prev.unknown) { prev.qty = ch.quantityOnly.qty; prev.unit = ch.quantityOnly.unit; prev.size = prev.size || ch.quantityOnly.size; }
+    }
+    if (!got.length && ch.stats && items.length) items[items.length - 1].stated = { ...items[items.length - 1].stated, ...ch.stats };
+  }
+
+  // 4. Drop what was said not to be eaten, and read "in butter" as cooking fat.
+  const kept = items.filter((it) => !it.negated);
+  const fatNamedFor = new Set();
+  for (const it of kept) {
+    if (!it.food || !COOKING_FATS.has(it.food.id)) continue;
+    if (it.cookIn) { for (const o of kept) if (o.group === it.group && o.chunk < it.chunk) fatNamedFor.add(o); it.asCookingFat = true; }
+    else if (it.topOf) fatNamedFor.add(it.topOf);
+  }
+  const noFatGroups = new Set(items.filter((it) => it.negated && it.food && COOKING_FATS.has(it.food.id)).map((it) => it.group));
+
+  // 5. Lines.
+  const lines = [];
+  const asks = [];
+  for (const it of kept) {
+    const line = buildLine(it, byId);
+    if (!line) continue;
+    if (line.needsCookingFat && (fatNamedFor.has(it) || noFatGroups.has(it.group) || it.noFat)) line.needsCookingFat = false;
+    line.id = `l${lines.length + 1}`;
+    for (const a of line._asks || []) asks.push({ ...a, line: lines.length });
+    delete line._asks;
+    lines.push(line);
+  }
+  return finish(lines, asks, notes, index);
+}
+
+function extendSpans(toks, spans, index) {
+  const content = (k) => k >= 0 && k < toks.length && !spans[k] && toks[k].w !== ',' && !FILLER.has(toks[k].c) && !SOFT[toks[k].w]
+    && !isNumTok(toks[k].w) && !UNIT_WORDS[toks[k].c] && !METHODS[toks[k].c] && !NEGATE.has(toks[k].w);
+  for (let i = 0; i < toks.length; i++) {
+    const span = spans[i];
+    if (!span || span.start !== i || span.end - span.start !== 1) continue;
+    for (const [a, b] of [[i, i + 2], [i, i + 3], [i - 1, i + 1], [i - 2, i + 1]]) {
+      if (a < 0 || b > toks.length) continue;
+      let ok = true;
+      for (let k = a; k < b; k++) if (k !== i && !content(k)) ok = false;
+      if (!ok) continue;
+      const key = toks.slice(a, b).map((t) => t.c).join(' ');
+      const m = closeFood(key, index);
+      if (!m || m.ties || m.food === span.food) continue;
+      const words = key.split(' ').length;
+      const named = index.entries.some((e) => e.food === m.food && e.words === words);
+      if (!named) continue;
+      const next = { food: m.food, start: a, end: b, exact: false, guessed: true, typed: toks.slice(a, b).map((t) => t.r).join(' ') };
+      for (let k = a; k < b; k++) spans[k] = next;
+      break;
+    }
+  }
+}
+
+const NUTRIENT_WORDS = { cal: 'kcal', cali: 'kcal', calori: 'kcal', calorie: 'kcal', kcal: 'kcal', cals: 'kcal', kcals: 'kcal', protein: 'protein', prot: 'protein', carb: 'carbs', carbohydrate: 'carbs', fat: 'fat', fiber: 'fiber', fibre: 'fiber', sugar: 'sugar' };
+
+/** "210 cal", "20g protein", "20 grams of protein": one token holding the number, so it isn't read as food. */
+function joinStated(toks) {
+  for (let i = 0; i < toks.length; i++) {
+    if (!isNumTok(toks[i].w) || /[/-]/.test(toks[i].w)) continue;
+    let j = i + 1;
+    if (UNIT_WORDS[toks[j]?.c] === 'g') { j++; if (toks[j]?.w === 'of') j++; }
+    const nut = NUTRIENT_WORDS[toks[j]?.c];
+    if (!nut || (nut !== 'kcal' && j === i + 1)) continue;
+    toks.splice(i, j - i + 1, { r: toks.slice(i, j + 1).map((t) => t.r).join(' '), w: '§', c: '§', stat: { [nut]: numValue(toks[i].w) } });
+  }
+}
+
+/** Single tokens for words that go together: "sugar free", "air fried", "sunny side up". */
+function joinPhrases(toks) {
+  const pairs = [
+    [['sugar', 'free'], 'sugarfree'], [['fat', 'free'], 'fatfree'], [['low', 'fat'], 'lowfat'], [['gluten', 'free'], 'glutenfree'],
+    [['dairy', 'free'], 'dairyfree'], [['no', 'sugar', 'added'], 'sugarfree'], [['air', 'fried'], 'airfried'], [['air', 'fryer'], 'airfryer'],
+    [['air', 'fry'], 'airfried'], [['pan', 'fried'], 'panfried'], [['stir', 'fried'], 'stirfried'], [['sunny', 'side', 'up'], 'sunnyside'],
+    [['sunny', 'side'], 'sunnyside'], [['over', 'easy'], 'overeasy'], [['over', 'medium'], 'overeasy'], [['over', 'hard'], 'overeasy'],
+    [['soft', 'boiled'], 'softboiled'], [['hard', 'boiled'], 'hardboiled'], [['fl', 'oz'], 'floz'], [['fluid', 'ounce'], 'floz'],
+    [['fluid', 'ounces'], 'floz'], [['a', 'bit'], 'abit'], [['a', 'little'], 'alittle'], [['a', 'lot'], 'alot'],
+    [['extra', 'large'], 'xl'], [['x', 'large'], 'xl'], [['zero', 'calorie'], 'sugarfree'], [['reduced', 'fat'], 'lowfat'],
+    [['pre', 'workout', 'meal'], 'preworkout_meal'], [['post', 'workout', 'meal'], 'postworkout_meal'],
+  ];
+  for (let i = 0; i < toks.length; i++) {
+    for (const [ws, rep] of pairs) {
+      if (ws.every((w, k) => toks[i + k]?.w === w)) {
+        // Don't eat a food's own name: "hard boiled egg" and "air fried" are fine joined; "fat free milk" is an alias of its own.
+        toks.splice(i, ws.length, { r: ws.join(' '), w: rep, c: rep, joined: true });
+        break;
+      }
+    }
+  }
+  // "a bit", "a little", "a lot": the joined token reads as a vague amount.
+  for (const t of toks) {
+    if (t.w === 'abit') { t.w = 'bit'; t.c = 'bit'; t.vagueJoined = 'a'; }
+    if (t.w === 'alittle') { t.w = 'little'; t.c = 'little'; t.vagueJoined = 'a'; }
+    if (t.w === 'alot') { t.w = 'lot'; t.c = 'lot'; t.vagueJoined = 'a'; }
+  }
+}
+
+/** Is the word at i a unit or size word here rather than a food ("a shot of", "2 cups", "a cup of joe" is still coffee)? */
+function isUnitLike(toks, i) {
+  const c = toks[i].c;
+  if (!UNIT_WORDS[c] && !SIZE_WORDS[c]) return false;
+  const next = toks[i + 1]?.w;
+  if (next === 'of') return true;
+  const prev = toks[i - 1]?.w;
+  return !!(prev && (isNumTok(prev) || prev === 'a' || prev === 'an' || NUMBER_WORDS[prev] !== undefined)) && !!next && next !== ',' && !SOFT[next];
+}
+
+/** "1 and a half", "2 and 1/2": not a join. */
+function numberAnd(toks, i) {
+  if (toks[i].w !== 'and') return false;
+  const prev = toks[i - 1]?.w || '';
+  const next = toks[i + 1]?.w || '';
+  return (isNumTok(prev) || NUMBER_WORDS[prev] !== undefined) && (next === 'a' && toks[i + 2]?.w === 'half' || /^\d+\/\d+$/.test(next) || next === 'half');
+}
+
+/**
+ * One chunk ("2 large scrambled eggs", "a splash of milk", "chicken 200g") -> items:
+ * { food | unknown words, qty: { value, vague, range }, unit, size, method, negated }.
+ */
+function readChunk(ch, spans, index, byId, notes) {
+  const t = ch.toks;
+  const out = [];
+  let pendingQty = null;
+  let pendingUnit = null;
+  let pendingSize = null;
+  let negate = false;
+  let method = null;
+  let noFat = false;
+  let words = [];             // content words not yet matched
+  let lastItem = null;
+  let firstHadPrefix = null;
+  let unitOnly = null;
+
+  const flushWords = () => {
+    if (!words.length) return;
+    const found = closeMatches(words, index);
+    for (const f of found) {
+      const it = { food: f.food, typed: f.typed, guessed: f.guessed, choices: f.choices, unknown: f.unknown, words: f.unknownWords };
+      attach(it);
+    }
+    words = [];
+  };
+  const attach = (it) => {
+    if (pendingQty || pendingUnit || pendingSize) {
+      it.qty = pendingQty; it.unit = pendingUnit; it.size = pendingSize;
+      if (firstHadPrefix === null) firstHadPrefix = true;
+    } else if (firstHadPrefix === null) firstHadPrefix = false;
+    if (negate) it.negated = true;
+    if (method) it.method = method;
+    pendingQty = null; pendingUnit = null; pendingSize = null;
+    negate = false;
+    out.push(it);
+    lastItem = it;
+  };
+
+  for (let k = 0; k < t.length; k++) {
+    const tok = t[k];
+    const span = spans[tok.i];
+    if (tok.skip) continue;
+    if (span) {
+      flushWords();
+      if (span.start === tok.i) attach({ food: span.food, typed: span.typed, exact: span.exact, guessed: span.guessed });
+      continue;
+    }
+    const w = tok.w;
+    const c = tok.c;
+    if (tok.stat) {
+      if (lastItem) lastItem.stated = { ...lastItem.stated, ...tok.stat };
+      else ch.stats = { ...ch.stats, ...tok.stat };
+      continue;
+    }
+    // Meal words: "breakfast", "for lunch", "post workout meal".
+    if (MEAL_WORDS[w] || MEAL_WORDS[c]) { if (!notes.mealWord) notes.mealWord = MEAL_WORDS[w] || MEAL_WORDS[c]; continue; }
+    if (NEGATE.has(w)) { flushWords(); negate = true; if (w === 'no' && t[k + 1]?.w === 'oil') { /* "no oil" */ } continue; }
+    // A quantity: before the food it belongs to, or after it ("eggs x3", "chicken 200g").
+    const q = readQuantity(t.map((x) => ({ w: x.w })), k);
+    if (q && !(spans[t[k]?.i]) && !(q.end > k && t.slice(k, q.end).some((x) => spans[x.i]))) {
+      flushWords();
+      // What follows the number: a size and/or a unit.
+      let j = q.end;
+      let unit = null;
+      let size = null;
+      for (let guard = 0; guard < 4 && j < t.length; guard++) {
+        const tc = t[j].c;
+        const tw = t[j].w;
+        if (spans[t[j].i]) break;
+        if (!unit && (UNIT_WORDS[tc] || UNIT_WORDS[tw] || tw === 'floz')) {
+          // "egg" before "omelette" is the omelette's size.
+          unit = tw === 'floz' ? 'floz' : (UNIT_WORDS[tw] || UNIT_WORDS[tc]);
+          j++;
+          if (t[j]?.w === 'of') j++;
+          continue;
+        }
+        if (tc === 'egg' && /^omel/.test(t[j + 1]?.c || '')) { unit = 'egg'; j++; continue; }
+        if (!size && SIZE_WORDS[tc]) { size = SIZE_WORDS[tc]; j++; if (t[j]?.w === 'of') j++; continue; }
+        if (METHODS[tc] && !method) { method = tc; j++; continue; }
+        if (FILLER.has(tc) && !['in', 'on'].includes(tw)) { j++; continue; }
+        break;
+      }
+      const qty = { value: q.value, vague: q.vague, range: q.range };
+      // After a food that has no amount yet: "eggs 3, toast 2" or "chicken 200g" (unless the chunk is written amount-first).
+      const nextIsFood = j < t.length && (spans[t[j].i] || (!FILLER.has(t[j].c) && !METHODS[t[j].c] && !NEGATE.has(t[j].w) && t[j].w !== ','));
+      if (lastItem && !lastItem.qty && !lastItem.unit && (!nextIsFood || firstHadPrefix === false)) {
+        lastItem.qty = qty; lastItem.unit = unit; lastItem.size = lastItem.size || size;
+      } else if (!nextIsFood && !lastItem) {
+        unitOnly = { qty, unit, size };
+      } else {
+        pendingQty = qty; pendingUnit = unit; pendingSize = size;
+      }
+      k = j - 1;
+      continue;
+    }
+    // A unit with no number: "a cup of" is read above; "cup of rice", "slice of pizza", "bowl of cereal".
+    if ((UNIT_WORDS[c] || UNIT_WORDS[w]) && (t[k + 1]?.w === 'of' || (!words.length && k + 1 < t.length && !FILLER.has(t[k + 1].c)))) {
+      flushWords();
+      pendingUnit = UNIT_WORDS[w] || UNIT_WORDS[c];
+      if (t[k + 1]?.w === 'of') k++;
+      continue;
+    }
+    if (SIZE_WORDS[c] && SIZE_WORDS[c] !== null) {
+      flushWords();
+      if (lastItem && !lastItem.size && k === t.length - 1) lastItem.size = SIZE_WORDS[c];
+      else pendingSize = SIZE_WORDS[c];
+      continue;
+    }
+    if (METHODS[c] || METHODS[w]) {
+      const m = METHODS[c] ? c : w;
+      flushWords();
+      if (lastItem && !lastItem.method && (out.length && k > 0 && !pendingQty && !pendingUnit && k === t.length - 1)) lastItem.method = m;
+      else method = m;
+      if (m === 'dry' || m === 'nonstick') noFat = true;
+      continue;
+    }
+    if (w === 'x' && lastItem && isNumTok(t[k + 1]?.w || '')) {
+      lastItem.qty = { value: numValue(t[k + 1].w) }; k++; continue;
+    }
+    if (FILLER.has(c) || FILLER.has(w)) { flushWords(); continue; }
+    words.push(tok);
+  }
+  flushWords();
+  if (pendingUnit && lastItem && !lastItem.unit && !lastItem.qty) { lastItem.unit = pendingUnit; lastItem.qty = pendingQty; }
+  if (!out.length && unitOnly) ch.quantityOnly = unitOnly;
+  if (!out.length && (pendingQty || pendingUnit)) ch.quantityOnly = { qty: pendingQty, unit: pendingUnit, size: pendingSize };
+  // A method at the end of a chunk ("eggs scrambled") or before ("scrambled eggs") goes to its foods.
+  if (method) for (const it of out) if (!it.method) it.method = method;
+  if (noFat) for (const it of out) it.noFat = true;
+  // "in the pan", "a hurry": a chunk after "in" that names no food is dropped, not asked about.
+  if (ch.join === 'in') return out.filter((it) => !it.unknown);
+  return out;
+}
+
+/**
+ * Words that aren't an exact food name: find the closest foods, longest stretch first. A word or two left over
+ * that is close to nothing becomes an unknown food the app can search for.
+ */
+function closeMatches(words, index) {
+  const out = [];
+  let i = 0;
+  const unknown = [];
+  const flushUnknown = () => {
+    if (!unknown.length) return;
+    const typed = unknown.map((t) => t.r).join(' ');
+    if (unknown.every((t) => t.c.length <= 1)) { unknown.length = 0; return; }
+    out.push({ food: null, unknown: true, typed, choices: closestFoods(unknown.map((t) => t.c).join(' '), index, 3).map((e) => e.food) });
+    unknown.length = 0;
+  };
+  while (i < words.length) {
+    let best = null;
+    for (let n = Math.min(4, words.length - i); n >= 1 && !best; n--) {
+      const part = words.slice(i, i + n);
+      const key = part.map((t) => t.c).join(' ');
+      const m = closeFood(key, index);
+      if (m) best = { ...m, n, typed: part.map((t) => t.r).join(' ') };
+    }
+    if (best) {
+      flushUnknown();
+      out.push({ food: best.food, typed: best.typed, guessed: true, choices: best.ties });
+      i += best.n;
+    } else {
+      unknown.push(words[i]);
+      i++;
+    }
+  }
+  flushUnknown();
+  // A food and a stray word next to it ("kirkland almonds", "spring roll"): the stray word goes with the food as a question.
+  const merged = [];
+  for (const o of out) {
+    const prev = merged[merged.length - 1];
+    if (o.unknown && prev && !prev.unknown && !prev.unknownWords) { prev.unknownWords = o.typed; continue; }
+    if (!o.unknown && prev && prev.unknown && !o.unknownWords && prev.typed.split(' ').length <= 1) { merged.pop(); o.unknownWords = prev.typed; }
+    merged.push(o);
+  }
+  return merged;
+}
+
+/** How many letters may be wrong in a name this long. */
+const allowance = (len) => (len <= 3 ? 0 : len <= 5 ? 1 : len <= 8 ? 2 : len <= 12 ? 3 : 4);
+
+/** The closest food name to `key`, when it's close enough and no other food is as close. */
+function closeFood(key, index) {
+  const flat = key.replace(/ /g, '');
+  if (flat.length < 3) return null;
+  const nWords = key.split(' ').length;
+  let best = Infinity;
+  let hits = [];
+  for (const e of index.entries) {
+    if (Math.abs(e.flat.length - flat.length) > 3) continue;
+    if (e.flat[0] !== flat[0]) continue;
+    if (Math.abs(e.words - nWords) > 1) continue;
+    const d = Math.min(editDistance(flat, e.flat), e.words === nWords ? editDistance(key, e.key) : Infinity);
+    const allow = allowance(Math.min(flat.length, e.flat.length));
+    if (d > allow) continue;
+    // Every word must be close to a word of the name ("seal row" is not "seated row").
+    if (nWords > 1 && e.words === nWords) {
+      const a = key.split(' ');
+      const b = e.key.split(' ');
+      if (!a.every((w, k) => editDistance(w, b[k]) <= allowance(Math.max(w.length, b[k].length)) && w[0] === b[k][0])) continue;
+    }
+    if (d < best) { best = d; hits = [e]; } else if (d === best) hits.push(e);
+  }
+  if (!hits.length) return null;
+  const foods = [...new Map(hits.map((h) => [h.food.id, h.food])).values()];
+  if (foods.length === 1) return { food: foods[0], distance: best };
+  // Two foods as close: pick the one with fewer letters to change on its own name, and ask.
+  return { food: foods[0], distance: best, ties: foods.slice(0, 3) };
+}
+
+/** The few foods whose names are nearest `key`, for a "Which food is...?" question. */
+function closestFoods(key, index, max = 3) {
+  const flat = key.replace(/ /g, '');
+  const scored = new Map();
+  for (const e of index.entries) {
+    let d = editDistance(flat, e.flat);
+    // A name that holds the typed word scores as close: "wrap" finds "chicken wrap".
+    if (flat.length >= 4 && (e.flat.includes(flat) || flat.includes(e.flat))) d = Math.min(d, 1 + Math.abs(e.flat.length - flat.length) / 4);
+    const prev = scored.get(e.food.id);
+    if (prev === undefined || d < prev.d) scored.set(e.food.id, { d, food: e.food });
+  }
+  return [...scored.values()].filter((s) => s.d <= Math.max(2, flat.length * 0.4)).sort((a, b) => a.d - b.d).slice(0, max);
+}
+
+// ---------------------------------------------------------------------------
+// Amounts and lines
+// ---------------------------------------------------------------------------
+
+const COUNT_UNITS = ['piece', 'slice', 'bar', 'can', 'bottle', 'link', 'scoop', 'packet', 'container', 'glass', 'egg', 'spear', 'stalk', 'ear', 'shot', 'box', 'strip', 'patty', 'roll', 'square'];
+const ML = { ml: 1, l: 1000, floz: 29.57, cup: 236.6, tbsp: 14.8, tsp: 4.93, pint: 473, gallon: 3785, shot: 44, mug: 300, glass: 240, splash: 30, drizzle: 5, dash: 0.6, pinch: 0.36, spoon: 14.8, drop: 0.05, squeeze: 5 };
+const WEIGHT = { g: 1, kg: 1000, oz: 28.35, lb: 453.6 };
+/** Units that are the same thing as one piece of a food: "2 links of sausage" are 2 sausages. */
+const PIECE_LIKE = new Set(['piece', 'link', 'patty', 'strip', 'fillet', 'spear', 'stalk', 'ear', 'cob', 'wedge', 'square', 'breast', 'thigh', 'wing', 'nugget', 'sprout', 'berry', 'cake', 'floret', 'clove', 'leaf', 'head', 'block', 'chop', 'stick', 'cube', 'egg', 'whole']);
+const SERVING_LIKE = new Set(['serving', 'order', 'side', 'pack', 'packet', 'container', 'pouch', 'box', 'bag', 'jar', 'carton', 'sleeve', 'stack', 'tallboy', 'pitcher', 'cone', 'scoop', 'bottle', 'plate']);
+/** Amount words that need a question when a food has no set size for them. */
+const ASK_UNITS = new Set(['bowl', 'plate', 'handful']);
+
+function countUnit(food) {
+  const u = food.usual?.[1];
+  if (u && food.portions[u] && !WEIGHT[u] && !ML[u] && u !== 'medium' && u !== 'serving') return u;
+  for (const k of COUNT_UNITS) if (food.portions[k]) return k;
+  if (u === 'medium' && food.portions.medium) return 'medium';
+  return u || 'serving';
+}
+
+/** Grams in one `unit` of `food`, or null when the food has no size for it. */
+function gramsPer(food, unit) {
+  if (unit === 'oz' && isLiquid(food)) return 29.57 * density(food);
+  if (WEIGHT[unit]) return WEIGHT[unit];
+  if (food.portions[unit] !== undefined) return food.portions[unit];
+  if (unit === 'floz') return 29.57 * density(food);
+  if (unit === 'container' && food.portions.cup) return null;
+  if (ML[unit] && (food.ml || food.portions.cup || unit === 'ml' || unit === 'l')) return ML[unit] * density(food);
+  if (unit === 'whole') return food.portions.pie ?? food.portions.piece ?? null;
+  if (PIECE_LIKE.has(unit)) { const cu = countUnit(food); return food.portions[cu] ?? null; }
+  if (unit === 'spoon') return food.portions.tbsp ?? (ML.tbsp * density(food));
+  return null;
+}
+
+const LIQUID_IDS = new Set(['milkshake', 'soup', 'smoothie', 'protein-drink', 'chocolate-milk', 'coconut-water', 'kombucha']);
+/** Drinks and other pourable things: an "oz" of them is a fluid ounce. */
+function isLiquid(food) {
+  return food.ml !== undefined || LIQUID_IDS.has(food.id) || ['glass', 'can', 'mug', 'shot', 'pint'].some((k) => food.portions[k] !== undefined && !food.portions.slice);
+}
+
+function density(food) {
+  if (food.ml) return food.ml;
+  if (food.portions.cup && food.portions.cup > 120) return food.portions.cup / 236.6;
+  return 1;
+}
+
+/** The unit as the app's line shows it. */
+function lineUnit(food, unit) {
+  if (LINE_UNITS.has(unit)) return unit === 'egg' && food.id !== 'omelette' ? 'piece' : unit;
+  if (['small', 'medium', 'large', 'jumbo', 'xl', 'mini'].includes(unit)) return food.usual?.[1] === unit || !food.portions.piece ? 'serving' : 'piece';
+  if (PIECE_LIKE.has(unit) || unit === 'roll' || unit === 'half') return 'piece';
+  return 'serving';
+}
+
+const r1 = (v) => Math.round(v * 10) / 10;
+/** To the nearest quarter for spoons and cups, whole numbers for pieces and grams. */
+const quarter = (v) => (v >= 10 ? Math.round(v) : Math.max(0.25, Math.round(v * 4) / 4));
+const r2 = (v) => Math.round(v * 100) / 100;
+
+function niceAmount(v) {
+  if (v === null || v === undefined) return '';
+  const whole = Math.floor(v + 1e-9);
+  const frac = v - whole;
+  const F = [[0.25, '1/4'], [1 / 3, '1/3'], [0.5, '1/2'], [2 / 3, '2/3'], [0.75, '3/4']];
+  for (const [f, s] of F) if (Math.abs(frac - f) < 0.02) return whole ? `${whole} ${s}` : s;
+  return String(r2(v));
+}
+
+const UNIT_LABEL = { piece: ['', ''], g: ['g', 'g'], ml: ['ml', 'ml'], oz: ['oz', 'oz'], cup: ['cup', 'cups'], tbsp: ['tbsp', 'tbsp'], tsp: ['tsp', 'tsp'], slice: ['slice', 'slices'], serving: ['serving', 'servings'], scoop: ['scoop', 'scoops'], can: ['can', 'cans'], bottle: ['bottle', 'bottles'], glass: ['glass', 'glasses'], bar: ['bar', 'bars'], egg: ['egg', 'eggs'], link: ['link', 'links'], packet: ['packet', 'packets'], container: ['container', 'containers'], spear: ['spear', 'spears'], stalk: ['stalk', 'stalks'], ear: ['ear', 'ears'], square: ['square', 'squares'], shot: ['shot', 'shots'], box: ['box', 'boxes'], strip: ['strip', 'strips'], bowl: ['bowl', 'bowls'], handful: ['handful', 'handfuls'] };
+const amountLabel = (amount, unit) => {
+  const [one, many] = UNIT_LABEL[unit] || [unit, unit];
+  const a = niceAmount(amount);
+  if (!one) return a;
+  return `${a} ${amount > 1 ? many : one}`;
+};
+
+/** One read item -> a line in the app's shape (or null). */
+function buildLine(it, byId) {
+  if (it.unknown) return unknownLine(it);
+  let food = it.food;
+  // Cooked a way that makes it another food: "boiled eggs", "dry rice".
+  if (it.method && METHOD_FOOD[food.id]?.[it.method]) food = byId.get(METHOD_FOOD[food.id][it.method]) || food;
+  const asks = [];
+  let confidence = it.guessed || it.unknownWords ? 0.6 : 0.9;
+  let amount = null;
+  let unit = null;
+  let grams = null;
+  const q = it.qty;
+  let u = it.unit;
+  const sizeKey = it.size ? it.size[0] : null;
+  const sizeFactor = it.size ? it.size[1] : 1;
+
+  if (u === 'whole' && !food.portions.pie && !food.portions.piece) u = null;
+  if (q?.vague || (u && ASK_UNITS.has(u) && food.portions[u] === undefined)) {
+    // "some rice", "a bowl of pasta", "a handful of grapes" with no set handful: a normal portion, and a question.
+    const level = q?.vague ?? 1;
+    const base = topOrUsual(it, food);
+    const per = gramsPer(food, base[1]) ?? 0;
+    const steps = u === 'bowl' || u === 'plate' ? [1, 1.5, 2] : level >= 2 ? [1, 2, 3] : level <= 0.5 ? [0.25, 0.5, 1] : [0.5, 1, 1.5];
+    const choices = steps.map((m) => {
+      const a = quarter(base[0] * m);
+      return { amount: a, unit: lineUnit(food, base[1]), grams: r1(a * per), label: `${amountLabel(a, lineUnit(food, base[1]))} (${Math.round(a * per)} g)`.trim() };
+    });
+    const pick = choices[1];
+    amount = pick.amount; unit = pick.unit; grams = pick.grams;
+    confidence = 0.3;
+    asks.push({ kind: 'amount', question: `How much ${food.name.toLowerCase()}?`, choices, picked: 1 });
+  } else if (q?.value !== null && q?.value !== undefined || u || sizeKey) {
+    let value = q?.value ?? 1;
+    if (!u && sizeKey && food.portions[sizeKey] !== undefined) u = sizeKey;
+    if (!u) {
+      u = countUnit(food);
+      // "chicken 200", "rice 150": a big number with no unit is grams.
+      if (value >= 20 && (food.portions[u] ?? 0) * value > 3000) u = 'g';
+      if (!food.portions[u] && !WEIGHT[u] && !ML[u]) confidence = Math.min(confidence, 0.6);
+    }
+    if (u === 'half') { value *= 0.5; u = countUnit(food); }
+    let per = gramsPer(food, u);
+    if (per === null) {
+      // A unit this food has no size for ("a slice of chicken", "a bag of grapes"): a normal portion per one.
+      const base = food.usual;
+      per = (gramsPer(food, base[1]) ?? 100) * base[0];
+      confidence = Math.min(confidence, 0.3);
+    }
+    if (sizeKey && food.portions[sizeKey] === undefined && u !== 'g' && !WEIGHT[u]) { per *= sizeFactor; confidence = Math.min(confidence, 0.6); }
+    grams = r1(value * per);
+    // How the line shows the amount.
+    if (u === 'kg') { amount = r2(value * 1000); unit = 'g'; }
+    else if (u === 'lb') { amount = r2(value * 16); unit = 'oz'; }
+    else if (u === 'l' || u === 'floz' || u === 'pint' || u === 'gallon' || u === 'mug' || u === 'splash' || u === 'drizzle' || u === 'dash' || u === 'pinch' || u === 'drop' || u === 'squeeze' || ((u === 'tall' || u === 'grande' || u === 'venti') && ML[u] === undefined) || (food.ml !== undefined && ['small', 'medium', 'large'].includes(u))) {
+      if (ML[u] || u === 'floz') { amount = r1(value * (u === 'floz' ? 29.57 : ML[u])); unit = 'ml'; }
+      else { amount = r1(grams / density(food)); unit = 'ml'; }
+      if (['pinch', 'dash', 'drop'].includes(u)) { amount = value; unit = 'serving'; }
+    } else { amount = r2(value); unit = lineUnit(food, u); }
+    if (q?.range) confidence = Math.min(confidence, 0.6);
+  } else {
+    // Nothing typed: the normal portion, or the usual amount added to something ("with butter").
+    const base = topOrUsual(it, food);
+    const per = gramsPer(food, base[1]) ?? 0;
+    grams = r1(base[0] * per);
+    amount = base[0];
+    unit = base[1] === 'ml' ? 'ml' : lineUnit(food, base[1]);
+    if (base[1] === 'medium' || base[1] === 'small' || base[1] === 'large') unit = food.ml ? 'ml' : 'serving';
+    if (unit === 'ml' && base[1] !== 'ml') amount = r1(grams / density(food));
+    confidence = 0.3;
+  }
+
+  const f = grams / 100;
+  const n = food.per100;
+  const line = {
+    id: '',
+    name: lineName(food, it),
+    searchName: food.searchName,
+    amount,
+    unit,
+    grams,
+    kcal: Math.round(n.kcal * f),
+    protein: r1(n.protein * f),
+    carbs: r1(n.carbs * f),
+    fat: r1(n.fat * f),
+    fiber: r1(n.fiber * f),
+    sugar: r1(n.sugar * f),
+    sodium: Math.round(n.sodium * f),
+    confidence,
+    needsCookingFat: needsFat(food, it),
+    foodId: food.id,
+    typed: it.typed,
+  };
+  // Numbers they typed win: "protein bar (210 cal, 20g protein)".
+  if (it.stated) {
+    for (const [k, v] of Object.entries(it.stated)) if (typeof v === 'number' && Number.isFinite(v)) line[k] = k === 'kcal' ? Math.round(v) : r1(v);
+  }
+  if (it.guessed && it.choices?.length > 1) {
+    asks.push({ kind: 'food', question: `Which food is "${it.typed}"?`, choices: it.choices.map((c) => ({ foodId: c.id, label: c.name })), picked: 0 });
+  } else if (it.unknownWords) {
+    asks.push({ kind: 'food', question: `Is "${it.unknownWords} ${it.typed}" ${food.name.toLowerCase()}?`, choices: [{ foodId: food.id, label: food.name }, { foodId: null, label: 'Search for it', search: `${it.unknownWords} ${it.typed}` }], picked: 0 });
+  }
+  line.check = lineCheck(line);
+  line._asks = asks;
+  return line;
+}
+
+/** Usual amount, or the usual amount added to something else ("coffee with milk" is a splash, "cereal with milk" half a cup). */
+function topOrUsual(it, food) {
+  const base = it.topOf?.food;
+  if (base && isMilk(food)) {
+    if (['coffee', 'tea', 'latte', 'cappuccino'].includes(base.id)) return [30, 'ml'];
+    if (['cereal', 'cheerios', 'granola', 'oats', 'oatmeal', 'instant-oatmeal'].includes(base.id)) return [0.5, 'cup'];
+    if (['whey', 'mass-gainer', 'smoothie', 'hot-chocolate'].includes(base.id)) return [1, 'cup'];
+  }
+  if (base && food.topping) return food.topping;
+  if (it.asCookingFat && food.topping) return food.topping;
+  return food.usual;
+}
+const isMilk = (food) => ['milk', 'whole-milk', 'skim-milk', 'almond-milk', 'oat-milk', 'soy-milk'].includes(food.id);
+
+function needsFat(food, it) {
+  if (food.fat === 'never') return false;
+  const m = it.method ? METHODS[it.method] : null;
+  if (m === 'no') return false;
+  if (m === 'yes') return true;
+  return food.fat === 'often';
+}
+
+/**
+ * The line's name: the words they typed when it was an exact name ("Toast", "Coke", "Jasmine rice"), so the line
+ * reads like their note; the food's own name when it was a guess or a short form ("pb", "oj").
+ */
+function lineName(food, it) {
+  let name = food.name;
+  const typed = (it.typed || '').trim();
+  if (it.exact && typed.length >= 4 && /[aeiouy]/.test(typed) && !/\d/.test(typed) && typed.split(' ').length <= 4) {
+    name = typed.charAt(0).toUpperCase() + typed.slice(1);
+  }
+  const m = it.method && METHOD_NAME[it.method];
+  if (m && !name.toLowerCase().includes(m.toLowerCase()) && food.fat !== 'never' && !/^(Fried|Scrambled|Poached|Boiled|Hard)/.test(name)) return `${m} ${name.toLowerCase()}`;
+  return name;
+}
+
+function unknownLine(it) {
+  const name = it.typed.replace(/\s+/g, ' ').trim();
+  if (!name) return null;
+  const q = it.qty;
+  const u = it.unit;
+  let amount = q?.value ?? 1;
+  let unit = 'serving';
+  let grams = null;
+  if (u && WEIGHT[u]) { grams = r1(amount * WEIGHT[u]); unit = u === 'kg' ? 'g' : u === 'lb' ? 'oz' : u; amount = u === 'kg' ? amount * 1000 : u === 'lb' ? amount * 16 : amount; }
+  else if (u && (ML[u] || u === 'floz')) { amount = r1(amount * (u === 'floz' ? 29.57 : ML[u])); unit = 'ml'; grams = amount; }
+  else if (u) unit = lineUnit({ id: '' }, u);
+  else if (q?.value) unit = 'piece';
+  const line = {
+    id: '', name: name.charAt(0).toUpperCase() + name.slice(1), searchName: name, amount, unit, grams,
+    kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: null, sugar: null, sodium: null,
+    confidence: 0.3, needsCookingFat: false, foodId: null, needsSearch: true, typed: it.typed,
+  };
+  line.check = lineCheck(line);
+  line._asks = [{ kind: 'food', question: `Which food is "${name}"?`, choices: [...(it.choices || []).map((c) => ({ foodId: c.id, label: c.name })), { foodId: null, label: 'Search for it', search: name }], picked: it.choices?.length ? -1 : 0 }];
+  return line;
+}
+
+// ---------------------------------------------------------------------------
+// The app's check, totals and the finished reading
+// ---------------------------------------------------------------------------
+
+/** The app's kcal check (src/utils/nutritionP2.js checkKcal + lineCheck), so a line is flagged the same way. */
+export function lineCheck(line) {
+  const P = Number(line.protein) || 0;
+  const C = Number(line.carbs) || 0;
+  const F = Number(line.fat) || 0;
+  const fib = Number(line.fiber) || 0;
+  const k = Number.isFinite(Number(line.kcal)) ? Number(line.kcal) : null;
+  let c;
+  if (P === 0 && C === 0 && F === 0) {
+    c = k !== null && k > 30 ? { expectedKcal: 0, flagged: true, reason: 'kcal-without-macros' } : { expectedKcal: 0, flagged: false, reason: null };
+  } else {
+    const expected = Math.round(4 * P + 4 * C + 9 * F);
+    if (k === null || k === 0) c = { expectedKcal: expected, flagged: true, reason: 'kcal-missing' };
+    else {
+      const near = (target) => Math.abs(k - target) <= Math.max(30, 0.2 * Math.max(k, target));
+      c = near(expected) || (fib > 0 && near(expected + 2 * fib)) ? { expectedKcal: expected, flagged: false, reason: null } : { expectedKcal: expected, flagged: true, reason: k > expected ? 'kcal-high' : 'kcal-low' };
+    }
+  }
+  const g = Number(line.grams);
+  if (!c.flagged && g > 0 && P + C + F > g * 1.05 + 1) return { expectedKcal: c.expectedKcal, flagged: true, reason: 'macros-over-weight' };
+  return c;
+}
+
+function totalsOf(lines) {
+  const t = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+  for (const l of lines) { t.kcal += l.kcal || 0; t.protein += l.protein || 0; t.carbs += l.carbs || 0; t.fat += l.fat || 0; }
+  return { kcal: Math.round(t.kcal), protein: r1(t.protein), carbs: r1(t.carbs), fat: r1(t.fat) };
+}
+
+function mealNameOf(lines, mealWord) {
+  const names = lines.filter((l) => !l.needsSearch || lines.length === 1).map((l) => l.name);
+  const lower = (s, i) => (i === 0 ? s : s.charAt(0).toLowerCase() + s.slice(1));
+  let list = '';
+  if (names.length === 1) list = names[0];
+  else if (names.length === 2) list = `${names[0]} and ${lower(names[1], 1)}`;
+  else if (names.length === 3) list = `${names[0]}, ${lower(names[1], 1)} and ${lower(names[2], 2)}`;
+  else if (names.length > 3) list = `${names[0]}, ${lower(names[1], 1)} and ${names.length - 2} more`;
+  if (mealWord && list) return `${mealWord}: ${lower(list, 1)}`.slice(0, 80);
+  return (list || mealWord || '').slice(0, 80);
+}
+
+function finish(lines, asks, notes) {
+  const anyCooked = lines.some((l) => l.needsCookingFat);
+  const known = lines.filter((l) => !l.needsSearch);
+  return {
+    mealName: mealNameOf(lines, notes.mealWord),
+    lines,
+    totals: totalsOf(lines),
+    flaggedCount: lines.filter((l) => l.check.flagged).length,
+    askCookingFat: anyCooked,
+    cookingFatLikely: anyCooked,
+    notFood: lines.length === 0 || known.length === 0,
+    cookingFatChoices: COOKING_FAT_CHOICES,
+    asks,
+    sure: asks.length === 0 && lines.every((l) => l.confidence >= 0.6),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Answering its questions
+// ---------------------------------------------------------------------------
+
+/** The reading with question `askIndex` answered by its choice `choiceIndex` (the line is worked out again). */
+export function answerAsk(result, askIndex, choiceIndex) {
+  const ask = result.asks[askIndex];
+  if (!ask) return result;
+  const choice = ask.choices[choiceIndex];
+  if (!choice) return result;
+  const lines = result.lines.map((l) => ({ ...l }));
+  const line = lines[ask.line];
+  if (ask.kind === 'amount') {
+    const factor = line.grams > 0 ? choice.grams / line.grams : 0;
+    Object.assign(line, scaleLine(line, factor), { amount: choice.amount, unit: choice.unit, grams: choice.grams, confidence: 0.9 });
+  } else if (ask.kind === 'food') {
+    if (choice.foodId) Object.assign(line, relabel(line, FOOD_BY_ID.get(choice.foodId)));
+    else Object.assign(line, { needsSearch: true, searchName: choice.search || line.searchName });
+  }
+  line.check = lineCheck(line);
+  const asks = result.asks.filter((_, i) => i !== askIndex);
+  const out = { ...result, lines, asks, totals: totalsOf(lines), flaggedCount: lines.filter((l) => l.check.flagged).length };
+  out.sure = asks.length === 0 && lines.every((l) => l.confidence >= 0.6);
+  out.notFood = lines.length === 0 || lines.every((l) => l.needsSearch);
+  out.askCookingFat = lines.some((l) => l.needsCookingFat);
+  out.cookingFatLikely = out.askCookingFat;
+  return out;
+}
+
+function scaleLine(line, f) {
+  const o = {};
+  for (const k of ['protein', 'carbs', 'fat', 'fiber', 'sugar']) if (typeof line[k] === 'number') o[k] = r1(line[k] * f);
+  o.kcal = Math.round(line.kcal * f);
+  if (typeof line.sodium === 'number') o.sodium = Math.round(line.sodium * f);
+  return o;
+}
+
+/** The same amount of another food. */
+function relabel(line, food) {
+  if (!food) return line;
+  let grams = line.grams;
+  if (!(grams > 0)) {
+    const per = gramsPer(food, line.unit === 'piece' ? countUnit(food) : line.unit) ?? gramsPer(food, food.usual[1]);
+    grams = r1((line.amount || food.usual[0]) * per);
+  }
+  const f = grams / 100;
+  const n = food.per100;
+  return {
+    name: food.name, searchName: food.searchName, foodId: food.id, needsSearch: false, grams,
+    kcal: Math.round(n.kcal * f), protein: r1(n.protein * f), carbs: r1(n.carbs * f), fat: r1(n.fat * f),
+    fiber: r1(n.fiber * f), sugar: r1(n.sugar * f), sodium: Math.round(n.sodium * f), confidence: 0.9,
+    needsCookingFat: food.fat === 'often',
+  };
+}
+
+export { buildFoodIndex };
