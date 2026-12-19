@@ -14,7 +14,7 @@
   { "text": "1/2 lb ground beef", "lines": [["ground-beef", 226.8]], "fat": false },
   { "text": "ham and cheese omelet with 3 eggs", "lines": [["ham", null], ["cheddar", null], ["omelette", 150]], "fat": true },
   { "text": "a bag of chips and a soda", "lines": [["potato-chips", 28], ["soda", 368]], "fat": false },
-  { "text": "Dinner was spaghetti and meatballs with garlic bread", "lines": [["spaghetti-meat-sauce", null], ["bread", null]], "fat": false },
+  { "text": "Dinner was spaghetti and meatballs with garlic bread", "lines": [["spaghetti-meat-sauce", null], ["texas-toast", null]], "fat": false },
   { "text": "2 scoops of vanilla ice cream", "lines": [["ice-cream", 132]], "fat": false },
   { "text": "6 wings + celery + blue cheese", "lines": [["chicken-wings", 204], ["celery", null], ["ranch", null]], "fat": false },
   { "text": "a granola bar", "lines": [["granola-bar", 30]], "fat": false },
