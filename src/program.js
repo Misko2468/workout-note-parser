@@ -123,6 +123,9 @@ export function readScheme(text, { level = '' } = {}) {
   // Brackets hold notes ("(belt)", "(focus on depth)"), but a rest or an added weight in them counts:
   // "(rest 3 min)", "(+10 lb)", "(bodyweight)"
   let t = ` ${String(text).toLowerCase()} `
+    // Spanish: "descanso 90 seg" is "rest 90 sec", "45 segundos" is "45 sec"
+    .replace(/\bdescansos?\b/g, 'rest')
+    .replace(/(\d)\s*(?:segundos?|segs?)\b/g, '$1 sec')
     .replace(/\(([^)]*)\)/g, (all, inner) => (/\brest\b|\+\s*\d|\b(?:bw|bodyweight|body\s*weight)\b/.test(inner)
       // or a weight on its own: "(225)", "(225 lbs)", "(82.5%)"
       || /^\s*\d+(?:\.\d+)?\s*(?:%|#|lbs?|kgs?|pounds?|kilos?)?\.?\s*$/.test(inner) ? ` , ${/^\s*\d+(?:\.\d+)?\s*\.?\s*$/.test(inner) ? `@ ${inner}` : inner} ` : ' '))
@@ -303,7 +306,7 @@ export function readScheme(text, { level = '' } = {}) {
 const SCHEME = new RegExp([
   '\\d+(?:[.,]\\d+)?\\s*%',
   '\\b\\d+\\s*[x*]\\s*(?:\\d|amrap|max|to\\s+failure|failure|bw|bodyweight|body\\s*weight)',
-  '\\b\\d+\\s+(?:sets?|runs?|rounds?|trips?|singles?|attempts?|reps?)\\b',
+  '\\b\\d+\\s+(?:sets?|runs?|rounds?|trips?|singles?|attempts?|reps?|series)\\b',
   '\\b\\d+\\s*sets?\\s*(?:of|x)',
   '\\b\\d+\\s*x\\s*\\d*:\\d\\d',
   '(?:^|\\s)x\\s*\\d+\\b',
@@ -332,7 +335,7 @@ const SECTION = /^(?:assistance|accessor(?:y|ies)|supplementa(?:l|ry)|main\s+(?:
 const WARMUP = /^(?:warm[\s-]*ups?|cool[\s-]*downs?|mobility|stretch(?:ing)?)\b/i;
 // "Then do", "Finish the day with", "End with": words before a lift in a coach's sentence
 const FILLER = /^(?:(?:then|and|do|finish(?:\s+(?:the\s+(?:day|session|workout)\s+)?with)?|end(?:\s+(?:the\s+(?:day|session|workout)\s+)?with)|wrap\s+up\s+with|close\s+out\s+with|followed\s+by|plus|also|next|after\s+that|last(?:ly)?|first)\b[\s,:]*)+/i;
-const NON_NAME = new Set(['tempo', 'rest', 'rir', 'rpe', 'reps', 'rep', 'sets', 'set', 'each', 'per', 'side', 'sides', 'arm', 'arms',
+const NON_NAME = new Set(['tempo', 'rest', 'descanso', 'seg', 'segundos', 'rir', 'rpe', 'reps', 'rep', 'sets', 'set', 'each', 'per', 'side', 'sides', 'arm', 'arms',
   'leg', 'legs', 'hand', 'hands', 'of', 'with', 'at', 'the', 'a', 'on', 'x', 'add', 'lb', 'lbs', 'kg', 'kgs', 'then', 'and', 'for',
   'to', 'up', 'in', 'seconds', 'sec', 'secs', 'min', 'mins', 'minutes', 'between', 'rounds', 'round', 'total', 'or', 'plus',
   'dumbbells', 'dbs', 'per', 'from', 'by', 'dropping', 'adding']);
@@ -788,6 +791,8 @@ function tidyLines(lines) {
     const ww = bare.match(/^(?:weeks?|wks?)\.?\s+([a-z]+)\b(.*)$/i);
     if (ww && NUMBER_WORDS[ww[1].toLowerCase()]) line = `Week ${NUMBER_WORDS[ww[1].toLowerCase()]}${ww[2]}`;
     else if (/^wks?\.?\s*\d/i.test(bare)) line = bare.replace(/^wks?\.?\s*/i, 'Week ');
+    // Spanish: "Semana 2" is "Week 2"
+    else if (/^semanas?\s*\d+\s*:?$/i.test(bare)) line = bare.replace(/^semanas?\s*/i, 'Week ').replace(/:$/, '');
     // "d1", "D2:" on its own: a day
     const dn = bare.match(/^d\s?(\d{1,2})\s*:?$/i);
     if (dn) line = `Day ${dn[1]}`;
