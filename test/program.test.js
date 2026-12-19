@@ -162,11 +162,25 @@ test('a title that ends in a count is a title, not an exercise', () => {
   assert.deepEqual(p.weeks[0].days.map((d) => d.dayName), ['Upper 1', 'Lower 1']);
 });
 
-test('the program sweep: machine-made programs in every writing style, plain and messy, all read right', () => {
+test('the program sweep: machine-made programs at every level, the hard one too, all read right, and all different', () => {
   const run = (...args) => execFileSync(process.execPath, [fileURLToPath(new URL('../bench/program-sweep.js', import.meta.url)), '--strict', '--count', '300', ...args], { encoding: 'utf8' });
-  assert.match(run('--seed', '1'), /300\/300 programs fully right/);
-  assert.match(run('--seed', '1', '--mix', '2'), /300\/300 programs fully right/);
-  assert.match(run('--seed', '1', '--mix', '3'), /300\/300 programs fully right/);
+  for (const mix of ['1', '2', '3', '4']) assert.match(run('--seed', '1', '--mix', mix), /300\/300 programs fully right.*300 different programs/);
+});
+
+test('the hard level: typos, slang, app-export names, Spanish, coach sentences, one-line days, kilo pages, day rest lines', () => {
+  const lines = (text) => read(text).program.weeks.flatMap((w) => w.days.flatMap((d) => d.routine.exercises.map((e) => [d.dayName, e.name, e.sets, e.reps ?? '', e.weight, e.unit || '', e.rest])));
+  assert.deepEqual(lines('All weights in kg\n\nPush Day\n(rest 90s between all sets)\nBnech Press 3x5 @ 100\nSqaut: 3 x 3 (85%)!\nThen do 2 sets of 15 push-ups.\n\nPull Day\nBent Over Row (Barbell) 4x8 @ 70\nLat Pulldown (Cable) 3x12, rest 60s'), [
+    ['Push Day', 'Barbell Bench Press (Flat)', 3, 5, 100, 'kg', 90], ['Push Day', 'Barbell Back Squat', 3, 3, '85%', '', 90],
+    ['Push Day', 'Push-Ups (Standard)', 2, 15, '', '', 90],
+    ['Pull Day', 'Barbell Row (Bent-over)', 4, 8, 70, 'kg', 120], ['Pull Day', 'Lat Pulldown (Wide Grip)', 3, 12, '', '', 60]]);
+  assert.equal(read('All weights in kg\n\nPush Day\nBench 3x5\nPull Day\nRow 3x5').program.name, 'Imported Program');
+  assert.deepEqual(lines('Semana 1\nDía 1\nSentadilla 4 series de 8 con 100 kilos, descanso 180 seg\nPlancha 3 series de 45 seg\n\nSemana 2\nDía 1\nSentadilla 4x8 @ 102.5 kg'), [
+    ['Día 1', 'Barbell Back Squat', 4, 8, 100, 'kg', 180], ['Día 1', 'Planks (Forearm/High)', 3, '', '', '', 120], ['Día 1', 'Barbell Back Squat', 4, 8, 102.5, 'kg', 120]]);
+  assert.deepEqual(lines('Day 3: Barbel Row 5X6 @ 82.5kg; RDL\'s: 4 sets, 12 reps - 145; Side Laterals 3x15 @ 7.5 kg.'), [
+    ['Day 3', 'Barbell Row (Bent-over)', 5, 6, 82.5, 'kg', 120], ['Day 3', 'Barbell Romanian Deadlift', 4, 12, 145, '', 120],
+    ['Day 3', 'Dumbbell Lateral Raise', 3, 15, 7.5, 'kg', 120]]);
+  // a coach's sentence still isn't an exercise, and a real lift the app doesn't know is no typo
+  assert.deepEqual(lines('Day 1\nStop 1 rep before failure on the last set.\nSpoto Press 3x5 @ 185'), [['Day 1', 'Spoto Press', 3, 5, 185, '', 120]]);
 });
 
 test('a coach\'s sentence with numbers in it is not an exercise, and a circuit line with "at" inside a name keeps its name', () => {
