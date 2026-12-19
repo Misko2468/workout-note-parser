@@ -216,7 +216,8 @@ function exerciseLine(lift, opts) {
     const how = pick(big ? ['none', 'at', 'at', 'unit', 'kg', 'percent', 'percent', 'rpe', 'first'] : ['none', 'at', 'unit', 'kg', 'none']);
     if (how === 'at') {
       e.weight = pick(loads);
-      words += pick([` @ ${e.weight}`, ` @${e.weight}`, ` at ${e.weight}`, ` - ${e.weight}`]);
+      // " - 25" after "4x15" reads as 15 to 25 reps, so a light weight never follows a dash (as in mix 3)
+      words += pick([` @ ${e.weight}`, ` @${e.weight}`, ` at ${e.weight}`, e.weight >= 45 ? ` - ${e.weight}` : ` @ ${e.weight}`]);
     } else if (how === 'unit') {
       e.weight = pick(loads);
       e.unit = 'lbs';
