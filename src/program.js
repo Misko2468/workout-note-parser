@@ -28,7 +28,8 @@ function normalise(text) {
     .replace(/\r\n?/g, '\n')
     .replace(/[   ]/g, ' ')
     .replace(/[×✕✖]/g, 'x')
-    .replace(/\s*[–—−]\s*/g, ' - ')
+    // an en or em dash, also as a bullet at the start of a line (spaces only: a dash never joins two lines)
+    .replace(/[ \t]*[–—−][ \t]*/g, ' - ')
     .replace(/[“”„]/g, '"')
     .replace(/[‘’]/g, "'");
 }
