@@ -133,8 +133,13 @@ export function readScheme(text, { level = '' } = {}) {
   const restB = t.match(/(\d+(?:\.\d+)?)(?:\s*-\s*\d+(?:\.\d+)?)?\s*(s|secs?|seconds?|mins?|minutes?|'|")\s*rest\b/);
   // "20s on, 40s off": work 20 seconds, rest 40
   const restC = t.match(/(\d+(?:\.\d+)?)\s*(s|secs?|seconds?|mins?|minutes?)?\s+off\b/);
-  const restHit = restA || restB || (/\bon\b/.test(t) ? restC : null);
-  if (restHit) {
+  // "rest 1:30", "rest: 3:00": minutes and seconds
+  const restMs = t.match(/(?:\brest(?:ing)?\s*[:=-]?|\br\s*:)\s*(\d+):(\d{2})\b/);
+  const restHit = restMs ? null : restA || restB || (/\bon\b/.test(t) ? restC : null);
+  if (restMs) {
+    rest = Number(restMs[1]) * 60 + Number(restMs[2]);
+    t = t.replace(restMs[0], ' ');
+  } else if (restHit) {
     rest = seconds(num(restHit[1]), restHit[2] || 's');
     t = t.replace(restHit[0], ' ');
   }
