@@ -597,8 +597,10 @@ function makeProgram() {
     }
   }
   if (MIX >= 3) {
-    if (chance(0.08)) { tag('windows line ends'); out = out.replace(/\n/g, '\r\n'); }
+    // spaces go before the line end, also a Windows one ("   \r\n", never "\r   \n", which no editor writes)
+    const crlf = chance(0.08);
     if (chance(0.08)) { tag('spaces at line ends'); out = out.replace(/\n/g, '   \n'); }
+    if (crlf) { tag('windows line ends'); out = out.replace(/\n/g, '\r\n'); }
     if (chance(0.06)) { tag('no-break spaces'); out = out.replace(/(\d) (x|sets|reps|@)/g, '$1\u00a0$2'); }
     if (chance(0.06)) { tag('double blank lines'); out = out.replace(/\n\n/g, '\n\n\n'); }
   }
