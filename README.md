@@ -43,6 +43,10 @@ It also has a **program importer**: paste a whole training program (weeks, days,
 and it comes back in the same shape the Aurochs app saves. See [Program importer](#program-importer) below, or the
 **Program import** tab on the dashboard.
 
+And a **meal reader**: type what you ate ("2 eggs, toast with butter, coffee with milk") and get food lines with
+amounts, grams, calories and macros, in the same shape the Aurochs app makes from the AI's answer. See
+[Meal reader](#meal-reader-food-typing) below, or the **Meal reader** tab on the dashboard.
+
 ---
 
 ## Why I built this
@@ -480,6 +484,94 @@ const { program, check, asks } = readProgram(text, { exercises: appNames });
 Without `exercises` it gives the parser's own lift names (`Back Squat`, `Romanian Deadlift`). `importProgram(text)`
 returns just the program.
 
+## Meal reader (food typing)
+
+Aurochs' food diary has "Describe what you ate": you type a meal and an AI model turns it into food lines with
+amounts, grams, calories and macros. It's the most-used paid AI call in the app, several times a day for anyone who
+logs food. The meal reader does the same job with plain code and a food list, and gives back the same shape the
+app makes from the AI's answer, so it can fill the same editable lines.
+
+```js
+import { readMeal, answerAsk } from './workout-note-parser/src/index.js';
+readMeal('2 eggs, toast with butter, coffee with milk');
+```
+
+```json
+{
+  "mealName": "Eggs, toast and 3 more",
+  "lines": [
+    { "name": "Eggs",   "amount": 2,  "unit": "piece", "grams": 100,  "kcal": 143, "protein": 12.6, "carbs": 0.7,  "fat": 9.5, "confidence": 0.9, "needsCookingFat": true },
+    { "name": "Toast",  "amount": 2,  "unit": "slice", "grams": 56,   "kcal": 149, "protein": 4.3,  "carbs": 27.7, "fat": 1.8, "confidence": 0.3, "needsCookingFat": false },
+    { "name": "Butter", "amount": 1,  "unit": "tsp",   "grams": 4.7,  "kcal": 34,  "protein": 0,    "carbs": 0,    "fat": 3.8, "confidence": 0.3, "needsCookingFat": false },
+    { "name": "Coffee", "amount": 1,  "unit": "cup",   "grams": 237,  "kcal": 2,   "protein": 0.2,  "carbs": 0,    "fat": 0,   "confidence": 0.3, "needsCookingFat": false },
+    { "name": "Milk",   "amount": 30, "unit": "ml",    "grams": 30.9, "kcal": 15,  "protein": 1,    "carbs": 1.5,  "fat": 0.6, "confidence": 0.3, "needsCookingFat": false }
+  ],
+  "totals": { "kcal": 343, "protein": 18.1, "carbs": 29.9, "fat": 15.7 },
+  "askCookingFat": true,
+  "notFood": false
+}
+```
+
+(Each line also has `id`, `searchName`, `fiber`, `sugar`, `sodium` and the app's own `check`; the reading also has
+`flaggedCount`, `cookingFatLikely` and `cookingFatChoices`, the same fields the app's server sends.)
+
+It keeps the rules the AI was given:
+- **Amounts typed are used.** With none, it uses a normal single portion and marks the line low confidence (0.3).
+- **What was added is its own line**: "toast with butter", "coffee with milk and sugar". Milk in coffee is a splash,
+  milk on cereal is half a cup, milk in a protein shake is a cup.
+- **Cooking oil that wasn't typed is never added.** A line that's usually fried (fried or scrambled eggs, an omelette,
+  a stir fry) is marked `needsCookingFat`, and the app asks "Cooked in oil or butter? How much?" as it does now.
+  "Eggs fried in butter" gives a butter line instead, and "boiled eggs" ask nothing.
+
+And it does a few things the AI didn't:
+- **It asks instead of guessing.** "some rice", "a bowl of pasta" or "lots of chicken" read a normal portion and ask
+  *How much white rice?* with three amounts to tap. A food it can't place asks *Which food is "..."?*.
+  `answerAsk(reading, askIndex, choiceIndex)` fills in the answer.
+- **A food it doesn't know isn't made up.** "kimchi jjigae" comes back as a line with `needsSearch: true` and the
+  words to look up, so the app's own free food search can find it. "chicken caesar wrap" is searched for too, rather
+  than read as chicken and a tortilla.
+- **Misspellings, takeout and coffee orders**: "chiken brest 8oz", "2 egs and a peice of tost", "big mac, large fries,
+  large coke", "venti latte", "a pint of guinness", "16 oz latte" (fluid ounces for drinks), "half a pizza",
+  "an omelet with 3 eggs", "turkey sandwich on wheat", "coffee no sugar".
+- **Numbers you typed win**: "protein bar (210 cal, 20g protein)".
+
+| | AI model | Meal reader |
+|---|---|---|
+| Cost per meal | paid per call (10 Grip Coins in the app) | free |
+| Speed | a trip over the network | a few milliseconds |
+| Works offline | no | yes |
+| Same meal, same answer | not always | always |
+| A food it doesn't know | estimates it anyway | says so, and searches for it |
+
+### The food list
+
+`src/food/foods.js` has 254 common foods per 100 g: eggs and dairy, gym foods (whey, protein bars, creatine), meat
+and fish, bread and grains, fruit, vegetables and beans, nuts and spreads, sauces, sweets, drinks and common takeout
+(burgers, pizza, burritos, bowls, sushi). Each has the names people type for it, what one piece, slice, cup, scoop or
+can weighs, and its normal portion. Numbers come from USDA FoodData Central (SR Legacy and Foundation foods), or a
+common product's label where USDA has no generic entry. A test holds every food to the app's own calorie check
+(4 kcal a gram of protein and carbs, 9 of fat), so a mistyped number can't ship. The app can pass its own foods in
+too: `readMeal(text, { foods })`.
+
+### How accurate is it?
+
+Each round was written by hand, with its answers, **before** the reader was run on it. A meal counts as right only
+if every food, every amount, the number of lines and the cooking-oil question are all right.
+
+| Test | Meals | First run | Now |
+|---|---|---|---|
+| Round 1: everyday gym meals (chicken and rice, shakes, takeout, coffee) | 40 | 35 (87.5%) | 40 |
+| Round 2: harder (misspellings, "lots of pasta", sizes, pints and shots) | 40 | 32 (80%) | 40 |
+| Round 3: lists on new lines, amounts in brackets, ml, pounds, coffee orders | 40 | 30 (75%) | 40 |
+| Round 4: 20 fresh meals after those fixes | 20 | 18 (90%) | 20 |
+| Machine-made sweep, seed 1: 2,000 different meals from every food and name, a third misspelled | 2,000 | 1,801 (90.0%) | 1,990 (99.5%) |
+| Sweep, seeds 2 and 3: 2,000 fresh meals each, never used for fixes | 4,000 | 1,988 and 1,988 (99.4%) | |
+
+The sweep (`bench/meal-sweep.js`) writes meals of 1 to 4 foods joined with commas, "and", "&", "+" or new lines,
+each with no amount, a unit it comes in, grams or ounces, and about a third of the names misspelled once. A
+misspelling as close to another food's name as its own is left out, and each different meal is counted once.
+Counting the meals where it asks "Which food is...?" with the right food among the choices, seed 1 is 99.8%.
+
 ## Use it
 
 Needs Node 18 or newer, or any modern browser. No dependencies. It isn't on npm yet, so clone the repo and import it:
@@ -595,6 +687,8 @@ node bench/programs.js --holdout  # score it on the 20 fresh programs
 node bench/programs.js --file programs-round3.json   # round 3 (40 programs); programs-round4.json to -round6.json for rounds 4 to 6
 node bench/program-sweep.js --seed 7 --mix 2 --show 3  # 2,000 machine-made programs; --show prints what it got wrong
 node bench/program-sweep.js --seed 12 --mix 4 --features  # the hard level, with a score for each kind of writing
+node bench/meals.js --misses   # score the meal reader on round 1 (--file meals-round2.json to -round4.json for the others)
+node bench/meal-sweep.js --seed 2 --misses  # 2,000 machine-made meals; --count 5000 for more
 node scripts/build-demo.js     # rebuild the test dashboard after changing src/ or bench/
 ```
 
@@ -618,6 +712,12 @@ node scripts/build-demo.js     # rebuild the test dashboard after changing src/ 
   Photos and PDFs of a program need the picture read first (OCR or an AI model), so they aren't covered.
 - A program written in a way none of the test programs or the sweep use may come back with a day or week split wrong. The
   dashboard's Program import tab shows exactly what it read before anything is saved.
+
+- The meal reader knows the 254 foods in its list. Anything else comes back to be searched for, not estimated, and a
+  brand or restaurant item it doesn't know is read as the nearest plain food with a question ("kirkland almonds"
+  asks whether it's almonds). It reads English meals; photos of a plate or a label still need the AI.
+- Portions with no amount are a normal single portion, the same rule the AI was given. How big "a bowl" or "a plate"
+  is depends on the food, so for most foods it asks.
 
 ## License
 
