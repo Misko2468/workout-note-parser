@@ -92,8 +92,7 @@ const UNIT_WORDS = {
   strip: 'strip', fillet: 'fillet', filet: 'fillet', spear: 'spear', stalk: 'stalk', ear: 'ear', cob: 'cob', wedge: 'wedge',
   square: 'square', sleeve: 'sleeve', box: 'box', bag: 'bag', pouch: 'pouch', jar: 'jar', carton: 'carton', order: 'order',
   side: 'side', stack: 'stack', cube: 'cube', gallon: 'gallon', gal: 'gallon', head: 'head', block: 'block', clove: 'clove',
-  leaf: 'leaf', cone: 'cone', floret: 'floret', tallboy: 'tallboy', pitcher: 'pitcher', chop: 'chop', breast: 'breast',
-  thigh: 'thigh', wing: 'wing', nugget: 'nugget', sprout: 'sprout', berri: 'berry', fl: 'fl', cake: 'cake', lit: 'l',
+  leaf: 'leaf', cone: 'cone', floret: 'floret', tallboy: 'tallboy', pitcher: 'pitcher', chop: 'chop', fl: 'fl', lit: 'l',
 };
 
 /** Size words -> a size key a food's portions may have, and the factor used when it has none. */
@@ -139,7 +138,7 @@ const FILLER = new Set(('i ive im me we my our had have has having ate eaten eat
   'just_ around_ roughly_ breakfast_ in_ on_ by while watching after_ before_ nothing_ cheat day').split(/\s+/).map(canon));
 
 /** A chunk that is only about not eating: "fasted", "nothing yet". */
-const NOT_FOOD_WORDS = new Set(['nothing', 'none', 'fasted', 'fasting', 'fast', 'skipped', 'skip', 'na', 'n/a', 'nada', 'zilch', 'ran', 'run', 'walked', 'slept', 'lifted']);
+const NOT_FOOD_WORDS = new Set(['nothing', 'none', 'fasted', 'fasting', 'fast', 'skipped', 'skip', 'na', 'n/a', 'nada', 'zilch', 'ran', 'run', 'walked', 'walk', 'slept', 'lifted', 'went', 'go', 'going', 'did', 'done', 'felt', 'feel', 'feeling', 'good', 'bad', 'great', 'hungry', 'full', 'tired', 'stuffed', 'yet', 'anything', 'something', 'idk', 'dunno', 'forgot', 'remember', 'think', 'eaten', 'jog', 'jogged', 'swim', 'lift', 'cardio', 'run_'].map(canon));
 
 /** Join words. Hard: a comma, a full stop, a new line (resets what "with" was attached to). Soft: and / with / on / in. */
 const SOFT = { and: 'and', with: 'with', w: 'with', plus: 'and', or: 'and', then: 'then', also: 'then', on: 'on', in: 'in', topped: 'with', alongside: 'and', along: 'and', inside: 'in', into: 'in', over: 'on', atop: 'on' };
@@ -238,7 +237,7 @@ function readQuantity(toks, i) {
     else if (nx && VAGUE[canon(nx)] !== undefined && ['bit', 'little', 'lot', 'ton', 'bunch', 'load', 'heap', 'bite', 'sip', 'taste', 'smidge', 'touch', 'handfull'].includes(canon(nx))) {
       vague = VAGUE[canon(nx)]; j += 2; if (w(j) === 'of') j++; if (w(j) === 'more') j++;
     } else if (w(j) === 'one' && nx === 'and' && w(j + 2) === 'a' && w(j + 3) === 'half') { value = 1.5; j += 4; }
-    else { value = 1; j += 1; }
+    else { value = 1; j += 1; if (w(j - 1) !== 'one') return { value, vague, range, article: true, end: j }; }
   } else if (w(j) === 'half') {
     value = 0.5; j++;
     if (w(j) === 'a' || w(j) === 'an') j++;
@@ -295,25 +294,9 @@ export function readMeal(text, options = {}) {
   joinStated(toks);
 
   // 1. Exact names first, over the whole text, so "mac and cheese" or "salt and pepper" isn't split at "and".
-  const spans = new Array(toks.length).fill(null);
-  for (let i = 0; i < toks.length; i++) {
-    if (spans[i] || toks[i].w === ',') continue;
-    for (let n = Math.min(index.longest, toks.length - i); n >= 1; n--) {
-      const part = toks.slice(i, i + n);
-      if (part.some((t) => t.w === ',')) continue;
-      const key = part.map((t) => t.c).join(' ');
-      const hit = index.exact.get(key);
-      if (!hit) continue;
-      // A bare unit or size word is not a food here ("a cup of rice", "a shot of vodka").
-      if (n === 1 && isUnitLike(toks, i)) continue;
-      // "2 egg omelette": the egg is how big the omelette is.
-      if (n === 1 && toks[i].c === 'egg' && /^omel/.test(toks[i + 1]?.c || '')) continue;
-      const span = { food: hit.food, start: i, end: i + n, exact: true, typed: part.map((t) => t.r).join(' ') };
-      for (let k = i; k < i + n; k++) spans[k] = span;
-      i += n - 1;
-      break;
-    }
-  }
+  //    Where names overlap ("chipotle burrito bowl"), the reading that names the most food words wins, with
+  //    fewer foods, and then the name further right: in English the last word is the thing itself.
+  const spans = exactSpans(toks, index);
 
   // 1b. A one-word name next to a misspelled word may be part of a longer name: "chikn nugets" is chicken nuggets,
   //     not chicken and something else.
@@ -376,6 +359,10 @@ export function readMeal(text, options = {}) {
 
   // 4. Drop what was said not to be eaten, and read "in butter" as cooking fat.
   const kept = items.filter((it) => !it.negated);
+  // "Chips" with salsa or tacos are tortilla chips.
+  if (kept.some((it) => it.food && MEXICAN.has(it.food.id))) {
+    for (const it of kept) if (it.food?.id === 'potato-chips' && /^chips?$/.test(it.typed.trim())) it.food = byId.get('tortilla-chips');
+  }
   const fatNamedFor = new Set();
   for (const it of kept) {
     if (!it.food || !COOKING_FATS.has(it.food.id)) continue;
@@ -397,6 +384,50 @@ export function readMeal(text, options = {}) {
     lines.push(line);
   }
   return finish(lines, asks, notes, index);
+}
+
+/** Food words a name covers: unit, size, cooking and filler words don't count ("pizza slice" covers one). */
+const isContent = (t) => t.w !== ',' && !UNIT_WORDS[t.c] && !SIZE_WORDS[t.c] && !METHODS[t.c] && !FILLER.has(t.c) && !SOFT[t.w];
+
+function exactSpans(toks, index) {
+  const n = toks.length;
+  const options = Array.from({ length: n }, () => []);
+  for (let i = 0; i < n; i++) {
+    if (toks[i].w === ',') continue;
+    for (let len = Math.min(index.longest, n - i); len >= 1; len--) {
+      const part = toks.slice(i, i + len);
+      if (part.some((t) => t.w === ',' || t.stat)) continue;
+      const hit = index.exact.get(part.map((t) => t.c).join(' '));
+      if (!hit) continue;
+      // A bare unit or size word is not a food here ("a cup of rice", "a shot of vodka").
+      if (len === 1 && isUnitLike(toks, i)) continue;
+      // "2 egg omelette": the egg is how big the omelette is.
+      if (len === 1 && toks[i].c === 'egg' && /^omel/.test(toks[i + 1]?.c || '')) continue;
+      options[i].push({ len, food: hit.food, cover: Math.max(1, part.filter(isContent).length) });
+    }
+  }
+  // best[i] from i on: most food words named, then fewest foods, then most words named; skipping a word wins a
+  // full tie, so the name further right wins.
+  const best = new Array(n + 1).fill(null);
+  best[n] = { cover: 0, count: 0, all: 0, pick: null };
+  const better = (a, b) => (a.cover !== b.cover ? a.cover > b.cover : a.count !== b.count ? a.count < b.count : a.all > b.all);
+  for (let i = n - 1; i >= 0; i--) {
+    let b = { cover: best[i + 1].cover, count: best[i + 1].count, all: best[i + 1].all, pick: null };
+    for (const o of options[i]) {
+      const c = { cover: o.cover + best[i + o.len].cover, count: 1 + best[i + o.len].count, all: o.len + best[i + o.len].all, pick: o };
+      if (better(c, b)) b = c;
+    }
+    best[i] = b;
+  }
+  const spans = new Array(n).fill(null);
+  for (let i = 0; i < n;) {
+    const o = best[i].pick;
+    if (!o) { i++; continue; }
+    const span = { food: o.food, start: i, end: i + o.len, exact: true, typed: toks.slice(i, i + o.len).map((t) => t.r).join(' ') };
+    for (let k = i; k < i + o.len; k++) spans[k] = span;
+    i += o.len;
+  }
+  return spans;
 }
 
 function extendSpans(toks, spans, index) {
@@ -436,6 +467,8 @@ function joinStated(toks) {
     toks.splice(i, j - i + 1, { r: toks.slice(i, j + 1).map((t) => t.r).join(' '), w: '§', c: '§', stat: { [nut]: numValue(toks[i].w) } });
   }
 }
+
+const MEXICAN = new Set(['salsa', 'guacamole', 'taco', 'burrito', 'burrito-bowl', 'quesadilla', 'nachos', 'alfredo']);
 
 /** Single tokens for words that go together: "sugar free", "air fried", "sunny side up". */
 function joinPhrases(toks) {
@@ -501,6 +534,7 @@ function readChunk(ch, spans, index, byId, notes) {
   let lastItem = null;
   let firstHadPrefix = null;
   let unitOnly = null;
+  let gap = false;            // something other than food words since the last food: an amount, a unit, "no"
 
   const flushWords = () => {
     if (!words.length) return;
@@ -518,6 +552,8 @@ function readChunk(ch, spans, index, byId, notes) {
     } else if (firstHadPrefix === null) firstHadPrefix = false;
     if (negate) it.negated = true;
     if (method) it.method = method;
+    it.adjacent = !!lastItem && !gap && !it.qty && !it.unit;
+    gap = false;
     pendingQty = null; pendingUnit = null; pendingSize = null;
     negate = false;
     out.push(it);
@@ -536,17 +572,19 @@ function readChunk(ch, spans, index, byId, notes) {
     const w = tok.w;
     const c = tok.c;
     if (tok.stat) {
+      gap = true;
       if (lastItem) lastItem.stated = { ...lastItem.stated, ...tok.stat };
       else ch.stats = { ...ch.stats, ...tok.stat };
       continue;
     }
     // Meal words: "breakfast", "for lunch", "post workout meal".
     if (MEAL_WORDS[w] || MEAL_WORDS[c]) { if (!notes.mealWord) notes.mealWord = MEAL_WORDS[w] || MEAL_WORDS[c]; continue; }
-    if (NEGATE.has(w)) { flushWords(); negate = true; if (w === 'no' && t[k + 1]?.w === 'oil') { /* "no oil" */ } continue; }
+    if (NEGATE.has(w)) { flushWords(); negate = true; gap = true; if (w === 'no' && t[k + 1]?.w === 'oil') { /* "no oil" */ } continue; }
     // A quantity: before the food it belongs to, or after it ("eggs x3", "chicken 200g").
     const q = readQuantity(t.map((x) => ({ w: x.w })), k);
     if (q && !(spans[t[k]?.i]) && !(q.end > k && t.slice(k, q.end).some((x) => spans[x.i]))) {
       flushWords();
+      gap = true;
       // What follows the number: a size and/or a unit.
       let j = q.end;
       let unit = null;
@@ -568,7 +606,7 @@ function readChunk(ch, spans, index, byId, notes) {
         if (FILLER.has(tc) && !['in', 'on'].includes(tw)) { j++; continue; }
         break;
       }
-      const qty = { value: q.value, vague: q.vague, range: q.range };
+      const qty = { value: q.value, vague: q.vague, range: q.range, article: q.article && !unit && !size };
       // After a food that has no amount yet: "eggs 3, toast 2" or "chicken 200g" (unless the chunk is written amount-first).
       const nextIsFood = j < t.length && (spans[t[j].i] || (!FILLER.has(t[j].c) && !METHODS[t[j].c] && !NEGATE.has(t[j].w) && t[j].w !== ','));
       if (lastItem && !lastItem.qty && !lastItem.unit && (!nextIsFood || firstHadPrefix === false)) {
@@ -584,12 +622,14 @@ function readChunk(ch, spans, index, byId, notes) {
     // A unit with no number: "a cup of" is read above; "cup of rice", "slice of pizza", "bowl of cereal".
     if ((UNIT_WORDS[c] || UNIT_WORDS[w]) && (t[k + 1]?.w === 'of' || (!words.length && k + 1 < t.length && !FILLER.has(t[k + 1].c)))) {
       flushWords();
+      gap = true;
       pendingUnit = UNIT_WORDS[w] || UNIT_WORDS[c];
       if (t[k + 1]?.w === 'of') k++;
       continue;
     }
     if (SIZE_WORDS[c] && SIZE_WORDS[c] !== null) {
       flushWords();
+      gap = true;
       if (lastItem && !lastItem.size && k === t.length - 1) lastItem.size = SIZE_WORDS[c];
       else pendingSize = SIZE_WORDS[c];
       continue;
@@ -612,12 +652,52 @@ function readChunk(ch, spans, index, byId, notes) {
   if (pendingUnit && lastItem && !lastItem.unit && !lastItem.qty) { lastItem.unit = pendingUnit; lastItem.qty = pendingQty; }
   if (!out.length && unitOnly) ch.quantityOnly = unitOnly;
   if (!out.length && (pendingQty || pendingUnit)) ch.quantityOnly = { qty: pendingQty, unit: pendingUnit, size: pendingSize };
+  joinDishes(out);
   // A method at the end of a chunk ("eggs scrambled") or before ("scrambled eggs") goes to its foods.
   if (method) for (const it of out) if (!it.method) it.method = method;
   if (noFat) for (const it of out) it.noFat = true;
   // "in the pan", "a hurry": a chunk after "in" that names no food is dropped, not asked about.
   if (ch.join === 'in') return out.filter((it) => !it.unknown);
   return out;
+}
+
+/** Dishes a food can be the filling of: "shrimp stir fry", "steak tacos", "egg sandwich". */
+const DISHES = new Set(['stir-fry', 'burrito', 'taco', 'quesadilla', 'burrito-bowl', 'fried-rice', 'curry', 'sandwich', 'pad-thai', 'soup', 'pizza', 'ramen', 'sushi', 'nachos', 'chili', 'pepperoni-pizza']);
+const FILLINGS = new Set(['chicken-breast', 'chicken-thigh', 'rotisserie-chicken', 'steak', 'ribeye', 'ground-beef', 'ground-beef-80', 'ground-beef-90', 'ground-beef-93', 'ground-turkey', 'shrimp', 'white-fish', 'salmon', 'tuna', 'pork-chop', 'pulled-pork', 'tofu', 'egg', 'ham', 'deli-turkey', 'bacon', 'sausage', 'chicken-sausage', 'black-beans', 'pinto-beans', 'mixed-vegetables', 'broccoli', 'spinach', 'mushrooms', 'bell-pepper', 'onion', 'cheddar', 'mozzarella', 'meatballs', 'chicken-tenders', 'fried-chicken', 'pepperoni', 'hard-boiled-egg', 'egg-white', 'avocado', 'lentils', 'chickpeas', 'chicken-salad']);
+
+/**
+ * Foods written next to each other with nothing between them:
+ *   - a filling and a dish are one dish ("shrimp stir fry", "steak tacos")
+ *   - two or more foods with a word it doesn't know between them are one food it doesn't know ("chicken caesar
+ *     wrap"): reading it as chicken and a tortilla would be a confident wrong answer, so it's searched for instead.
+ */
+function joinDishes(out) {
+  for (let i = 1; i < out.length; i++) {
+    const a = out[i - 1];
+    const b = out[i];
+    if (!b.adjacent || a.negated || b.negated) continue;
+    if (a.food && b.food && FILLINGS.has(a.food.id) && DISHES.has(b.food.id)) {
+      b.typed = `${a.typed} ${b.typed}`;
+      b.qty = b.qty || a.qty; b.unit = b.unit || a.unit; b.size = b.size || a.size;
+      b.adjacent = a.adjacent;
+      b.exact = a.exact !== false && b.exact !== false;
+      out.splice(i - 1, 1);
+      i--;
+    }
+  }
+  // Runs of next-to-each-other items.
+  for (let i = 0; i < out.length; i++) {
+    let j = i + 1;
+    while (j < out.length && out[j].adjacent && !out[j].negated) j++;
+    const run = out.slice(i, j);
+    const unknown = run.filter((x) => x.unknown).length;
+    const known = run.filter((x) => x.food);
+    if (run.length >= 3 && unknown >= 1 && known.length >= 2) {
+      const choices = [...known.filter((x) => DISHES.has(x.food.id)), ...known.filter((x) => !DISHES.has(x.food.id))].map((x) => x.food);
+      const merged = { food: null, unknown: true, typed: run.map((x) => x.typed).join(' '), choices: [...new Set(choices)].slice(0, 3), qty: run[0].qty, unit: run[0].unit, size: run[0].size, adjacent: run[0].adjacent };
+      out.splice(i, run.length, merged);
+    }
+  }
 }
 
 /**
@@ -631,7 +711,7 @@ function closeMatches(words, index) {
   const flushUnknown = () => {
     if (!unknown.length) return;
     const typed = unknown.map((t) => t.r).join(' ');
-    if (unknown.every((t) => t.c.length <= 1)) { unknown.length = 0; return; }
+    if (unknown.every((t) => t.c.length <= 1 || NOT_FOOD_WORDS.has(t.w) || NOT_FOOD_WORDS.has(t.c))) { unknown.length = 0; return; }
     out.push({ food: null, unknown: true, typed, choices: closestFoods(unknown.map((t) => t.c).join(' '), index, 3).map((e) => e.food) });
     unknown.length = 0;
   };
@@ -725,6 +805,7 @@ const ASK_UNITS = new Set(['bowl', 'plate', 'handful']);
 
 function countUnit(food) {
   const u = food.usual?.[1];
+  if (['small', 'medium', 'large'].includes(u) && food.portions[u]) return u;
   if (u && food.portions[u] && !WEIGHT[u] && !ML[u] && u !== 'medium' && u !== 'serving') return u;
   for (const k of COUNT_UNITS) if (food.portions[k]) return k;
   if (u === 'medium' && food.portions.medium) return 'medium';
@@ -818,6 +899,15 @@ function buildLine(it, byId) {
     amount = pick.amount; unit = pick.unit; grams = pick.grams;
     confidence = 0.3;
     asks.push({ kind: 'amount', question: `How much ${food.name.toLowerCase()}?`, choices, picked: 1 });
+  } else if (q?.article && !u && !sizeKey && !COUNT_UNITS.includes(countUnit(food)) && !['small', 'medium', 'large'].includes(countUnit(food))) {
+    // "a salad", "a coffee": one of something measured in cups or grams is its normal portion.
+    const base = topOrUsual(it, food);
+    const per = gramsPer(food, base[1]) ?? 0;
+    grams = r1(base[0] * per);
+    amount = base[0];
+    unit = lineUnit(food, base[1]);
+    if (unit === 'ml' && base[1] !== 'ml') amount = r1(grams / density(food));
+    confidence = base[0] === 1 && !it.guessed ? 0.6 : 0.3;
   } else if (q?.value !== null && q?.value !== undefined || u || sizeKey) {
     let value = q?.value ?? 1;
     if (!u && sizeKey && food.portions[sizeKey] !== undefined) u = sizeKey;
@@ -947,6 +1037,7 @@ function unknownLine(it) {
     kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: null, sugar: null, sodium: null,
     confidence: 0.3, needsCookingFat: false, foodId: null, needsSearch: true, typed: it.typed,
   };
+  if (it.choices?.length) line.closeTo = it.choices.map((c) => c.id);
   line.check = lineCheck(line);
   line._asks = [{ kind: 'food', question: `Which food is "${name}"?`, choices: [...(it.choices || []).map((c) => ({ foodId: c.id, label: c.name })), { foodId: null, label: 'Search for it', search: name }], picked: it.choices?.length ? -1 : 0 }];
   return line;
@@ -1007,7 +1098,8 @@ function finish(lines, asks, notes) {
     flaggedCount: lines.filter((l) => l.check.flagged).length,
     askCookingFat: anyCooked,
     cookingFatLikely: anyCooked,
-    notFood: lines.length === 0 || known.length === 0,
+    // Like the AI's notFood: nothing in it is a food it knows or anything close to one.
+    notFood: known.length === 0 && lines.every((l) => !l.closeTo),
     cookingFatChoices: COOKING_FAT_CHOICES,
     asks,
     sure: asks.length === 0 && lines.every((l) => l.confidence >= 0.6),
@@ -1037,7 +1129,7 @@ export function answerAsk(result, askIndex, choiceIndex) {
   const asks = result.asks.filter((_, i) => i !== askIndex);
   const out = { ...result, lines, asks, totals: totalsOf(lines), flaggedCount: lines.filter((l) => l.check.flagged).length };
   out.sure = asks.length === 0 && lines.every((l) => l.confidence >= 0.6);
-  out.notFood = lines.length === 0 || lines.every((l) => l.needsSearch);
+  out.notFood = lines.every((l) => l.needsSearch && !l.closeTo);
   out.askCookingFat = lines.some((l) => l.needsCookingFat);
   out.cookingFatLikely = out.askCookingFat;
   return out;

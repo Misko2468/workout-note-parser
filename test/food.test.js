@@ -90,6 +90,8 @@ test('misspelled foods are read, and a food it does not know asks and can be sea
 test('nothing that is food is notFood, like the AI\'s answer', () => {
   assert.equal(readMeal('').notFood, true);
   assert.equal(readMeal('went for a run').notFood, true);
+  assert.equal(readMeal('went for a run').lines.length, 0);
+  assert.equal(readMeal('chicken caesar wrap').notFood, false);
 });
 
 test('food that was not eaten is left out', () => {
