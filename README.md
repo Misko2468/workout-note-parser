@@ -391,6 +391,9 @@ What it reads:
 - More headings: `=== WEEK 1 ===`, `Week 1 of 8`, `d1`, `PUSH`, `Superset (3 rounds):` and `Giant set x 3:` over
   `Barbell Curl x 12` lines, a lift name with `Warm-up:` and `Working:` lines under it, `a)` `b)` lists, table columns
   headed `W1 W2 W3`, and a title with a `PROGRAM:` label or emoji around it
+- Weird but valid writing: sets and reps as words (`three sets of five`), a weight in brackets (`3x5 (225)`) or before
+  the sets (`@ 95 - 20 reps x 5 sets`, `225 lbs 3x5`), rest as `1:30`, `135x12x3.`, decorated headings (`[Day 1]`,
+  `<< Workout A >>`, `*** WEEK 1 ***`), lists numbered `1 - Squat` or `(1) Squat`, arrow bullets, `– ` dash bullets
 - Coach sentences between the lifts (`Go 2 reps short of failure on the last set.`) are skipped, `5 x 8 RIR 2` keeps
   its 8, `2 sets of 8 - 225` is 225 lb, `Week 1` then `Repeat for 3 weeks` gives 3 weeks, and `Coach Mike’s Program`
   keeps its apostrophe
@@ -411,6 +414,11 @@ How accurate it is. The test programs were written first, with hand-written answ
 | Machine-made sweep, 2,000 messy ones (coach notes, supersets, all caps, rest days) | 1,211 of 2,000 (60.5%) | 2,000 of 2,000 |
 | Machine-made sweep, 40,000 fresh ones run after every fix | 40,000 of 40,000 | 40,000 of 40,000 |
 | Machine-made sweep, all 64,000 (seeds 1 to 16, plain and messy, 1,239,323 exercise lines) | | 64,000 of 64,000 |
+| Weird sweep (mix 3): 2,000 long programs with real weights, written oddly but correctly | 488 of 2,000 fully right (75% of lines) | 2,000 of 2,000 |
+| Weird sweep: 20,000 fresh ones after those fixes | 20,000 of 20,000 | 20,000 of 20,000 |
+| Weird sweep: the next 20,000 fresh ones | 19,994 of 20,000 | 20,000 of 20,000 |
+| Weird sweep: a last 20,000 fresh ones | 20,000 of 20,000 | 20,000 of 20,000 |
+| Everything machine-made, run again at the end (126,000 programs, 5,072,547 exercise lines) | | 126,000 of 126,000 |
 
 "Fully right" means the program name, every week, every day and every exercise line (name, sets, reps, weight,
 unit, rest, hold) match, in order. Each miss on the fresh set was a kind of program the first set didn't have
@@ -426,6 +434,15 @@ week and day headings, bullets and numbering, each way of writing sets, reps, we
 tables) and writes the right answer at the same time, so it never looks at what the importer does. `--mix 2` makes them
 messier: coach notes, warm-ups, rest days, supersets and circuits, notes in brackets, indents, all lowercase or all
 capitals, `Repeat for 4 weeks`. Two mistakes in the sweep itself were fixed before scoring, and that's in the history.
+
+`--mix 3` writes real programs in weird but valid ways. The numbers are real: a weight that fits each lift and gets
+heavier for fewer reps, percents only on main lifts and matched to the reps, dumbbells per hand, kilos converted,
+an Upper day with upper-body lifts, each lift written the same way every week with the load going up a little, and
+rest that fits the lift. The writing is odd: `three sets of five`, `3*5`, `3x 5`, `8 to 10`, `(225)`, `@ 95 - 3x5`,
+`225 lbs 3x5`, `rest 1:30`, `BW+25`, `lbs.`, `[Day 1]`, `<< Workout A >>`, `*** WEEK 1 ***`, `1 - Squat`, `(1) Squat`,
+`→ Squat`, tabs, emoji and `// comments` at line ends, Windows line ends. `--features` prints how each kind of writing
+scored, by program and by exercise line. Three lines the sweep wrote were unfair (a light weight after a dash reads as a
+rep range; spaces after a Windows line end), so the sweep was changed, in the open, rather than the answers bent.
 
 ```js
 import { readProgram } from './workout-note-parser/src/index.js';
