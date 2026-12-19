@@ -330,7 +330,8 @@ function isDayLabel(s) {
 const DAY_WORD = new RegExp(`\\b(?:day|${WEEKDAY}|session|workout)\\b`, 'i');
 const SECTION = /^(?:assistance|accessor(?:y|ies)|supplementa(?:l|ry)|main\s+(?:lifts?|work)|finishers?|core\s+work|optional|extras?|circuit|superset)\b/i;
 const WARMUP = /^(?:warm[\s-]*ups?|cool[\s-]*downs?|mobility|stretch(?:ing)?)\b/i;
-const FILLER = /^(?:then|and|do|finish(?:\s+with)?|followed\s+by|plus|also|next|after\s+that|last(?:ly)?|first)\b[\s,:]*/i;
+// "Then do", "Finish the day with", "End with": words before a lift in a coach's sentence
+const FILLER = /^(?:(?:then|and|do|finish(?:\s+(?:the\s+(?:day|session|workout)\s+)?with)?|end(?:\s+(?:the\s+(?:day|session|workout)\s+)?with)|wrap\s+up\s+with|close\s+out\s+with|followed\s+by|plus|also|next|after\s+that|last(?:ly)?|first)\b[\s,:]*)+/i;
 const NON_NAME = new Set(['tempo', 'rest', 'rir', 'rpe', 'reps', 'rep', 'sets', 'set', 'each', 'per', 'side', 'sides', 'arm', 'arms',
   'leg', 'legs', 'hand', 'hands', 'of', 'with', 'at', 'the', 'a', 'on', 'x', 'add', 'lb', 'lbs', 'kg', 'kgs', 'then', 'and', 'for',
   'to', 'up', 'in', 'seconds', 'sec', 'secs', 'min', 'mins', 'minutes', 'between', 'rounds', 'round', 'total', 'or', 'plus',
