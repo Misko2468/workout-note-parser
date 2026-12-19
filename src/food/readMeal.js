@@ -42,7 +42,7 @@ export function canon(w) {
   else if (x.length > 3 && /(ch|sh|x|ss|z)es$/.test(x)) x = x.slice(0, -2);
   else if (x.length > 3 && /oes$/.test(x)) x = x.slice(0, -2);
   else if (x.length > 3 && /s$/.test(x) && !/(ss|us|is)$/.test(x)) x = x.slice(0, -1);
-  if (/[^aeiou]y$/.test(x) && x.length > 2) x = x.slice(0, -1) + 'i';
+  if (/y$/.test(x) && x.length > 2) x = x.slice(0, -1) + 'i';
   else if (/ie$/.test(x)) x = x.slice(0, -1);
   return x;
 }
@@ -61,6 +61,8 @@ const VAGUE = {
   touch: 0.25, lot: 2, lots: 2, plenty: 2, ton: 2, tons: 2, load: 2, loads: 2, heap: 2, more: 1, extra: 1, enough: 1,
   any: 1, portion: 1, abit: 0.5, alittle: 0.5, alot: 2, coupla: 1, handfull: 1,
 };
+
+const VAGUE_C = Object.fromEntries(Object.entries(VAGUE).map(([k, v]) => [canon(k), v]));
 
 /** Unit words (in their canon spelling) -> the unit. */
 const UNIT_WORDS = {
@@ -129,7 +131,7 @@ const FILLER = new Set(('i ive im me we my our had have has having ate eaten eat
   'meal breakfast brekkie brekky lunch dinner supper brunch snack dessert desert pre post workout gym training session ' +
   'plain fresh homemade organic leftover leftovers frozen cold hot warm nice delicious yummy tasty healthy sliced chopped diced cubed ' +
   'cooked lean skinless boneless crispy crunchy creamy spicy mild unsweetened sweetened salted unsalted lightly heavily light ' +
-  'sugarfree glutenfree dairyfree fatfree lowfat keto vegan vegetarian protein_ high low reduced zero calorie calories cal cals kcal ' +
+  'sugarfree glutenfree dairyfree fatfree lowfat reducedfat nosugaradded zerocalorie keto vegan vegetarian protein_ high low reduced zero calorie calories cal cals kcal ' +
   'starbucks dunkin mcdonald mcdonalds wendi wendys chipotle panera costco kirkland trader joe joes walmart great value brand ' +
   'pan skillet oven microwave airfryer grill stove bowl_ quick some_ from out home work office car my_ mom moms dad dads ' +
   'it its was were is are be been with_ to into up down off over left right fast quickly slowly another other each per every ' +
@@ -148,7 +150,13 @@ const NEGATE = new Set(['no', 'without', 'minus', 'hold', 'nix', 'skip', 'skippe
 // The food index
 // ---------------------------------------------------------------------------
 
-const keyOf = (s) => tidy(s).split(/\s+/).filter(Boolean).map(canon).join(' ');
+/** A name's key: the same words, joined and spelled the way a typed meal's are ("fat free milk" -> "fatfree milk"). */
+function keyOf(s) {
+  const toks = tidy(s).split(/\s+/).filter(Boolean).map((r) => ({ r, w: r, c: canon(r) }));
+  joinPhrases(toks);
+  return toks.map((t) => t.c).join(' ');
+}
+const rawOf = (s) => tidy(s).replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();
 
 function buildFoodIndex(foods) {
   const exact = new Map();       // canon words joined -> { food, alias }
@@ -162,7 +170,11 @@ function buildFoodIndex(foods) {
       const n = key.split(' ').length;
       longest = Math.max(longest, n);
       if (!exact.has(key)) exact.set(key, { food, alias: raw });
-      entries.push({ key, flat: key.replace(/ /g, ''), words: n, food });
+      const raw0 = rawOf(raw);
+      entries.push({ key, flat: key.replace(/ /g, ''), raw: raw0.replace(/ /g, ''), rawWords: raw0.split(' '), words: n, food });
+      // The same name with its joined words apart ("sugar free red bull"), for close matches of a misspelled join.
+      const apart = tidy(raw).split(/\s+/).filter(Boolean).map(canon).join(' ');
+      if (apart !== key) entries.push({ key: apart, flat: apart.replace(/ /g, ''), raw: raw0.replace(/ /g, ''), rawWords: raw0.split(' '), words: apart.split(' ').length, food });
     }
   }
   return { exact, entries, longest };
@@ -234,8 +246,8 @@ function readQuantity(toks, i) {
     else if (nx === 'couple' || nx === 'pair') { value = 2; j += 2; if (w(j) === 'of') j++; }
     else if (nx === 'dozen') { value = 12; j += 2; }
     else if (nx === 'few') { value = 3; vague = 1; j += 2; }
-    else if (nx && VAGUE[canon(nx)] !== undefined && ['bit', 'little', 'lot', 'ton', 'bunch', 'load', 'heap', 'bite', 'sip', 'taste', 'smidge', 'touch', 'handfull'].includes(canon(nx))) {
-      vague = VAGUE[canon(nx)]; j += 2; if (w(j) === 'of') j++; if (w(j) === 'more') j++;
+    else if (nx && VAGUE_C[canon(nx)] !== undefined && ['bit', 'little', 'lot', 'ton', 'bunch', 'load', 'heap', 'bite', 'sip', 'taste', 'smidge', 'touch', 'handfull'].includes(canon(nx))) {
+      vague = VAGUE_C[canon(nx)]; j += 2; if (w(j) === 'of') j++; if (w(j) === 'more') j++;
     } else if (w(j) === 'one' && nx === 'and' && w(j + 2) === 'a' && w(j + 3) === 'half') { value = 1.5; j += 4; }
     else { value = 1; j += 1; if (w(j - 1) !== 'one') return { value, vague, range, article: true, end: j }; }
   } else if (w(j) === 'half') {
@@ -263,8 +275,8 @@ function readQuantity(toks, i) {
     if (w(j) === 'of') j++;
   } else if (w(j) && (w(j) === 'few' || w(j) === 'several' || w(j) === 'couple')) {
     value = w(j) === 'couple' ? 2 : 3; vague = w(j) === 'couple' ? null : VAGUE[w(j)]; j++; if (w(j) === 'of') j++;
-  } else if (w(j) && VAGUE[canon(w(j))] !== undefined && !['more', 'extra', 'portion'].includes(w(j))) {
-    vague = VAGUE[canon(w(j))]; j++;
+  } else if (w(j) && VAGUE_C[canon(w(j))] !== undefined && !['more', 'extra', 'portion'].includes(w(j))) {
+    vague = VAGUE_C[canon(w(j))]; j++;
     if (w(j) === 'of') j++;
     if (w(j) === 'more') j++;
   } else return null;
@@ -291,7 +303,7 @@ export function readMeal(text, options = {}) {
 
   // Joined words that mean one thing, and numbers they typed for a food ("210 cal", "20g protein").
   joinPhrases(toks);
-  joinStated(toks);
+  joinStated(toks, index);
 
   // 1. Exact names first, over the whole text, so "mac and cheese" or "salt and pepper" isn't split at "and".
   //    Where names overlap ("chipotle burrito bowl"), the reading that names the most food words wins, with
@@ -425,7 +437,7 @@ function exactSpans(toks, index) {
       if (len === 1 && isUnitLike(toks, i)) continue;
       // "2 egg omelette": the egg is how big the omelette is.
       if (len === 1 && toks[i].c === 'egg' && /^omel/.test(toks[i + 1]?.c || '')) continue;
-      options[i].push({ len, food: hit.food, cover: Math.max(1, part.filter(isContent).length) });
+      options[i].push({ len, food: hit.food, cover: Math.max(1, part.filter((t) => isContent(t) || index.exact.has(t.c)).length) });
     }
   }
   // best[i] from i on: most food words named, then fewest foods, then most words named; skipping a word wins a
@@ -452,26 +464,36 @@ function exactSpans(toks, index) {
   return spans;
 }
 
+/**
+ * Misspelled names of two to four words: "peanut bttr", "olve oil spray", "ground urkey", "crispy chiken sandwich".
+ * A stretch of words is read as one close name when every word is close to that name's word in the same place,
+ * replacing what the exact pass made of its parts (peanut and an unknown word, or chicken and a sandwich).
+ * A filler word in it ("high" in "chicken highs") may be at most one letter off, so "chicken the" is never a thigh.
+ */
 function extendSpans(toks, spans, index) {
-  const content = (k) => k >= 0 && k < toks.length && !spans[k] && toks[k].w !== ',' && !FILLER.has(toks[k].c) && !SOFT[toks[k].w]
-    && !isNumTok(toks[k].w) && !UNIT_WORDS[toks[k].c] && !METHODS[toks[k].c] && !NEGATE.has(toks[k].w);
-  for (let i = 0; i < toks.length; i++) {
-    const span = spans[i];
-    if (!span || span.start !== i || span.end - span.start !== 1) continue;
-    for (const [a, b] of [[i, i + 2], [i, i + 3], [i - 1, i + 1], [i - 2, i + 1]]) {
-      if (a < 0 || b > toks.length) continue;
-      let ok = true;
-      for (let k = a; k < b; k++) if (k !== i && !content(k)) ok = false;
-      if (!ok) continue;
-      const key = toks.slice(a, b).map((t) => t.c).join(' ');
-      const m = closeFood(key, index);
+  const usable = (t) => t && t.w !== ',' && !t.stat && !isNumTok(t.w) && !SOFT[t.w] && !NEGATE.has(t.w) && !MEAL_WORDS[t.w]
+    && !['of', 'a', 'an', 'x'].includes(t.w);
+  const fuzzy = new Array(toks.length).fill(false);
+  for (let len = 4; len >= 2; len--) {
+    for (let i = 0; i + len <= toks.length; i++) {
+      const part = toks.slice(i, i + len);
+      if (!part.every(usable)) continue;
+      let touched = false;
+      const inside = new Set();
+      let open = 0;
+      for (let k = i; k < i + len; k++) {
+        if (fuzzy[k]) touched = true;
+        const sp = spans[k];
+        if (sp) { inside.add(sp); if (sp.start < i || sp.end > i + len) touched = true; } else open++;
+      }
+      if (touched || (inside.size === 1 && open === 0)) continue;
+      const fillers = part.map((t, k) => !spans[i + k] && (FILLER.has(t.c) || !!UNIT_WORDS[t.c] || !!SIZE_WORDS[t.c] || !!METHODS[t.c]));
+      const m = closeFood(part.map((t) => t.c).join(' '), index, part.map((t) => t.w).join(' '), { sameWords: true, fillers, wordMax: open === 0 ? 1 : 9 });
       if (!m || m.ties) continue;
-      const words = key.split(' ').length;
-      const named = index.entries.some((e) => e.food === m.food && e.words === words);
-      if (!named) continue;
-      const next = { food: m.food, start: a, end: b, exact: false, guessed: true, typed: toks.slice(a, b).map((t) => t.r).join(' ') };
-      for (let k = a; k < b; k++) spans[k] = next;
-      break;
+      // Two exact names side by side ("rye tost", "pita bred", "beer steak") are one name one letter off, when there is one.
+      if (open === 0 && inside.size < 2) continue;
+      const span = { food: m.food, start: i, end: i + len, exact: false, guessed: true, typed: part.map((t) => t.r).join(' ') };
+      for (let k = i; k < i + len; k++) { spans[k] = span; fuzzy[k] = true; }
     }
   }
 }
@@ -479,13 +501,17 @@ function extendSpans(toks, spans, index) {
 const NUTRIENT_WORDS = { cal: 'kcal', cali: 'kcal', calori: 'kcal', calorie: 'kcal', kcal: 'kcal', cals: 'kcal', kcals: 'kcal', protein: 'protein', prot: 'protein', carb: 'carbs', carbohydrate: 'carbs', fat: 'fat', fiber: 'fiber', fibre: 'fiber', sugar: 'sugar' };
 
 /** "210 cal", "20g protein", "20 grams of protein": one token holding the number, so it isn't read as food. */
-function joinStated(toks) {
+function joinStated(toks, index) {
   for (let i = 0; i < toks.length; i++) {
+    const after = (j) => toks[j + 1];
     if (!isNumTok(toks[i].w) || /[/-]/.test(toks[i].w)) continue;
     let j = i + 1;
     if (UNIT_WORDS[toks[j]?.c] === 'g') { j++; if (toks[j]?.w === 'of') j++; }
     const nut = NUTRIENT_WORDS[toks[j]?.c];
     if (!nut || (nut !== 'kcal' && j === i + 1)) continue;
+    // "250 grams of protein powder", "a protein drink": a food, not how much protein.
+    const nx = after(j);
+    if (nx && nx.w !== ',' && !SOFT[nx.w] && !isNumTok(nx.w) && !NUTRIENT_WORDS[nx.c] && (!FILLER.has(nx.c) || index.exact.has(`${toks[j].c} ${nx.c}`))) continue;
     toks.splice(i, j - i + 1, { r: toks.slice(i, j + 1).map((t) => t.r).join(' '), w: '§', c: '§', stat: { [nut]: numValue(toks[i].w) } });
   }
 }
@@ -499,12 +525,12 @@ const MEXICAN = new Set(['salsa', 'guacamole', 'taco', 'burrito', 'burrito-bowl'
 function joinPhrases(toks) {
   const pairs = [
     [['sugar', 'free'], 'sugarfree'], [['fat', 'free'], 'fatfree'], [['low', 'fat'], 'lowfat'], [['gluten', 'free'], 'glutenfree'],
-    [['dairy', 'free'], 'dairyfree'], [['no', 'sugar', 'added'], 'sugarfree'], [['air', 'fried'], 'airfried'], [['air', 'fryer'], 'airfryer'],
+    [['dairy', 'free'], 'dairyfree'], [['no', 'sugar', 'added'], 'nosugaradded'], [['air', 'fried'], 'airfried'], [['air', 'fryer'], 'airfryer'],
     [['air', 'fry'], 'airfried'], [['pan', 'fried'], 'panfried'], [['stir', 'fried'], 'stirfried'], [['sunny', 'side', 'up'], 'sunnyside'],
     [['sunny', 'side'], 'sunnyside'], [['over', 'easy'], 'overeasy'], [['over', 'medium'], 'overeasy'], [['over', 'hard'], 'overeasy'],
     [['soft', 'boiled'], 'softboiled'], [['hard', 'boiled'], 'hardboiled'], [['fl', 'oz'], 'floz'], [['fluid', 'ounce'], 'floz'],
     [['fluid', 'ounces'], 'floz'], [['a', 'bit'], 'abit'], [['a', 'little'], 'alittle'], [['a', 'lot'], 'alot'],
-    [['extra', 'large'], 'xl'], [['x', 'large'], 'xl'], [['zero', 'calorie'], 'sugarfree'], [['reduced', 'fat'], 'lowfat'],
+    [['extra', 'large'], 'xl'], [['x', 'large'], 'xl'], [['zero', 'calorie'], 'zerocalorie'], [['reduced', 'fat'], 'reducedfat'],
     [['pre', 'workout', 'meal'], 'preworkout_meal'], [['post', 'workout', 'meal'], 'postworkout_meal'],
   ];
   for (let i = 0; i < toks.length; i++) {
@@ -767,7 +793,7 @@ function closeMatches(words, index) {
     for (let n = Math.min(4, words.length - i); n >= 1 && !best; n--) {
       const part = words.slice(i, i + n);
       const key = part.map((t) => t.c).join(' ');
-      const m = closeFood(key, index);
+      const m = closeFood(key, index, part.map((t) => t.w).join(' '));
       if (m) best = { ...m, n, typed: part.map((t) => t.r).join(' ') };
     }
     if (best) {
@@ -795,25 +821,36 @@ function closeMatches(words, index) {
 const allowance = (len) => (len <= 3 ? 0 : len <= 5 ? 1 : len <= 8 ? 2 : len <= 12 ? 3 : 4);
 
 /** The closest food name to `key`, when it's close enough and no other food is as close. */
-function closeFood(key, index) {
+function closeFood(key, index, rawKey = null, opts = {}) {
   const flat = key.replace(/ /g, '');
   if (flat.length < 3) return null;
+  const rawFlat = rawKey ? rawKey.replace(/[^a-z]/g, '') : null;
   const nWords = key.split(' ').length;
   let best = Infinity;
   let hits = [];
   for (const e of index.entries) {
     if (Math.abs(e.flat.length - flat.length) > 3) continue;
     if (e.flat[0] !== flat[0]) continue;
-    if (Math.abs(e.words - nWords) > 1) continue;
-    const d = Math.min(editDistance(flat, e.flat), e.words === nWords ? editDistance(key, e.key) : Infinity);
+    if (Math.abs(e.words - nWords) > (opts.sameWords ? 0 : 1)) continue;
+    // Compared as typed and in the one-spelling form, whichever is closer ("spcies" ~ "spices", "hony" ~ "honey").
+    let d = Math.min(editDistance(flat, e.flat), e.words === nWords ? editDistance(key, e.key) : Infinity);
+    if (rawFlat && e.raw) d = Math.min(d, editDistance(rawFlat, e.raw));
     const allow = allowance(Math.min(flat.length, e.flat.length));
     if (d > allow) continue;
-    // Every word must be close to a word of the name ("seal row" is not "seated row").
+    // Every word must be close to a word of the name ("seal row" is not "seated row"), and start with the same
+    // letter unless the whole name is one letter off ("pepsi ezro" is "pepsi zero").
     if (nWords > 1 && e.words === nWords) {
       const a = key.split(' ');
       const b = e.key.split(' ');
-      if (!a.every((w, k) => editDistance(w, b[k]) <= allowance(Math.max(w.length, b[k].length)) && w[0] === b[k][0])) continue;
-    }
+      const ra = rawKey ? rawKey.split(' ') : a;
+      const oneOff = d <= 1;
+      const rb = e.rawWords && e.rawWords.length === b.length ? e.rawWords : b;
+      const wd = (k) => Math.min(editDistance(a[k], b[k]), ra[k] ? editDistance(ra[k], rb[k]) : Infinity, ra[k] ? editDistance(ra[k], b[k]) : Infinity);
+      // A short word may be one letter off when the whole name is ("rolled aots", "die pepsi").
+      const limit = (k) => Math.min(opts.wordMax ?? 9, Math.max(allowance(Math.max(a[k].length, b[k].length)), oneOff || d <= 2 && b[k].length >= 3 ? 1 : 0));
+      if (!a.every((w, k) => wd(k) <= limit(k) && (oneOff || w[0] === b[k][0]))) continue;
+      if (opts.fillers && !a.every((w, k) => !opts.fillers[k] || wd(k) <= 1)) continue;
+    } else if (opts.sameWords) continue;
     if (d < best) { best = d; hits = [e]; } else if (d === best) hits.push(e);
   }
   if (!hits.length) return null;
