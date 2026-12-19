@@ -49,6 +49,9 @@ function pageUnit(text) {
   return m ? unitWord(m[1]) : '';
 }
 
+// A line that only gives the page's unit: "All weights in kg", "(all weights in kg)", "Weights are in kilos."
+const PAGE_UNIT_LINE = new RegExp(`^\\(?\\s*(?:all\\s+)?(?:weights?|loads?)\\s+(?:are\\s+)?in\\s+${UNIT}\\s*\\.?\\s*\\)?\\.?$`, 'i');
+
 const num = (s) => Number(String(s).replace(',', '.'));
 const cleanNum = (n) => (Number.isInteger(n) ? n : Math.round(n * 1000) / 1000);
 
@@ -982,6 +985,9 @@ function readLines(lines, b, { title }) {
     const rep = line.match(/^(?:repeat|run|do|follow|perform)\b.*?\bfor\s+(\d+)\s+weeks?\b/i) || line.match(/^(?:repeat|run)\s+(?:this\s+)?(\d+)\s+(?:times|weeks)/i);
     if (rep) { b.repeat = Math.max(b.repeat, Number(rep[1])); continue; }
 
+    // "All weights in kg": the page's unit, read once for the whole page, not a day or an exercise
+    if (PAGE_UNIT_LINE.test(line)) continue;
+
     // "Rest 60-90 seconds between supersets.", "(rest 1:30 between all sets)"
     const restLine = line.replace(/^\(\s*(rest\b[^()]*)\)\.?$/i, '$1');
     if (/^rest\b/i.test(restLine) && !hasScheme(restLine.replace(/^rest\b/i, ''))) {
@@ -1095,6 +1101,9 @@ function findTitle(lines, book, tableStart = -1) {
     const h = headingText(line);
     // a warm-up line at the top is not the program's name
     if (WARMUP.test(line)) return { text: '', line: -1 };
+    // nor is "All weights in kg" or "Rest 90 seconds between sets." at the top: the name may come after them
+    if (PAGE_UNIT_LINE.test(line)) continue;
+    if (/^\(?\s*rest\b.*\d.*\bbetween\b[^()]*\)?\.?$/i.test(line)) continue;
     // "Day 1" or "Monday" opens the program with no title; "Arm Day" or "Leg Day" is the program's name.
     // "Full Body A" or "Arms" over a list with no other day in it is the workout's name, not a day of it.
     if (isDayLabel(h) && /^(?:upper|lower|push|pull|legs?|full\s*body|arms?|chest|back|shoulders?)\b/i.test(h) && !hasScheme(line)
