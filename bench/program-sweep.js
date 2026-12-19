@@ -670,7 +670,7 @@ function makeProgram() {
         LINE_TAGS = new Set();
         let { text: line, answer: a, e } = MIX >= 3 ? exerciseLine3(lift, { rest, plan, week: w, pageKg }) : exerciseLine(lift, { rest });
         // a line without its own rest takes the day's rest
-        if (dayRest[d] && e.rest == null && lift.kind !== 'gripper') { tag('rest for the day'); LINE_TAGS.add('rest for the day'); e.rest = dayRest[d].rest; a = answer(e); }
+        if (dayRest[d] && e.rest == null) { tag('rest for the day'); LINE_TAGS.add('rest for the day'); e.rest = dayRest[d].rest; a = answer(e); }
         lineTags[expect.length] = [...LINE_TAGS];
         LINE_TAGS = null;
         if (MIX >= 2 && chance(0.1)) line += MIX >= 3 && !['barbell', 'strongman', 'carry'].includes(lift.kind) ? pick(TAILS.filter((t) => !/belt|straps/.test(t))) : pick(TAILS);
