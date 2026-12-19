@@ -28,3 +28,4 @@ jobs:
       - run: node bench/program-sweep.js --mix 2 --strict
       - run: node bench/program-sweep.js --mix 3 --strict
       - run: node bench/program-sweep.js --mix 4 --strict
+      - run: node bench/meals.js --strict
