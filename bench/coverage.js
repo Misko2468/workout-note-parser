@@ -24,8 +24,10 @@ let right = 0, search = 0;
 const misses = [];
 for (const [typed, id] of list) {
   const r = readMeal(typed);
+  // An answer is one food id, or a list of ids for a phrase that really is more than one food ("chips and salsa").
+  const want = Array.isArray(id) ? id : [id];
   const got = r.lines.length === 1 ? r.lines[0] : null;
-  if (got && got.foodId === id) right++;
+  if (r.lines.length === want.length && r.lines.every((l, i) => l.foodId === want[i])) right++;
   else {
     if (got?.needsSearch) search++;
     misses.push(`${typed}: ${r.lines.map((l) => l.foodId ?? 'search').join(' + ') || 'nothing'} (expected ${id})`);

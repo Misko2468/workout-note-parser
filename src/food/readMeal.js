@@ -471,13 +471,14 @@ function exactSpans(toks, index) {
  * A filler word in it ("high" in "chicken highs") may be at most one letter off, so "chicken the" is never a thigh.
  */
 function extendSpans(toks, spans, index) {
-  const usable = (t) => t && t.w !== ',' && !t.stat && !isNumTok(t.w) && !SOFT[t.w] && !NEGATE.has(t.w) && !MEAL_WORDS[t.w]
+  // A meal word can start a name ("breakfast sandwhich", "dinner rols"), so it is usable as the first word only.
+  const usable = (t, k) => t && t.w !== ',' && !t.stat && !isNumTok(t.w) && !SOFT[t.w] && !NEGATE.has(t.w) && (!MEAL_WORDS[t.w] || k === 0)
     && !['of', 'a', 'an', 'x'].includes(t.w);
   const fuzzy = new Array(toks.length).fill(false);
   for (let len = 4; len >= 2; len--) {
     for (let i = 0; i + len <= toks.length; i++) {
       const part = toks.slice(i, i + len);
-      if (!part.every(usable)) continue;
+      if (!part.every((t, k) => usable(t, k))) continue;
       let touched = false;
       const inside = new Set();
       let open = 0;
