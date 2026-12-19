@@ -145,12 +145,16 @@ export function readScheme(text, { level = '' } = {}) {
     t = t.replace(restHit[0], ' ');
   }
 
+  // The weight written before the sets: "@ 95 - 20 reps x 5 sets", "225 lbs 3x5": read it after them
+  t = t.replace(/^\s*@\s*(\d+(?:\.\d+)?\s*(?:kgs?|lbs?|#|kilos?|pounds?)?\.?)\s*-\s+(?=\S)(.*)$/, ' $2 @ $1 ')
+    .replace(/^\s*(\d+(?:\.\d+)?\s*(?:kgs?|lbs?|#|kilos?|pounds?)\.?)\s+(?=\d)(.*)$/, ' $2 @ $1 ');
   // "3 by 10" is "3x10"
   t = t.replace(/(\d)\s+by\s+(\d)/g, '$1x$2');
   // "3 - 4 x 6" (from "3–4 × 6"): a range of sets, the lower number
   t = t.replace(/^(\s*)(\d+)\s*(?:-|to)\s*(\d+)\s*x\s*(?=\d)/, (all, sp, a, z) => (Number(z) > Number(a) && Number(z) - Number(a) <= 3 ? `${sp}${a}x` : all));
   // "3-4 sets, 6-10 reps", "12 reps x 3 sets", "12 reps for 4 sets": sets first, the lower number of a range of sets
-  t = t.replace(/(\d+)\s*(?:-|to)\s*\d+\s*(sets?|rounds?)\b/g, '$1 $2')
+  // (only a real range: "@ 30 - 2 sets" is a weight, then 2 sets)
+  t = t.replace(/(\d+)\s*(?:-|to)\s*(\d+)\s*(sets?|rounds?)\b/g, (all, a, z, w) => (Number(z) > Number(a) && Number(z) - Number(a) <= 3 ? `${a} ${w}` : all))
     .replace(/(\d+(?:\s*(?:-|to)\s*\d+)?\+?)\s*reps?\s*(?:x|of|,|for)?\s*(\d+)\s*(?:sets?|rounds?)\b/g, '$2 sets of $1 reps')
     .replace(/(\d+)\s*(?:sets?|rounds?)\s*[,:-]?\s*(?:of\s+)?(\d+(?:\s*(?:-|to)\s*\d+)?\s*\+?)\s*reps?\b/g, '$1 sets of $2 reps')
     // "5 reps x3": the sets come after
