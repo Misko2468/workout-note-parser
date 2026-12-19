@@ -259,7 +259,8 @@ export function readScheme(text, { level = '' } = {}) {
   // "4 x 8 - 85 lb": a dash with spaces before a much bigger number is a separator, not a rep range ("8 - 12").
   const spaced = t.match(/(\d+)\s*(?:sets?\s*)?(?:x|of)\s*(\d+)\s+(?:-|to)\s+(\d+)/);
   // "5 x 12 - 30" and "5x15 - 30" are a weight; "4 x 8 - 12" is a range of reps
-  if (spaced && (Number(spaced[3]) >= 2 * Number(spaced[2]) || Number(spaced[3]) - Number(spaced[2]) > 10 || Number(spaced[3]) > 60)) {
+  if (spaced && (Number(spaced[3]) >= 2 * Number(spaced[2]) || Number(spaced[3]) - Number(spaced[2]) > 10 || Number(spaced[3]) > 60
+    || Number(spaced[3]) <= Number(spaced[2]))) {
     t = t.replace(spaced[0], `${spaced[1]}x${spaced[2]} , ${spaced[3]}`);
   }
   if ((m = t.match(main))) {
