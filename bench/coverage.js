@@ -7,6 +7,8 @@
 //
 //   node bench/coverage.js                          coverage-round1.json
 //   node bench/coverage.js --file coverage-round2.json --misses
+//
+// Round 2 (357 foods, none from round 1) was written after round 1 was fixed: 216/357 (60.5%) on the first run.
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
