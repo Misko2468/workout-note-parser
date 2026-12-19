@@ -166,10 +166,27 @@ test('the program sweep: machine-made programs in every writing style, plain and
   const run = (...args) => execFileSync(process.execPath, [fileURLToPath(new URL('../bench/program-sweep.js', import.meta.url)), '--strict', '--count', '300', ...args], { encoding: 'utf8' });
   assert.match(run('--seed', '1'), /300\/300 programs fully right/);
   assert.match(run('--seed', '1', '--mix', '2'), /300\/300 programs fully right/);
+  assert.match(run('--seed', '1', '--mix', '3'), /300\/300 programs fully right/);
 });
 
 test('a coach\'s sentence with numbers in it is not an exercise, and a circuit line with "at" inside a name keeps its name', () => {
   const p = read('Day 1\nSquat 3x5 @ 225\nGo 2 reps short of failure on the last set.\n\n3 rounds:\n10 Goblet Squats @ 30\n10 Bulgarian Split Squat').program;
   assert.deepEqual(p.weeks[0].days[0].routine.exercises.map((e) => [e.name, e.sets, e.reps, e.weight]),
     [['Barbell Back Squat', 3, 5, 225], ['Goblet Squat', 3, 10, 30], ['Dumbbell Bulgarian Split Squat', 3, 10, '']]);
+});
+
+test('weird but valid writing: words for numbers, weights in brackets or first, rest as 1:30, decorated headings', () => {
+  const p = read([
+    '*** WEEK 1 ***', '[Day 1]',
+    '1 - SQUAT three sets of five (225)',
+    '(2) Bench @ 185 lbs - 3x5, rest 3:00',
+    '– Hip Thrust 8 reps x 5 sets at 205. // go slow',
+    'lateral raise 6x12 - 10',
+  ].join('\r\n')).program;
+  assert.equal(p.weeks[0].weekNumber, 1);
+  assert.equal(p.weeks[0].days[0].dayName, 'Day 1');
+  assert.deepEqual(p.weeks[0].days[0].routine.exercises.map((e) => [e.name, e.sets, e.reps, e.weight, e.rest]), [
+    ['Barbell Back Squat', 3, 5, 225, 120], ['Barbell Bench Press (Flat)', 3, 5, 185, 180],
+    ['Barbell Hip Thrust', 5, 8, 205, 120], ['Dumbbell Lateral Raise', 6, 12, 10, 120]]);
+  assert.equal(read('Five by Five\nSquat 5x5').program.name, 'Five by Five');
 });
