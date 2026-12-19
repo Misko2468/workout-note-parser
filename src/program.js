@@ -351,6 +351,8 @@ function stripMarks(line) {
     .replace(/^\s*\d{1,2}[.)]\s+(?=\D)/, '')
     .replace(/^\s*[A-Za-z]\d{1,2}[.):]\s*/, '')
     .replace(/^\s*[A-Z][.)]\s+(?=[A-Za-z])/, '')
+    // "1 - Pendlay Row", "(1) Squat"
+    .replace(/^\s*(?:\d{1,2}\s+-|\(\d{1,2}\))\s+(?=[A-Za-z])/, '')
     .replace(/^\s*(?:[a-z]\)|[a-h]\.)\s+(?=[A-Za-z])/, '')
     .replace(/\s+/g, ' ')
     .trim();
