@@ -742,7 +742,18 @@ function readTable(lines, table, b) {
 }
 
 const NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11,
-  twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16 };
+  twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20 };
+const NUMBER_WORD = `(${Object.keys(NUMBER_WORDS).join('|')})`;
+/** "three sets of five", "four x ten", "two sets of 12": the numbers of a scheme written as words. */
+function schemeWords(line) {
+  const n = (w) => String(NUMBER_WORDS[w.toLowerCase()]);
+  // "four x ten" and "five by five" only after a lift's name, so a title like "Five by Five" stays as written
+  const named = /^\s*\S/.test(line.replace(new RegExp(`^\\s*${NUMBER_WORD}\\s+(?:x|by)\\b.*$`, 'i'), ''));
+  const between = named ? 'x|by' : '(?!)';
+  return line
+    .replace(new RegExp(`\\b${NUMBER_WORD}(\\s+(?:sets?|reps?|rounds?|${between})\\b)`, 'gi'), (all, w, rest) => n(w) + rest)
+    .replace(new RegExp(`(\\b(?:sets?\\s+of|reps?\\s+of|${between})\\s+)${NUMBER_WORD}\\b`, 'gi'), (all, lead, w) => lead + n(w));
+}
 const FIELD_LINE = /^(?:sets?|reps?|rest|weight|load|tempo|rpe|rir|time|duration|hold|notes?)\s*:/i;
 
 /**
@@ -754,7 +765,7 @@ const FIELD_LINE = /^(?:sets?|reps?|rest|weight|load|tempo|rpe|rir|time|duration
 function tidyLines(lines) {
   const out = [];
   for (let i = 0; i < lines.length; i++) {
-    let line = lines[i];
+    let line = schemeWords(lines[i]);
     const bare = line.replace(/^\s*#{1,6}\s+|\*\*|__/g, '').trim();
     const wd = bare.match(/^(?:w|wk)\.?\s*(\d+)\s*[-/,.]?\s*(?:d|day)\s*(\d+)\b\s*[:\-]?\s*(.*)$/i);
     if (wd) {
