@@ -1086,6 +1086,8 @@ function findTitle(lines, book, tableStart = -1) {
     if (i === tableStart) return { text: '', line: -1 };
     const line = stripMarks(lines[i]);
     const h = headingText(line);
+    // a warm-up line at the top is not the program's name
+    if (WARMUP.test(line)) return { text: '', line: -1 };
     // "Day 1" or "Monday" opens the program with no title; "Arm Day" or "Leg Day" is the program's name.
     // "Full Body A" or "Arms" over a list with no other day in it is the workout's name, not a day of it.
     if (isDayLabel(h) && /^(?:upper|lower|push|pull|legs?|full\s*body|arms?|chest|back|shoulders?)\b/i.test(h) && !hasScheme(line)
