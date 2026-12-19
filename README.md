@@ -422,6 +422,7 @@ How accurate it is. The test programs were written first, with hand-written answ
 | Hard sweep: 10,000 fresh ones after those fixes (seeds 2 to 6) | 9,994 of 10,000 | 10,000 of 10,000 |
 | Hard sweep: the next 10,000 fresh ones (seeds 7 to 11) | 10,000 of 10,000 | 10,000 of 10,000 |
 | Everything machine-made, run again at the end (58,000 programs at all four levels, 2,000 different ones in each batch, 2,278,779 exercise lines) | | 58,000 of 58,000 |
+| A 100% check: 120,000 fresh programs never run before (30,000 at each level, seeds 12 to 26, 4,385,768 exercise lines) | 120,000 of 120,000 | 120,000 of 120,000 |
 
 The sweep rows used to count far more programs (64,000 and 126,000). Those counts were wrong: until Dec 19 the sweep's
 random numbers came from a multiply that lost digits, so they went round in a loop of about 10,000 draws and a batch of
