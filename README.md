@@ -398,7 +398,12 @@ What it reads:
   its 8, `2 sets of 8 - 225` is 225 lb, `Week 1` then `Repeat for 3 weeks` gives 3 weeks, and `Coach Mike’s Program`
   keeps its apostrophe
 - App exports with one row per set (a `Set` column counting 1, 2, 3) and a `Unit` column
-- Misspelled lift names, which are read and then asked about: `Which lift is "Sqaut"?` with the 3 closest lifts
+- Misspelled lift names, which are read and then asked about: `Which lift is "Sqaut"?` with the 3 closest lifts, also
+  when one word is right (`Bnech Press`, `Bakc Squat`) or the line ends like a sentence (`Sqaut: 3 x 3 (85%)!`)
+- The hard level: names the way workout apps export them (`Bench Press (Dumbbell)`, `Leg Press (Machine)`), Spanish
+  weeks and rests (`Semana 2`, `descanso 90 seg`, `45 seg`), a coach's sentence that names an exercise (`Then do 2 sets
+  of 15 push-ups.`), `All weights in kg` at the top (not taken as the program's name), a rest line for the day in
+  brackets, `Push Day` over `Pull Day` and `Leg Day`, `@8.` as an RPE, and `45#.` as 45 lb
 
 How accurate it is. The test programs were written first, with hand-written answers, before any of the importer:
 
@@ -410,15 +415,21 @@ How accurate it is. The test programs were written first, with hand-written answ
 | Round 4, 25 fresh programs written after round 3 was fixed | 21 of 25 fully right (91% of lines) | 25 of 25 |
 | Round 5, 45 programs in more ways of writing sets and headings | 26 of 45 fully right (74% of lines) | 45 of 45 |
 | Round 6, 28 fresh programs written after round 5 was fixed | 19 of 28 fully right (77% of lines) | 28 of 28 |
-| Machine-made sweep, 2,000 programs in random mixes of every style | 1,773 of 2,000 fully right (88.7%) | 2,000 of 2,000 |
-| Machine-made sweep, 2,000 messy ones (coach notes, supersets, all caps, rest days) | 1,211 of 2,000 (60.5%) | 2,000 of 2,000 |
-| Machine-made sweep, 40,000 fresh ones run after every fix | 40,000 of 40,000 | 40,000 of 40,000 |
-| Machine-made sweep, all 64,000 (seeds 1 to 16, plain and messy, 1,239,323 exercise lines) | | 64,000 of 64,000 |
-| Weird sweep (mix 3): 2,000 long programs with real weights, written oddly but correctly | 488 of 2,000 fully right (75% of lines) | 2,000 of 2,000 |
-| Weird sweep: 20,000 fresh ones after those fixes | 20,000 of 20,000 | 20,000 of 20,000 |
-| Weird sweep: the next 20,000 fresh ones | 19,994 of 20,000 | 20,000 of 20,000 |
-| Weird sweep: a last 20,000 fresh ones | 20,000 of 20,000 | 20,000 of 20,000 |
-| Everything machine-made, run again at the end (126,000 programs, 5,072,547 exercise lines) | | 126,000 of 126,000 |
+| Plain sweep (mix 1), 12,000 different machine-made programs (seeds 1 to 6) | 11,996 of 12,000 | 12,000 of 12,000 |
+| Messy sweep (mix 2: coach notes, supersets, all caps, rest days), 12,000 different programs | 11,996 of 12,000 | 12,000 of 12,000 |
+| Weird sweep (mix 3: real weights written oddly but correctly), 12,000 different programs | 11,998 of 12,000 | 12,000 of 12,000 |
+| Hard sweep (mix 4: typos, slang, app exports, Spanish, coach sentences, one-line days), 2,000 programs | 1,185 of 2,000 fully right (59.3%, 92.1% of lines) | 2,000 of 2,000 |
+| Hard sweep: 10,000 fresh ones after those fixes (seeds 2 to 6) | 9,994 of 10,000 | 10,000 of 10,000 |
+| Hard sweep: the next 10,000 fresh ones (seeds 7 to 11) | 10,000 of 10,000 | 10,000 of 10,000 |
+| Everything machine-made, run again at the end (58,000 programs at all four levels, 2,000 different ones in each batch, 2,278,779 exercise lines) | | 58,000 of 58,000 |
+
+The sweep rows used to count far more programs (64,000 and 126,000). Those counts were wrong: until Dec 19 the sweep's
+random numbers came from a multiply that lost digits, so they went round in a loop of about 10,000 draws and a batch of
+2,000 programs held only about 40 to 190 different programs. It was fixed (it now uses mulberry32 and prints how many
+different programs each batch made), and every row above counts programs that are all different. The first three levels
+still read 35,990 of 36,000 brand-new programs right on the first try, so the old accuracy held up; only the counts were
+too big. The hard level's first run (59.3%) was on the old, repeating programs; on 2,000 different ones, after the first
+three fixes, it read 1,686 (84.3%).
 
 "Fully right" means the program name, every week, every day and every exercise line (name, sets, reps, weight,
 unit, rest, hold) match, in order. Each miss on the fresh set was a kind of program the first set didn't have
@@ -443,6 +454,17 @@ rest that fits the lift. The writing is odd: `three sets of five`, `3*5`, `3x 5`
 `→ Squat`, tabs, emoji and `// comments` at line ends, Windows line ends. `--features` prints how each kind of writing
 scored, by program and by exercise line. Three lines the sweep wrote were unfair (a light weight after a dash reads as a
 rep range; spaces after a Windows line end), so the sweep was changed, in the open, rather than the answers bent.
+
+`--mix 4` is the hard level: everything in mix 3, plus typos in lift names (`Bnech Press`, `Sqaut`, `Hamer Curls`), gym
+slang (`Deads`, `BSS`, `Side Laterals`), names the way workout apps export them (`Bench Press (Barbell)`, `Lat Pulldown
+(Cable)`), whole programs in Spanish (`Semana 2`, `Día 1`, `Sentadilla 4 series de 8 con 100 kilos, descanso 180 seg`), a
+coach's sentence that is an exercise (`Finish the day with 3 sets of 12 face pulls.`), a whole day on one line
+(`Day 1: Squat 5x5 @ 225; Bench 3x8 @ 185`), `All weights in kg` once for the page, a rest line for the whole day
+(`(rest 90s between all sets)`), and Push Day / Pull Day / Leg Day headings. Its programs stay realistic: sensible weights
+for each lift, the same lift written the same way every week. Four kinds of answer the hard level wrote were unfair or
+wrong (a gripper left out of the day's rest, `@7.5` that reads as an RPE, `kg` on a line with no weight, a typed `DAY 1`
+on a one-line day), and one the plain level wrote (`4x15 - 25`, which reads as 15 to 25 reps), and they were corrected in
+the open.
 
 ```js
 import { readProgram } from './workout-note-parser/src/index.js';
@@ -571,6 +593,7 @@ node bench/programs.js         # score the program importer on the first 39 prog
 node bench/programs.js --holdout  # score it on the 20 fresh programs
 node bench/programs.js --file programs-round3.json   # round 3 (40 programs); programs-round4.json to -round6.json for rounds 4 to 6
 node bench/program-sweep.js --seed 7 --mix 2 --show 3  # 2,000 machine-made programs; --show prints what it got wrong
+node bench/program-sweep.js --seed 12 --mix 4 --features  # the hard level, with a score for each kind of writing
 node scripts/build-demo.js     # rebuild the test dashboard after changing src/ or bench/
 ```
 
