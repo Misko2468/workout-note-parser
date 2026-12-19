@@ -80,7 +80,7 @@ export const MORE_FOODS = [
     [177, 3.2, 21.7, 8.6, 2.9, 2, 543], { cup: 200, serving: 100, scoop: 100 }, { usual: [0.5, 'cup'], fat: 'never' }),
   F('potato-salad', 'Potato salad', 'potato salad', ['potato salad', 'macaroni salad', 'couscous salad', 'quinoa salad', 'orzo salad', 'pasta salad'],
     [143, 2.7, 11.2, 8.2, 1.3, 2, 528], { cup: 250, serving: 125, scoop: 125, side: 125 }, { usual: [0.5, 'cup'], fat: 'never' }),
-  F('coleslaw', 'Coleslaw', 'coleslaw, with dressing', ['coleslaw', 'cole slaw', 'slaw'],
+  F('coleslaw', 'Coleslaw', 'coleslaw, with dressing', ['coleslaw', 'cole slaw', 'slaw', 'cabbage slaw', 'asian slaw', 'broccoli slaw'],
     [152, 1, 13, 11, 1.5, 10, 240], { cup: 120, serving: 100, side: 100 }, { usual: [1, 'serving'], fat: 'never' }),
   F('gravy', 'Gravy', 'gravy, brown', ['gravy', 'brown gravy', 'country gravy', 'turkey gravy', 'sausage gravy'],
     [47, 1.5, 4.5, 2.5, 0.3, 0.5, 500], { cup: 240, tbsp: 15, serving: 60, ladle: 60 }, { usual: [0.25, 'cup'], topping: [0.25, 'cup'], fat: 'never' }),
