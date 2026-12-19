@@ -48,7 +48,8 @@ const chance = (p) => rnd() < p;
 const between = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
 // what kinds of writing the program being made uses, for --features
 let TAGS = new Set();
-const tag = (t) => { TAGS.add(t); };
+let LINE_TAGS = null;
+const tag = (t) => { TAGS.add(t); if (LINE_TAGS) LINE_TAGS.add(t); };
 
 // ---------------------------------------------------------------------------------------------------------
 // Lifts: how a page writes them, and the app's name for each
@@ -507,6 +508,7 @@ function makeProgram() {
   const oneDayHeading = chance(0.4) && (title || nWeeks > 1 || dayStyle !== 'F N');
   const text = [];
   const expect = [];
+  const lineTags = [];
   const plans = {};
   const indent = MIX >= 2 && chance(0.1) ? pick(['  ', '    ', '\t']) : '';
   // supersets: the same lifts every week of a day, with their own rounds
@@ -548,7 +550,10 @@ function makeProgram() {
       if (MIX >= 2 && chance(0.2)) text.push(pick(WARMUPS));
       dayLifts[d].forEach((lift, k) => {
         const plan = (plans[`${d}|${k}`] ||= {});
+        LINE_TAGS = new Set();
         let { text: line, answer: a } = MIX >= 3 ? exerciseLine3(lift, { rest, plan, week: w }) : exerciseLine(lift, { rest });
+        lineTags[expect.length] = [...LINE_TAGS];
+        LINE_TAGS = null;
         if (MIX >= 2 && chance(0.1)) line += MIX >= 3 && !['barbell', 'strongman', 'carry'].includes(lift.kind) ? pick(TAILS.filter((t) => !/belt|straps/.test(t))) : pick(TAILS);
         const lead = ({ num: `${k + 1}. `, paren: `${k + 1}) `, letter: `${'ABCDEFGH'[k]}. `, box: '[ ] ', 'num-dash': `${k + 1} - `,
           'num-bracket': `(${k + 1}) `, ex: `Ex ${k + 1}: ` })[prefix] ?? prefix;
@@ -596,7 +601,7 @@ function makeProgram() {
     if (chance(0.06)) { tag('no-break spaces'); out = out.replace(/(\d) (x|sets|reps|@)/g, '$1\u00a0$2'); }
     if (chance(0.06)) { tag('double blank lines'); out = out.replace(/\n\n/g, '\n\n\n'); }
   }
-  return { text: out, name, expect };
+  return { text: out, name, expect, lineTags };
 }
 
 /** A table: CSV, tabs or markdown, with a unit in the weight header or not. */
@@ -650,6 +655,8 @@ let linesAll = 0;
 const wrong = [];
 const featureSeen = new Map();
 const featureWrong = new Map();
+const lineSeen = new Map();
+const lineRight = new Map();
 for (let i = 0; i < COUNT; i++) {
   TAGS = new Set();
   const p = chance(0.12) ? makeTable() : makeProgram();
@@ -660,10 +667,15 @@ for (let i = 0; i < COUNT; i++) {
   const lines = readLinesOf(got);
   let ok = got.name === p.name && lines.length === p.expect.length;
   const pool = [...lines];
-  for (const want of p.expect) {
+  p.expect.forEach((want, k) => {
     const at = pool.indexOf(want);
-    if (at >= 0) { linesRight++; pool.splice(at, 1); } else ok = false;
-  }
+    const hit = at >= 0;
+    if (hit) { linesRight++; pool.splice(at, 1); } else ok = false;
+    for (const t of p.lineTags?.[k] || []) {
+      lineSeen.set(t, (lineSeen.get(t) || 0) + 1);
+      if (hit) lineRight.set(t, (lineRight.get(t) || 0) + 1);
+    }
+  });
   if (ok && lines.join('\n') !== p.expect.join('\n')) ok = false;
   linesAll += Math.max(p.expect.length, lines.length);
   if (ok) right++;
@@ -692,10 +704,13 @@ function asBenchProgram(p, n) {
 const pct = (a, b) => (100 * a / b).toFixed(1);
 console.log(`program sweep${MIX > 1 ? ` (mix ${MIX})` : ''} seed ${SEED}: ${right}/${COUNT} programs fully right (${pct(right, COUNT)}%), exercise lines right ${linesRight}/${linesAll} (${pct(linesRight, linesAll)}%)`);
 if (FEATURES) {
-  console.log('\nkind of writing                   programs   fully right');
+  console.log('\nkind of writing                   programs   fully right      lines   lines right');
   for (const [t, n] of [...featureSeen].sort((a, b) => a[0].localeCompare(b[0]))) {
     const ok = n - (featureWrong.get(t) || 0);
-    console.log(`  ${t.padEnd(32)} ${String(n).padStart(6)}   ${String(ok).padStart(6)} (${pct(ok, n)}%)`);
+    const ln = lineSeen.get(t);
+    const lr = lineRight.get(t) || 0;
+    const lines = ln ? `${String(ln).padStart(9)}   ${String(lr).padStart(6)} (${pct(lr, ln)}%)` : '        -   (the whole program)';
+    console.log(`  ${t.padEnd(32)} ${String(n).padStart(6)}   ${String(ok).padStart(6)} (${pct(ok, n).padStart(5)}%)  ${lines}`);
   }
 }
 for (const { i, p, got, lines, tags } of wrong.slice(0, SHOW)) {
