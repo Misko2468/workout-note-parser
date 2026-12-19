@@ -26,7 +26,7 @@ export const MORE_FOODS = [
     [256, 10, 13, 18.5, 0.5, 2, 500], { slice: 140, piece: 140 }, { usual: [1, 'slice'], fat: 'never' }),
   F('chia-pudding', 'Chia pudding', 'chia seed pudding', ['chia pudding', 'chia seed pudding'],
     [150, 4, 15, 8, 9, 5, 50], { cup: 200, container: 150, serving: 150 }, { usual: [1, 'serving'], fat: 'never' }),
-  F('acai-bowl', 'Acai bowl', 'acai bowl with granola', ['acai bowl', 'açai bowl', 'smoothie bowl', 'pitaya bowl'],
+  F('acai-bowl', 'Acai bowl', 'acai bowl with granola', ['acai bowl', 'açai bowl', 'smoothie bowl', 'acai', 'pitaya', 'pitaya bowl', 'acai bowls'],
     [120, 2, 22, 3, 3, 14, 15], { bowl: 340, serving: 340, small: 250, large: 500 }, { usual: [1, 'bowl'], fat: 'never' }),
 
   // ---- meat and fish ----
@@ -156,11 +156,11 @@ export const MORE_FOODS = [
     [40, 0.1, 10.4, 0, 0, 9.8, 4], { cup: 248, glass: 248, bottle: 591, can: 355, serving: 248 }, { usual: [1, 'glass'], ml: 1.04, fat: 'never' }),
   F('frappuccino', 'Frappuccino', 'coffee, blended, frappuccino', ['frappuccino', 'frap', 'frappe', 'mocha frappuccino', 'caramel frappuccino', 'iced blended coffee', 'java chip frappuccino', 'frappucino'],
     [77, 1.2, 13, 2.3, 0.3, 12, 50], { small: 354, medium: 473, large: 591, tall: 354, grande: 473, venti: 591, cup: 240, serving: 473 }, { usual: [1, 'medium'], ml: 1.02, fat: 'never' }),
-  F('margarita', 'Margarita', 'margarita', ['margarita', 'margaritas', 'marg', 'margs', 'pina colada', 'daiquiri'],
+  F('margarita', 'Margarita', 'margarita', ['margarita', 'margaritas', 'marg', 'margs', 'pina colada', 'daiquiri', 'paloma', 'spicy margarita', 'skinny margarita', 'frozen margarita', 'michelada'],
     [133, 0.1, 13, 0.1, 0, 12, 5], { glass: 240, serving: 240, cup: 240 }, { usual: [1, 'glass'], fat: 'never', alcohol: true }),
   F('mimosa', 'Mimosa', 'mimosa', ['mimosa', 'mimosas', 'bellini'],
     [76, 0.3, 8, 0, 0, 7, 4], { glass: 150, serving: 150 }, { usual: [1, 'glass'], fat: 'never', alcohol: true }),
-  F('mixed-drink', 'Mixed drink', 'cocktail, mixed drink', ['mixed drink', 'cocktail', 'rum and coke', 'vodka soda', 'vodka cranberry', 'gin and tonic', 'whiskey coke', 'jack and coke', 'long island', 'old fashioned cocktail'],
+  F('mixed-drink', 'Mixed drink', 'cocktail, mixed drink', ['mixed drink', 'cocktail', 'rum and coke', 'vodka soda', 'vodka cranberry', 'gin and tonic', 'whiskey coke', 'jack and coke', 'long island', 'old fashioned cocktail', 'mojito', 'moscow mule', 'mule', 'whiskey sour', 'tom collins', 'screwdriver', 'cuba libre', 'manhattan', 'negroni', 'martini', 'cosmo', 'cosmopolitan', 'old fashioned', 'espresso martini', 'tequila soda', 'ranch water', 'vodka tonic', 'vodka redbull'],
     [120, 0, 9, 0, 0, 8, 5], { glass: 240, serving: 240, cup: 240 }, { usual: [1, 'glass'], fat: 'never', alcohol: true }),
 
   // ---- takeout and dishes ----
@@ -216,7 +216,7 @@ export const MORE_FOODS = [
     [0, 0, 0, 0, 0, 0, 0], { piece: 1, pill: 1, capsule: 1, serving: 1 }, { usual: [1, 'piece'], fat: 'never' }),
   F('collagen', 'Collagen', 'collagen peptides powder', ['collagen', 'collagen peptides', 'collagen powder', 'vital proteins'],
     [364, 90, 0, 0, 0, 0, 300], { scoop: 11, serving: 11 }, { usual: [1, 'scoop'], fat: 'never' }),
-  F('electrolytes', 'Electrolytes', 'electrolyte drink mix', ['electrolytes', 'electrolyte', 'liquid iv', 'lmnt', 'electrolyte packet', 'electrolyte powder', 'nuun', 'drip drop'],
+  F('electrolytes', 'Electrolytes', 'electrolyte drink mix', ['electrolytes', 'electrolyte', 'liquid iv', 'lmnt', 'electrolyte packet', 'electrolyte powder', 'nuun', 'drip drop', 'pedialyte', 'electrolit', 'liquid i v', 'nuun tablet', 'salt tabs'],
     [250, 0, 60, 0, 0, 50, 5000], { packet: 10, stick: 10, serving: 10, scoop: 10 }, { usual: [1, 'packet'], fat: 'never' }),
 
   // ---- added after coverage round 2 (bench/coverage-round2.json) ----

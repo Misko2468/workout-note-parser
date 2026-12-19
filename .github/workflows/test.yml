@@ -32,3 +32,6 @@ jobs:
       - run: node bench/meals.js --file meals-round2.json --strict
       - run: node bench/meals.js --file meals-round3.json --strict
       - run: node bench/meals.js --file meals-round4.json --strict
+      - run: node bench/meals.js --file meals-round5.json --strict
+      - run: node bench/coverage.js --strict
+      - run: node bench/coverage.js --file coverage-round2.json
