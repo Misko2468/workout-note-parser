@@ -1119,6 +1119,11 @@ function findTitle(lines, book, tableStart = -1) {
       return { text: h, line: i };
     }
     if (WEEK_LINE.test(line) || (isDayLabel(h) && !/^[a-z]+\s+day$/i.test(h))) return { text: '', line: -1 };
+    // "Push Day" with "Pull Day" and "Leg Day" below it: the first day, not the program's name
+    if (/^[a-z]+\s+day$/i.test(h) && !/^rest\s+day$/i.test(h)
+      && lines.slice(i + 1).some((l) => { const x = headingText(stripMarks(l)); return x && !hasScheme(x) && /^[a-z]+\s+day$/i.test(x) && !/^(?:rest|off)\s+day$/i.test(x); })) {
+      return { text: '', line: -1 };
+    }
     const inline = line.match(/^([^:]{1,30}?)\s*:\s*(.+)$/);
     if (inline && DAY_LABEL.test(inline[1].trim())) return { text: '', line: -1 };
     if (/^(?:d[ií]a\s*\d+|day\s*\d+|session\s*\d+|workout\s*[a-z0-9]\b)/i.test(line)) return { text: '', line: -1 };
