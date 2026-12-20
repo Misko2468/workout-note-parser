@@ -11,6 +11,10 @@
 // Round 2 (357 foods, none from round 1) was written after round 1 was fixed: 216/357 (60.5%) on the first run.
 // Round 3 (322 foods, none from rounds 1-2) was written after round 2 was fixed: 207/322 (64.3%) on the first run.
 // Round 4 (235 foods, none from rounds 1-3) was written after round 3 was fixed: 146/235 (62.1%) on the first run.
+// Round 5 (1,276 everyday foods, none from rounds 1-4, to make 2,500 in all) was written after round 4 was fixed:
+// 1,053/1,276 (82.5%) on the first run; all five rounds together 2,229/2,500 (89.2%).
+//
+//   node bench/coverage.js --all                    all 2,500
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -20,8 +24,10 @@ import { readMeal } from '../src/index.js';
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const fi = args.indexOf('--file');
-const file = fi >= 0 ? args[fi + 1] : 'coverage-round1.json';
-const list = JSON.parse(readFileSync(join(here, file), 'utf8'));
+// --all scores every round together (rounds 1 to 5, 2,500 foods).
+const files = args.includes('--all') ? [1, 2, 3, 4, 5].map((n) => `coverage-round${n}.json`) : [fi >= 0 ? args[fi + 1] : 'coverage-round1.json'];
+const file = files.length > 1 ? 'all rounds' : files[0];
+const list = files.flatMap((f) => JSON.parse(readFileSync(join(here, f), 'utf8')));
 let right = 0, search = 0;
 const misses = [];
 for (const [typed, id] of list) {
