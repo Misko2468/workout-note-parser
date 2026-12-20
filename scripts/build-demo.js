@@ -53,7 +53,7 @@ const mealCode = `// ---- src/food/foods-more.js ----\nconst MORE_FOODS = (funct
   + ['food/foods.js', 'food/readMeal.js'].map((f) => `// ---- src/${f} ----\n${strip(f)}`).join('\n');
 const loadMeals = (f, set) => JSON.parse(readFileSync(join(root, 'bench', f), 'utf8')).map((m, i) => ({ ...m, id: `${set}-${i + 1}`, set }));
 const mealSets = [1, 2, 3, 4, 5, 6].map((n) => loadMeals(`meals-round${n}.json`, `round${n}`));
-const coverage = [1, 2, 3, 4].flatMap((n) => JSON.parse(readFileSync(join(root, 'bench', `coverage-round${n}.json`), 'utf8')).map(([typed, want]) => ({ typed, want, set: `round${n}` })));
+const coverage = [1, 2, 3, 4, 5, 6].flatMap((n) => JSON.parse(readFileSync(join(root, 'bench', `coverage-round${n}.json`), 'utf8')).map(([typed, want]) => ({ typed, want, set: `round${n}` })));
 const meals = mealSets.flat();
 const appNames = JSON.parse(readFileSync(join(root, 'bench', 'aurochs-exercises.json'), 'utf8'));
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
@@ -66,7 +66,8 @@ const page = template
   .replace('/*APPNAMES*/', () => JSON.stringify(appNames).replace(/</g, '\\u003c'))
   .replace('/*MEALS*/', () => JSON.stringify(meals).replace(/</g, '\\u003c'))
   .replace('/*COVERAGE*/', () => JSON.stringify(coverage).replace(/</g, '\\u003c'))
-  .replaceAll('{{CTOTAL}}', String(coverage.length))
+  .replaceAll('{{CTOTAL}}', String(coverage.filter((c) => c.set !== 'round6').length))
+  .replaceAll('{{C6}}', String(coverage.filter((c) => c.set === 'round6').length))
   .replaceAll('{{NFOODS}}', String(FOODS_COUNT))
   .replaceAll('{{MTOTAL}}', String(meals.length))
   .replaceAll('{{MR1}}', String(mealSets[0].length))

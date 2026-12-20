@@ -282,14 +282,15 @@
       change, except two in round 6 that are still wrong ("turkey and swiss wrap", "half a chicken caesar salad"). A meal counts as fully right only if every food,
       every amount, the number of lines and the cooking-oil question are right.</p>
       <p>The <b>machine-made sweep</b> (bench/meal-sweep.js) writes 2,000 different meals at a time from every food and name in the list,
-      a third of the names misspelled. Its first run read 1,801 of 2,000 fully right (90.0%); after fixes, 1,990 (99.5%). On fresh
-      sets it never saw: 1,988 of 2,000 (99.4%) both times.</p>
+      a third of the names misspelled. Its first run read 1,801 of 2,000 fully right (90.0%); now, with 501 foods, 1,997 (99.8%). On fresh
+      sets it never saw: 1,988 of 2,000 (99.4%) both times at first, now 1,996 (99.8%).</p>
     </details>
   </section>
 
   <section>
     <div class="row spread"><h2 style="margin:0">Everyday foods it knows ({{CTOTAL}})</h2>
-      <button class="primary" id="crun">Check all {{CTOTAL}}</button>
+      <div class="row"><select id="cset"><option value="main">All {{CTOTAL}} everyday foods</option><option value="round6">Fresh {{C6}} it was never fixed for</option></select>
+      <button class="primary" id="crun">Check</button></div>
     </div>
     <p class="muted" style="margin:6px 0 10px">{{CTOTAL}} foods typed the way people log them ("chicken tenderloins", "Chipotle bowl",
     "honey ham", "gatorade zero"), each with the food it should be read as, or "search" for the ones it shouldn't guess and should
@@ -301,9 +302,13 @@
     </div>
     <div id="clist"></div>
     <details class="how"><summary>Where these came from, and the first-try scores</summary>
-      <p>Four rounds, each written before the reader was changed for it. Round 1 (310 foods): 213 right on the first run.
-      Round 2 (357 new foods): 216. Round 3 (322): 207. Round 4 (235): 146. After the fixes for each, 310, 356, 310 and 200.
-      The reader from before this work, with 254 foods, gets 727 of these 1,224 right (59.4%).</p>
+      <p>Five rounds, each written before the reader was changed for it. Round 1 (310 foods): 213 right on the first run.
+      Round 2 (357 new foods): 216. Round 3 (322): 207. Round 4 (235): 146. Round 5 (1,276 more, to make 2,500): 1,053.
+      All 2,500 together read 2,229 right (89.2%) before the last fixes, and all 2,500 after. Getting there changed 131
+      answers (86 foods that were "search" and are now in the list, 31 sent to a food with close numbers, 14 answers that
+      were wrong); every one is listed in the GitHub change.</p>
+      <p>The fresh {{C6}} were written before those fixes and kept back. They were scored once and nothing was fixed for
+      them: 252 right (83.4%). The reader from before this work, with 254 foods, gets 179 of them (59.3%).</p>
     </details>
   </section>
 </main>
@@ -844,7 +849,9 @@ const COVERAGE = /*COVERAGE*/;
   $('crun').onclick = () => {
     let right = 0, search = 0;
     const misses = [];
-    for (const c of COVERAGE) {
+    const pick = $('cset').value;
+    const set = COVERAGE.filter((c) => (pick === 'round6') === (c.set === 'round6'));
+    for (const c of set) {
       const want = Array.isArray(c.want) ? c.want : [c.want];
       const r = window.WNP.readMeal(c.typed);
       const ok = r.lines.length === want.length && r.lines.every((l, i) => l.foodId === want[i]);
@@ -852,9 +859,9 @@ const COVERAGE = /*COVERAGE*/;
       if (r.lines.length === 1 && r.lines[0].needsSearch) search++;
       misses.push(`<div class="test fail"><pre>${esc(c.typed)}</pre><div class="meta"><span>read as ${esc(r.lines.map((l) => l.foodId || 'search').join(' + ') || 'nothing')}</span><span>should be ${esc(want.map((w) => w || 'search').join(' + '))}</span></div></div>`);
     }
-    $('c-right').textContent = `${right}/${COVERAGE.length}`;
+    $('c-right').textContent = `${right}/${set.length}`;
     $('c-search').textContent = String(search);
-    $('c-wrong').textContent = String(COVERAGE.length - right - search);
+    $('c-wrong').textContent = String(set.length - right - search);
     $('clist').innerHTML = misses.length ? `<p class="muted">The ones it gets wrong:</p>${misses.join('')}` : '<p class="ok">All right.</p>';
   };
 })();

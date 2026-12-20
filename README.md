@@ -495,7 +495,7 @@ and gives back the same shape the app makes from the AI's answer, so it can fill
 stays as the backup for what it can't read.
 
 How it would fit in the app:
-1. **Foods on its list** (448 common ones) are read straight away, free and offline.
+1. **Foods on its list** (501 common ones) are read straight away, free and offline.
 2. **Foods it doesn't know** come back marked `needsSearch`, with the words to look up in the app's free USDA food
    search, which has hundreds of thousands of foods.
 3. **Anything it still isn't sure of** asks the person ("Which food is...?", "How much rice?"), or, if the app
@@ -557,7 +557,7 @@ And it does a few things the AI didn't:
 
 ### The food list
 
-`src/food/foods.js` and `src/food/foods-more.js` have 448 common foods per 100 g: eggs and dairy, gym foods (whey,
+`src/food/foods.js` and `src/food/foods-more.js` have 501 common foods per 100 g: eggs and dairy, gym foods (whey,
 protein bars, creatine, collagen, electrolytes), meat and fish, bread and grains, fruit, vegetables and beans, nuts and
 spreads, sauces and dressings, sweets and candy, coffee drinks, alcohol, and takeout from American, Mexican, Chinese,
 Japanese, Indian and Mediterranean menus (burgers, pizza, burritos, lo mein, crab rangoon, sushi, gyros, curry). Each has the names people type for it, what one piece, slice, cup, scoop or
@@ -579,9 +579,9 @@ if every food, every amount, the number of lines and the cooking-oil question ar
 | Round 4: 20 fresh meals after those fixes | 20 | 18 (90%) | 20 |
 | Round 5: meals using the foods added later (lo mein, crab rangoon, honey ham) | 40 | 37 (92.5%)* | 40 |
 | Round 6: ordinary meals of the kind people log most | 40 | 34 (85%)* | 38 |
-| Machine-made sweep, seed 1: 2,000 different meals from every food and name, a third misspelled | 2,000 | 1,801 (90.0%) | 1,990 (99.5%) |
-| Sweep, seeds 2 and 3: 2,000 fresh meals each (their misses later guided a few fixes) | 4,000 | 1,988 and 1,988 (99.4%) | 1,994 and 1,994 (99.7%) |
-| Sweep, seeds 11 and 12: 2,000 fresh meals each on the 448-food list, run once, never used for fixes | 4,000 | 1,992 and 1,995 (99.6% and 99.8%) | |
+| Machine-made sweep, seed 1: 2,000 different meals from every food and name, a third misspelled | 2,000 | 1,801 (90.0%) | 1,997 (99.8%) |
+| Sweep, seeds 2 and 3: 2,000 fresh meals each (their misses later guided a few fixes) | 4,000 | 1,988 and 1,988 (99.4%) | 1,996 and 1,996 (99.8%) |
+| Sweep, seeds 11 and 12: 2,000 fresh meals each on the 448-food list, run once, never used for fixes | 4,000 | 1,992 and 1,995 (99.6% and 99.8%) | 1,997 and 1,994 (99.8% and 99.7%) on the 501-food list |
 
 \* Rounds 5 and 6 as first written scored lower (26 and 15) because the answer keys themselves had mistakes, mostly
 saying no amount was typed when one was ("a diet coke", "two slices"). Each key fix is listed in its commit, and the
@@ -589,38 +589,49 @@ first-run figures here use the fixed keys. On round 6 the reader from before the
 The two round 6 meals still wrong: "turkey and swiss wrap" (read as three foods; it should be searched for) and "half
 a chicken caesar salad" (the half goes on the chicken).
 
-The sweep draws on every food in the list, so it got harder as the list grew from 254 to 448 foods; the "Now"
-numbers are on the 448-food sweep.
+The sweep draws on every food in the list, so it got harder as the list grew from 254 to 501 foods; the "Now"
+numbers are on the 501-food sweep.
 
 ### Everyday foods it knows
 
 A separate test (`bench/coverage.js`) checks single foods typed the way people log them: "chicken tenderloins",
 "Chipotle bowl", "honey ham", "gatorade zero", "Cheez-Its", "pho". Each has the food it should be read as, or
-"search" for the ones it shouldn't guess (about a quarter), so a confident wrong food counts against it. Each round
-was written before the reader was changed for it, and each one went after foods and wordings the last didn't cover.
+"search" for the ones it shouldn't guess, so a confident wrong food counts against it. Each round was written
+before the reader was changed for it, and each one went after foods and wordings the last didn't cover.
 
 | Round | Foods | First run | Now |
 |---|---|---|---|
 | 1: breakfast, meat, grains, fruit, vegetables, takeout, supplements | 310 | 213 (68.7%) | 310 |
-| 2: brands, restaurant names, snacks, sweets, drinks | 357 | 216 (60.5%) | 356 |
-| 3: everyday wording, fast food, bakery, beans, sauces | 322 | 207 (64.3%) | 310 |
-| 4: flavors ("strawberry protein shake"), sauces ("teriyaki salmon"), world food, dips, cocktails | 235 | 146 (62.1%) | 200 |
-| All four | 1,224 | | 1,176 (96.1%) |
+| 2: brands, restaurant names, snacks, sweets, drinks | 357 | 216 (60.5%) | 357 |
+| 3: everyday wording, fast food, bakery, beans, sauces | 322 | 207 (64.3%) | 322 |
+| 4: flavors ("strawberry protein shake"), sauces ("teriyaki salmon"), world food, dips, cocktails | 235 | 146 (62.1%) | 235 |
+| 5: 1,276 more everyday foods, to make 2,500 | 1,276 | 1,053 (82.5%) | 1,276 |
+| All five | 2,500 | 2,229 (89.2%) before the last fixes | 2,500 (100%) |
+| 6: fresh, kept back, never fixed for | 302 | 252 (83.4%) | 252 |
 
-The reader from before this work, with 254 foods, gets 727 of the 1,224 (59.4%). The ones still wrong are mostly
-dishes it reads as their plain food ("thin crust pizza", "stuffed peppers", "keto bread") and dips. The
-**Meal reader** tab on the dashboard runs all 1,224 and lists the misses.
+Getting all 2,500 right changed 131 of the answers, listed in full in the GitHub change that did it: 86 foods
+that were "search" and are now in the food list (bison, flan, risotto, banh mi...), 31 "search" foods now sent to a
+food with close numbers (lavash to pita, olipop to diet soda...), and 14 answers that were wrong or didn't match
+the other rounds (Doritos are tortilla chips, as round 5 had them). Of the 2,500, 73 are still "search".
 
-The gains come from two things. The list grew from 254 to 448 foods, each with its own numbers. And the reader
+Round 6 is the honest number for foods it hasn't seen: written before those fixes, scored once after them, and
+left alone. The reader from before this work, with 254 foods, gets 179 of its 302 (59.3%) and 727 of rounds 1 to
+4 (59.4%). Round 6's misses are mostly describing words read as a second food ("onion bagel", "button
+mushrooms") and drink names ("glass of red", "diet sprite"). The **Meal reader** tab on the dashboard runs both
+sets and lists the misses.
+
+The gains come from two things. The list grew from 254 to 501 foods, each with its own numbers. And the reader
 learned how food names are built, for foods it has never seen: a flavor in front of something that comes in
 flavors is that thing ("berry smoothie", "blueberry scone"), a sauce or seasoning in front of a meat is that meat
 ("bbq chicken", "lemon pepper wings"), a describing word is part of the food ("honey ham", "turkey pepperoni",
-"oat milk latte"), and a shop name next to a food only says where it came from ("Chick-fil-A nuggets").
+"oat milk latte"), a shop name next to a food only says where it came from ("Chick-fil-A nuggets"), and words
+that change a food too much to guess send it to search ("keto bread", "sugar free syrup", "meatloaf dinner").
 
 The sweep (`bench/meal-sweep.js`) writes meals of 1 to 4 foods joined with commas, "and", "&", "+" or new lines,
 each with no amount, a unit it comes in, grams or ounces, and about a third of the names misspelled once. A
 misspelling as close to another food's name as its own is left out, and each different meal is counted once.
-Counting the meals where it asks "Which food is...?" with the right food among the choices, seed 1 is 99.8%.
+Seed 1 reads 99.8% of its 2,000 meals exactly right, and 99.9% counting the ones where it asks "Which food is...?"
+with the right food among the choices.
 
 ## Use it
 
@@ -764,7 +775,7 @@ node scripts/build-demo.js     # rebuild the test dashboard after changing src/ 
 - A program written in a way none of the test programs or the sweep use may come back with a day or week split wrong. The
   dashboard's Program import tab shows exactly what it read before anything is saved.
 
-- The meal reader knows the 448 foods in its list. Anything else comes back to be searched for, not estimated. A
+- The meal reader knows the 501 foods in its list. Anything else comes back to be searched for, not estimated. A
   shop name next to a food is read as where it came from ("Kirkland almonds" is almonds, with a normal portion), and
   a word it doesn't know next to a food is read as that food with a question ("aldi granola" asks). It reads English meals; photos of a plate or a label still need the AI.
 - Portions with no amount are a normal single portion, the same rule the AI was given. How big "a bowl" or "a plate"
