@@ -936,6 +936,8 @@ function readChunk(ch, spans, index, byId, notes) {
   if (noFat) for (const it of out) it.noFat = true;
   // "in the pan", "a hurry": a chunk after "in" that names no food is dropped, not asked about.
   if (ch.join === 'in') return out.filter((it) => !it.unknown);
+  // "chicken thighs on the traeger", "shrimp on the barbie": after "on", words that only say where it was cooked or eaten.
+  if (ch.join === 'on') return out.filter((it) => !(it.unknown && !it.searchName && it.typed.toLowerCase().split(/\s+/).every((w) => PLACE_WORDS.has(w) || COMMON_SET.has(w))));
   return out;
 }
 
@@ -1117,7 +1119,33 @@ function looseness(it) {
 const HEADS = new Set([...DISHES, 'samosa', 'salad', 'chicken-wings', 'deep-dish-pizza', 'meat-pizza', 'green-bean-casserole', 'cream-soup', 'spaghetti-meat-sauce', 'mac-and-cheese', 'chicken-thigh']);
 HEADS.delete('omelette-dish');
 const headOk = (a, b) => HEADS.has(b.food.id) && !a.food.alcohol && !JUICES.has(a.food.id) && !['soda', 'diet-soda', 'water', 'coffee', 'tea', 'beer', 'wine'].includes(a.food.id);
+const PLACE_WORDS = new Set(['traeger', 'smoker', 'grill', 'griddle', 'blackstone', 'barbie', 'bbq', 'stove', 'stovetop', 'campfire', 'fire', 'pit', 'go', 'way', 'road', 'run', 'plane', 'train', 'bus', 'couch', 'beach', 'boat', 'break', 'job', 'site', 'field', 'porch', 'deck', 'side', 'house', 'me', 'him', 'her', 'them', 'us', 'it', 'a', 'an', 'the', 'my', 'our', 'his', 'their']);
+const COMMON_SET = new Set(COMMON_WORDS);
+const EGG_PARTS = new Set(['egg', 'egg-white', 'scrambled-eggs', 'fried-egg']);
+const BFAST_FILL = new Set(['sausage', 'bacon', 'ham', 'turkey-bacon', 'canadian-bacon', 'cheddar', 'american-cheese', 'processed-cheese', 'pepper-jack', 'swiss-cheese', 'provolone', 'chicken-sausage', 'plant-sausage', 'potato', 'hash-browns']);
+const BFAST_BREAD = new Set(['biscuit', 'croissant', 'dinner-roll', 'bagel', 'english-muffin', 'bun']);
+
 function joinDishes(out) {
+  // "sausage egg cheese biscuit", "bacon egg and cheese on a bagel", "taylor ham egg cheese on a roll": egg, with meat or
+  // cheese, ending in a bread, is one breakfast sandwich.
+  for (let i = 0; i < out.length; i++) {
+    let j = i; let egg = false; let fill = 0; let other = 0;
+    while (j < out.length) {
+      const x = out[j];
+      if (j > i && !(x.adjacent || x.join === 'and' || x.join === 'on' || x.join === 'with') || x.negated) break;
+      if (x.food && EGG_PARTS.has(x.food.id)) egg = true;
+      else if (x.food && BFAST_FILL.has(x.food.id)) fill++;
+      else if (x.food && BFAST_BREAD.has(x.food.id)) break;
+      else if (x.unknown && !x.searchName && x.typed.split(' ').length <= 2) other++;
+      else break;
+      j++;
+    }
+    if (j >= out.length || j === i || !out[j].food || !BFAST_BREAD.has(out[j].food.id) || !egg || fill + other < 1 || other > 1) continue;
+    if (!(out[j].adjacent || ['and', 'on', 'with'].includes(out[j].join))) continue;
+    const typed = out.slice(i, j + 1).map((x) => x.typed).join(' ');
+    const first = out[i];
+    out.splice(i, j - i + 1, { ...first, food: FOOD_BY_ID.get('breakfast-sandwich'), unknown: false, typed, qty: first.qty || out[i + 1]?.qty || null, unit: null });
+  }
   const after2 = (i) => out[i + 2];
   // "smashburger smash fries", "pizza hut wings": a shop named for its food, then another of its foods, is that food.
   for (let i = 0; i + 1 < out.length; i++) {
