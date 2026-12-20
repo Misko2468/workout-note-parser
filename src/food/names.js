@@ -8,7 +8,7 @@
  * "fish sauce"). Without them it would guess the nearest name ("chapati" as naan, "pea milk" as peas and milk); with
  * them the food is sent to search, with the nearest foods offered.
  */
-export const BRAND_NAMES = ['paris baguette', '7 leaves', 'hmart', 'h mart', '5 guys', 'bob evans', 'pilot', 'loves', 'flying j', 
+export const BRAND_NAMES = ['jersey mikes #13', 'the club', 'waffle house', 'paris baguette', '7 leaves', 'hmart', 'h mart', '5 guys', 'bob evans', 'pilot', 'loves', 'flying j', 
   // Round 11.
   'heb', 'sabra', 'chuys', 'smashburger', 'giordanos', 'gold star', 'cicis', 'rubios', 'taco cabana', 'kum and go', 'kum go', 'au bon pain', 'din tai fung', 'seasons 52', 'capital grille', 'bucca di beppo', 'a&w', 'aw', 'idahoan', 'wholly', 'martinellis', 'nutrl', 'bloom', 'biscoff', 'activia', 'trumoo', 'wonderful', 'olipop', 'v8', 'brisk', 'nesquik', 'smirnoff', 'owyn', 'buldak', 'captain d s', 'dove', 'lindor', 'heineken', 'vega', 'benefiber', 'belvita', 'larrys', 'arbys', 'cfa', 'mcd',
   'wingstreet', 'bob evans', 'bobevans', 'buc ees', 'bucees', 'freschetta',
@@ -164,7 +164,7 @@ export const BRAND_NAMES = ['paris baguette', '7 leaves', 'hmart', 'h mart', '5 
   'wrigleys', 'yuban', 'zaxby', 'zaxby s', 'ziggis',
 ];
 
-export const SEARCH_NAMES = ['banchan', 'pickle juice', 'pickle juice shot', '5 hour energy', '5hr energy', 'five hour energy', 'buddha bowl', 'pollo guisado', 'kimbap', 'gimbap', 'kimbap roll', 
+export const SEARCH_NAMES = ['tres leches', 'tres leches cake', 'sf jello', 'sugar free jello', 'sugar-free jello', 'queso frito', 'nescafe 3 in 1', '3 in 1 coffee', 'tart cherry juice', 'herb roasted chicken', 'banchan', 'pickle juice', 'pickle juice shot', '5 hour energy', '5hr energy', 'five hour energy', 'buddha bowl', 'pollo guisado', 'kimbap', 'gimbap', 'kimbap roll', 
   // Round 11.
   'chicken minis', 'panda entree plate', 'prune juice', 'sausage kolache', 'chicken bog', 'red bean bun', 'cajun rice', 'guayaki', 'morningstar chik nuggets', 'morningstar nuggets', 'chicken patty', 'banquet chicken patty', 'chimi', 'candy apple', 'candy apples', 'papadia', 'hi c orange', 'dq dilly bar', 'steak finger basket', 'spiked arnold palmer', 'deep fried twinkie', 'deep fried butter', 'deep fried oreos', 'slush', 'cherry slush', 'slushie', 'pepperoni roll', 'combos', 'combos pizzeria pretzel', 'krystal pups', 'wings and things', 'chamoy', 'chamoy pickle', 'steamed bao buns', 'arroz caldo', 'rice and gravy', 'oat milk ice cream', 'dairy free ice cream', 'creamed corn', 'chicken and sausage gumbo', 'chile verde', 'pork chile verde', 'mexican lasagna', 'japchae noodles', 'pork adobo', 'adobo', 'gefilte fish', 'tuna helper', 'ambrosia salad', 'ambrosia', 'mashed cauliflower', 'chili mac', 'egg roll in a bowl', 'cauliflower fried rice', 'silk protein', 'silk protein almond', 'pastry crisps', 'special k pastry crisps', 'breakfast biscuits', 'belvita breakfast biscuits', 'biscoff cookie butter', 'v8 splash', 'g2 lemon lime', 'nesquik powder', 'chocolate milk powder', 'heineken 0.0', 'heineken zero', 'atkins bar', 'creatine gummies', 'quest tortilla chips', 'smart sweets', 'smartsweets', 'egglife', 'egglife wraps', 'caulipower pizza', 'gardein chick n strips', 'vitaminwater zero', 'bai antioxidant water', 'cauliflower thins', 'pancake and sausage on a stick', 'pancakes on a stick', 'nature valley biscuit sandwich',
   // Round 10.
@@ -193,8 +193,7 @@ export const SEARCH_NAMES = ['banchan', 'pickle juice', 'pickle juice shot', '5 
   'kale salad with dressing', 'three bean salad', 'waldorf salad', 'broccoli salad', 'nicoise salad',
   'antipasto salad', 'southwest salad', 'seaweed salad', 'chick fil a kale salad', 'kale crunch salad',
   // sweets
-  'lemon sorbet', 'sorbet',  'cotton candy',   'angel food cake', 'tres leches',
-  'strawberry shortcake', 'tres leches cake', 'pirates booty', 'bananas foster', 'protein donut', 'dessert hummus', 'fortune cookie', 'mango sticky rice',
+  'lemon sorbet', 'sorbet',  'cotton candy',   'angel food cake', 'strawberry shortcake', 'pirates booty', 'bananas foster', 'protein donut', 'dessert hummus', 'fortune cookie', 'mango sticky rice',
   // sauces and spreads
   'fish sauce', 'a1', 'a1 steak sauce', 'steak sauce', 'enchilada sauce', 'vodka sauce', 'cocktail sauce', 'miso paste',
   'chili crisp', 'apple butter', 'biscoff spread', 'cookie butter', 'lemon curd', 'chocolate syrup', 'hersheys chocolate syrup',
@@ -227,7 +226,7 @@ export const SEARCH_NAMES = ['banchan', 'pickle juice', 'pickle juice shot', '5 
    'chicken gumbo', 'chicken hearts', 'chicken keema', 'chicken leg quarters', 'chicken lettuce wraps', 'chicken minis chick fil a', 'chicken mole',
   'chicken over rice', 'chicken tinga', 'chilaquiles', 'chimichanga', 'chimichangas', 'chimichurri', 'chinese bbq pork',
   'chirashi', 'chirashi bowl', 'chislic', 'chitlins', 'chitterlings', 'chocolate babka', 'chocolate mousse',
-  'chole bhature', 'chop suey', 'chopped cheese', 'cinnamon twist', 'coconut cream pie', 'coconut macaroons', 'com tam', 'conch',
+  'chole bhature', 'chop suey', 'cinnamon twist', 'coconut cream pie', 'coconut macaroons', 'com tam', 'conch',
   'conch fritters', 'concha', 'conchas', 'cookout tray', 'coquito', 'corn casserole', 'corn pudding',
   'cornish game hen', 'cornish hen', 'coxinha', 'crab boil', 'cranberries', 'cranberry sauce', 'crave case', 'crawfish etouffee',
   'culture pop', 'curry goat', 'dakgalbi', 'ddeokbokki', 'delimex taquitos', 'dolmades',
@@ -244,7 +243,7 @@ export const SEARCH_NAMES = ['banchan', 'pickle juice', 'pickle juice shot', '5 
   'hot toddy', 'hotdish', 'hotteok', 'ice cream cake', 'idli', 'inari', 'indian taco',
   'jackfruit', 'jalebi', 'jamaican beef patty', 'jamaican patty', 'jambalaya', 'japchae', 'jerk pork', 'jicama',
   'jjajangmyeon', 'johnny cakes', 'johnny marzetti', 'kafta', 'kasha', 'katsudon', 'keema', 'khao soi',
-  'kheer', 'khichdi', 'kibbeh', 'kimbap', 'kimchi jjigae', 'kimchi stew', 'king cake', 'king ranch chicken',
+  'kheer', 'khichdi', 'kibbeh', 'kimbap', 'kimchi jjigae', 'kimchi stew', 'king ranch chicken',
   'knafeh', 'knish', 'knishes', 'knorr rice sides', 'koshari', 'kouign amann', 'kugel', 'kumquat',
   'kunafa', 'labneh',  'lahmacun', 'lamb over rice', 'landjaeger', 'lao gan ma',
   'lechon asado', 'leek', 'leeks', 'lefse', 'lemon bar', 'lemon bars', 'liverwurst',
@@ -266,7 +265,7 @@ export const SEARCH_NAMES = ['banchan', 'pickle juice', 'pickle juice shot', '5 
   'rasmalai', 'raw oysters', 'rice ball', 'rice crackers', 'roasted chicken', 'roller grill taquito', 'rompope',
   'root beer float', 'ropa vieja', 'rugelach', 'runza', 'rutabaga', 'sablefish', 'salchipapas', 'salisbury steak',
   'salt and pepper chicken', 'saltfish', 'sambar', 'sancocho', 'scallion pancake', 'scallion pancakes', 'seafood boil',
-  'seafood gumbo', 'seaweed', 'seaweed snacks', 'sesame balls', 'seven layer bars', 'sfogliatelle', 'shallot', 'shallots',
+  'seafood gumbo', 'seaweed', 'seaweed snacks', 'sesame balls', 'seven layer bars', 'shallot', 'shallots',
   'shave ice', 'shaved ice', 'sheetz mto', 'shrimp boil', 'shrimp ceviche', 'shrimp etouffee', 'shrimp fra diavolo',
   'shrimp with lobster sauce', 'shroomami', 'slurpee', 'snow cone', 'soft shell crab', 'som tam', 'sonic slush', 'soondubu',
   'sopapilla', 'sopes', 'soppressata', 'sorghum', 'sorullitos', 'spaghettios', 'spanakopita',
@@ -342,7 +341,7 @@ export const SEARCH_NAMES = ['banchan', 'pickle juice', 'pickle juice shot', '5 
   'fried ravioli', 'fried squash', 'fried turkey', 'fried wontons', 'fried zucchini', 'frita cubana', 'frog eye salad', 'frogmore',
   'frosting', 'frozen chimichanga', 'frozen dinner', 'frozen meal', 'fruit dip', 'fruit tart', 'fudge', 'fudgie the whale',
   'furikake', 'gai tod', 'gajar halwa', 'galaktoboureko', 'galbitang', 'garlic butter noodles', 'garlic cheese bread', 'garlic eggplant',
-  'garlic shrimp plate', 'garrett popcorn', 'gas station taquito', 'gator bites', 'gatorade powder', 'gazpacho', 'gelati', 'general tso tofu',
+  'garlic shrimp plate', 'garrett popcorn', 'gas station taquito', 'gator bites', 'gazpacho', 'gelati', 'general tso tofu',
   'general tsos chicken combo', 'gerber graduates', 'gerber lil crunchies', 'gerber oatmeal cereal', 'gerber pouch', 'ghormeh sabzi', 'ginger shot', 'goat curry',
   'gobi manchurian', 'goji berries', 'golabki casserole', 'golden eagle breve', 'golden milk', 'goober grape', 'goulash american', 'grain free granola',
   'grand marnier', 'grand slam breakfast', 'grandpas country fried breakfast', 'grape leaves', 'grape salad', 'greek lemon chicken', 'greek lemon chicken soup', 'greek yogurt ranch',
@@ -350,7 +349,7 @@ export const SEARCH_NAMES = ['banchan', 'pickle juice', 'pickle juice shot', '5 
   'gumbo z herbes', 'gyro plate', 'gyro platter', 'habit tempura green beans', 'haemul pajeon', 'haitian rice', 'hakka noodles', 'halushki',
   'haluski', 'halwa', 'ham and cheese loaf', 'ham biscuit', 'ham croquettes', 'ham hocks', 'ham salad', 'hamburger helper cheeseburger macaroni',
   'hamburger helper lasagna', 'hamburger macaroni', 'hamburger sliders', 'hamburger steak', 'hamburger stroganoff', 'hand pie', 'hand pulled noodles', 'handi snacks',
-  'hard cider', 'harissa', 'harissa honey chicken', 'hashbrowns all the way', 'hasselback potatoes', 'haupia', 'hawaiian plate lunch', 'hawaiian shave ice',
+  'hard cider', 'harissa', 'harissa honey chicken', 'hasselback potatoes', 'haupia', 'hawaiian plate lunch', 'hawaiian shave ice',
   'haystack cookies', 'haystacks', 'head cheese', 'healthy choice cafe steamers', 'heinz 57', 'hello dolly bars', 'hemp protein', 'hibachi vegetables',
   'hold the cone', 'holy basil chicken', 'honey cinnamon butter', 'honey glazed carrots', 'hopping john', 'hormel compleats', 'horseradish', 'horseradish sauce',
   'horseshoe sandwich', 'hot buttered rum', 'hot honey chicken plate', 'hot pastrami', 'hotdish tater tot', 'house zalad', 'hu tieu', 'huarache',
@@ -403,7 +402,7 @@ export const SEARCH_NAMES = ['banchan', 'pickle juice', 'pickle juice shot', '5 
   'ribollita', 'rice balls', 'rice dressing', 'rice kheer', 'rice noodle stir fry', 'rise and shine', 'ritas gelati', 'ritz chicken',
   'ritz sandwiches', 'ro tel dip', 'road kill', 'roast beef po boy', 'roast potatoes', 'roast turkey dinner', 'roasted chestnuts', 'roasted root vegetables',
   'rolled tacos', 'root beer floats', 'rotkohl', 'rugelah', 'rumchata', 'saag chicken', 'saganaki', 'saimin',
-  'salisbury steak dinner', 'salmon jerky', 'sambuca', 'samgyetang', 'sauerbraten', 'sausage and kale soup', 'sausage jambalaya',
+  'salisbury steak dinner', 'salmon jerky', 'samgyetang', 'sauerbraten', 'sausage and kale soup', 'sausage jambalaya',
   'sawmill gravy', 'sazerac', 'schnapps', 'scotcheroos', 'seafood sauce', 'seagrams escapes', 'seaside shrimp trio', 'seolleongtang',
   'sesame noodles', 'seven layer salad', 'shabu shabu', 'shaking beef', 'shakshouka', 'shawarma plate', 'sheet pan chicken', 'sheet pan dinner',
   'sherbet', 'sherry', 'shipwreck casserole', 'shit on a shingle', 'shoofly pie', 'shoyu poke', 'shrimp creole', 'shrimp fritto misto',
@@ -417,7 +416,7 @@ export const SEARCH_NAMES = ['banchan', 'pickle juice', 'pickle juice shot', '5 
   'steamed mussels', 'stew chicken', 'sticky rice in lotus leaf', 'sticky rice with mango', 'stollen', 'stouffers salisbury steak', 'straw ber rita', 'strawberry coolatta',
   'strawberry pretzel salad', 'strawberry spinach salad', 'streusel', 'stroganoff', 'strongbow', 'stuffed bagel minis', 'stuffed clams', 'stuffed mushrooms',
   'stuffed pepper soup', 'stuffies', 'subway footlong meal', 'succotash', 'suddenly salad', 'sugar cookie bars', 'sugar free gum', 'sugar free ice cream',
-  'sugar free jam', 'sugar free jelly', 'sugar free vanilla latte', 'sukiyaki', 'summer berry refresher', 'sunday gravy', 'sunday sauce', 'sunomono',
+  'sugar free jam', 'sugar free jelly', 'sugar free vanilla latte', 'sukiyaki', 'summer berry refresher', 'sunomono',
   'superbeets', 'surf and turf', 'sweet and spicy sriracha sauce', 'sweet plantains', 'sweet potato souffle', 'sweet potato soup', 'swiss steak', 'syrniki',
   'tabouleh', 'taco bake', 'taco casserole', 'taco kit', 'taco pasta', 'taffy apple salad', 'tahdig', 'tailwind',
   'taiwanese beef noodle soup', 'talenti sorbetto', 'tapioca', 'tapsilog', 'taquito', 'tassies', 'teething biscuits', 'tempura green beans',

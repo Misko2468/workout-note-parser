@@ -295,6 +295,12 @@ const REWRITES = [
   [/\bat (?:the |a )?(?!mexican\b)(?:[a-z]+ )?(?:game|ballpark|ball park|stadium|fair|movies|movie theater|theater|bar|beach|carnival|restaurant|rink|arena|cafe|cafeteria|office|work|park|airport|hospital|station)\b/g, ' '],
   [/\b(?:skin on|skin off|skin-on|skin-off|off the (?:flat ?top|grill|griddle|smoker)|(?:that )?the kids? (?:didnt|didn't|did not) (?:finish|eat)|lol|lmao)\b/g, ' '],
   [/\bslivers? of\b/g, 'slice of'],
+  [/\b(?:before|after|during|mid) (?:my |the |a |an )?(?:[a-z]+ ){0,2}(?:run|ride|lift|lifting|workout|practice|game|class|training|session|shift|swim|hike|race|match)\b/g, ' '],
+  [/\b(?:medium rare|medium well|well done|med rare|med well)\b/g, ' '],
+  [/\bhuevos? fritos?\b/g, 'fried eggs'],
+  [/\bsalad bar salad\b/g, 'salad'],
+  [/\bbroc(?= cheddar)\b/g, 'broccoli'],
+  [/\b(burrito|burito|bowl)(?: \d+| double| dbl| extra) (?:chicken|steak|carnitas|barbacoa|sofritas|meat|protein)\b/g, '$1'],
   [/\b(?:lunch|dinner) specials?\b/g, ' plate '],
   [/\bdry ?scoop(?:ed|ing)?\b/g, ' '],
   [/\bhappy meal size\b/g, ' '],
@@ -1052,6 +1058,8 @@ DESCRIBES.honey = { ...DESCRIBES.honey, 'wheat-bread': 'wheat-bread', bread: 'br
 for (const d of ['chai-latte', 'latte', 'matcha-latte', 'cappuccino', 'mocha', 'flavored-latte', 'frappuccino', 'cold-brew', 'coffee', 'bubble-tea'])
   if (d !== 'coffee') DESCRIBES[d] = { ...DESCRIBES[d], oats: d, 'oat-milk': d, 'almond-milk': d, 'soy-milk': d, 'coconut-milk': d, 'skim-milk': d, 'whole-milk': d };
 // "spinach salad", "cucumber tomato salad": a salad of it.
+DESCRIBES.sourdough = { ...DESCRIBES.sourdough, pancakes: 'pancakes', waffles: 'waffles' };
+DESCRIBES.onion = { ...DESCRIBES.onion, 'cream-cheese': 'cream-cheese' };
 for (const v of ['cucumber', 'tomato', 'kale', 'spinach', 'broccoli', 'carrots', 'beets', 'cabbage', 'onion', 'bell-pepper', 'corn', 'black-beans', 'chickpeas', 'quinoa', 'avocado', 'strawberries', 'apple', 'arugula']) DESCRIBES[v] = { ...DESCRIBES[v], salad: 'salad' };
 /** Restaurant and shop names: next to a food they only say where it came from ("Chick-fil-A nuggets"). */
 const BRANDS = new Set(['burgerking', 'olivegarden', 'texasroadhouse', 'cheesecakefactory', 'fiveguys', 'pandaexpress', 'jerseymikes', 'jimmyjohns', 'dairyqueen', 'innout', 'littlecaesars', 'papajohns', 'pizzahut', 'traderjoes', 'wholefoods', 'shakeshack', 'raisingcanes', 'redrobin', 'buffalowildwings', 'wafflehouse', 'crackerbarrel', 'krispykreme', 'timhortons', 'greatvalue', 'tacobell', 'dunkindonuts', 'smoothieking', 'jambajuice', 'tropicalsmoothie', 'outback', 'longhorn', 'ihop', 'dennys', 'bojangles', 'zaxbys', 'culvers', 'chickfila', 'chickfilla', 'mcdonalds', 'mcdonald', 'pandaexpress', 'panda', 'subway', 'tacobell', 'chipotle', 'wendys', 'burgerking', 'dunkin', 'dunkindonuts', 'starbucks', 'jerseymikes', 'jerseymike', 'popeyes', 'kfc', 'dominos', 'pizzahut', 'papajohns', 'fiveguys', 'innout', 'sonic', 'arbys', 'smoothieking', 'totinos', 'kirkland', 'traderjoes', 'costco', 'wawa', 'sheetz', 'canes', 'raisingcanes', 'wingstop', 'jimmyjohns', 'firehouse', 'panera', 'olivegarden', 'applebees', 'chilis', 'dq', 'dairyqueen', 'jackinthebox', 'whataburger', 'culvers', 'shakeshack', 'qdoba', 'moes', 'cava', 'sweetgreen', 'tropicalsmoothie', 'jambajuice', 'jamba', 'krispykreme', 'timhortons', 'greatvalue', 'kraft', 'quaker', 'kelloggs', 'generalmills']);
