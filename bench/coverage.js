@@ -17,7 +17,7 @@
 // check: it was scored once, after those fixes, and nothing was fixed for it: 252/302 (83.4%). The first reader
 // (254 foods) gets 179/302 (59.3%) on it. It is left as it is so it stays a fair test of foods never seen.
 //
-//   node bench/coverage.js --all                    all 2,500
+//   node bench/coverage.js --all                    all 5,000
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -27,8 +27,8 @@ import { readMeal } from '../src/index.js';
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const fi = args.indexOf('--file');
-// --all scores every round together (rounds 1 to 5, 2,500 foods).
-const files = args.includes('--all') ? [1, 2, 3, 4, 5].map((n) => `coverage-round${n}.json`) : [fi >= 0 ? args[fi + 1] : 'coverage-round1.json'];
+// --all scores every round together (rounds 1 to 7, 5,000 foods).
+const files = args.includes('--all') ? [1, 2, 3, 4, 5, 6, 7].map((n) => `coverage-round${n}.json`) : [fi >= 0 ? args[fi + 1] : 'coverage-round1.json'];
 const file = files.length > 1 ? 'all rounds' : files[0];
 const list = files.flatMap((f) => JSON.parse(readFileSync(join(here, f), 'utf8')));
 let right = 0, search = 0;
