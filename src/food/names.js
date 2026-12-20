@@ -8,7 +8,7 @@
  * "fish sauce"). Without them it would guess the nearest name ("chapati" as naan, "pea milk" as peas and milk); with
  * them the food is sent to search, with the nearest foods offered.
  */
-export const BRAND_NAMES = [
+export const BRAND_NAMES = ['paris baguette', '7 leaves', 'hmart', 'h mart', '5 guys', 'bob evans', 'pilot', 'loves', 'flying j', 
   // Round 11.
   'heb', 'sabra', 'chuys', 'smashburger', 'giordanos', 'gold star', 'cicis', 'rubios', 'taco cabana', 'kum and go', 'kum go', 'au bon pain', 'din tai fung', 'seasons 52', 'capital grille', 'bucca di beppo', 'a&w', 'aw', 'idahoan', 'wholly', 'martinellis', 'nutrl', 'bloom', 'biscoff', 'activia', 'trumoo', 'wonderful', 'olipop', 'v8', 'brisk', 'nesquik', 'smirnoff', 'owyn', 'buldak', 'captain d s', 'dove', 'lindor', 'heineken', 'vega', 'benefiber', 'belvita', 'larrys', 'arbys', 'cfa', 'mcd',
   'wingstreet', 'bob evans', 'bobevans', 'buc ees', 'bucees', 'freschetta',
@@ -164,7 +164,7 @@ export const BRAND_NAMES = [
   'wrigleys', 'yuban', 'zaxby', 'zaxby s', 'ziggis',
 ];
 
-export const SEARCH_NAMES = [
+export const SEARCH_NAMES = ['banchan', 'pickle juice', 'pickle juice shot', '5 hour energy', '5hr energy', 'five hour energy', 'buddha bowl', 'pollo guisado', 'kimbap', 'gimbap', 'kimbap roll', 
   // Round 11.
   'chicken minis', 'panda entree plate', 'prune juice', 'sausage kolache', 'chicken bog', 'red bean bun', 'cajun rice', 'guayaki', 'morningstar chik nuggets', 'morningstar nuggets', 'chicken patty', 'banquet chicken patty', 'chimi', 'candy apple', 'candy apples', 'papadia', 'hi c orange', 'dq dilly bar', 'steak finger basket', 'spiked arnold palmer', 'deep fried twinkie', 'deep fried butter', 'deep fried oreos', 'slush', 'cherry slush', 'slushie', 'pepperoni roll', 'combos', 'combos pizzeria pretzel', 'krystal pups', 'wings and things', 'chamoy', 'chamoy pickle', 'steamed bao buns', 'arroz caldo', 'rice and gravy', 'oat milk ice cream', 'dairy free ice cream', 'creamed corn', 'chicken and sausage gumbo', 'chile verde', 'pork chile verde', 'mexican lasagna', 'japchae noodles', 'pork adobo', 'adobo', 'gefilte fish', 'tuna helper', 'ambrosia salad', 'ambrosia', 'mashed cauliflower', 'chili mac', 'egg roll in a bowl', 'cauliflower fried rice', 'silk protein', 'silk protein almond', 'pastry crisps', 'special k pastry crisps', 'breakfast biscuits', 'belvita breakfast biscuits', 'biscoff cookie butter', 'v8 splash', 'g2 lemon lime', 'nesquik powder', 'chocolate milk powder', 'heineken 0.0', 'heineken zero', 'atkins bar', 'creatine gummies', 'quest tortilla chips', 'smart sweets', 'smartsweets', 'egglife', 'egglife wraps', 'caulipower pizza', 'gardein chick n strips', 'vitaminwater zero', 'bai antioxidant water', 'cauliflower thins', 'pancake and sausage on a stick', 'pancakes on a stick', 'nature valley biscuit sandwich',
   // Round 10.
@@ -230,7 +230,7 @@ export const SEARCH_NAMES = [
   'chole bhature', 'chop suey', 'chopped cheese', 'cinnamon twist', 'coconut cream pie', 'coconut macaroons', 'com tam', 'conch',
   'conch fritters', 'concha', 'conchas', 'cookout tray', 'coquito', 'corn casserole', 'corn pudding',
   'cornish game hen', 'cornish hen', 'coxinha', 'crab boil', 'cranberries', 'cranberry sauce', 'crave case', 'crawfish etouffee',
-  'cubano', 'culture pop', 'curry goat', 'dakgalbi', 'ddeokbokki', 'delimex taquitos', 'dolmades',
+  'culture pop', 'curry goat', 'dakgalbi', 'ddeokbokki', 'delimex taquitos', 'dolmades',
   'dolsot bibimbap', 'donburi', 'dosa', 'dragon drink', 'duck', 'duck confit', 'duck legs', 'dunkin coolatta',
   'eel', 'egg nog', 'egg tart', 'egg tarts', 'eggnog', 'elephant ears', 'enfrijoladas', 'english toffee',
   'entomatadas', 'etouffee', 'fattoush', 'feijoada', 'fennel', 'festival dumpling', 'fiber one brownie',
@@ -296,7 +296,7 @@ export const SEARCH_NAMES = [
   'bibingka', 'bierock', 'bierocks', 'big breakfast with hotcakes', 'biko', 'birds eye voila', 'birria', 'birria de res',
   'birria ramen', 'bistek tagalog', 'bk king meal', 'black bean dip', 'black eye peas', 'black russian', 'blackeyed peas', 'blue hawaiian',
   'blue raspberry coolatta', 'bo luc lac', 'boat noodles', 'boeuf bourguignon', 'boiled yuca', 'boilermaker', 'bojangles tailgate', 'bold rock cider',
-  'bonchon wings', 'boneless ribs', 'boneless spare ribs', 'boneless wings and things', 'booyah', 'bossam', 'breaded tenderloin', 'breakfast combo',
+  'boneless ribs', 'boneless spare ribs', 'boneless wings and things', 'booyah', 'bossam', 'breaded tenderloin', 'breakfast combo',
   'breakfast platter', 'breakfast sampler', 'breyers carb smart', 'brigadeiro', 'brigadeiros', 'broccoli raisin salad', 'broken rice plate', 'brown stew chicken',
   'brunswick stew', 'buc ees fudge', 'buc ees sausage kolache', 'bucatini all amatriciana', 'bud light lime a rita', 'buffalo blasts', 'build your own slam', 'buko pie',
   'burfi', 'burger basket', 'burnt end beans', 'butter mochi', 'butter noodles', 'buttercream', 'buttered noodles', 'buzzballz',
@@ -403,7 +403,7 @@ export const SEARCH_NAMES = [
   'ribollita', 'rice balls', 'rice dressing', 'rice kheer', 'rice noodle stir fry', 'rise and shine', 'ritas gelati', 'ritz chicken',
   'ritz sandwiches', 'ro tel dip', 'road kill', 'roast beef po boy', 'roast potatoes', 'roast turkey dinner', 'roasted chestnuts', 'roasted root vegetables',
   'rolled tacos', 'root beer floats', 'rotkohl', 'rugelah', 'rumchata', 'saag chicken', 'saganaki', 'saimin',
-  'salisbury steak dinner', 'salmon jerky', 'sambuca', 'samgyetang', 'sauerbraten', 'sausage and kale soup', 'sausage egg casserole', 'sausage jambalaya',
+  'salisbury steak dinner', 'salmon jerky', 'sambuca', 'samgyetang', 'sauerbraten', 'sausage and kale soup', 'sausage jambalaya',
   'sawmill gravy', 'sazerac', 'schnapps', 'scotcheroos', 'seafood sauce', 'seagrams escapes', 'seaside shrimp trio', 'seolleongtang',
   'sesame noodles', 'seven layer salad', 'shabu shabu', 'shaking beef', 'shakshouka', 'shawarma plate', 'sheet pan chicken', 'sheet pan dinner',
   'sherbet', 'sherry', 'shipwreck casserole', 'shit on a shingle', 'shoofly pie', 'shoyu poke', 'shrimp creole', 'shrimp fritto misto',

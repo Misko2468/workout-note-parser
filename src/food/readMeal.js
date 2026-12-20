@@ -292,14 +292,18 @@ const REWRITES = [
   [/\b(?:zero sugar|diet|sugar free) (baja blast|mountain dew|mtn dew|dew|dr ?pepper|sprite|pepsi|coke|root beer|ginger ale|fanta|sunkist|squirt|cherry coke|vanilla coke|cherry pepsi|7 ?up|orange soda|soda|pop)\b/g, 'diet soda'],
   [/\b(baja blast|mountain dew|mtn dew|dr ?pepper|root beer|ginger ale|fanta|sunkist|squirt|cherry coke|vanilla coke|cherry pepsi|7 ?up|orange soda) (?:zero sugar|zero|diet|sugar free)\b/g, 'diet soda'],
   [/\bfrom scratch\b/g, ' '],
-  [/\bat (?:the |a )?(?!mexican\b)(?:[a-z]+ )?(?:game|ballpark|ball park|stadium|fair|movies|movie theater|theater|bar|beach|carnival|restaurant|rink|arena)\b/g, ' '],
+  [/\bat (?:the |a )?(?!mexican\b)(?:[a-z]+ )?(?:game|ballpark|ball park|stadium|fair|movies|movie theater|theater|bar|beach|carnival|restaurant|rink|arena|cafe|cafeteria|office|work|park|airport|hospital|station)\b/g, ' '],
+  [/\b(?:skin on|skin off|skin-on|skin-off|off the (?:flat ?top|grill|griddle|smoker)|(?:that )?the kids? (?:didnt|didn't|did not) (?:finish|eat)|lol|lmao)\b/g, ' '],
+  [/\bslivers? of\b/g, 'slice of'],
+  [/\b(?:lunch|dinner) specials?\b/g, ' plate '],
+  [/\bdry ?scoop(?:ed|ing)?\b/g, ' '],
   [/\bhappy meal size\b/g, ' '],
   [/\broute 44\b/g, 'large'],
   [/(?<![\d.] ?|gatorade )\bg zero\b/g, 'gatorade zero'],
   [/\b(lunchables?) (?!(?:and|n|with|plus|w|on|in|or|then)\b)[a-z]+(?: (?:and|n|&) (?!(?:a|an|the|some|my|2|two)\b)[a-z]+)?\b/g, '$1'],
   [/\b(pb ?(?:and|n|&) ?j|pbj|pb&j|sandwich(?:es)?|subs?|blts?|grilled cheese|melts?|reubens?|clubs?|club sandwich) on (?:white|wheat|(?:marble |light |dark )?rye|sourdough|whole wheat|multigrain|whole grain|challah|ciabatta|kaiser|brioche|texas toast|french bread|a roll|a kaiser|a hoagie roll|hoagie roll)(?: bread| roll)?\b/g, '$1'],
   [/\b(pork roll|taylor ham|sausage|bacon|ham|turkey sausage|chorizo|bagel|croissant|biscuit|english muffin|everything bagel) egg (?:and|n|&) cheese\b(?! (?:omelet|omelette|scramble|bites))/g, 'breakfast sandwich'],
-  [/\bfrom (?:the|a|an|my) (?:[a-z]+ ){0,3}(?:place|shop|spot|truck|joint|restaurant|cafe|deli|bakery|stand|cart|store|market|gas station|machine|stadium|ballpark|buffet|carnival)\b/g, ' '],
+  [/\bfrom (?:the|a|an|my) (?:[a-z]+ ){0,3}(?:place|shop|spot|truck|joint|restaurant|cafe|deli|bakery|stand|cart|store|market|gas station|machine|stadium|ballpark|buffet|carnival|fish fry|salad bar|hot bar|pilot|loves|flying j)\b/g, ' '],
   [/\b(boiled|cooked|steamed|baked|fried|grilled|roasted|simmered|poached) (?:for )?\d+ ?(?:min|mins|minutes|hours?|hrs?)\b/g, '$1'],
   [/\bon top\b/g, ' '],
   [/\b(\d+(?:\.\d+)?|\d+\/\d+|\d+ \d+\/\d+|a|one|half|two) (cups?) of noodles\b/g, '$1 $2 of pasta'],
@@ -545,6 +549,12 @@ export function readMeal(text, options = {}) {
         }
       }
     }
+  }
+  // "number 3 combo w coke", "big mac meal with a sprite": the combo's drink is part of the combo.
+  for (const it of kept) {
+    if (!it.food || it.qty || !['soda', 'diet-soda', 'sweet-tea', 'lemonade', 'iced-tea', 'water', 'sports-drink'].includes(it.food.id)) continue;
+    const base = it.topOf;
+    if (base && base.unknown && /\b(combo|meal|value meal)\b/.test((base.typed || '').toLowerCase())) it.negated = true;
   }
   for (const it of kept) {
     // "an iced latte with oat milk": the milk is the latte's own.
@@ -1079,7 +1089,7 @@ const AFTER_FLAVOR = new Set(['energy-drink', 'sugar-free-energy', 'hard-seltzer
 const CHEESES = new Set(['cheddar', 'american-cheese', 'mozzarella', 'parmesan', 'feta', 'swiss-cheese', 'provolone', 'pepper-jack', 'goat-cheese', 'brie', 'babybel', 'ricotta', 'string-cheese', 'cottage-cheese']);
 const BREADY = new Set(['naan', 'pita', 'french-bread', 'sourdough', 'wheat-bread', 'banana-bread', 'cornbread', 'texas-toast', 'bagel', 'tortilla', 'corn-tortilla', 'english-muffin']);
 /** Words after a food that make it a whole plate or combo ("fried chicken dinner", "hummus plate"). */
-const PLATE_WORDS = new Set(['plate', 'platter', 'combo', 'meal', 'dinner', 'basket', 'slam', 'buffet', 'plates', 'platters', 'combos', 'meals', 'dinners', 'baskets'].map(canon));
+const PLATE_WORDS = new Set(['plate', 'platter', 'combo', 'meal', 'dinner', 'basket', 'slam', 'buffet', 'special', 'specials', 'plates', 'platters', 'combos', 'meals', 'dinners', 'baskets'].map(canon));
 /** Words in front of a food that change it too much to use the plain food's numbers ("keto bread"). */
 const SEARCH_WORDS = new Set(['zerosugar', 'gardein', 'egglife', 'caulipower', 'smartsweets', 'leancuisine', 'healthychoice', 'smartones', 'weightwatchers', 'keto', 'lowcarb', 'carbbalance', 'sugarfree', 'dairyfree', 'vegan', 'cauliflowercrust', 'sugar free', 'low carb', 'dairy free', 'carb balance', 'cauliflower crust', 'zerocarb', 'nocarb'].map((w) => w.replace(/[^a-z]/g, '')));
 const brandKey = (typed) => (typed || '').toLowerCase().replace(/[^a-z]/g, '');
