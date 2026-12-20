@@ -126,7 +126,7 @@ const METHOD_FOOD = {
 const MEAL_WORDS = { breakfast: 'Breakfast', brekkie: 'Breakfast', brekky: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', supper: 'Dinner', brunch: 'Brunch', snack: 'Snack', dessert: 'Dessert', desert: 'Dessert', preworkout_meal: 'Pre-workout', postworkout_meal: 'Post-workout' };
 
 /** Words that carry nothing for the food diary. */
-const FILLER = new Set(('prep ripe overripe freezer sparkling i ive im me we my our had have has having ate eaten eat eating drank drink drinking got grabbed grab made make ordered ' +
+const FILLER = new Set(('jumbo crumbled shredded grated melted toasted warmed reheated minced unsweet pearls prep ripe overripe freezer sparkling i ive im me we my our had have has having ate eaten eat eating drank drink drinking got grabbed grab made make ordered ' +
   'snacked snacking finished for the a an of today tonight yesterday this that morning afternoon evening night then also just only too as ' +
   'well like about around approx approximately roughly maybe probably prob ish kinda sorta at pm am noon oclock time before after during ' +
   'meal breakfast brekkie brekky lunch dinner supper brunch snack dessert desert pre post workout gym training session ' +
@@ -240,6 +240,18 @@ const REWRITES = [
   [/\b(?:fettuccine |fettucine )?alfredo (?:with|w) chicken\b/g, 'chicken alfredo'],
   [/\b(burgers?|hamburgers?|cheeseburgers?) (no|without) buns?\b/g, 'burger patty'],
   [/\bon the rocks\b/g, ' '],
+  [/\bfrom (?:the|a|an|my) (?:[a-z]+ ){0,3}(?:place|shop|spot|truck|joint|restaurant|cafe|deli|bakery|stand)\b/g, ' '],
+  [/\b(boiled|cooked|steamed|baked|fried|grilled|roasted|simmered|poached) (?:for )?\d+ ?(?:min|mins|minutes|hours?|hrs?)\b/g, '$1'],
+  [/\bon top\b/g, ' '],
+  [/\b(?:6|six|12|twelve|8|eight) ?(?:inch|in)\b/g, ' '],
+  [/\btall ?boys?\b/g, 'tallboy'],
+  [/\b(?:number|no) ?\d+ (combo|meal)\b/g, '$1'],
+  [/\bw (?=[a-z])/g, 'with '],
+  [/\bants on a log\b/g, 'celery with peanut butter and raisins'],
+  [/\bbacon ?wrapped (\w+)/g, 'bacon and $1'],
+  [/\b(\d+ ?(?:pc|pcs|piece|pieces)) (?:dark|white|mixed)(?: meat)?\b/g, '$1'],
+  [/\b(beer|beers) (and|n|with|plus) (a|one|1) shot\b(?! of)/g, '$1 and a shot of liquor'],
+  [/\b(milk|creamer|half and half) for (?:my |the )?(cereal|coffee|oatmeal|tea)\b/g, '$1'],
   [/\b(tuna|chicken|salmon|sardines)((?: \w+)?) in (water|oil|olive oil|brine)\b/g, '$1$2'],
   [/\bchips at (an? |the )?mexican( restaurant)?\b/g, 'tortilla chips'],
   [/\b((?:cup)?cakes?|cupcakes?|brownies?|cookies?) with (frosting|icing)\b/g, '$1'],
@@ -251,7 +263,7 @@ const REWRITES = [
   [/\b(benedict|bennies|benny) with hollandaise\b/g, '$1'],
   [/\b(breakfast sandwich|bacon egg (and|n) cheese|sausage egg (and|n) cheese|bec|sec|egg (and|n) cheese) on (an? |the )?(roll|kaiser|hard roll|bagel|croissant|biscuit|english muffin|toast|bun)\b/g, '$1'],
   [/\b(\d+(?:\.\d+)?) ?percent\b/g, '$1%'],
-  [/\bcookies (and|n) cream\b/g, 'oreo'],
+  [/\bcookies (and|n) (cream|creme)\b(?= (?!and\b|n\b|with\b|plus\b)[a-z])/g, 'oreo'],
   [/\bbuttered (toast|bread|bagels?|english muffins?|rolls?|biscuits?|corn|popcorn|noodles|pasta|rice|sourdough|rye|grits|oatmeal|potatoes|carrots|peas)\b/g, '$1 with butter'],
 ];
 function rewrite(t) {
@@ -911,6 +923,9 @@ for (const f of FRUITS) if (f !== 'lemonade') DESCRIBES[f] = { ...DESCRIBES[f], 
 // A dish and what's in it, said after it: "pad thai chicken", "banh mi pork", "gyro pita".
 for (const d of ['pad-thai', 'banh-mi', 'fajitas', 'curry', 'udon', 'lo-mein', 'fried-rice', 'stir-fry', 'ramen', 'pho', 'burrito', 'taco', 'quesadilla', 'sandwich', 'gyro', 'shawarma', 'kebab'])
   DESCRIBES[d] = { ...Object.fromEntries([...FILLINGS].map((f) => [f, d])), pita: d, tortilla: d, bun: d, ...DESCRIBES[d] };
+DESCRIBES.honey = { ...DESCRIBES.honey, 'wheat-bread': 'wheat-bread', bread: 'bread', 'english-muffin': 'english-muffin' };
+for (const d of ['chai-latte', 'latte', 'matcha-latte', 'cappuccino', 'mocha', 'flavored-latte', 'frappuccino', 'cold-brew', 'coffee', 'bubble-tea'])
+  if (d !== 'coffee') DESCRIBES[d] = { ...DESCRIBES[d], 'oat-milk': d, 'almond-milk': d, 'soy-milk': d, 'coconut-milk': d, 'skim-milk': d, 'whole-milk': d };
 // "spinach salad", "cucumber tomato salad": a salad of it.
 for (const v of ['cucumber', 'tomato', 'kale', 'spinach', 'broccoli', 'carrots', 'beets', 'cabbage', 'onion', 'bell-pepper', 'corn', 'black-beans', 'chickpeas', 'quinoa', 'avocado', 'strawberries', 'apple', 'arugula']) DESCRIBES[v] = { ...DESCRIBES[v], salad: 'salad' };
 /** Restaurant and shop names: next to a food they only say where it came from ("Chick-fil-A nuggets"). */
@@ -933,7 +948,7 @@ const ABSORB = new Set(['potato-chips', 'tortilla-chips', 'pita-chips', 'sun-chi
   'salsa', 'vinaigrette', 'syrup', 'gravy', 'hummus', 'bagel', 'bun', 'english-muffin', 'naan', 'pita', 'dinner-roll', 'creamer', 'sports-drink',
   'zero-sports-drink', 'soda', 'diet-soda', 'sweet-tea', 'bubble-tea', 'lemonade', 'energy-drink', 'sugar-free-energy', 'hard-seltzer', 'pb2',
   'cookie', 'bakery-cookie', 'donut', 'muffin', 'cake', 'pie', 'cheesecake', 'pudding', 'popsicle', 'cupcake', 'rice-krispie-treat', 'pop-tart',
-  'fruit-snacks', 'trail-mix', 'jerky', 'beef-jerky', 'kombucha', 'sparkling-water', 'flavored-water', 'vitamin-water', 'cobbler']);
+  'fruit-snacks', 'trail-mix', 'jerky', 'beef-jerky', 'pork-rinds', 'kombucha', 'sparkling-water', 'flavored-water', 'vitamin-water', 'cobbler']);
 /** Main foods: next to a thing that comes in kinds they're a food of their own ("chicken and salsa" aside). */
 const NOT_FLAVOR = new Set(['chicken-breast', 'chicken-thigh', 'chicken-wings', 'chicken-drumstick', 'rotisserie-chicken', 'fried-chicken', 'chicken-tenders',
   'chicken-nuggets', 'steak', 'ribeye', 'ground-beef', 'ground-beef-80', 'ground-beef-90', 'ground-beef-93', 'ground-turkey', 'ground-chicken', 'pork-chop', 'pulled-pork',
@@ -985,6 +1000,10 @@ function joinDishes(out) {
     // "jamba juice strawberry", "dominos pepperoni": at a smoothie or pizza place the food names which one.
     if (next && next.food && !next.negated && SMOOTHIE_SHOPS.has(brandKey(x.typed)) && FRUITS.includes(next.food.id)) next.food = FOOD_BY_ID.get('smoothie');
     if (next && next.food && !next.negated && PIZZA_SHOPS.has(brandKey(x.typed)) && PIZZA_KIND[next.food.id]) next.food = FOOD_BY_ID.get(PIZZA_KIND[next.food.id]);
+    // "mcdonalds medium fries": the shop's name read as its fries, then the fries.
+    if (x.food && next && next.food && next.food.id === x.food.id && !next.negated) { next.qty = next.qty || x.qty; next.unit = next.unit || x.unit; next.size = next.size || x.size; next.adjacent = x.adjacent; next.typed = `${x.typed} ${next.typed}`; out.splice(i, 1); i--; continue; }
+    // "number 1 combo chick fil a": a shop's name after something to look up goes with it.
+    if (prev && prev.unknown && x.adjacent && !prev.negated && (!next || !next.adjacent)) { prev.typed = `${prev.typed} ${x.typed}`; out.splice(i, 1); i--; continue; }
     // "mcdonalds 10 piece nuggets": the number read after the name is the next food's.
     if (x.qty) {
       if (next && next.food && !next.qty && !next.negated) { next.qty = x.qty; next.unit = next.unit || x.unit; next.typed = `${x.typed} ${next.typed}`; out.splice(i, 1); i--; }
@@ -1089,6 +1108,30 @@ function joinDishes(out) {
       const choices = [...known.filter((x) => DISHES.has(x.food.id)), ...known.filter((x) => !DISHES.has(x.food.id))].map((x) => x.food);
       const merged = { food: null, unknown: true, typed: run.map((x) => x.typed).join(' '), choices: [...new Set(choices)].slice(0, 3), qty: run[0].qty, unit: run[0].unit, size: run[0].size, adjacent: run[0].adjacent };
       out.splice(i, run.length, merged);
+    }
+  }
+  // Two things it doesn't know side by side are one thing to look up ("idli sambar", "zaatar manakeesh").
+  for (let i = 1; i < out.length; i++) {
+    const a = out[i - 1];
+    const b = out[i];
+    if (!a.unknown || !b.unknown || !b.adjacent || a.negated || b.negated) continue;
+    a.typed = `${a.typed} ${b.typed}`; a.searchName = a.searchName || b.searchName; a.qty = a.qty || b.qty; a.unit = a.unit || b.unit;
+    a.choices = [...new Set([...(a.choices || []), ...(b.choices || [])])].slice(0, 3);
+    out.splice(i, 1); i--;
+  }
+  // A dish it knows it doesn't have, next to a food it does, is still that dish: "gochujang chicken", "tuna ceviche",
+  // "halloumi fries". It's looked up, with the food offered.
+  for (let i = 0; i < out.length; i++) {
+    const x = out[i];
+    if (!x.unknown || !x.searchName || x.negated) continue;
+    const next = out[i + 1];
+    const prev = out[i - 1];
+    if (next && next.food && next.adjacent && !next.negated && !next.qty) {
+      x.typed = `${x.typed} ${next.typed}`; x.choices = [next.food, ...(x.choices || [])].slice(0, 3); out.splice(i + 1, 1);
+    }
+    if (prev && prev.food && x.adjacent && !prev.negated) {
+      x.typed = `${prev.typed} ${x.typed}`; x.choices = [prev.food, ...(x.choices || [])].slice(0, 3); x.qty = x.qty || prev.qty; x.unit = x.unit || prev.unit; x.adjacent = prev.adjacent;
+      out.splice(i - 1, 1); i--;
     }
   }
   // A word it doesn't know right before or after a food is about that food ("wheat wrap", "decaf coffee"): one line,
