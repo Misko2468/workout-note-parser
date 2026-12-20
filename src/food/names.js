@@ -104,7 +104,7 @@ export const BRAND_NAMES = [
 
 export const SEARCH_NAMES = [
   // breakfast and eggs
-  'paella', 'halloumi', 'halloumi fries', 'xtreme wellness', 'ole xtreme wellness', 'puffed rice', 'chicken katsu curry', 'bulletproof coffee', 'hard kombucha', 'sake', 'hot sake', 'beef wellington', 'moon pie', 'moonpie', 'halo halo', 'egg foo young', 'egg souffle', 'scotch egg', 'shakshuka',  'bacon grease', 'dutch baby', 'dutch baby pancake',
+  'paella', 'blintzes', 'blintz', 'cheese blintzes', 'spinach artichoke flatbread',     'cauliflower pizza crust', 'cauliflower gnocchi',   'frosted coffee', 'melatonin', 'bean and cheese pupusas', 'frozen dessert', 'oatly frozen dessert', 'korean rice cakes', 'spicy rice cakes', 'yogurt covered almonds',  'yogurt covered pretzels', 'halloumi', 'halloumi fries', 'xtreme wellness', 'ole xtreme wellness', 'puffed rice', 'chicken katsu curry', 'bulletproof coffee', 'hard kombucha', 'sake', 'hot sake', 'beef wellington', 'moon pie', 'moonpie', 'halo halo', 'egg foo young', 'egg souffle', 'scotch egg', 'shakshuka',  'bacon grease', 'dutch baby', 'dutch baby pancake',
   'german pancake', 'liege waffle', 'mochi waffle', 'cottage cheese pancakes',  'protein french toast',
   'pancake breakfast', 'congee', 'rice porridge', 'yorkshire pudding', 'bread pudding', 'hush puppies',
   // milk and dairy
@@ -149,7 +149,7 @@ export const SEARCH_NAMES = [
   'alfajor', 'alfajores', 'alfalfa sprouts', 'all star special', 'aloo gobi', 'aloo matar', 'aloo paratha', 'amaranth',
   'american goulash', 'angry orchard', 'animal style', 'arancini', 'arepa', 'arepas', 'army stew', 'arroz con gandules',
   'arroz con leche', 'atole', 'avgolemono', 'babka', 'baked potato wendys', 'bamboo shoots', 'bandeja paisa', 'banh cuon',
-  'banh xeo', 'bao bun', 'bear claw', 'beef bowl', 'beef cheeks', 'beef chow fun', 'beef empanada', 'beef heart',
+  'banh xeo', 'bao bun', 'bear claw', 'beef bowl', 'beef cheeks', 'beef chow fun',  'beef heart',
   'beef milanesa', 'beef on weck', 'beef shank', 'beef stew meat', 'beef stroganoff', 'beefaroni', 'bhaji', 'bibimbap',
   'big breakfast', 'big mac meal', 'bigger plate', 'bingsu', 'bk french toast sticks', 'black cod', 'bojangles dirty rice', 'bologna',
   'bone marrow', 'boudin', 'boudin balls', 'box combo', 'braunschweiger', 'brazilian cheese bread', 'broccoli cheddar bread bowl', 'broccoli cheese casserole',
@@ -158,7 +158,7 @@ export const SEARCH_NAMES = [
   'candied sweet potatoes', 'candied yams', 'candy cane', 'candy canes', 'caniac combo', 'cannelloni', 'capicola', 'capocollo',
   'capri sun pouch', 'caramel corn', 'casado', 'cassava', 'cava chicken bowl', 'cellophane noodles', 'ceviche', 'champurrado',
   'char siu bao', 'charleston chew', 'cheese ball', 'chess pie', 'chicha morada', 'chicken a la king', 'chicken cacciatore', 'chicken divan',
-  'chicken empanada', 'chicken gumbo', 'chicken hearts', 'chicken keema', 'chicken leg quarters', 'chicken lettuce wraps', 'chicken minis chick fil a', 'chicken mole',
+   'chicken gumbo', 'chicken hearts', 'chicken keema', 'chicken leg quarters', 'chicken lettuce wraps', 'chicken minis chick fil a', 'chicken mole',
   'chicken over rice', 'chicken spaghetti', 'chicken tinga', 'chilaquiles', 'chimichanga', 'chimichangas', 'chimichurri', 'chinese bbq pork',
   'chirashi', 'chirashi bowl', 'chislic', 'chitlins', 'chitterlings', 'chocolate babka', 'chocolate mousse', 'chocolate truffles',
   'chole bhature', 'chop suey', 'chopped cheese', 'cinnamon twist', 'coconut cream pie', 'coconut macaroons', 'com tam', 'conch',
@@ -180,7 +180,7 @@ export const SEARCH_NAMES = [
   'jjajangmyeon', 'johnny cakes', 'johnny marzetti', 'kafta', 'kasha', 'katsudon', 'keema', 'khao soi',
   'kheer', 'khichdi', 'kibbeh', 'kimbap', 'kimchi jjigae', 'kimchi stew', 'king cake', 'king ranch chicken',
   'knafeh', 'knish', 'knishes', 'knorr rice sides', 'koshari', 'kouign amann', 'kugel', 'kumquat',
-  'kunafa', 'labneh', 'lagunitas ipa', 'lahmacun', 'lamb over rice', 'lamb rogan josh', 'landjaeger', 'lao gan ma',
+  'kunafa', 'labneh',  'lahmacun', 'lamb over rice', 'lamb rogan josh', 'landjaeger', 'lao gan ma',
   'lechon asado', 'leek', 'leeks', 'lefse', 'lemon bar', 'lemon bars', 'liverwurst', 'lobster mac',
   'lobster ravioli', 'loco moco', 'lollipops', 'lomo saltado', 'lotus root', 'loukoumades', 'low country boil', 'lowcountry boil',
   'lumberjack slam', 'maamoul', 'macaroon', 'madeleine', 'madeleines', 'maduros', 'magic bars', 'malasada',
@@ -208,7 +208,7 @@ export const SEARCH_NAMES = [
   'suadero', 'sugar daddy', 'sun dried tomatoes', 'sundubu', 'sundubu jjigae', 'sweet tarts', 'sweetbreads', 'sweetgreen harvest bowl',
   'tabbouleh', 'tabouli', 'taco de lengua', 'tacos al pastor', 'tahini', 'takoyaki', 'tamale pie', 'taquitos',
   'taro', 'tater tot casserole', 'tater tot hotdish', 'taylor ham', 'teff', 'tempura', 'tequenos', 'thai basil chicken',
-  'tiropita', 'tlayuda', 'toasted ravioli', 'toffee', 'tom kha', 'tom kha gai', 'tom yum', 'tom yum soup',
+  'tiropita', 'tlayuda', 'toasted ravioli', 'toffee', 'tom kha', 'tom kha gai',  
   'tomatillos', 'torta', 'tortas', 'tostada', 'tostadas', 'tostones', 'totino s pizza rolls', 'tour of italy',
   'tripas', 'tripe', 'truffles', 'tteokbokki', 'tuna noodle casserole', 'turkey cutlets', 'turkey tenderloin', 'turkish delight',
   'turnip', 'turnip cake', 'turnips', 'two entree plate', 'tzatziki', 'unagi', 'unagi don', 'uncle herschel s breakfast',
