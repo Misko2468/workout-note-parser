@@ -10,7 +10,7 @@
  */
 export const BRAND_NAMES = [
   // Round 11.
-  'sabra', 'chuys', 'smashburger', 'giordanos', 'gold star', 'cicis', 'rubios', 'taco cabana', 'kum and go', 'kum go', 'au bon pain', 'din tai fung', 'seasons 52', 'capital grille', 'bucca di beppo', 'a&w', 'aw', 'idahoan', 'wholly', 'martinellis', 'nutrl', 'bloom', 'biscoff', 'activia', 'trumoo', 'wonderful', 'olipop', 'v8', 'brisk', 'nesquik', 'smirnoff', 'owyn', 'buldak', 'captain d s', 'dove', 'lindor', 'heineken', 'vega', 'benefiber', 'belvita', 'larrys', 'arbys', 'cfa', 'mcd',
+  'heb', 'sabra', 'chuys', 'smashburger', 'giordanos', 'gold star', 'cicis', 'rubios', 'taco cabana', 'kum and go', 'kum go', 'au bon pain', 'din tai fung', 'seasons 52', 'capital grille', 'bucca di beppo', 'a&w', 'aw', 'idahoan', 'wholly', 'martinellis', 'nutrl', 'bloom', 'biscoff', 'activia', 'trumoo', 'wonderful', 'olipop', 'v8', 'brisk', 'nesquik', 'smirnoff', 'owyn', 'buldak', 'captain d s', 'dove', 'lindor', 'heineken', 'vega', 'benefiber', 'belvita', 'larrys', 'arbys', 'cfa', 'mcd',
   'wingstreet', 'bob evans', 'bobevans', 'buc ees', 'bucees', 'freschetta',
   // dairy and eggs
   'eggland s best', 'egglands best', 'vital farms', 'pete and gerry s', 'land o lakes', 'kerrygold', 'tillamook', 'polly o',
@@ -107,7 +107,7 @@ export const BRAND_NAMES = [
 
 export const SEARCH_NAMES = [
   // Round 11.
-  'chicken minis', 'chimi', 'candy apple', 'candy apples', 'papadia', 'hi c orange', 'dq dilly bar', 'steak finger basket', 'spiked arnold palmer', 'deep fried twinkie', 'deep fried butter', 'deep fried oreos', 'slush', 'cherry slush', 'slushie', 'pepperoni roll', 'combos', 'combos pizzeria pretzel', 'krystal pups', 'wings and things', 'chamoy', 'chamoy pickle', 'steamed bao buns', 'arroz caldo', 'rice and gravy', 'oat milk ice cream', 'dairy free ice cream', 'creamed corn', 'chicken and sausage gumbo', 'chile verde', 'pork chile verde', 'mexican lasagna', 'japchae noodles', 'pork adobo', 'adobo', 'gefilte fish', 'tuna helper', 'ambrosia salad', 'ambrosia', 'mashed cauliflower', 'chili mac', 'egg roll in a bowl', 'cauliflower fried rice', 'silk protein', 'silk protein almond', 'pastry crisps', 'special k pastry crisps', 'breakfast biscuits', 'belvita breakfast biscuits', 'biscoff cookie butter', 'v8 splash', 'g2 lemon lime', 'nesquik powder', 'chocolate milk powder', 'heineken 0.0', 'heineken zero', 'atkins bar', 'creatine gummies', 'quest tortilla chips', 'smart sweets', 'smartsweets', 'egglife', 'egglife wraps', 'caulipower pizza', 'gardein chick n strips', 'vitaminwater zero', 'bai antioxidant water', 'cauliflower thins', 'pancake and sausage on a stick', 'pancakes on a stick', 'nature valley biscuit sandwich',
+  'chicken minis', 'panda entree plate', 'prune juice', 'sausage kolache', 'chicken bog', 'red bean bun', 'cajun rice', 'guayaki', 'morningstar chik nuggets', 'morningstar nuggets', 'chicken patty', 'banquet chicken patty', 'chimi', 'candy apple', 'candy apples', 'papadia', 'hi c orange', 'dq dilly bar', 'steak finger basket', 'spiked arnold palmer', 'deep fried twinkie', 'deep fried butter', 'deep fried oreos', 'slush', 'cherry slush', 'slushie', 'pepperoni roll', 'combos', 'combos pizzeria pretzel', 'krystal pups', 'wings and things', 'chamoy', 'chamoy pickle', 'steamed bao buns', 'arroz caldo', 'rice and gravy', 'oat milk ice cream', 'dairy free ice cream', 'creamed corn', 'chicken and sausage gumbo', 'chile verde', 'pork chile verde', 'mexican lasagna', 'japchae noodles', 'pork adobo', 'adobo', 'gefilte fish', 'tuna helper', 'ambrosia salad', 'ambrosia', 'mashed cauliflower', 'chili mac', 'egg roll in a bowl', 'cauliflower fried rice', 'silk protein', 'silk protein almond', 'pastry crisps', 'special k pastry crisps', 'breakfast biscuits', 'belvita breakfast biscuits', 'biscoff cookie butter', 'v8 splash', 'g2 lemon lime', 'nesquik powder', 'chocolate milk powder', 'heineken 0.0', 'heineken zero', 'atkins bar', 'creatine gummies', 'quest tortilla chips', 'smart sweets', 'smartsweets', 'egglife', 'egglife wraps', 'caulipower pizza', 'gardein chick n strips', 'vitaminwater zero', 'bai antioxidant water', 'cauliflower thins', 'pancake and sausage on a stick', 'pancakes on a stick', 'nature valley biscuit sandwich',
   // Round 10.
   'peppermints', 'peppermint candy', 'icee', 'cranberry juice cocktail light', 'light cranberry juice', 'rice and gandules', 'arroz con gandules', 'quest chips', 'quest protein chips', 'hamburger helper', 'caramel apple', 'caramel apples', 'garlic dipping sauce', 'garlic dipping cup', 'garlic sauce', 'honey butter',
   // breakfast and eggs
@@ -155,7 +155,7 @@ export const SEARCH_NAMES = [
   '3 finger combo canes', 'ackee and saltfish', 'affogato', 'aglio e olio', 'agua de jamaica', 'agua fresca', 'aji de gallina', 'albondigas',
   'alfajor', 'alfajores', 'alfalfa sprouts', 'all star special', 'aloo gobi', 'aloo matar', 'aloo paratha', 'amaranth',
   'american goulash', 'angry orchard', 'animal style', 'arancini', 'arepa', 'arepas', 'army stew', 'arroz con gandules',
-  'arroz con leche', 'atole', 'avgolemono', 'babka', 'baked potato wendys', 'bamboo shoots', 'bandeja paisa', 'banh cuon',
+  'atole', 'avgolemono', 'babka', 'baked potato wendys', 'bamboo shoots', 'bandeja paisa', 'banh cuon',
   'banh xeo', 'bao bun', 'bear claw', 'beef bowl', 'beef cheeks',  'beef heart',
   'beef milanesa', 'beef on weck', 'beef shank', 'beef stew meat', 'beef stroganoff', 'beefaroni', 'bhaji', 'bibimbap',
   'big breakfast', 'big mac meal', 'bigger plate', 'bingsu', 'bk french toast sticks', 'black cod', 'bologna',
@@ -196,10 +196,10 @@ export const SEARCH_NAMES = [
   'moo shu chicken', 'moo shu pork', 'moon cheese', 'mortadella', 'moussaka', 'mousse',
   'mujadara', 'mulled wine', 'munchie meal', 'mussels', 'naengmyeon', 'natto', 'navajo taco',
   'noodle kugel', 'nopales', 'octopus', 'okonomiyaki', 'onigiri', 'onion bhaji', 'original grand slam', 'osso buco',
-  'oxtail', 'oxtail stew', 'oxtails', 'oyakodon', 'oyster po boy', 'oysters', 'pad kee mao', 'pad kra pao',
+  'oxtail', 'oxtail stew', 'oxtails', 'oyakodon', 'oysters', 'pad kee mao', 'pad kra pao',
   'pad krapow', 'pad see ew', 'pakora', 'pakoras', 'pan dulce', 'pancake on a stick', 'pancetta', 'panda plate',
   'panera you pick two', 'panettone', 'pao de queijo', 'papadum', 'papaya salad', 'paradise drink', 'parsnips', 'pasta fagioli',
-  'pastelillos', 'pastelitos', 'pasties', 'pastitsio', 'pastrami on rye', 'pasty', 'pav bhaji',
+  'pastelillos', 'pastelitos', 'pasties', 'pastitsio', 'pasty', 'pav bhaji',
   'peanut brittle', 'peanut sauce', 'peking duck', 'peppermint patty', 'persimmon', 'pf changs lettuce wraps', 'picadillo',
   'pickled herring', 'pierogis', 'pigs feet', 'pimento cheese', 'pink drink', 'plantain', 'plantain chips',
   'plantains', 'platanos', 'plate lunch', 'poha', 'pop rocks', 'pork buns', 'pork roll', 'pork roll egg and cheese',
