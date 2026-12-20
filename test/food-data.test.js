@@ -42,3 +42,10 @@ test('every food has an id, names, a usual portion it has a size for, and no nam
     for (const [u, g] of Object.entries(f.portions)) assert.ok(g >= 0 && Number.isFinite(g), `${f.id}: ${u}`);
   }
 });
+
+test('no name it should look up is also a food it has', async () => {
+  const { SEARCH_NAMES } = await import('../src/food/names.js');
+  const norm = (s) => s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const known = new Set(FOODS.flatMap((f) => [f.name, ...f.aliases].map(norm)));
+  assert.deepEqual(SEARCH_NAMES.filter((n) => known.has(norm(n))), []);
+});

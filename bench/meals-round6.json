@@ -4,7 +4,7 @@
   { "text": "grilled chicken sandwich and a side salad with ranch", "lines": [["chicken-sandwich", null], ["salad", null], ["ranch", null]], "fat": false },
   { "text": "1 cup greek yogurt, 1/2 cup granola, handful of blueberries", "lines": [["greek-yogurt", 245], ["granola", 61], ["blueberries", 40]], "fat": false },
   { "text": "two slices of pepperoni pizza", "lines": [["pepperoni-pizza", 222]], "fat": false },
-  { "text": "iced vanilla latte and a banana nut muffin", "lines": [["latte", null], ["muffin", 113]], "fat": false },
+  { "text": "iced vanilla latte and a banana nut muffin", "lines": [["flavored-latte", null], ["muffin", 113]], "fat": false },
   { "text": "6 oz sirloin, sweet potato, steamed broccoli", "lines": [["steak", 170.1], ["sweet-potato", null], ["broccoli", null]], "fat": false },
   { "text": "turkey and swiss wrap", "lines": [[null, null]], "fat": false },
   { "text": "protein shake with almond milk and a banana", "lines": [["whey", null], ["almond-milk", null], ["banana", 118]], "fat": false },

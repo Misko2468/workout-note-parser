@@ -118,3 +118,17 @@ test('every line passes the app\'s own check', () => {
   const r = readMeal('2 eggs, 2 toast, 1 cup oatmeal, banana, 2 tbsp pb, greek yogurt, 6oz chicken, 1 cup rice, broccoli, 2 slices pizza');
   assert.equal(r.flaggedCount, 0);
 });
+
+test('maker names, flavors and dishes it should look up', () => {
+  const ids = (t) => readMeal(t).lines.map((l) => l.foodId || 'search');
+  assert.deepEqual(ids('land o lakes butter'), ['butter']);
+  assert.deepEqual(ids('lays sour cream and onion'), ['potato-chips']);
+  assert.deepEqual(ids('premier protein chocolate'), ['protein-drink']);
+  assert.deepEqual(ids('onion bagel'), ['bagel']);
+  assert.deepEqual(ids('egg and potato burrito'), ['burrito']);
+  assert.deepEqual(ids('ham and swiss sandwich'), ['sandwich']);
+  assert.deepEqual(ids('chapati'), ['naan']);
+  assert.deepEqual(ids('pea milk'), ['search']);
+  assert.deepEqual(ids('chicken adobo with rice'), ['search', 'white-rice']);
+  assert.deepEqual(ids('100 g deli chicken and a burrito'), ['deli-turkey', 'burrito']);
+});
