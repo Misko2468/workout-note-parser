@@ -12,7 +12,10 @@
 // Round 3 (322 foods, none from rounds 1-2) was written after round 2 was fixed: 207/322 (64.3%) on the first run.
 // Round 4 (235 foods, none from rounds 1-3) was written after round 3 was fixed: 146/235 (62.1%) on the first run.
 // Round 5 (1,276 everyday foods, none from rounds 1-4, to make 2,500 in all) was written after round 4 was fixed:
-// 1,053/1,276 (82.5%) on the first run; all five rounds together 2,229/2,500 (89.2%).
+// 1,053/1,276 (82.5%) on the first run; all five rounds together 2,229/2,500 (89.2%). After fixes: 2,500/2,500.
+// Round 6 (302 foods, none from rounds 1-5) was written before rounds 1-5 reached 2,500 and kept back as a fresh
+// check: it was scored once, after those fixes, and nothing was fixed for it: 252/302 (83.4%). The first reader
+// (254 foods) gets 179/302 (59.3%) on it. It is left as it is so it stays a fair test of foods never seen.
 //
 //   node bench/coverage.js --all                    all 2,500
 
