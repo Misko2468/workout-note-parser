@@ -289,7 +289,7 @@
 
   <section>
     <div class="row spread"><h2 style="margin:0">Everyday foods it knows ({{CTOTAL}})</h2>
-      <div class="row"><select id="cset"><option value="main">All {{CTOTAL}} everyday foods</option><option value="round8">Fresh {{CFRESH}} it was never fixed for</option></select>
+      <div class="row"><select id="cset"><option value="main">All {{CTOTAL}} everyday foods</option><option value="diaries">Food diaries of 90 people ({{CFRESH}})</option></select>
       <button class="primary" id="crun">Check</button></div>
     </div>
     <p class="muted" style="margin:6px 0 10px">{{CTOTAL}} foods typed the way people log them ("chicken tenderloins", "Chipotle bowl",
@@ -302,15 +302,15 @@
     </div>
     <div id="clist"></div>
     <details class="how"><summary>Where these came from, and the first-try scores</summary>
-      <p>Seven rounds, each written before the reader was changed for it. Round 1 (310 foods): 213 right on the first run.
-      Round 2 (357 new foods): 216. Round 3 (322): 207. Round 4 (235): 146. Round 5 (1,276 more, to make 2,500): 1,053.
-      Round 6 (302, kept back at first): 252. Round 7 (2,198 more, to make 5,000, written by helpers that never saw the
-      reader's code): 1,500. All 5,000 together read 4,252 right (85.0%) before the last fixes, and all 5,000 after.
-      The last fixes changed 72 answers (1.4%), and the 2,500 before changed 131; every one is listed in the GitHub
-      changes.</p>
-      <p>The fresh {{CFRESH}} were written with round 7 and kept back. They were scored once and nothing was fixed for
-      them: 236 right (74.0%). The 2,500-food version of the reader gets 219 of them (68.7%), and the reader from before
-      this work, with 254 foods, 168 (52.7%).</p>
+      <p>Sixteen rounds, each written before the reader was changed for it and scored once on its first run. Rounds 1 to 7
+      built up 5,000 everyday foods (first runs 61% to 83%). Rounds 8 to 13 were fresh rounds whose writers had to avoid
+      every line already written, so they leaned toward rarer foods each time: first runs 74.0%, 82.0%, 83.3%, 79.4%
+      (2,045 to practice on), 82.0% and 79.5%.</p>
+      <p>Rounds 14 to 16 are the food diaries of 90 made-up people (30 each), typed the way people really log, by writers
+      who never saw earlier rounds or the reader. Lines typed exactly like an earlier round were taken out and a blind
+      reviewer checked the answers. First runs: 388 of 433 (89.6%), 310 of 356 (87.1%) and 293 of 344 (85.2%). The first
+      reader, with 254 foods, gets 50.6%, 49.2% and 45.6% of them. Each round's misses were fixed after its first run;
+      round 13 was not fixed line by line. Every answer change is listed in the GitHub changes.</p>
     </details>
   </section>
 </main>
@@ -852,7 +852,7 @@ const COVERAGE = /*COVERAGE*/;
     let right = 0, search = 0;
     const misses = [];
     const pick = $('cset').value;
-    const set = COVERAGE.filter((c) => (pick === 'round8') === (c.set === 'round8'));
+    const set = pick === 'diaries' ? COVERAGE.filter((c) => ['round14', 'round15', 'round16'].includes(c.set)) : COVERAGE;
     for (const c of set) {
       const want = Array.isArray(c.want) ? c.want : [c.want];
       const r = window.WNP.readMeal(c.typed);

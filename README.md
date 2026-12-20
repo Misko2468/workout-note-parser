@@ -609,20 +609,32 @@ before the reader was changed for it, and each one went after foods and wordings
 | 5: 1,276 more everyday foods, to make 2,500 | 1,276 | 1,053 (82.5%) | 1,276 |
 | 6: 302 kept back at first, then fixed with round 7 | 302 | 252 (83.4%) | 302 |
 | 7: 2,198 more, to make 5,000, written by helpers that never saw the reader's code | 2,198 | 1,500 (68.2%) | 2,198 |
-| All seven | 5,000 | 4,252 (85.0%) before the last fixes | 5,000 (100%) |
-| 8: fresh, kept back, never fixed for | 319 | 236 (74.0%) | 236 |
+| 8: fresh, kept back, then fixed with round 9 | 319 | 236 (74.0%) | 319 |
+| 9: fresh | 434 | 356 (82.0%) | 434 |
+| 10: fresh | 454 | 378 (83.3%) | 454 |
+| 11: 2,045 more to practice on | 2,045 | 1,624 (79.4%) | 2,045 |
+| 12: fresh | 482 | 395 (82.0%) | 479 |
+| 13: fresh, answers checked by a blind reviewer | 463 | 368 (79.5%) | 397 (not fixed one by one) |
+| 14: food diaries of 30 people | 433 | 388 (89.6%) | 428 |
+| 15: food diaries of 30 new people | 356 | 310 (87.1%) | 352 |
+| 16: food diaries of 30 new people | 344 | 293 (85.2%) | 337 |
+| All sixteen | 10,330 | | 10,245 (99.2%) |
 
-Getting all 5,000 right changed 72 of the answers (1.4%), and getting the first 2,500 right changed 131; each is
-listed in full in the GitHub change that did it. Most are "search" foods sent to a food with close numbers
-(chapati to naan, as the list already read it), or answers that broke rules the other rounds use (a food added
-"with" is its own line, so "risotto with parmesan" is risotto and parmesan). Of the 5,000, 311 are still "search".
+Every answer change is listed in full in the GitHub change that made it. Most are "search" foods sent to a food
+with close numbers (chapati to naan, as the list already read it), or answers that broke rules the other rounds
+use (a food added "with" is its own line, so "risotto with parmesan" is risotto and parmesan).
 
-Round 8 is the honest number for foods it hasn't seen: written with round 7, scored once after the fixes, and left
-alone. The 2,500-food version of the reader gets 219 of its 319 (68.7%), and the reader from before this work, with
-254 foods, 168 (52.7%). Round 8's answers weren't checked against the other rounds' rules, and a few break them,
-so its score is if anything a little low. Its misses are mostly foods the list doesn't have that it should look
-up ("beef wellington", "loco moco") and brand or product names ("cadbury dairy milk", "clif builders bar"). The
-**Meal reader** tab on the dashboard runs both sets and lists the misses.
+**The honest number for foods it hasn't seen is the first run of a fresh round.** Rounds 8 to 13 were written
+by helpers who had to avoid every line already written (by round 13, 8,700 lines), so each one leaned toward rarer
+foods than the last, and first runs stayed near 80%. Rounds 14 to 16 are written the way people really log: each
+is the food diaries (2 to 3 days) of 30 made-up people, from a powerlifter who meal-preps to a Somali-American
+family in Minneapolis, by writers who never saw earlier rounds or this reader. Lines typed exactly like an earlier
+round were taken out (90, 173 and 184 of them), a blind reviewer checked the answers against the rules, and each
+round was scored once before any fix: 89.6%, 87.1% and 85.2%. The first reader, with 254 foods, gets 50.6%, 49.2%
+and 45.6% of the same rounds. Most first-run misses are home dishes from a cuisine no earlier round had (misir wot,
+griot, bariis iskukaris, sfogliatelle) and chain menu items ("bww 10 traditional wings"); about 1 in 10 were read
+as a wrong food. The **Meal reader** tab on the dashboard runs every round and the diaries alone, and lists the
+misses.
 
 The gains come from two things. The list grew from 254 to 501 foods, each with its own numbers. And the reader
 learned how food names are built, for foods it has never seen: a flavor in front of something that comes in

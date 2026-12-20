@@ -50,11 +50,12 @@ const strip = (f) => readFileSync(join(root, 'src', f), 'utf8')
   .replace(/^export (const|function|let|class) /gm, '$1 ');
 // foods-more.js has its own F helper, so it gets its own scope and hands back its list.
 const mealCode = `// ---- src/food/foods-more.js ----\nconst MORE_FOODS = (function () {\n${strip('food/foods-more.js')}\nreturn MORE_FOODS;\n})();\n`
-  + ['food/foods.js', 'food/names.js', 'food/readMeal.js'].map((f) => `// ---- src/${f} ----\n${strip(f)}`).join('\n');
+  + ['food/foods.js', 'food/names.js', 'food/common-words.js', 'food/readMeal.js'].map((f) => `// ---- src/${f} ----\n${strip(f)}`).join('\n');
 const loadMeals = (f, set) => JSON.parse(readFileSync(join(root, 'bench', f), 'utf8')).map((m, i) => ({ ...m, id: `${set}-${i + 1}`, set }));
 const mealSets = [1, 2, 3, 4, 5, 6].map((n) => loadMeals(`meals-round${n}.json`, `round${n}`));
-const coverage = [1, 2, 3, 4, 5, 6, 7, 8].flatMap((n) => JSON.parse(readFileSync(join(root, 'bench', `coverage-round${n}.json`), 'utf8')).map(([typed, want]) => ({ typed, want, set: `round${n}` })));
+const coverage = Array.from({ length: 16 }, (_, k) => k + 1).flatMap((n) => JSON.parse(readFileSync(join(root, 'bench', `coverage-round${n}.json`), 'utf8')).map(([typed, want]) => ({ typed, want, set: `round${n}` })));
 const meals = mealSets.flat();
+const DIARY_SETS = new Set(['round14', 'round15', 'round16']);
 const appNames = JSON.parse(readFileSync(join(root, 'bench', 'aurochs-exercises.json'), 'utf8'));
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
@@ -66,8 +67,8 @@ const page = template
   .replace('/*APPNAMES*/', () => JSON.stringify(appNames).replace(/</g, '\\u003c'))
   .replace('/*MEALS*/', () => JSON.stringify(meals).replace(/</g, '\\u003c'))
   .replace('/*COVERAGE*/', () => JSON.stringify(coverage).replace(/</g, '\\u003c'))
-  .replaceAll('{{CTOTAL}}', String(coverage.filter((c) => c.set !== 'round8').length))
-  .replaceAll('{{CFRESH}}', String(coverage.filter((c) => c.set === 'round8').length))
+  .replaceAll('{{CTOTAL}}', String(coverage.length.toLocaleString('en-US')))
+  .replaceAll('{{CFRESH}}', String(coverage.filter((c) => DIARY_SETS.has(c.set)).length))
   .replaceAll('{{NFOODS}}', String(FOODS_COUNT))
   .replaceAll('{{MTOTAL}}', String(meals.length))
   .replaceAll('{{MR1}}', String(mealSets[0].length))
