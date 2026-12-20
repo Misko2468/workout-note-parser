@@ -19,6 +19,7 @@
  * cooked in it (fried eggs, stir fry, an omelette) is marked needsCookingFat, and the app asks how much.
  */
 import { FOODS, FOOD_BY_ID, COOKING_FATS } from './foods.js';
+import { COMMON_WORDS } from './common-words.js';
 import { editDistance } from '../fuzzy.js';
 import { BRAND_NAMES, SEARCH_NAMES } from './names.js';
 
@@ -1014,6 +1015,7 @@ DESCRIBES.ramen = { ...DESCRIBES.ramen, pasta: 'ramen' };
 DESCRIBES['korean-bbq'] = { ...DESCRIBES['korean-bbq'], 'pork-belly': 'pork-belly' };
 DESCRIBES.mcflurry = { ...DESCRIBES.mcflurry, oreo: 'mcflurry', 'candy-bar': 'mcflurry', reeses: 'mcflurry', mms: 'mcflurry', cookie: 'mcflurry', brownie: 'mcflurry', cheesecake: 'mcflurry' };
 DESCRIBES.pizza = { ...DESCRIBES.pizza, 'mixed-vegetables': 'pizza' };
+for (const c of ['cheddar', 'american-cheese', 'mozzarella', 'pepper-jack', 'swiss-cheese', 'provolone']) DESCRIBES[c] = { ...DESCRIBES[c], 'string-cheese': 'string-cheese' };
 DESCRIBES.croissant = { ...DESCRIBES.croissant, 'breakfast-sandwich': 'breakfast-sandwich' };
 DESCRIBES.cheeseburger = { ...DESCRIBES.cheeseburger, hamburger: 'cheeseburger' };
 DESCRIBES.preworkout = { ...DESCRIBES.preworkout, 'sugar-free-energy': 'preworkout', gummies: 'preworkout', 'chewy-candy': 'preworkout' };
@@ -1112,6 +1114,9 @@ function looseness(it) {
   }
   return best;
 }
+const HEADS = new Set([...DISHES, 'samosa', 'salad', 'chicken-wings', 'deep-dish-pizza', 'meat-pizza', 'green-bean-casserole', 'cream-soup', 'spaghetti-meat-sauce', 'mac-and-cheese', 'chicken-thigh']);
+HEADS.delete('omelette-dish');
+const headOk = (a, b) => HEADS.has(b.food.id) && !a.food.alcohol && !JUICES.has(a.food.id) && !['soda', 'diet-soda', 'water', 'coffee', 'tea', 'beer', 'wine'].includes(a.food.id);
 function joinDishes(out) {
   const after2 = (i) => out[i + 2];
   // "smashburger smash fries", "pizza hut wings": a shop named for its food, then another of its foods, is that food.
@@ -1258,6 +1263,16 @@ function joinDishes(out) {
       b.exact = a.exact !== false && b.exact !== false;
       out.splice(i - 1, 1);
       i = Math.max(0, i - 2);
+      continue;
+    }
+    // "venison chili", "2 chicken samosas", "hot honey chicken thighs": a food word right before a dish that holds
+    // things, with no joining word, says what's in it.
+    if (a.food && b.food && aQtyOk && headOk(a, b) && !/\b(plate|platter|combo|meal|bowl)\b/.test((a.typed || '').toLowerCase())) {
+      b.typed = `${a.typed} ${b.typed}`;
+      b.qty = b.qty || a.qty; b.unit = b.unit || a.unit; b.size = b.size || a.size;
+      b.adjacent = a.adjacent;
+      out.splice(i - 1, 1);
+      i = Math.max(0, i - 2);
     }
   }
   // Runs of next-to-each-other items.
@@ -1303,7 +1318,7 @@ function joinDishes(out) {
     const next = out[i + 1];
     const prev = out[i - 1];
     // "bologna sandwich", "lobster ravioli", "hibachi fried rice": before a dish that holds things, it says which one.
-    if (next && next.food && next.adjacent && !next.negated && !next.qty && SEARCH_HEADS.has(next.food.id)) {
+    if (next && next.food && next.adjacent && !next.negated && !next.qty && SEARCH_HEADS.has(next.food.id) && !/\b(plate|platter|combo|meal)\b/.test(x.typed.toLowerCase())) {
       next.unknownWords = x.typed; next.qty = next.qty || x.qty; next.unit = next.unit || x.unit; next.adjacent = x.adjacent; out.splice(i, 1); i--; continue;
     }
     if (next && next.food && next.adjacent && !next.negated && !next.qty) {
@@ -1337,6 +1352,9 @@ function joinDishes(out) {
     }
   }
   // "fried perch", "fried whiting fillets", "catfish nuggets": fried fish is the breaded kind.
+  // "colby jack cheese stick": a stick of cheese is string cheese; "hash brown scramble bowl" is a breakfast hash.
+  for (const x of out) if (x.food && ['cheddar', 'american-cheese', 'mozzarella', 'pepper-jack', 'swiss-cheese', 'provolone'].includes(x.food.id) && (x.unit === 'stick' || /\bcheese sticks?$/.test((x.typed || '').toLowerCase()))) { x.food = FOOD_BY_ID.get('string-cheese'); x.unit = null; }
+  for (const x of out) if (x.food && x.food.id === 'hash-browns' && x.unit === 'bowl') x.food = FOOD_BY_ID.get('breakfast-hash');
   // "grilled nuggets" are pieces of grilled chicken breast.
   for (const x of out) if (x.food && x.food.id === 'chicken-nuggets' && (/grill/.test(x.method || '') || /\bgrilled\b/.test((x.typed || '').toLowerCase()))) x.food = FOOD_BY_ID.get('chicken-breast');
   for (const x of out) if (x.food && x.food.id === 'white-fish' && (/fri|batter|bread|crisp/.test(x.method || '') || /\b(fried|battered|batter|breaded|nuggets|fingers)\b/.test((x.typed || '').toLowerCase()))) x.food = FOOD_BY_ID.get('fish-sticks');
@@ -1403,7 +1421,7 @@ function closeMatches(words, index) {
 }
 
 /** Everyday words that are spelled right and aren't foods, so they're never read as a misspelled food ("store" isn't s'mores). */
-const NEVER_GUESS = new Set(['share', 'store', 'stores', 'chinese', 'takeout', 'cart', 'game', 'house', 'rocks', 'stand', 'counter', 'machine', 'station', 'tartar',
+const NEVER_GUESS = new Set([...COMMON_WORDS, 'sticky', 'share', 'store', 'stores', 'chinese', 'takeout', 'cart', 'game', 'house', 'rocks', 'stand', 'counter', 'machine', 'station', 'tartar',
   'creations', 'originals', 'shaker', 'roller', 'greek', 'hibachi', 'chile', 'diner', 'slow', 'state', 'sour', 'simply', 'shells', 'platter', 'finger', 'fingers', 'cooker', 'superfoods', 'stewed', 'spiked', 'soul', 'smart', 'slim', 'slam',
   'rojo', 'pronto', 'promises', 'powder', 'mono', 'life', 'favorite', 'face', 'done', 'cruiser', 'crispers', 'creamed', 'coco', 'clusters', 'capers', 'buttery',
   'break', 'bucket', 'boats', 'beanie', 'basket', 'original', 'style', 'well', 'feast', 'rings', 'room', 'shorty', 'bites', 'minis', 'mini', 'bunnies', 'thins',
@@ -1427,6 +1445,8 @@ function closeFood(key, index, rawKey = null, opts = {}) {
     const firstOk = e.flat[0] === flat[0];
     if (!firstOk && (flat.length < 7 || flat.slice(1) !== e.flat.slice(1))) continue;
     if (Math.abs(e.words - nWords) > (opts.sameWords ? 0 : 1)) continue;
+    // A name with a word more or less than what was typed must be all but exact ("gas station" isn't "gas station sub").
+    const wordGap = e.words !== nWords;
     // Compared as typed and in the one-spelling form, whichever is closer ("spcies" ~ "spices", "hony" ~ "honey"),
     // and with doubled letters made single ("hamm" ~ "ham", "watter" ~ "water").
     let d = Math.min(editDistance(flat, e.flat), e.words === nWords ? editDistance(key, e.key) : Infinity);
@@ -1440,6 +1460,7 @@ function closeFood(key, index, rawKey = null, opts = {}) {
     }
     if (!firstOk && d > 1) continue;
     if (d > allow) continue;
+    if (wordGap && d > 1) continue;
     // Every word must be close to a word of the name ("seal row" is not "seated row"), and start with the same
     // letter unless the whole name is one letter off ("pepsi ezro" is "pepsi zero").
     if (nWords > 1 && e.words === nWords) {
