@@ -28,9 +28,12 @@
 // code, and scored once before any fix for them:
 //   round 9 (434 foods): 356 (82.0%); then fixed and folded in, 12 answers changed.
 //   round 10 (454 foods): 378 (83.3%); then fixed and folded in, 12 answers changed.
-// All 6,207 foods in rounds 1 to 10 are right now.
+// Round 11 (2,045 foods) is a practice round written by four helpers from four angles, to teach the reader more
+// names and dishes: 1,624 (79.4%) on the first run, then fixed and folded in (67 answers changed, 63 of them its
+// own, each listed in that GitHub change).
+// All 8,252 foods in rounds 1 to 11 are right now.
 //
-//   node bench/coverage.js --all                    all 6,207
+//   node bench/coverage.js --all                    all 8,252
 //   node bench/coverage.js --file coverage-round10.json --misses   one round
 
 import { readFileSync } from 'node:fs';
@@ -41,8 +44,8 @@ import { readMeal } from '../src/index.js';
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const fi = args.indexOf('--file');
-// --all scores every round together (rounds 1 to 10, 6,207 foods).
-const files = args.includes('--all') ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `coverage-round${n}.json`) : [fi >= 0 ? args[fi + 1] : 'coverage-round1.json'];
+// --all scores every round together (rounds 1 to 11, 8,252 foods).
+const files = args.includes('--all') ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => `coverage-round${n}.json`) : [fi >= 0 ? args[fi + 1] : 'coverage-round1.json'];
 const file = files.length > 1 ? 'all rounds' : files[0];
 const list = files.flatMap((f) => JSON.parse(readFileSync(join(here, f), 'utf8')));
 let right = 0, search = 0;
