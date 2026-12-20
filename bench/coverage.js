@@ -20,13 +20,18 @@
 // never saw the reader's code: 1,500/2,198 (68.2%) on the first run; all seven rounds together 4,252/5,000 (85.0%).
 // The first reader (254 foods) gets 982/2,198 (44.7%) of round 7.
 // After fixes all 5,000 are right.
-// Round 8 (319 foods, none from rounds 1-7) was written with round 7 and kept back as a fresh check: it was scored
-// once, after the fixes, and nothing was fixed for it: 236/319 (74.0%). The reader before round 7's fixes gets
-// 219 (68.7%), the first reader 168 (52.7%). Some of its answers break rules the other rounds use (it expects
-// 'green curry w chicken' to be just curry), and they are left as written.
+// Round 8 (319 foods, none from rounds 1-7) was written with round 7 and kept back as a fresh check: scored once,
+// after round 7's fixes and before any fix for it: 236/319 (74.0%). The reader before round 7's fixes gets 219
+// (68.7%), the first reader 168 (52.7%). It was then fixed and folded in (15 answers changed to the rules the
+// other rounds use, each listed in that GitHub change).
+// Rounds 9 and 10 were each written after the round before was folded in, by helpers that never saw the reader's
+// code, and scored once before any fix for them:
+//   round 9 (434 foods): 356 (82.0%); then fixed and folded in, 12 answers changed.
+//   round 10 (454 foods): 378 (83.3%); then fixed and folded in, 12 answers changed.
+// All 6,207 foods in rounds 1 to 10 are right now.
 //
-//   node bench/coverage.js --all                    all 5,000
-//   node bench/coverage.js --file coverage-round8.json --misses   the fresh 319
+//   node bench/coverage.js --all                    all 6,207
+//   node bench/coverage.js --file coverage-round10.json --misses   one round
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -36,8 +41,8 @@ import { readMeal } from '../src/index.js';
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const fi = args.indexOf('--file');
-// --all scores every round together (rounds 1 to 7, 5,000 foods).
-const files = args.includes('--all') ? [1, 2, 3, 4, 5, 6, 7].map((n) => `coverage-round${n}.json`) : [fi >= 0 ? args[fi + 1] : 'coverage-round1.json'];
+// --all scores every round together (rounds 1 to 10, 6,207 foods).
+const files = args.includes('--all') ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `coverage-round${n}.json`) : [fi >= 0 ? args[fi + 1] : 'coverage-round1.json'];
 const file = files.length > 1 ? 'all rounds' : files[0];
 const list = files.flatMap((f) => JSON.parse(readFileSync(join(here, f), 'utf8')));
 let right = 0, search = 0;
