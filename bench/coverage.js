@@ -19,8 +19,14 @@
 // Round 7 (2,198 everyday foods, none from rounds 1-6, to make 5,000 with rounds 1-6) was written by four helpers that
 // never saw the reader's code: 1,500/2,198 (68.2%) on the first run; all seven rounds together 4,252/5,000 (85.0%).
 // The first reader (254 foods) gets 982/2,198 (44.7%) of round 7.
+// After fixes all 5,000 are right.
+// Round 8 (319 foods, none from rounds 1-7) was written with round 7 and kept back as a fresh check: it was scored
+// once, after the fixes, and nothing was fixed for it: 236/319 (74.0%). The reader before round 7's fixes gets
+// 219 (68.7%), the first reader 168 (52.7%). Some of its answers break rules the other rounds use (it expects
+// 'green curry w chicken' to be just curry), and they are left as written.
 //
 //   node bench/coverage.js --all                    all 5,000
+//   node bench/coverage.js --file coverage-round8.json --misses   the fresh 319
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
