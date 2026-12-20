@@ -132,3 +132,14 @@ test('maker names, flavors and dishes it should look up', () => {
   assert.deepEqual(ids('chicken adobo with rice'), ['search', 'white-rice']);
   assert.deepEqual(ids('100 g deli chicken and a burrito'), ['deli-turkey', 'burrito']);
 });
+
+test('each line says what to look up for full database numbers', () => {
+  const [egg] = readMeal('2 eggs').lines;
+  assert.deepEqual(egg.lookup, [egg.searchName]);
+  assert.equal(egg.standIn, false);
+  const [chapati] = readMeal('chapati').lines;
+  assert.equal(chapati.standIn, true);
+  assert.deepEqual(chapati.lookup, ['chapati', chapati.searchName]);
+  const [typo] = readMeal('chiken breast').lines;
+  assert.deepEqual(typo.lookup, [typo.searchName]);
+});

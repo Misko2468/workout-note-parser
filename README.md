@@ -561,8 +561,9 @@ And it does a few things the AI didn't:
 protein bars, creatine, collagen, electrolytes), meat and fish, bread and grains, fruit, vegetables and beans, nuts and
 spreads, sauces and dressings, sweets and candy, coffee drinks, alcohol, and takeout from American, Mexican, Chinese,
 Japanese, Indian and Mediterranean menus (burgers, pizza, burritos, lo mein, crab rangoon, sushi, gyros, curry). Each has the names people type for it, what one piece, slice, cup, scoop or
-can weighs, and its normal portion. Numbers come from USDA FoodData Central (SR Legacy and Foundation foods), or a
-common product's label where USDA has no generic entry. A test holds every food to the app's own calorie check
+can weighs, and its normal portion. Numbers were written to match USDA FoodData Central (SR Legacy and Foundation
+foods), or a common product's label where USDA has no generic entry, but they haven't been checked against the USDA
+database row by row. A test holds every food to the app's own calorie check
 (4 kcal a gram of protein and carbs, 9 of fat), so a mistyped number can't ship. The app can pass its own foods in
 too: `readMeal(text, { foods })`.
 
@@ -592,6 +593,22 @@ a chicken caesar salad" (the half goes on the chicken).
 
 The sweep draws on every food in the list, so it got harder as the list grew from 254 to 501 foods; the "Now"
 numbers are on the 501-food sweep.
+
+### Where the calories come from
+
+The 501 foods are the reader's vocabulary, not a food database: the 10,330 test lines below are ways of typing
+foods, each read as one of those 501 or sent to search. A food it reads by another name, one the list treats as
+close ("chapati" read as naan, "misir wot" as lentils), has numbers that can be off by up to about a quarter.
+
+So for exact numbers, use the reader to find each food and its amount, and take the numbers from a full food
+database, the way the Aurochs app already does with the AI's lines (USDA search, then per 100 g times grams).
+Each line has `lookup`, the words to search for, in order: what they typed when the food was typed by another
+name (`standIn: true`, so "chapati" looks up chapati, not naan), then the list's own search words. A misspelling
+looks up the list's words, since the typo wouldn't be found. The line's own numbers are then only a fallback.
+
+Grams are exact when an amount is typed in grams, ounces or pounds. "1 slice", "a cup" or "a bowl" uses a typical
+weight, and a food with no amount gets a normal portion and low confidence, so those can be off whatever database
+the numbers come from.
 
 ### Everyday foods it knows
 
