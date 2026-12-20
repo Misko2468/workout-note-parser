@@ -289,7 +289,7 @@
 
   <section>
     <div class="row spread"><h2 style="margin:0">Everyday foods it knows ({{CTOTAL}})</h2>
-      <div class="row"><select id="cset"><option value="main">All {{CTOTAL}} everyday foods</option><option value="round6">Fresh {{C6}} it was never fixed for</option></select>
+      <div class="row"><select id="cset"><option value="main">All {{CTOTAL}} everyday foods</option><option value="round8">Fresh {{CFRESH}} it was never fixed for</option></select>
       <button class="primary" id="crun">Check</button></div>
     </div>
     <p class="muted" style="margin:6px 0 10px">{{CTOTAL}} foods typed the way people log them ("chicken tenderloins", "Chipotle bowl",
@@ -302,13 +302,15 @@
     </div>
     <div id="clist"></div>
     <details class="how"><summary>Where these came from, and the first-try scores</summary>
-      <p>Five rounds, each written before the reader was changed for it. Round 1 (310 foods): 213 right on the first run.
+      <p>Seven rounds, each written before the reader was changed for it. Round 1 (310 foods): 213 right on the first run.
       Round 2 (357 new foods): 216. Round 3 (322): 207. Round 4 (235): 146. Round 5 (1,276 more, to make 2,500): 1,053.
-      All 2,500 together read 2,229 right (89.2%) before the last fixes, and all 2,500 after. Getting there changed 131
-      answers (86 foods that were "search" and are now in the list, 31 sent to a food with close numbers, 14 answers that
-      were wrong); every one is listed in the GitHub change.</p>
-      <p>The fresh {{C6}} were written before those fixes and kept back. They were scored once and nothing was fixed for
-      them: 252 right (83.4%). The reader from before this work, with 254 foods, gets 179 of them (59.3%).</p>
+      Round 6 (302, kept back at first): 252. Round 7 (2,198 more, to make 5,000, written by helpers that never saw the
+      reader's code): 1,500. All 5,000 together read 4,252 right (85.0%) before the last fixes, and all 5,000 after.
+      The last fixes changed 72 answers (1.4%), and the 2,500 before changed 131; every one is listed in the GitHub
+      changes.</p>
+      <p>The fresh {{CFRESH}} were written with round 7 and kept back. They were scored once and nothing was fixed for
+      them: 236 right (74.0%). The 2,500-food version of the reader gets 219 of them (68.7%), and the reader from before
+      this work, with 254 foods, 168 (52.7%).</p>
     </details>
   </section>
 </main>
@@ -850,7 +852,7 @@ const COVERAGE = /*COVERAGE*/;
     let right = 0, search = 0;
     const misses = [];
     const pick = $('cset').value;
-    const set = COVERAGE.filter((c) => (pick === 'round6') === (c.set === 'round6'));
+    const set = COVERAGE.filter((c) => (pick === 'round8') === (c.set === 'round8'));
     for (const c of set) {
       const want = Array.isArray(c.want) ? c.want : [c.want];
       const r = window.WNP.readMeal(c.typed);

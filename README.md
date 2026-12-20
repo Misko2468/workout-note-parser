@@ -579,13 +579,14 @@ if every food, every amount, the number of lines and the cooking-oil question ar
 | Round 4: 20 fresh meals after those fixes | 20 | 18 (90%) | 20 |
 | Round 5: meals using the foods added later (lo mein, crab rangoon, honey ham) | 40 | 37 (92.5%)* | 40 |
 | Round 6: ordinary meals of the kind people log most | 40 | 34 (85%)* | 38 |
-| Machine-made sweep, seed 1: 2,000 different meals from every food and name, a third misspelled | 2,000 | 1,801 (90.0%) | 1,997 (99.8%) |
-| Sweep, seeds 2 and 3: 2,000 fresh meals each (their misses later guided a few fixes) | 4,000 | 1,988 and 1,988 (99.4%) | 1,996 and 1,996 (99.8%) |
-| Sweep, seeds 11 and 12: 2,000 fresh meals each on the 448-food list, run once, never used for fixes | 4,000 | 1,992 and 1,995 (99.6% and 99.8%) | 1,997 and 1,994 (99.8% and 99.7%) on the 501-food list |
+| Machine-made sweep, seed 1: 2,000 different meals from every food and name, a third misspelled | 2,000 | 1,801 (90.0%) | 1,994 (99.7%) |
+| Sweep, seeds 2 and 3: 2,000 fresh meals each (their misses later guided a few fixes) | 4,000 | 1,988 and 1,988 (99.4%) | 2,000 and 1,993 (100% and 99.7%) |
+| Sweep, seeds 11 and 12: 2,000 fresh meals each on the 448-food list, first run before any fixes for them (later, seed 11's misses guided a few) | 4,000 | 1,992 and 1,995 (99.6% and 99.8%) | 1,993 and 1,995 (99.7% and 99.8%) on the 501-food list |
 
 \* Rounds 5 and 6 as first written scored lower (26 and 15) because the answer keys themselves had mistakes, mostly
 saying no amount was typed when one was ("a diet coke", "two slices"). Each key fix is listed in its commit, and the
-first-run figures here use the fixed keys. On round 6 the reader from before the food list grew gets 29.
+first-run figures here use the fixed keys. On round 6 the reader from before the food list grew gets 29. Later one
+more round 6 key was changed so it matches the food rounds: "iced vanilla latte" is a flavored latte.
 The two round 6 meals still wrong: "turkey and swiss wrap" (read as three foods; it should be searched for) and "half
 a chicken caesar salad" (the half goes on the chicken).
 
@@ -606,31 +607,38 @@ before the reader was changed for it, and each one went after foods and wordings
 | 3: everyday wording, fast food, bakery, beans, sauces | 322 | 207 (64.3%) | 322 |
 | 4: flavors ("strawberry protein shake"), sauces ("teriyaki salmon"), world food, dips, cocktails | 235 | 146 (62.1%) | 235 |
 | 5: 1,276 more everyday foods, to make 2,500 | 1,276 | 1,053 (82.5%) | 1,276 |
-| All five | 2,500 | 2,229 (89.2%) before the last fixes | 2,500 (100%) |
-| 6: fresh, kept back, never fixed for | 302 | 252 (83.4%) | 252 |
+| 6: 302 kept back at first, then fixed with round 7 | 302 | 252 (83.4%) | 302 |
+| 7: 2,198 more, to make 5,000, written by helpers that never saw the reader's code | 2,198 | 1,500 (68.2%) | 2,198 |
+| All seven | 5,000 | 4,252 (85.0%) before the last fixes | 5,000 (100%) |
+| 8: fresh, kept back, never fixed for | 319 | 236 (74.0%) | 236 |
 
-Getting all 2,500 right changed 131 of the answers, listed in full in the GitHub change that did it: 86 foods
-that were "search" and are now in the food list (bison, flan, risotto, banh mi...), 31 "search" foods now sent to a
-food with close numbers (lavash to pita, olipop to diet soda...), and 14 answers that were wrong or didn't match
-the other rounds (Doritos are tortilla chips, as round 5 had them). Of the 2,500, 73 are still "search".
+Getting all 5,000 right changed 72 of the answers (1.4%), and getting the first 2,500 right changed 131; each is
+listed in full in the GitHub change that did it. Most are "search" foods sent to a food with close numbers
+(chapati to naan, as the list already read it), or answers that broke rules the other rounds use (a food added
+"with" is its own line, so "risotto with parmesan" is risotto and parmesan). Of the 5,000, 311 are still "search".
 
-Round 6 is the honest number for foods it hasn't seen: written before those fixes, scored once after them, and
-left alone. The reader from before this work, with 254 foods, gets 179 of its 302 (59.3%) and 727 of rounds 1 to
-4 (59.4%). Round 6's misses are mostly describing words read as a second food ("onion bagel", "button
-mushrooms") and drink names ("glass of red", "diet sprite"). The **Meal reader** tab on the dashboard runs both
-sets and lists the misses.
+Round 8 is the honest number for foods it hasn't seen: written with round 7, scored once after the fixes, and left
+alone. The 2,500-food version of the reader gets 219 of its 319 (68.7%), and the reader from before this work, with
+254 foods, 168 (52.7%). Round 8's answers weren't checked against the other rounds' rules, and a few break them,
+so its score is if anything a little low. Its misses are mostly foods the list doesn't have that it should look
+up ("beef wellington", "loco moco") and brand or product names ("cadbury dairy milk", "clif builders bar"). The
+**Meal reader** tab on the dashboard runs both sets and lists the misses.
 
 The gains come from two things. The list grew from 254 to 501 foods, each with its own numbers. And the reader
 learned how food names are built, for foods it has never seen: a flavor in front of something that comes in
 flavors is that thing ("berry smoothie", "blueberry scone"), a sauce or seasoning in front of a meat is that meat
 ("bbq chicken", "lemon pepper wings"), a describing word is part of the food ("honey ham", "turkey pepperoni",
-"oat milk latte"), a shop name next to a food only says where it came from ("Chick-fil-A nuggets"), and words
-that change a food too much to guess send it to search ("keto bread", "sugar free syrup", "meatloaf dinner").
+"oat milk latte"), a shop or maker name next to a food only says where it came from ("Chick-fil-A nuggets",
+"land o lakes butter"), a food word next to something that comes in kinds is its kind ("onion bagel", "bbq lays",
+"premier protein chocolate"), fillings joined by "and" before a burrito or sandwich are its fillings ("egg and
+potato burrito"), and words that change a food too much to guess send it to search ("keto bread", "sugar free
+syrup", "meatloaf dinner"). `src/food/names.js` lists the makers' names, and the foods it knows it doesn't have
+("pea milk", "chicken adobo", "fish sauce"), so those are looked up rather than guessed.
 
 The sweep (`bench/meal-sweep.js`) writes meals of 1 to 4 foods joined with commas, "and", "&", "+" or new lines,
 each with no amount, a unit it comes in, grams or ounces, and about a third of the names misspelled once. A
 misspelling as close to another food's name as its own is left out, and each different meal is counted once.
-Seed 1 reads 99.8% of its 2,000 meals exactly right, and 99.9% counting the ones where it asks "Which food is...?"
+Seed 1 reads 99.7% of its 2,000 meals exactly right, and 99.8% counting the ones where it asks "Which food is...?"
 with the right food among the choices.
 
 ## Use it
