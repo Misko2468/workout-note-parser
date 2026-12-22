@@ -8949,20 +8949,6 @@ const amountLabel = (amount, unit) => {
 };
 
 /** One read item -> a line in the app's shape (or null). */
-/**
- * What to look the line up by in a full food database (USDA), so its numbers come from there and not from this
- * list. A food typed by its own name looks up the list's plain search words. A food typed by another name the
- * list treats as close ("chapati", read as naan) is a stand-in: it looks up what they typed first, then the
- * list's words. A misspelling looks up the list's words, since the typo wouldn't be found.
- */
-const plainKey = (t) => String(t || '').toLowerCase().replace(/[^a-z]/g, '').replace(/e?s$/, '');
-function lookupOf(food, it) {
-  const typed = String(it.typed || '').toLowerCase().replace(/[^a-z0-9&' ]/g, ' ').replace(/\s+/g, ' ').trim();
-  const own = [food.name, food.searchName, food.id].map(plainKey);
-  const standIn = !it.guessed && !!typed && !own.includes(plainKey(typed)) && !plainKey(food.searchName).includes(plainKey(typed));
-  return { standIn, lookup: standIn ? [typed, food.searchName] : [food.searchName] };
-}
-
 function buildLine(it, byId) {
   if (it.unknown) return unknownLine(it);
   let food = it.food;
@@ -9065,7 +9051,6 @@ function buildLine(it, byId) {
     needsCookingFat: needsFat(food, it),
     foodId: food.id,
     typed: it.typed,
-    ...lookupOf(food, it),
   };
   // Numbers they typed win: "protein bar (210 cal, 20g protein)".
   if (it.stated) {
