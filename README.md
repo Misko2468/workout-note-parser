@@ -555,14 +555,43 @@ And it does a few things the AI didn't:
 | Same meal, same answer | not always | always |
 | A food it doesn't know | estimates it anyway | says so, and searches for it |
 
+### Drop-in for the app's AI call
+
+`readMealLikeAi(text, { language })` is the reader as a stand-in for the app's "describe what you ate" AI call. It
+gives back exactly the fields the app's server sends for that call (`mealName`, `lines`, `totals`, `flaggedCount`,
+`askCookingFat`, `cookingFatLikely`, `notFood`, `cookingFatChoices`), and each line has exactly the AI line's
+fields, in its units. The app shows and logs them the same way it logs the AI's (as QuickAdd entries), so nothing
+about the app's data changes, only who wrote the lines. When it isn't sure, it gives back `null` and the app calls
+the AI as it does today:
+
+- a food that isn't one of its 501 (the AI would estimate it; the reader won't make numbers up);
+- a food typed by a name the list only treats as close, like "chapati" read as naan or "misir wot" as lentils,
+  since its numbers could differ from the AI's. The same food by another name ("coke", "honey ham") is read;
+- a food it isn't sure of ("Which food is ...?"), or a language other than English.
+
+An amount it isn't sure of ("some rice") gets a normal portion at low confidence, as the AI is told to do.
+
+On the three food diary rounds, scored with the reader as it was before each round's fixes:
+
+| Round | Single foods | Reader answers | Right food when it answers | To the AI |
+|---|---|---|---|---|
+| 14 | 433 | 269 (62.1%) | 263 (97.8%) | 164 |
+| 15 | 356 | 188 (52.8%) | 179 (95.2%) | 168 |
+| 16 | 344 | 167 (48.5%) | 163 (97.6%) | 177 |
+
+These rounds lean on foods it hasn't seen; of the 220 hand-written everyday meals, it answers 211 itself. What
+isn't measured yet: how close its calories are to what the AI would have said for the same meal. That needs the
+same meals run through the app's AI.
+
 ### The food list
 
 `src/food/foods.js` and `src/food/foods-more.js` have 501 common foods per 100 g: eggs and dairy, gym foods (whey,
 protein bars, creatine, collagen, electrolytes), meat and fish, bread and grains, fruit, vegetables and beans, nuts and
 spreads, sauces and dressings, sweets and candy, coffee drinks, alcohol, and takeout from American, Mexican, Chinese,
 Japanese, Indian and Mediterranean menus (burgers, pizza, burritos, lo mein, crab rangoon, sushi, gyros, curry). Each has the names people type for it, what one piece, slice, cup, scoop or
-can weighs, and its normal portion. Numbers come from USDA FoodData Central (SR Legacy and Foundation foods), or a
-common product's label where USDA has no generic entry. A test holds every food to the app's own calorie check
+can weighs, and its normal portion. Numbers were written to match USDA FoodData Central (SR Legacy and Foundation
+foods), or a common product's label where USDA has no generic entry, but they haven't been checked against the USDA
+database row by row. A test holds every food to the app's own calorie check
 (4 kcal a gram of protein and carbs, 9 of fat), so a mistyped number can't ship. The app can pass its own foods in
 too: `readMeal(text, { foods })`.
 
